@@ -167,8 +167,19 @@ describe('typed alert manifest and request dispatch', () => {
   it('enforces required paths inside structured objects and array items', async () => {
     await expect(run('alerts', 'create', '--type', 'indicator', '--symbol', 'AAPL', '--interval', '1h', '--template', '{}')).rejects.toThrow('exited');
     expect(errors.join('\n')).toContain('condition.template.key');
+    for (const template of ['invalid', 3, []]) {
+      errors.length = 0;
+      const body = JSON.stringify({ type: 'indicator', condition: { symbol: 'AAPL', interval: '1h', template } });
+      await expect(run('alerts', 'create', '--body', body, '--metadata', '{}')).rejects.toThrow('exited');
+      expect(errors.join('\n')).toContain('condition.template.key');
+    }
     await expect(run('alerts', 'create', '--type', 'fundamental_metric', '--symbol', 'AAPL', '--rules', '[{}]')).rejects.toThrow('exited');
     expect(errors.join('\n')).toContain('condition.rules.*.metric_id');
+    for (const rules of ['[null]', '[3]', '["invalid"]']) {
+      errors.length = 0;
+      await expect(run('alerts', 'create', '--type', 'fundamental_metric', '--symbol', 'AAPL', '--rules', rules)).rejects.toThrow('exited');
+      expect(errors.join('\n')).toContain('condition.rules.*.metric_id');
+    }
     expect(fetch).not.toHaveBeenCalled();
   });
 

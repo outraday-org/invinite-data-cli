@@ -80,9 +80,10 @@ function missingPath(value: unknown, path: readonly string[]): boolean {
   if (value === undefined || value === null) return false;
   if (head === '*') {
     const entries = isRecord(value) ? Object.values(value) : value;
-    return Array.isArray(entries) && entries.some(item => missingPath(item, rest));
+    return !Array.isArray(entries) || entries.some(item => !isRecord(item) || missingPath(item, rest));
   }
-  return isRecord(value) && (rest.length === 0 ? value[head] === undefined : missingPath(value[head], rest));
+  if (!isRecord(value)) return true;
+  return rest.length === 0 ? value[head] === undefined : missingPath(value[head], rest);
 }
 
 function checkVariant(operation: ManifestOperation, body: Record<string, unknown>, fields: ManifestBodyField[]): void {
