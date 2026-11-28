@@ -694,7 +694,10 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   const columns = operation.group === 'macro' && operation.columns?.includes('reference_date')
     ? [...operation.columns, operation.action.startsWith('inflation') ? 'change_1m_pct' : 'change_prior']
     : operation.columns;
-  const shape: ShapeInfo = { list: operation.list, view: operation.view, ...(columns ? { columns } : {}) };
+  const shape: ShapeInfo = {
+    list: operation.list, view: operation.view, ...(columns ? { columns } : {}),
+    ...(operation.operationId === 'listCagr' && plan.request.query?.expand === 'calculations' ? { cagrCalculations: true } : {}),
+  };
   const first = await apiCall(plan.request);
   if (all) {
     await streamAll(plan.request, first, shape, settings);
