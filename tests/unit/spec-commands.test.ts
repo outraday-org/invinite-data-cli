@@ -94,6 +94,26 @@ describe('requests', () => {
     expect(err.join('\n')).toContain('--period quarterly assumed');
   });
 
+  it.each([
+    ['list', '/v1/segments'],
+    ['list-detailed', '/v1/segments/detailed'],
+  ])('invd segments %s sends category, statement metric and link filters independently', async (action, path) => {
+    const categoryIds = 'seg_operating_income_business_segment,seg_total_assets_business_segment';
+    const args = ['segments', action, 'AMZN', '-p', 'annual'];
+    vi.mocked(fetch).mockImplementation(async () => page([]));
+    await run(...args, '--segment-id', categoryIds, '--metric', 'is_operating_income', '--follow-links', '--json');
+    await run(...args, '--no-follow-links', '--json');
+    await run(...args, '--json');
+
+    const urls = calls().map(call => new URL(call.url));
+    expect(urls.map(url => url.pathname)).toEqual([path, path, path]);
+    expect(urls.map(url => Object.fromEntries(url.searchParams))).toEqual([
+      { company: 'AMZN', period: 'annual', segment_id: categoryIds, metric: 'is_operating_income', follow_links: 'true' },
+      { company: 'AMZN', period: 'annual', follow_links: 'false' },
+      { company: 'AMZN', period: 'annual' },
+    ]);
+  });
+
   it('--basis as-reported picks the as-reported operation; an as-reported flag elsewhere is refused (exit 2)', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(page([]));
     await run('financials', 'AAPL', '--basis', 'as-reported', '--reported-only', '--period', 'annual', '--json');
@@ -397,6 +417,15 @@ describe('output', () => {
     expect(err.join('\n')).toContain('coverage: partial through 2026-11-09');
   });
 
+  it('a known document without an outline explains its complete empty answer on stderr', async () => {
+    const coverage = { state: 'complete', reason: 'no_legacy_outline' };
+    expect(coverageNote({ meta: { coverage } })).toBe(`coverage: complete — ${REASON_LABELS.no_legacy_outline}`);
+    vi.mocked(fetch).mockResolvedValueOnce(page([], null, { coverage }));
+    await run('documents', 'sections', '8be0b759-1a9d-5f89-8308-bd86185f5e1f', '--json');
+    expect(err.join('\n')).toContain('this known document has no available item outline');
+    expect(err.join('\n')).not.toContain('not in the SEC registry');
+  });
+
   it('invd funds holdings SPY: the table header names source + as-of; the held security is a column', async () => {
     expect(sourceNote({ meta: { source: 'nport', as_of: '2026-09-30', reason: null } })).toBe('source: SEC N-PORT report · as of 2026-09-30');
     expect(sourceNote({ meta: { source: 'issuer_daily', as_of: '2026-11-13', reason: 'single_asset_trust' } })).toContain('holds one asset');
@@ -513,6 +542,17 @@ describe('exit codes from problem codes', () => {
     expect(err.join('\n')).not.toContain(String(status));
   });
 
+  it('prints an ambiguous ticker detail and its CIK remedy on the generated filings command', async () => {
+    const detail = 'ABC was the ticker of several delisted registrants: CIK 0000012345 (Old Co), CIK 0000067890 (Other Co).';
+    const remedy = 'Send the CIK of the one you mean (company=0000012345).';
+    vi.mocked(fetch).mockResolvedValueOnce(json({
+      title: 'Not covered', status: 404, code: 'not_covered', detail, remedy,
+    }, 404));
+    expect(await exitOf('filings', 'ABC')).toBe(3);
+    expect(err).toEqual([`✗ ${detail}  (not_covered)`, `  ${remedy}`]);
+    expect(out).toEqual([]);
+  });
+
   it('a bare 404 (no problem code) is not found: exit 3', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response('gone', { status: 404 }));
     expect(await exitOf('companies', 'get', 'NOSUCHCO')).toBe(3);
@@ -534,7 +574,7 @@ describe('exit codes from problem codes', () => {
     ]);
   });
 
-  it('several errors[] print one line each, capped at five; the invd hint beats the API remedy', async () => {
+  it('several errors[] print one line each, capped at five; uncovered subjects retain API remedies', async () => {
     const errors = Array.from({ length: 7 }, (_, index) => ({ param: `p${index}`, code: 'invalid_parameter', detail: `p${index}: is invalid` }));
     vi.mocked(fetch).mockResolvedValueOnce(json({ title: 'Invalid parameter', status: 400, detail: 'x', code: 'invalid_parameter', errors, remedy: 'Fix p0.' }, 400));
     expect(await exitOf('filings', 'AAPL')).toBe(2);
@@ -545,6 +585,10 @@ describe('exit codes from problem codes', () => {
     expect(err[6]).toBe('  Fix p0.');
     err = [];
     vi.mocked(fetch).mockResolvedValueOnce(problem(404, 'not_covered'));
+    await exitOf('companies', 'get', 'ZZZZ');
+    expect(err[1]).toBe('  API remedy.');
+    err = [];
+    vi.mocked(fetch).mockResolvedValueOnce(json({ title: 'Not covered', status: 404, code: 'not_covered', detail: 'Unknown subject.' }, 404));
     await exitOf('companies', 'get', 'ZZZZ');
     expect(err[1]).toBe('  Find the company: invd companies list --q <name>');
   });
