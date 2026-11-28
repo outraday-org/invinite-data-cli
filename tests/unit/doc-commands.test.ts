@@ -165,6 +165,8 @@ describe('invd command spellings in the docs', () => {
 
   it('catches a renamed flag, a missing command and a stray positional', () => {
     const program = createProgram();
+    expect(problems(program, 'invd guidance NVDA --review approved')).toEqual(['unknown flag --review']);
+    expect(problems(program, 'invd guidance NVDA --json confidence,cross_validated,sources')).toEqual([]);
     expect(problems(program, 'invd events transcript abc --event abc --json')).toEqual(['unknown flag --event']);
     expect(problems(program, 'invd financials AAPL MSFT --period annual --detailed')).toEqual(['unknown flag --detailed']);
     expect(problems(program, 'invd financials AAPL --view detailed --limit 4 --json')).toEqual([]);

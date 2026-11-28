@@ -3,6 +3,7 @@ import { splitList } from '../shared/options.js';
 import { UsageError } from '../shared/errors.js';
 import { setJsonMode } from '../shared/spinner.js';
 import { checkFields, defaultFormat, OUTPUT_FORMATS, type OutputFormat, type OutputSettings } from './render.js';
+import type { FieldSelection } from '../spec-manifest.js';
 
 /**
  * The output / paging / metering flags every data command carries (the program uses positional options, so they are
@@ -43,7 +44,7 @@ export interface OutputFlags {
 /** The output settings a command's flags ask for; `knownFields` checks `--json a,b`. */
 export function resolveOutput(
   flags: OutputFlags,
-  opts: { knownFields?: readonly string[]; fieldsParam?: boolean; list?: boolean } = {},
+  opts: { knownFields?: readonly string[]; fieldSelection?: FieldSelection; fieldsParam?: boolean; list?: boolean } = {},
 ): OutputSettings {
   const settings: OutputSettings = { format: defaultFormat() };
   if (flags.plain) settings.format = 'plain';
@@ -56,7 +57,7 @@ export function resolveOutput(
     if (typeof flags.json === 'string') {
       const fields = splitList(flags.json);
       if (fields.length === 0) throw new UsageError('--json takes a comma list of fields, or nothing');
-      checkFields(fields, opts.knownFields ?? []);
+      checkFields(fields, opts.knownFields ?? [], '--json', opts.fieldSelection);
       settings.select = fields;
     }
   }
@@ -69,7 +70,7 @@ export function resolveOutput(
   if (flags.fields !== undefined && opts.fieldsParam) settings.order = splitList(flags.fields);
   if (flags.fields !== undefined && !opts.fieldsParam) {
     const fields = splitList(flags.fields);
-    checkFields(fields, opts.knownFields ?? [], '--fields');
+    checkFields(fields, opts.knownFields ?? [], '--fields', opts.fieldSelection);
     settings.prune = fields;
   }
   // --all streams: JSON becomes one row per line.

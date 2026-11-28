@@ -54,6 +54,17 @@ const bodyVariantSchema = z.object({
   example: z.unknown().optional(),
 }).strict();
 
+const fieldSelectionSchema = z.object({
+  root: z.string(),
+  nodes: z.record(z.object({
+    properties: z.record(z.string()).optional(),
+    variants: z.array(z.string()).optional(),
+    items: z.string().optional(),
+    additional: z.union([z.boolean(), z.string()]).optional(),
+  }).strict()),
+}).strict();
+export type FieldSelection = z.infer<typeof fieldSelectionSchema>;
+
 const manifestOperationSchema = z.object({
   operationId: z.string().min(1),
   group: z.string().min(1),
@@ -95,6 +106,8 @@ const manifestOperationSchema = z.object({
   columns: z.array(z.string()).optional(),
   /** The JSON fields of one row (a list's `data[]` item, else the object): `--json a,b` and `--help`. */
   fields: z.array(z.string()),
+  /** Contract graph for dotted local selectors, including variants, maps and recursive objects. */
+  fieldSelection: fieldSelectionSchema.optional(),
   discriminatorValues: z.array(z.string()).optional(),
   /**
    * Where the response carries a downloadable file (`{url, sha256?, bytes?, content_type?}`): `""` = the response

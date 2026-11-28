@@ -50,6 +50,27 @@ outline is prepared. A known document with no available item outline returns an 
 This update also includes Data API 13.1's IPO correction. The `sources.listing.security_type` field may be `null`
 when the listing calendar has no security type.
 
+## Upgrade to CLI 14.0 / plugin 0.33
+
+This release adopts the published Data API 14.0 bundle at `data-sdk-v14.0.0`
+(`d7a905bc1b75ba1c10d5be4f32d2f578fd16284c`, spec SHA-256
+`bde768dd31859518331f9ad498bd422d060ddee07b4fe579284f7e357e484cc2`).
+Guidance no longer takes `--review`. Local field selectors reject removed review, capture, correction,
+acquisition and trust diagnostics, including `deck.trust_tier` and document quality diagnostics.
+`quality.printed_labels_trusted` remains selectable. Commands whose `--fields` is an API parameter continue
+to delegate that parameter's validation to the server.
+
+Confidence scores, cross-validation, source citations, XBRL checks, reconciliation and public event availability
+remain available. For example:
+
+```bash
+invd guidance NVDA --json metric,confidence,cross_validated,sources
+invd documents get version_123 --json quality.printed_labels_trusted,source
+```
+
+Expanded CAGR terminal tables continue to show one calculation per row. JSON and explicit field selections keep
+the API response shape and its source fields.
+
 ## Events and ownership alerts (Data API 13.4)
 
 Data API 13.4.0 and both SDKs are published from `e5c69dcfb50c9a1958225faf3f4ad4b0983877a3`

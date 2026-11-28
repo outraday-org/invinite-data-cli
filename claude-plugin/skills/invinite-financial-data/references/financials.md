@@ -45,6 +45,27 @@ labelling them.
 A ratio or growth value is computed by Invinite from the standardized facts; name it as such, and cite the
 underlying statement values when a conclusion rests on one number.
 
+### Why a CAGR cell has no number
+
+Use `get_metrics company=AAPL kind=cagr period=annual horizon=3 expand=calculations` to request typed outcomes.
+The expansion also includes evaluated periods with no numeric CAGR; concise columns identify the fiscal quarter
+and horizon. Keep expansion, horizon and every other filter unchanged when continuing with `cursor`.
+
+`computed` supplies a fractional CAGR: 0.12 means 12 %, zero is a valid result and a negative fraction is a valid
+decrease from positive endpoints. The original `start` and `end` amounts have their own financial units; never
+multiply those amounts by 100 or describe their units as percentage points.
+
+Use the supplied outcome: `missing_input` identifies missing sides, `invalid_input` identifies invalid sides,
+`zero_endpoint` has a zero input, `negative_endpoints` has two negative inputs, and `sign_change` states
+`negative_to_positive` or `positive_to_negative`. `history_break` identifies a blocked history boundary;
+`numeric_error` means the numerical calculation could not produce a finite result. Do not derive a replacement
+formula from absolute values or infer a reason from an absent cell.
+
+`not_evaluated`, a missing explanation entry or pending coverage is unknown, not proof of missing source data.
+An existing numeric legacy fact may accompany `not_evaluated`; retain that number and identify its explanation
+as unknown. The structured answer retains the endpoint fact IDs, coordinates and units; use detailed output
+when quoting that evidence. With expansion omitted, numeric values and the existing period universe are unchanged.
+
 ### Segment categories and interpretation
 
 The 12 catalog ids are:

@@ -431,7 +431,7 @@ invd guidance kpi-series AAPL --json
 # List KPI mentions (optional: --event, --metric, --sort, --fields, --limit, --cursor, --all)
 invd guidance kpis AAPL --json
 
-# List guidance items (optional: --event, --metric, --period-kind, --basis, --review, --qualitative, --sort, --fields, --limit, --cursor, --all)
+# List guidance items (optional: --event, --metric, --period-kind, --basis, --qualitative, --sort, --fields, --limit, --cursor, --all)
 invd guidance list AAPL --json
 
 # List reported non-GAAP figures (optional: --event, --metric, --period-kind, --period-end-gte, --period-end-gt, --period-end-lte, --period-end-lt, --sort, --fields, --limit, --cursor, --all)
@@ -566,7 +566,7 @@ invd me usage --json
 Ratios, growth, CAGR, the explanation of one standardized fact and the filed values (vintages) of one concept
 
 ```bash
-# List CAGRs (optional: --horizon, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --all)
+# List CAGRs (optional: --horizon, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --expand, --all)
 invd metrics cagr AAPL -p annual --json
 
 # Explain a standardized fact (optional: --max-depth, --max-members)

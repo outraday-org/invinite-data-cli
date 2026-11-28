@@ -11,6 +11,7 @@ import {
   serializeManifest,
 } from '../../../scripts/build-cli-manifest.js';
 import { registerSpecCommands } from '../../../src/spec-commands.js';
+import { acceptsField } from '../../../src/output/field-selection.js';
 
 const envelope = (row: string) => ({
   200: {
@@ -119,6 +120,55 @@ const build = (spec: unknown = fixture()) => buildManifest(spec, JSON.stringify(
 const op = (manifest: ReturnType<typeof build>, id: string) => manifest.operations.find(operation => operation.operationId === id);
 
 describe('buildManifest', () => {
+  it('keeps nested closed paths, union variants, nullable objects, compositions, maps and recursive references', () => {
+    const spec = fixture();
+    const schemas = spec.components.schemas as Record<string, unknown>;
+    schemas.ThingDoc = {
+      allOf: [
+        { type: 'object', properties: { id: { type: 'string' } } },
+        { type: 'object', properties: {
+          deck: { type: 'object', nullable: true, properties: { url: { type: 'string' } } },
+          quality: { anyOf: [{ type: 'null' }, { type: 'object', properties: { printed_labels_trusted: { type: 'boolean', nullable: true } } }] },
+          variant: { oneOf: [
+            { type: 'object', properties: { a: { type: 'string' } } },
+            { type: 'object', properties: { b: { type: 'number' } } },
+          ] },
+          free: { type: 'object', additionalProperties: true },
+          map: { type: 'object', additionalProperties: { type: 'object', properties: { value: { type: 'number' } } } },
+          children: { type: 'array', items: { $ref: '#/components/schemas/ThingDoc' } },
+        } },
+      ],
+    };
+    const selection = op(build(spec), 'getThing')?.fieldSelection;
+    expect(selection).toBeDefined();
+    if (!selection) throw new Error('Missing selector graph');
+    for (const field of ['id', 'deck.url', 'quality.printed_labels_trusted', 'variant.a', 'variant.b', 'free.any.path', 'map.custom.value', 'children.0.children.1.deck.url']) {
+      expect(acceptsField(selection, field), field).toBe(true);
+    }
+    for (const field of ['deck.trust_tier', 'quality.diagnostics', 'variant.removed', 'id.foo', 'map.custom.removed', 'children.0.children.1.deck.trust_tier', 'children.deck.url', 'children.00.deck.url', 'deck..url']) {
+      expect(acceptsField(selection, field), field).toBe(false);
+    }
+  });
+
+  it('the adopted contract removes internal fields while preserving evidence and printed label trust', () => {
+    const text = readFileSync(DEFAULT_SPEC_PATH, 'utf8');
+    const manifest = buildManifest(JSON.parse(text), text);
+    const guidance = op(manifest, 'listGuidance');
+    expect(guidance?.params.some(param => param.name === 'review')).toBe(false);
+    expect(guidance?.fields).not.toContain('review_status');
+    expect(guidance?.fields).toEqual(expect.arrayContaining(['confidence', 'cross_validated', 'sources']));
+    for (const [id, retained, removed] of [
+      ['getSlides', 'deck.url', 'deck.trust_tier'],
+      ['getDocumentVersion', 'quality.printed_labels_trusted', 'quality.diagnostics'],
+      ['getAudio', 'url', 'capture_path'],
+    ]) {
+      const selection = op(manifest, id ?? '')?.fieldSelection;
+      expect(selection, id).toBeDefined();
+      if (!selection) throw new Error(`Missing selector graph for ${id}`);
+      expect(acceptsField(selection, retained ?? '')).toBe(true);
+      expect(acceptsField(selection, removed ?? '')).toBe(false);
+    }
+  });
   it('skips the paths outside /v1 and non-HTTP operations, groups by x-cli, describes single-tag groups by their tag', () => {
     const manifest = build();
     expect(manifest.operations.map(operation => operation.operationId).sort()).toEqual(['createThing', 'getSumA', 'getSumB', 'getThing', 'listThings']);

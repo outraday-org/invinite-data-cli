@@ -1,11 +1,15 @@
 # invinite-data-cli (`invd`)
 
-CLI 13.4.0 / plugin 0.32.0 adopt the published Data API/SDK 13.4.0 release. The exact API release is `e5c69dcfb50c9a1958225faf3f4ad4b0983877a3`
-(`data-sdk-v13.4.0`, API Fly v213, evaluator v34), spec SHA-256
-`399a6e2a41b65303c2a7b2ce496b83afb3c59dab4ffb3e1d602d08516d577055`. Its bundle preserves the measured
-API contract generation base `8cec9fa531978a5544e868e50f726b8602b92ad5`; never replace that provenance field
-with the tag commit by hand. All 149 operations retain their commands. The typed alert catalog now has 23 types;
-new filing-row and IPO filters come from the official per-type metadata. No Major 14/CAGR source is adopted.
+CLI 14.0.0 / plugin 0.33.0 adopt the published Data API/SDK 14.0.0 release at
+`d7a905bc1b75ba1c10d5be4f32d2f578fd16284c` (`data-sdk-v14.0.0`, API Fly v215), spec SHA-256
+`bde768dd31859518331f9ad498bd422d060ddee07b4fe579284f7e357e484cc2`.
+Keep the bundle's producer generation base unchanged. Guidance `--review` and internal metadata selectors are
+removed; evidence and typed printed-label trust remain. CAGR calculations retain their terminal table adapter
+and ordinary selected JSON/plain/CSV output. These versions are release inputs; publication is recorded separately.
+
+The manifest's `fieldSelection` graph validates local dotted selectors against every response branch, composed
+object, nullable child, recursive reference and open map. Root `fields` remain the help list; do not use that list
+alone to validate a child path. Commands with an API `fields=` parameter still send `--fields` for server validation.
 
 13.3.0 adopts Data API 13.3.0 (delisted subjects served by CIK / unambiguous ticker; descriptions + skill only),
 with plugin 0.31.0. Historical reads follow each instrument's measured dataset allowlist: ACA filings are eligible;

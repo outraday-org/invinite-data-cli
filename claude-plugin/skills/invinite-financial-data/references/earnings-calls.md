@@ -48,9 +48,9 @@ transcript only when a claim needs the exact wording.
 - Every `*_ms` field is milliseconds from the call's start: cite it as `[m:ss]` with the speaker. `qa_start_ms` is
   where the Q&A begins.
 - Guidance items carry `direction` versus the prior call's guidance (`raised`, `lowered`, `maintained`, `withdrawn`,
-  `new`), the period and the `basis` (`gaap`, `non_gaap`). Items may be machine-extracted and not yet reviewed:
-  `call_api path=/v1/guidance query={company: "NVDA", review: "approved"}` keeps reviewed items only, and
-  `query={company: "NVDA", metric: "revenue"}` gives one metric's guidance across calls. Guidance without a number
+  `new`), the period and the `basis` (`gaap`, `non_gaap`). Use
+  `call_api path=/v1/guidance query={company: "NVDA", metric: "revenue"}` for one metric's guidance across calls.
+  Interpret the confidence score alongside citations; it is not a probability. Guidance without a number
   keeps its statement (`statement_text`, `qualifier`: `directional`, `withdrawn`, `reaffirmed`, `range_unspecified`;
   `change_vs_prior` null); `qualitative: true` lists only those. `source_url` links the results release an item was
   read from (null for an item from the call only).

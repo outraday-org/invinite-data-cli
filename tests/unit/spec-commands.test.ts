@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createProgram, loadManifest } from '../../src/cli.js';
 import { coverageNote, parseFiscalPeriod, REASON_LABELS, sourceNote, wireValue } from '../../src/spec-commands.js';
-import { UsageError } from '../../src/shared/errors.js';
+import { exitCodeOfCommanderError, UsageError } from '../../src/shared/errors.js';
 import { setJsonMode } from '../../src/shared/spinner.js';
 import type { ManifestParam } from '../../src/spec-manifest.js';
 
@@ -327,6 +327,89 @@ describe('--dry-run, confirmation, delete', () => {
 
 describe('output', () => {
   const rows = [{ ticker: 'AAPL', name: 'Apple Inc.', exchange: 'XNAS', sector: 'Technology', cik: '0000320193', extra: 1 }];
+
+  it.each(['--json', '--fields'])('%s rejects removed nested fields before HTTP with exit 2', async flag => {
+    for (const [group, action, id, field] of [
+      ['events', 'slides', 'evt_test', 'deck.trust_tier'],
+      ['documents', 'get', 'version_test', 'quality.diagnostics'],
+    ]) {
+      expect(await exitOf(group ?? '', action ?? '', id ?? '', flag, field ?? '')).toBe(2);
+      expect(err.join('\n')).toContain(field);
+    }
+    expect(fetch).not.toHaveBeenCalled();
+    expect(out).toEqual([]);
+    expect(err.join('\n')).not.toContain('Authorization');
+  });
+
+  it.each([
+    ['guidance', 'NVDA', 'review_status'],
+    ['events', 'list', 'capture_status'],
+    ['events', 'audio', 'evt_test', 'capture_path'],
+    ['events', 'transcript-versions', 'evt_test', 'corrected_by'],
+  ])('rejects a removed root selector before HTTP: %s %s', async (...args) => {
+    const field = args.pop() ?? '';
+    expect(await exitOf(...args, '--json', field)).toBe(2);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('Guidance refuses --review as an unknown option before HTTP', async () => {
+    const program = createProgram().exitOverride().configureOutput({ writeErr: line => { err.push(line); } });
+    await expect(program.parseAsync(['node', 'invd', 'guidance', 'NVDA', '--review', 'approved'])).rejects.toMatchObject({ code: 'commander.unknownOption', exitCode: 1 });
+    expect(exitCodeOfCommanderError({ code: 'commander.unknownOption', exitCode: 1 })).toBe(2);
+    expect(err.join('\n')).toContain("unknown option '--review'");
+    expect(fetch).not.toHaveBeenCalled();
+    const operation = loadManifest().operations.find(op => op.operationId === 'listGuidance');
+    expect(operation?.params.some(param => param.flag === 'review')).toBe(false);
+    const guidance = createProgram().commands.find(command => command.name() === 'guidance')?.commands.find(command => command.name() === 'list');
+    expect(guidance).toBeDefined();
+    expect(guidance?.helpInformation()).not.toContain('--review');
+    const completed = completionTable(createProgram()).get('guidance list');
+    expect(completed).toBeDefined();
+    expect(completed).not.toContain('--review');
+  });
+
+  it('retains Guidance values, citations and list envelope, including an empty page', async () => {
+    const row = { metric: 'Revenue', confidence: 0.9, cross_validated: true, sources: [{ origin: 'transcript', sentence: 'Revenue will grow.' }] };
+    vi.mocked(fetch).mockResolvedValueOnce(page([row], 'next')).mockResolvedValueOnce(page([]));
+    await run('guidance', 'NVDA', '--json', 'metric,confidence,cross_validated,sources');
+    expect(JSON.parse(out.pop() ?? '')).toEqual({ data: [row], has_more: true, next_cursor: 'next', meta: {} });
+    await run('guidance', 'NVDA', '--json', 'sources');
+    expect(JSON.parse(out.pop() ?? '')).toMatchObject({ data: [] });
+    expect(new URL(calls()[0]?.url ?? '').searchParams.get('company')).toBe('NVDA');
+  });
+
+  it('selects an explicit citation index and rejects transparent or noncanonical array paths before HTTP', async () => {
+    for (const field of ['sources.origin', 'sources.00.origin']) {
+      expect(await exitOf('guidance', 'NVDA', '--json', field)).toBe(2);
+      expect(err.join('\n')).toContain(field);
+    }
+    expect(fetch).not.toHaveBeenCalled();
+    expect(out).toEqual([]);
+    vi.mocked(fetch).mockResolvedValueOnce(page([{ sources: [{ origin: 'transcript' }] }]));
+    await run('guidance', 'NVDA', '--json', 'sources.0.origin');
+    expect(JSON.parse(out.pop() ?? '')).toMatchObject({ data: [{ 'sources.0.origin': 'transcript' }] });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['--json', '--fields'])('%s retains deck fields and safe printed labels on missing/null quality', async flag => {
+    vi.mocked(fetch).mockResolvedValueOnce(json({ deck: { url: 'https://example.com/deck.pdf', source: 'issuer' } }));
+    await run('events', 'slides', 'evt_test', flag, 'deck.url', '--output', 'json');
+    expect(JSON.parse(out.pop() ?? '')).toEqual({ 'deck.url': 'https://example.com/deck.pdf' });
+    for (const quality of [undefined, null, { printed_labels_trusted: null }, { printed_labels_trusted: true }]) {
+      vi.mocked(fetch).mockResolvedValueOnce(json({ quality, source: { arbitrary: { value: 3 } } }));
+      await run('documents', 'get', 'version_test', flag, 'quality.printed_labels_trusted,source.arbitrary.value', '--output', 'json');
+      expect(JSON.parse(out.pop() ?? '')).toEqual({ 'quality.printed_labels_trusted': quality?.printed_labels_trusted ?? null, 'source.arbitrary.value': 3 });
+    }
+  });
+
+  it('keeps server fields= validation and its problem exit code and redaction', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(json({ title: 'Invalid parameter', detail: 'Unknown fields', code: 'invalid_parameter' }, 400));
+    expect(await exitOf('guidance', 'NVDA', '--fields', 'review_status', '--json')).toBe(2);
+    expect(new URL(calls()[0]?.url ?? '').searchParams.get('fields')).toBe('review_status');
+    expect(err.join('\n')).toContain('invalid_parameter');
+    expect(err.join('\n')).not.toContain('Authorization');
+    expect(out).toEqual([]);
+  });
 
   it('piped: tab-separated rows of the operation columns; the next cursor on stderr', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(page(rows, 'c2'));

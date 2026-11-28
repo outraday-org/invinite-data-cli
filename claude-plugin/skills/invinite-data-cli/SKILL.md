@@ -158,7 +158,7 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
   reads them.
 - **Calls**: `invd events transcript <event_id> --layer cleaned` (turns with `start_ms`; `-v <version>` for an older
   version), `invd events transcript-text <event_id> --split sections` (prepared remarks and Q&A apart),
-  `invd events comparison <event_id> --prior <event_id>`, `invd guidance NVDA --review approved`,
+  `invd events comparison <event_id> --prior <event_id>`, `invd guidance NVDA`,
   `invd guidance kpis NVDA --event <event_id>`.
 - **Files**: `--save <file>` stores what a response points to (transcript PDF, audio, news PDF, investor document),
   size and SHA-256 verified. Never pass it unless the user asked for a file.

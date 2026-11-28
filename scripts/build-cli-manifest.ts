@@ -27,6 +27,7 @@ import {
   type ManifestBodyVariant,
   type ManifestOperation,
   type ManifestParam,
+  type FieldSelection,
 } from '../src/spec-manifest.js';
 import {
   COMMAND_FLAGS,
@@ -196,6 +197,39 @@ const propertiesOf = (spec: Spec, schema: JsonSchema): Record<string, JsonSchema
   const properties = isRecord(schema.properties) ? schema.properties : {};
   return Object.fromEntries(Object.entries(properties).map(([key, value]) => [key, resolveSchema(spec, value)]));
 };
+
+/** Preserve the response graph instead of truncating recursive objects or flattening away union branches. */
+function fieldSelection(spec: Spec, schema: JsonSchema): FieldSelection {
+  const nodes: FieldSelection['nodes'] = {};
+  const seen = new Map<object, string>();
+  const visit = (value: unknown): string => {
+    const raw = isRecord(value) ? value : {};
+    const previous = seen.get(raw);
+    if (previous !== undefined) return previous;
+    const id = String(seen.size);
+    seen.set(raw, id);
+    const node: FieldSelection['nodes'][string] = {};
+    nodes[id] = node;
+    if (typeof raw.$ref === 'string') {
+      const target = spec.components?.schemas?.[raw.$ref.replace(/^#\/components\/schemas\//, '')];
+      node.variants = [visit(target)];
+      return id;
+    }
+    const branches = ['oneOf', 'anyOf', 'allOf'].flatMap(key => Array.isArray(raw[key]) ? raw[key] : []);
+    if (branches.length) node.variants = branches.map(visit);
+    if (isRecord(raw.properties)) {
+      node.properties = Object.fromEntries(Object.entries(raw.properties).map(([key, child]) => [key, visit(child)]));
+    }
+    if (raw.items !== undefined) node.items = visit(raw.items);
+    if (raw.additionalProperties === true) node.additional = true;
+    else if (isRecord(raw.additionalProperties)) node.additional = visit(raw.additionalProperties);
+    // Named contract objects are closed for selection. Unstructured objects remain open maps.
+    else if (!node.properties && !node.variants && !node.items && raw.type !== 'null' &&
+      (raw.type === 'object' || raw.type === undefined) && raw.additionalProperties !== false) node.additional = true;
+    return id;
+  };
+  return { root: visit(schema), nodes };
+}
 
 function successSchema(spec: Spec, operation: z.infer<typeof operationSchema>): JsonSchema | undefined {
   const responses = operation.responses ?? {};
@@ -424,6 +458,7 @@ export function buildManifest(rawSpec: unknown, specText: string): Manifest {
         list,
         view: cli.columns ? (list ? 'table' : 'keyValue') : 'json',
         fields,
+        fieldSelection: fieldSelection(spec, row),
       };
 
       if (isRecord(row.discriminator) && isRecord(row.discriminator.mapping)) out.discriminatorValues = Object.keys(row.discriminator.mapping);

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { applyColorEnv, csvColumns, renderBody, selectFields, shapeBody, type ShapeInfo, tableText } from '../../../src/output/render.js';
 import { resolveOutput } from '../../../src/output/options.js';
+import type { FieldSelection } from '../../../src/spec-manifest.js';
 
 const list = { list: true, view: 'table' as const, columns: ['ticker', 'name'] };
 const body = { data: [{ ticker: 'AAPL', name: 'Apple', company: { cik: '0000320193' }, n: 1234567 }], has_more: true, next_cursor: 'c2', meta: {} };
@@ -91,6 +92,34 @@ describe('filings list: the filer.name column (Data API 12.3)', () => {
 });
 
 describe('resolveOutput', () => {
+  it('validates closed child paths for local flags and preserves server fields= ownership', () => {
+    const fieldSelection: FieldSelection = {
+      root: '0', nodes: {
+        0: { properties: { quality: '1', sources: '3' } },
+        1: { properties: { printed_labels_trusted: '2' } },
+        2: {},
+        3: { items: '4' },
+        4: { properties: { origin: '2' } },
+      },
+    };
+    const opts = { knownFields: ['quality', 'sources'], fieldSelection };
+    expect(resolveOutput({ json: 'quality.printed_labels_trusted' }, opts).select).toEqual(['quality.printed_labels_trusted']);
+    expect(resolveOutput({ fields: 'quality.printed_labels_trusted' }, opts).prune).toEqual(['quality.printed_labels_trusted']);
+    expect(() => resolveOutput({ json: 'quality.internal' }, opts)).toThrow('--json: unknown field quality.internal');
+    expect(() => resolveOutput({ fields: 'quality.internal' }, opts)).toThrow('--fields: unknown field quality.internal');
+    expect(() => resolveOutput({ json: 'quality.constructor' }, opts)).toThrow('unknown field');
+    expect(resolveOutput({ fields: 'quality.internal' }, { ...opts, fieldsParam: true }).order).toEqual(['quality.internal']);
+    expect(() => resolveOutput({ json: 'quality.internal' }, { ...opts, fieldsParam: true })).toThrow('unknown field');
+    for (const flag of ['json', 'fields'] as const) {
+      const settings = resolveOutput({ [flag]: 'sources.0.origin', output: 'json' }, opts);
+      expect(JSON.parse(renderBody({ sources: [{ origin: 'transcript' }] }, { list: false, view: 'json' }, settings)))
+        .toEqual({ 'sources.0.origin': 'transcript' });
+      for (const field of ['sources.origin', 'sources.00.origin']) {
+        expect(() => resolveOutput({ [flag]: field }, opts)).toThrow(`unknown field ${field}`);
+      }
+    }
+  });
+
   it('--json alone = json, --json a,b selects (checked), --all streams JSONL, --output wins, contradictions refused', () => {
     expect(resolveOutput({ json: true }).format).toBe('json');
     expect(resolveOutput({ json: 'ticker,name' }, { knownFields: ['ticker', 'name'] }).select).toEqual(['ticker', 'name']);

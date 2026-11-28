@@ -667,7 +667,7 @@ async function streamAll(request: RequestOptions, first: Awaited<ReturnType<type
 
 async function runOperation(operation: ManifestOperation, positionals: unknown[], opts: Opts, context: Context): Promise<void> {
   const fieldsParam = operation.params.some(param => param.name === 'fields');
-  const settings = resolveOutput(opts, { knownFields: operation.fields, fieldsParam, list: operation.list });
+  const settings = resolveOutput(opts, { knownFields: operation.fields, fieldSelection: operation.fieldSelection, fieldsParam, list: operation.list });
   const all = opts.all === true;
   const target = saveTargetOf(opts, all);
   const wait = context.waits?.get(operation.operationId);

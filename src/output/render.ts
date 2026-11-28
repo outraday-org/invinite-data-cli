@@ -5,6 +5,8 @@ import { pick } from '../formatters/flatten.js';
 import { UsageError } from '../shared/errors.js';
 import { cagrTable } from './cagr.js';
 import { runJq } from './jq.js';
+import type { FieldSelection } from '../spec-manifest.js';
+import { acceptsField } from './field-selection.js';
 
 /**
  * Every generated command prints through here: data to stdout (`table` on a terminal, `plain` tab-separated when
@@ -47,9 +49,9 @@ export function selectFields(row: unknown, fields: readonly string[]): Record<st
 }
 
 /** Fails on a `--json` field the operation's rows do not have, listing the ones they do. */
-export function checkFields(fields: readonly string[], known: readonly string[], flag = '--json'): void {
-  if (known.length === 0) return;
-  const unknown = fields.filter(field => !known.includes(field.split('.')[0] ?? field));
+export function checkFields(fields: readonly string[], known: readonly string[], flag = '--json', selection?: FieldSelection): void {
+  if (known.length === 0 && !selection) return;
+  const unknown = fields.filter(field => selection ? !acceptsField(selection, field) : !known.includes(field.split('.')[0] ?? field));
   if (unknown.length > 0) {
     throw new UsageError(`${flag}: unknown field ${unknown.join(', ')}. Fields: ${known.join(', ')}`);
   }

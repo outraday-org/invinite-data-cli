@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Invinite API",
-    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to your destinations (`POST /v1/destinations`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md): `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `destination.disabled`, `destination.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the destination's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the destination's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/destinations/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the destination at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `destination.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` destination receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits; no daily fire cap; at most 60 fires per alert per rolling hour (beyond: suppressed and counted in the next fire's `suppressed_since_last`); an Enterprise contract may set a daily cap (beyond it: written to the feed with `delivery_skipped: fire_cap`, not delivered; one `account.fire_cap_reached` per day). An end user's `max_fires_per_day` (or the account default) caps that user first: beyond it `delivery_skipped: alert_user_fire_cap`, not counted against the account's cap, one `alert_user.fire_cap_reached` per user and day.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Every paid plan may use the data inside the licensee's own organisation: analysis, internal tools and dashboards for the licensee's own staff. Nothing is shown or passed to third parties below STANDARD.\n\nPolicy version: 2026-11-draft-2. Draft — pending counsel sign-off.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: Branded PDFs of transcripts and news items are permanent URLs to one shared file per version. They may be shown, downloaded and forwarded unmodified with the notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary of the issuer's or the SEC's publication under the attribution stated on their notice page; a PDF disappears when the item is taken down or its source's reuse is denied.\n\nEvery `/v1/*` data operation carries `x-license`, the minimum use right its data ships with; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk Data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Destinations, Scripts.",
-    "version": "2026-11-27"
+    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to your destinations (`POST /v1/destinations`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md): `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `destination.disabled`, `destination.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the destination's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the destination's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/destinations/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the destination at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `destination.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` destination receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits; no daily fire cap; at most 60 fires per alert per rolling hour (beyond: suppressed and counted in the next fire's `suppressed_since_last`); an Enterprise contract may set a daily cap (beyond it: written to the feed with `delivery_skipped: fire_cap`, not delivered; one `account.fire_cap_reached` per day). An end user's `max_fires_per_day` (or the account default) caps that user first: beyond it `delivery_skipped: alert_user_fire_cap`, not counted against the account's cap, one `alert_user.fire_cap_reached` per user and day.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Every paid plan may use the data inside the licensee's own organisation: analysis, internal tools and dashboards for the licensee's own staff. Nothing is shown or passed to third parties below STANDARD.\n\nPolicy version: 2026-11-draft-2.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: Branded PDFs of transcripts and news items are permanent URLs to one shared file per version. They may be shown, downloaded and forwarded unmodified with the notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary of the issuer's or the SEC's publication under the attribution stated on their notice page; a PDF disappears when the item is taken down or its source's reuse is denied.\n\nEvery `/v1/*` data operation carries `x-license`, the minimum use right its data ships with; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk Data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Destinations, Scripts.",
+    "version": "2026-11-28"
   },
   "components": {
     "securitySchemes": {
@@ -2347,7 +2347,6 @@
           "firm",
           "role",
           "confidence",
-          "resolved_by",
           "evidence"
         ],
         "properties": {
@@ -2390,11 +2389,6 @@
             "type": "number",
             "nullable": true,
             "description": "Naming confidence 0..1"
-          },
-          "resolved_by": {
-            "type": "string",
-            "nullable": true,
-            "description": "How the name was resolved"
           },
           "evidence": {
             "type": "array",
@@ -4408,7 +4402,7 @@
           },
           "fiscal_quarter": {
             "type": "integer",
-            "description": "Fiscal quarter (4 on annual rows)",
+            "description": "Fiscal quarter of the annual coordinate, preserving the company fiscal calendar",
             "minimum": 1,
             "maximum": 4,
             "example": 4
@@ -4461,9 +4455,392 @@
               "type": "number",
               "description": "CAGR as a fraction"
             }
+          },
+          "calculations": {
+            "type": "object",
+            "description": "Typed outcomes keyed by metric ID, present with expand=calculations unless fields projects it away. A missing entry is unknown. Computed values equal facts at the same key; only those values are fractions.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CagrCalculation"
+            }
           }
         },
         "title": "CagrPeriod"
+      },
+      "CagrCalculation": {
+        "type": "object",
+        "title": "CagrCalculation",
+        "description": "A typed classical CAGR result. Only computed has a numeric value; every selected endpoint keeps its original financial amount and unit.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CagrCalculationComputed"
+          },
+          {
+            "$ref": "#/components/schemas/CagrCalculationMissingInput"
+          },
+          {
+            "$ref": "#/components/schemas/CagrCalculationInvalidInput"
+          },
+          {
+            "$ref": "#/components/schemas/CagrCalculationZeroEndpoint"
+          },
+          {
+            "$ref": "#/components/schemas/CagrCalculationNegativeEndpoints"
+          },
+          {
+            "$ref": "#/components/schemas/CagrCalculationSignChange"
+          },
+          {
+            "$ref": "#/components/schemas/CagrCalculationHistoryBreak"
+          },
+          {
+            "$ref": "#/components/schemas/CagrCalculationNumericError"
+          },
+          {
+            "$ref": "#/components/schemas/CagrCalculationNotEvaluated"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "status",
+          "mapping": {
+            "computed": "#/components/schemas/CagrCalculationComputed",
+            "missing_input": "#/components/schemas/CagrCalculationMissingInput",
+            "invalid_input": "#/components/schemas/CagrCalculationInvalidInput",
+            "zero_endpoint": "#/components/schemas/CagrCalculationZeroEndpoint",
+            "negative_endpoints": "#/components/schemas/CagrCalculationNegativeEndpoints",
+            "sign_change": "#/components/schemas/CagrCalculationSignChange",
+            "history_break": "#/components/schemas/CagrCalculationHistoryBreak",
+            "numeric_error": "#/components/schemas/CagrCalculationNumericError",
+            "not_evaluated": "#/components/schemas/CagrCalculationNotEvaluated"
+          }
+        }
+      },
+      "CagrCalculationComputed": {
+        "type": "object",
+        "title": "CagrCalculationComputed",
+        "description": "A classical CAGR from strictly positive financial endpoints.",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "start",
+          "end",
+          "value"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "computed"
+            ],
+            "description": "Machine-readable calculation outcome."
+          },
+          "start": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "end": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "value": {
+            "type": "number",
+            "description": "Computed CAGR as a fraction, exactly equal to facts at this metric key. For example, -0.05 means a five percent annual decrease."
+          }
+        }
+      },
+      "CagrEndpoint": {
+        "type": "object",
+        "title": "CagrEndpoint",
+        "description": "The actual selected financial operand at an exact fiscal coordinate. Its amount is not a CAGR fraction or an absolute-value transform.",
+        "additionalProperties": false,
+        "required": [
+          "fiscal_year",
+          "fiscal_quarter",
+          "value",
+          "fact_id",
+          "unit"
+        ],
+        "properties": {
+          "fiscal_year": {
+            "type": "integer",
+            "description": "Exact fiscal year of the operand."
+          },
+          "fiscal_quarter": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "Exact fiscal quarter of the operand."
+          },
+          "value": {
+            "type": "number",
+            "nullable": true,
+            "description": "Original finite financial amount in its own unit, or null when missing or not representable as a finite number. Never a percentage."
+          },
+          "fact_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "Actual selected standardized fact ID, including its original registrant identity, or null when no fact was selected."
+          },
+          "unit": {
+            "$ref": "#/components/schemas/CagrEndpointUnit"
+          }
+        }
+      },
+      "CagrEndpointUnit": {
+        "type": "string",
+        "nullable": true,
+        "title": "CagrEndpointUnit",
+        "description": "Unit recorded on this selected financial fact, or null when unknown. A currency is stated only when evidenced by that unit."
+      },
+      "CagrCalculationMissingInput": {
+        "type": "object",
+        "title": "CagrCalculationMissingInput",
+        "description": "One or both required financial inputs are missing.",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "start",
+          "end",
+          "missing"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "missing_input"
+            ],
+            "description": "Machine-readable calculation outcome."
+          },
+          "start": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "end": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "missing": {
+            "$ref": "#/components/schemas/CagrEndpointSides"
+          }
+        }
+      },
+      "CagrEndpointSides": {
+        "type": "array",
+        "title": "CagrEndpointSides",
+        "description": "Affected endpoints in stable start, end order, without duplicates.",
+        "items": {
+          "$ref": "#/components/schemas/CagrEndpointSide"
+        },
+        "minItems": 1,
+        "maxItems": 2,
+        "uniqueItems": true,
+        "enum": [
+          [
+            "start"
+          ],
+          [
+            "end"
+          ],
+          [
+            "start",
+            "end"
+          ]
+        ]
+      },
+      "CagrEndpointSide": {
+        "type": "string",
+        "enum": [
+          "start",
+          "end"
+        ],
+        "title": "CagrEndpointSide",
+        "description": "The affected financial endpoint."
+      },
+      "CagrCalculationInvalidInput": {
+        "type": "object",
+        "title": "CagrCalculationInvalidInput",
+        "description": "Selected inputs are invalid or have proven incompatible units.",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "start",
+          "end",
+          "invalid"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "invalid_input"
+            ],
+            "description": "Machine-readable calculation outcome."
+          },
+          "start": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "end": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "invalid": {
+            "$ref": "#/components/schemas/CagrEndpointSides"
+          }
+        }
+      },
+      "CagrCalculationZeroEndpoint": {
+        "type": "object",
+        "title": "CagrCalculationZeroEndpoint",
+        "description": "A zero endpoint does not define classical CAGR.",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "zero_endpoint"
+            ],
+            "description": "Machine-readable calculation outcome."
+          },
+          "start": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "end": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          }
+        }
+      },
+      "CagrCalculationNegativeEndpoints": {
+        "type": "object",
+        "title": "CagrCalculationNegativeEndpoints",
+        "description": "Two negative endpoints do not define classical CAGR.",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "negative_endpoints"
+            ],
+            "description": "Machine-readable calculation outcome."
+          },
+          "start": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "end": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          }
+        }
+      },
+      "CagrCalculationSignChange": {
+        "type": "object",
+        "title": "CagrCalculationSignChange",
+        "description": "The financial endpoints have opposite signs.",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "start",
+          "end",
+          "direction"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "sign_change"
+            ],
+            "description": "Machine-readable calculation outcome."
+          },
+          "start": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "end": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/CagrSignChangeDirection"
+          }
+        }
+      },
+      "CagrSignChangeDirection": {
+        "type": "string",
+        "enum": [
+          "negative_to_positive",
+          "positive_to_negative"
+        ],
+        "title": "CagrSignChangeDirection",
+        "description": "Direction of the financial endpoint sign transition."
+      },
+      "CagrCalculationHistoryBreak": {
+        "type": "object",
+        "title": "CagrCalculationHistoryBreak",
+        "description": "The legal history boundary rejects the selected operand pair.",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "history_break"
+            ],
+            "description": "Machine-readable calculation outcome."
+          },
+          "start": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "end": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          }
+        }
+      },
+      "CagrCalculationNumericError": {
+        "type": "object",
+        "title": "CagrCalculationNumericError",
+        "description": "The selected operands could not produce a finite classical CAGR.",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "numeric_error"
+            ],
+            "description": "Machine-readable calculation outcome."
+          },
+          "start": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          },
+          "end": {
+            "$ref": "#/components/schemas/CagrEndpoint"
+          }
+        }
+      },
+      "CagrCalculationNotEvaluated": {
+        "type": "object",
+        "title": "CagrCalculationNotEvaluated",
+        "description": "No current complete evaluation is authoritative for this explanation. No operands or failure reason are inferred.",
+        "additionalProperties": false,
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_evaluated"
+            ],
+            "description": "Machine-readable calculation outcome."
+          }
+        }
       },
       "Segment": {
         "type": "object",
@@ -6353,8 +6730,18 @@
           },
           "quality": {
             "type": "object",
-            "additionalProperties": true,
-            "description": "Extraction quality"
+            "additionalProperties": false,
+            "required": [
+              "printed_labels_trusted"
+            ],
+            "description": "Whether printed page labels can be used for navigation",
+            "properties": {
+              "printed_labels_trusted": {
+                "type": "boolean",
+                "nullable": true,
+                "description": "True only when printed page labels are trusted; null means unknown"
+              }
+            }
           },
           "selection": {
             "type": "object",
@@ -8902,7 +9289,6 @@
           "started_at",
           "ended_at",
           "results_released_at",
-          "capture_status",
           "reschedule_count",
           "has_transcript",
           "has_audio",
@@ -9043,44 +9429,6 @@
             "format": "date-time",
             "nullable": true,
             "description": "When the results press release was filed"
-          },
-          "capture_status": {
-            "type": "string",
-            "description": "Capture state of the call"
-          },
-          "expired_reason": {
-            "type": "string",
-            "nullable": true,
-            "enum": [
-              "date_passed",
-              "duplicate",
-              "non_call_issuer",
-              "agent_no_call",
-              "inactive_company",
-              "release_names_no_call",
-              "early_results_filing",
-              "never_planned",
-              "superseded_estimate",
-              "agent_different_date",
-              "agent_no_webcast",
-              "superseded_by_reschedule",
-              "results_without_call",
-              "agent_notice_pending"
-            ],
-            "description": "Why the calendar row expired, set only while `capture_status` is `expired` (a final status: an estimate that never became a call, a duplicate, a non-call issuer, …); null otherwise. Appended 2026-11"
-          },
-          "capture_mode": {
-            "type": "string",
-            "nullable": true,
-            "enum": [
-              "live",
-              "replay"
-            ],
-            "description": "The kind of the capture run that is planned or running for the call: `live` = captured while the call runs, `replay` = a recording captured after the call (a missed call being recovered; capture_status then moves through pending / armed / capturing / captured like a live capture). Null when no capture run is planned or running (for example after publication or a final miss)"
-          },
-          "awaiting_replay": {
-            "type": "boolean",
-            "description": "True while capture_status is `missed` only because the live capture handed the call over to a later replay capture (live capture probe mode) that is still being attempted and has not produced a transcript yet; false otherwise, including every published call and a call whose replay attempts are exhausted. It turns false as soon as the replay capture is queued; capture_mode then reads `replay`"
           },
           "reschedule_count": {
             "type": "integer",
@@ -9892,7 +10240,6 @@
           "url",
           "accession_number",
           "participants",
-          "trust_tier",
           "body_text"
         ],
         "properties": {
@@ -9963,11 +10310,6 @@
                 }
               }
             }
-          },
-          "trust_tier": {
-            "type": "string",
-            "nullable": true,
-            "description": "sec, wire, confirmed_domain, unconfirmed (AI-approved) or internal; null = not assessed"
           },
           "body_text": {
             "type": "string",
@@ -10212,8 +10554,7 @@
               "url",
               "pages",
               "origin",
-              "source_url",
-              "trust_tier"
+              "source_url"
             ],
             "description": "The deck PDF; null for slides captured from the webcast player (page images only)",
             "properties": {
@@ -10234,18 +10575,6 @@
                 "type": "string",
                 "nullable": true,
                 "description": "The company's original URL"
-              },
-              "trust_tier": {
-                "type": "string",
-                "enum": [
-                  "sec",
-                  "wire",
-                  "confirmed_domain",
-                  "unconfirmed",
-                  "internal"
-                ],
-                "nullable": true,
-                "description": "sec, wire, confirmed_domain, unconfirmed (AI-approved) or internal; null = not assessed"
               }
             }
           },
@@ -10313,8 +10642,7 @@
           "url",
           "duration_seconds",
           "bytes",
-          "codec",
-          "capture_path"
+          "codec"
         ],
         "properties": {
           "event": {
@@ -10364,18 +10692,6 @@
             "type": "string",
             "nullable": true,
             "description": "Audio codec (e.g. mp3)"
-          },
-          "capture_path": {
-            "type": "string",
-            "enum": [
-              "direct_download",
-              "hls_sniff",
-              "browser_audio",
-              "dial_in",
-              "manual_upload"
-            ],
-            "nullable": true,
-            "description": "How the audio was captured"
           }
         },
         "title": "Audio"
@@ -11151,8 +11467,6 @@
           "published_at",
           "word_count",
           "change_note",
-          "change_kind",
-          "corrected_by",
           "pdf"
         ],
         "properties": {
@@ -11181,32 +11495,7 @@
           "change_note": {
             "type": "string",
             "nullable": true,
-            "description": "Why the version exists, as a sentence for readers (e.g. \"Speaker names assigned\", \"Company transcript text applied\", \"Transcript updated\"); one sentence per change_kind"
-          },
-          "change_kind": {
-            "type": "string",
-            "enum": [
-              "live",
-              "final_pass",
-              "naming",
-              "company_text",
-              "company_transcript",
-              "rebase",
-              "qa_split",
-              "same_call",
-              "upgrade_rollback",
-              "reshape",
-              "manual_replay",
-              "replay_upgrade",
-              "correction",
-              "other"
-            ],
-            "description": "Stable code of the change: live = live transcript, final_pass = final transcription pass, naming = speaker names assigned, company_text = company transcript text applied, company_transcript = built from the company's published transcript, rebase = earlier corrections re-applied, qa_split = question-and-answer split corrected, same_call = copied from the same call's other listing, upgrade_rollback = previous version restored, reshape = transcript structure rebuilt, manual_replay / replay_upgrade = re-processed from the recording, correction = transcript corrected, other = any other update. New kinds may be added"
-          },
-          "corrected_by": {
-            "type": "string",
-            "nullable": true,
-            "description": "`human` or `system:<stage>` for a corrected version, else null"
+            "description": "Why the version exists, as a sentence for readers (e.g. \"Speaker names assigned\", \"Company transcript text applied\", \"Transcript updated\")"
           },
           "pdf": {
             "title": "PdfDocument",
@@ -11692,7 +11981,6 @@
           "prior_item_id",
           "confidence",
           "cross_validated",
-          "review_status",
           "sources",
           "event_id",
           "conference_date",
@@ -11793,16 +12081,6 @@
           "cross_validated": {
             "type": "boolean",
             "description": "Call and press release agree",
-            "nullable": true
-          },
-          "review_status": {
-            "type": "string",
-            "enum": [
-              "auto",
-              "needs_review",
-              "approved"
-            ],
-            "description": "Review state",
             "nullable": true
           },
           "sources": {
@@ -12531,10 +12809,8 @@
           "source_label",
           "source_url",
           "page_url",
-          "origin",
           "producer",
           "confidence",
-          "trust_tier",
           "content_type",
           "bytes",
           "pages",
@@ -12698,26 +12974,6 @@
             "nullable": true,
             "description": "The IR page that listed the document; null on a call document"
           },
-          "origin": {
-            "type": "string",
-            "enum": [
-              "q4_reports_feed",
-              "q4_events_feed",
-              "notified_listing",
-              "json_feed",
-              "html_page",
-              "agent",
-              "q4_reports",
-              "q4_event",
-              "edgar_exhibit",
-              "edgar_filing",
-              "ir_listing",
-              "playbook_pattern",
-              "agent_archive",
-              "ir_site"
-            ],
-            "description": "How the IR section was read (a call document: where it was found)"
-          },
           "producer": {
             "type": "string",
             "nullable": true,
@@ -12731,18 +12987,6 @@
               "high"
             ],
             "description": "Classification confidence"
-          },
-          "trust_tier": {
-            "type": "string",
-            "enum": [
-              "sec",
-              "wire",
-              "confirmed_domain",
-              "unconfirmed",
-              "internal"
-            ],
-            "nullable": true,
-            "description": "sec, wire, confirmed_domain, unconfirmed (AI-approved) or internal"
           },
           "content_type": {
             "type": "string",
@@ -42431,7 +42675,6 @@
                   "type": "object",
                   "required": [
                     "policy_version",
-                    "counsel_signed_off",
                     "resale",
                     "notes",
                     "rights",
@@ -42443,9 +42686,6 @@
                   "properties": {
                     "policy_version": {
                       "type": "string"
-                    },
-                    "counsel_signed_off": {
-                      "type": "boolean"
                     },
                     "resale": {
                       "type": "string"
@@ -42820,8 +43060,7 @@
                 },
                 "example": {
                   "policy_version": "2026-11-draft-2",
-                  "counsel_signed_off": false,
-                  "resale": "Invinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.",
+                  "resale": "Invinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). …",
                   "notes": {
                     "internal_use": "Every paid plan may use the data inside the licensee's own organisation: analysis, internal tools and dashboards for the licensee's own staff. Nothing is shown or passed to third parties below STANDARD.",
                     "display": "Show the data to the licensee's own users, with attribution; from STANDARD. The FREE plan and pay-as-you-go credits are for evaluation: their data may be read and tested, not shown to the licensee's users. LITE is internal use.",
@@ -42832,16 +43071,10 @@
                     "audio": "Audio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.",
                     "sec_data": "Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.",
                     "news": "News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.",
-                    "pdf_documents": "Branded PDFs of transcripts and news items are permanent URLs to one shared file per version. They may be shown, downloaded and forwarded unmodified with the notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary of the issuer's or the SEC's publication under the attribution stated on their notice page; a PDF disappears when the item is taken down or its source's reuse is denied."
+                    "pdf_documents": "Branded PDFs of transcripts and news items are permanent URLs to one shared file per version. They may be shown, downloaded and forwarded unmodified with the notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's …"
                   },
                   "rights": [
-                    "display",
-                    "redistribute",
-                    "rag",
-                    "train",
-                    "audio",
-                    "redistribute_api",
-                    "resell"
+                    "display"
                   ],
                   "tiers": {
                     "free": {
@@ -42891,8 +43124,7 @@
                     }
                   },
                   "by_contract": [
-                    "train",
-                    "redistribute_api"
+                    "train"
                   ],
                   "families": [
                     {
@@ -42907,10 +43139,10 @@
                     }
                   ],
                   "universe": {
-                    "companies": 6225,
+                    "companies": 5567,
                     "earnings_calls": {
                       "scope": "all",
-                      "companies": 5532
+                      "companies": 5241
                     }
                   }
                 }
@@ -46081,7 +46313,6 @@
                       "firm": null,
                       "role": "operator",
                       "confidence": 1,
-                      "resolved_by": "llm",
                       "evidence": [
                         {
                           "quote": "At this time, all participants are in a listen-only mode.",
@@ -46098,12 +46329,13 @@
                     "coverage": {
                       "state": "complete",
                       "through": null,
-                      "retry_after_s": null
+                      "retry_after_s": null,
+                      "reason": "period_not_computed"
                     },
                     "source": {
-                      "dataset_release": "2026q3",
+                      "dataset_release": null,
                       "version_id": null,
-                      "accession": "0000320193-26-000026",
+                      "accession": null,
                       "fetched_at": null
                     }
                   }
@@ -58890,7 +59122,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "List compound annual growth rates for company metrics.\n\nUse `period=annual` and choose a `horizon` of three, five or ten years. Without a horizon, each available period and horizon has its own row. Values are fractions.\n\nFor a covered company a nonannual period returns an empty page with the coverage reason `period_not_computed`.",
+        "description": "List compound annual growth rates for company metrics.\n\nUse `period=annual` and choose a `horizon` of three, five or ten years. Without a horizon, each available period and horizon has its own row. Numeric CAGR values are fractions.\n\nUse `expand=calculations` for typed outcomes, selected financial endpoints and evaluated periods that have no numeric CAGR. Classical CAGR requires positive endpoints. An unevaluated or stale explanation is `not_evaluated`; absence does not establish a calculation failure. Endpoint amounts retain their financial units and are not percentages.\n\nFor a covered company a nonannual period returns an empty page with the coverage reason `period_not_computed`.",
         "parameters": [
           {
             "schema": {
@@ -59021,6 +59253,19 @@
             "required": false,
             "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
             "example": "eyJ2IjoyfQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "calculations"
+              ]
+            },
+            "in": "query",
+            "name": "expand",
+            "required": false,
+            "description": "Include typed calculation outcomes and evaluated annual periods, including periods with no numeric CAGR. Omission keeps the numeric-only period universe.",
+            "example": "calculations"
           }
         ],
         "security": [
@@ -62333,36 +62578,7 @@
                     "filed_at": "2026-11-03T13:05:15Z"
                   },
                   "quality": {
-                    "decoding": "ascii",
-                    "footnote_marks": {
-                      "ambiguous": 0,
-                      "resolved": 7,
-                      "unresolved": 0
-                    },
-                    "headerless_tables": 10,
-                    "multi_page_tables": 0,
-                    "page_break_rule": "css",
-                    "page_breaks": {
-                      "collapsed": 0,
-                      "hr": 0,
-                      "page_tag": 0,
-                      "style": 64
-                    },
-                    "pages": 65,
-                    "pages_vs_contents": 0,
-                    "printed_labels": {
-                      "absent": 2,
-                      "accepted": 63
-                    },
-                    "printed_labels_trusted": true,
-                    "table_continuations": 4,
-                    "toc": {
-                      "agree": 37,
-                      "disagree": 0,
-                      "no_page_in_toc": 4,
-                      "no_printed_label": 0,
-                      "unresolved_target": 0
-                    }
+                    "printed_labels_trusted": true
                   },
                   "selection": {
                     "status": "ok",
@@ -68270,7 +68486,7 @@
         "tags": [
           "Events"
         ],
-        "description": "List earnings calls and other scheduled company events.\n\nThe default is earnings calls. Pass `type` from `GET /v1/catalog/event-types` to include other events. With `company`, you can request the company's full history. Without it, the calendar defaults to today through 14 days ahead and allows a window of up to 92 days. A `status=live` query alone needs no date window.\n\nEvents appear in scheduled order by default. A reported quarter can appear with an estimated call date. Expired events are omitted unless `expired_reason` is `results_without_call`, meaning the company reported results and the expected call never took place.",
+        "description": "List earnings calls and other scheduled company events.\n\nThe default is earnings calls. Pass `type` from `GET /v1/catalog/event-types` to include other events. With `company`, you can request the company's full history. Without it, the calendar defaults to today through 14 days ahead and allows a window of up to 92 days. A `status=live` query alone needs no date window.\n\nEvents appear in scheduled order by default. A reported quarter can appear with an estimated call date. Expired estimates are omitted. A quarter where the company reported results and the expected call never took place remains available.",
         "parameters": [
           {
             "schema": {
@@ -68559,9 +68775,9 @@
                       "session": "amc",
                       "started_at": "2026-11-02T22:06:00.034Z",
                       "ended_at": "2026-11-02T22:59:26.325Z",
+                      "started_at_source": "measured",
+                      "ended_at_source": "measured",
                       "results_released_at": "2026-11-02T21:30:23.000Z",
-                      "capture_status": "published",
-                      "expired_reason": null,
                       "reschedule_count": 0,
                       "has_transcript": true,
                       "has_audio": true,
@@ -68624,12 +68840,13 @@
                     "coverage": {
                       "state": "complete",
                       "through": null,
-                      "retry_after_s": null
+                      "retry_after_s": null,
+                      "reason": "period_not_computed"
                     },
                     "source": {
-                      "dataset_release": "2026q3",
+                      "dataset_release": null,
                       "version_id": null,
-                      "accession": "0000320193-26-000026",
+                      "accession": null,
                       "fetched_at": null
                     }
                   }
@@ -68803,9 +69020,9 @@
                   "session": null,
                   "started_at": null,
                   "ended_at": null,
+                  "started_at_source": null,
+                  "ended_at_source": null,
                   "results_released_at": "2026-07-29T20:04:53.000Z",
-                  "capture_status": "published",
-                  "expired_reason": null,
                   "reschedule_count": 0,
                   "has_transcript": true,
                   "has_audio": true,
@@ -69007,7 +69224,6 @@
                       "role": "executive"
                     }
                   ],
-                  "trust_tier": "sec",
                   "body_text": "Exhibit 99.1\n\nMicrosoft Cloud and AI Strength Fuels Fourth Quarter Results\n\nREDMOND, Wash. — July 29, 2026 — Microsoft Corp. today announced the following results for the quarter ended June 30, 2026, as compared to the corresponding period …"
                 }
               }
@@ -69399,8 +69615,7 @@
                     "url": "https://storage.invinite.com/earnings_events/us/789019/earnings/fy2026/q4/q4-fy2026-earnings-presentation.pdf",
                     "pages": 23,
                     "origin": "ir_page",
-                    "source_url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26Q4.pptx",
-                    "trust_tier": "confirmed_domain"
+                    "source_url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26Q4.pptx"
                   },
                   "slides": [
                     {
@@ -69539,8 +69754,7 @@
                   "url": "https://storage.invinite.com/earnings_events/us/789019/earnings/fy2026/q4/audio/q4-fy2026-earnings-call-510kqr.mp3",
                   "duration_seconds": 3919,
                   "bytes": 31350117,
-                  "codec": "mp3",
-                  "capture_path": "browser_audio"
+                  "codec": "mp3"
                 }
               }
             }
@@ -70844,8 +71058,6 @@
                       "published_at": "2026-10-08T17:34:32.507Z",
                       "word_count": 9372,
                       "change_note": "Speaker names assigned",
-                      "change_kind": "naming",
-                      "corrected_by": null,
                       "pdf": {
                         "url": "https://storage.invinite.com/earnings_events/us/789019/earnings/fy2026/q4/transcript-v3.pdf",
                         "version": 3,
@@ -70862,12 +71074,13 @@
                     "coverage": {
                       "state": "complete",
                       "through": null,
-                      "retry_after_s": null
+                      "retry_after_s": null,
+                      "reason": "period_not_computed"
                     },
                     "source": {
-                      "dataset_release": "2026q3",
+                      "dataset_release": null,
                       "version_id": null,
-                      "accession": "0000320193-26-000026",
+                      "accession": null,
                       "fetched_at": null
                     }
                   }
@@ -71447,7 +71660,7 @@
         "tags": [
           "Guidance"
         ],
-        "description": "List forecasts a company gave for its future performance.\n\nSelect a `company` or `event`. Guidance comes from call transcripts and results releases. Where available, citations point to the source and `change_vs_prior` compares the figures with the earlier forecast.\n\nThe newest calls appear first. Guidance without a number keeps its statement (`statement_text`, `qualifier`); `qualitative` selects it. Use `review=approved` to limit the result to reviewed and approved guidance.",
+        "description": "List forecasts a company gave for its future performance.\n\nSelect a `company` or `event`. Guidance comes from call transcripts and results releases. Where available, citations point to the source and `change_vs_prior` compares the figures with the earlier forecast.\n\nThe newest calls appear first. Guidance without a number keeps its statement (`statement_text`, `qualifier`); `qualitative` selects it.",
         "parameters": [
           {
             "schema": {
@@ -71499,21 +71712,6 @@
             "required": false,
             "description": "Bases, comma list",
             "example": "gaap"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "approved",
-                "any"
-              ],
-              "default": "any"
-            },
-            "in": "query",
-            "name": "review",
-            "required": false,
-            "description": "Review status: `any` (default) = every served item, whatever its state (`auto`, `needs_review`, `approved`); `approved` = reviewed and approved items only",
-            "example": "any"
           },
           {
             "schema": {
@@ -71687,7 +71885,6 @@
                       "prior_item_id": null,
                       "confidence": 0.5,
                       "cross_validated": false,
-                      "review_status": "needs_review",
                       "sources": [
                         {
                           "origin": "transcript",
@@ -71700,6 +71897,10 @@
                           }
                         }
                       ],
+                      "statement_text": null,
+                      "qualifier": null,
+                      "source_url": null,
+                      "source_accession": null,
                       "event_id": "2463cda2-9968-411d-886c-e638d71f34b3",
                       "conference_date": "2026-11-02T22:00:00.000Z",
                       "fiscal_year": 2026,
@@ -71713,12 +71914,13 @@
                     "coverage": {
                       "state": "complete",
                       "through": null,
-                      "retry_after_s": null
+                      "retry_after_s": null,
+                      "reason": "period_not_computed"
                     },
                     "source": {
-                      "dataset_release": "2026q3",
+                      "dataset_release": null,
                       "version_id": null,
-                      "accession": "0000320193-26-000026",
+                      "accession": null,
                       "fetched_at": null
                     }
                   }
@@ -72860,10 +73062,8 @@
                       "source_label": "pdf (FWP filing, , Nov 06, 2026,",
                       "source_url": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0000320193/ab147e3a-3afc-421f-af4c-04fbe210e795.pdf",
                       "page_url": "https://investor.apple.com/sec-filings/default.aspx",
-                      "origin": "html_page",
                       "producer": null,
                       "confidence": "medium",
-                      "trust_tier": "confirmed_domain",
                       "content_type": "application/pdf",
                       "bytes": 154706,
                       "pages": null,
@@ -72882,12 +73082,13 @@
                     "coverage": {
                       "state": "complete",
                       "through": null,
-                      "retry_after_s": null
+                      "retry_after_s": null,
+                      "reason": "period_not_computed"
                     },
                     "source": {
-                      "dataset_release": "2026q3",
+                      "dataset_release": null,
                       "version_id": null,
-                      "accession": "0000320193-26-000026",
+                      "accession": null,
                       "fetched_at": null
                     }
                   }
@@ -73048,10 +73249,8 @@
                   "source_label": "Press Release & Webcast",
                   "source_url": "https://microsoft.com/en-us/investor/earnings/fy-2026-q1/press-release-webcast",
                   "page_url": "https://www.microsoft.com/en-us/Investor/earnings/FY-2026-Q1/press-release-webcast",
-                  "origin": "html_page",
                   "producer": null,
                   "confidence": "high",
-                  "trust_tier": "confirmed_domain",
                   "content_type": null,
                   "bytes": null,
                   "pages": null,
