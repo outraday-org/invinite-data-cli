@@ -1,11 +1,14 @@
 # invinite-data-cli (`invd`)
 
-CLI 14.1.0 / plugin 0.34.0 candidate adopts immutable API/SDK 14.1.0, tag `data-sdk-v14.1.0` at
+CLI 14.1.0 / plugin 0.34.0 adopts immutable API/SDK 14.1.0, tag `data-sdk-v14.1.0` at
 `de71897beca655a42796c5b218917372a0e21aa5`, spec SHA-256
 `11b644bdedbc2e631bded5fc886d151897f2fa976ab682d0d86cf1f45e3b7bd2`.
 `invd filings financials` is generated from API x-cli; its basis is `as_reported` on the wire.
 The existing `invd financials --basis as-reported --view …` selector grammar is preserved.
 Canonical skills are imported from that exact release revision, never a mutable API checkout.
+Published 2026-11-29; tag `v14.1.0` points to `b4326797040355caf71c2edf001441d128a107dc`.
+Plugin immutable download source is `9520726f201a452fbca7d1e81e50780e07f75149`.
+Reference workflow `46251500441` succeeded and public package/manifest/plugin bytes were verified.
 
 
 CLI 14.0.0 / plugin 0.33.0 adopt the published Data API/SDK 14.0.0 release at
