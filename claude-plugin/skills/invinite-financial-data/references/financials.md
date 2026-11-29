@@ -30,6 +30,21 @@ State the unit the table gives for each value. Per-share values follow later sto
 also shows the value as filed and the `split_factor`). Never mix annual and quarterly values in one column without
 labelling them.
 
+## Discover selectable filing renderings
+
+Resolve the company, then choose basis, statement and period. Use `search_endpoints` to discover
+`listFinancialFilings`, then `call_api path=/v1/financials/filings
+query={company: "AAPL", basis: "as_reported", statement: "income-statement", period: "annual"}` (Lite, 1 credit
+per page). Follow every `next_cursor` with the same scope. Preserve partial/pending coverage; an incomplete list
+is not proof of absent history. Only stored queryable renderings are included, including superseded history.
+General SEC filings and the sources of displayed values do not establish selectable membership.
+
+Send a returned `accession` unchanged to `get_financials filing=<accession>` with the same scope. Rendering A may
+cite facts from B: choose A, not B. A rendering includes comparison periods and applicable derived values;
+`reported_only` controls derived values and optional value filters can yield an empty display. The inventory
+ignores selected filing, As-of, year bounds, layout and sign. For a snapshot, use `as_of=YYYY-MM-DD` separately:
+it selects the latest rendering of each period known by that New York day, potentially across several filings.
+
 ## Derived metrics: `get_metrics`
 
 - `kind=ratios` (Lite): `category` any of `profitability`, `liquidity`, `leverage`, `efficiency` (turnover and days
@@ -123,7 +138,8 @@ retain their original qualified names. Page with every filter unchanged.
 - `get_financials basis=as_reported view=detailed` with the period: per value read `value`, `value_as_reported` and
   `split_factor` (a stock split after filing), and `original_value`, `original_label`, `original_filing_date`,
   `original_accession` (how it was first filed). No `original_*` fields means the value never changed.
-- `filing=<original_accession>` shows the full first rendering; `as_of=<a date>` the state on any day in between.
+- Use the inventory above to find a selectable original rendering; value-source `original_accession` may differ.
+  Read its rendering accession with `filing=`; `as_of=<a date>` gives the state on a day in between.
 - Every value one company ever filed for one XBRL concept and period, one row per filing (oldest first, `is_current`
   on the value in force): `call_api` `path=/v1/financials/vintages`
   `query={company: "AAPL", concept: "RevenueFromContractWithCustomerExcludingAssessedTax", period_end: "2024-09-28"}`

@@ -31,6 +31,7 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | Company profile, fiscal periods, dividends, splits | `get_company` | `invd companies get\|fiscal-periods`, `invd dividends`, `invd splits` |
 | Fund profile, holdings, weights (ETFs, closed-end funds) | `get_fund` | `invd funds get\|holdings\|weights`, `invd funds list --type etf` |
 | Statements (standardized / as-reported; summary / detailed / presentation) | `get_financials` | `invd financials AAPL --basis … --view …` |
+| Selectable stored statement renderings | `search_endpoints` + `call_api` (`/v1/financials/filings`) | `invd filings financials AAPL --basis as_reported --period annual --all` |
 | Ratios, growth, CAGR, segments | `get_metrics` | `invd metrics ratios\|growth\|cagr`, `invd segments list\|list-detailed` |
 | Where a number comes from | `explain_fact` | `invd metrics explain`, `invd documents fact-places` |
 | Every value filed for one XBRL fact (restatements, by filing) | `search_endpoints` + `call_api` (`/v1/financials/vintages`) | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
@@ -283,3 +284,13 @@ Preview with `invd alerts create --type insider_trade --symbols AAPL --sides buy
 or `invd alerts create --type ipo_stage --stages registered,priced --dry-run`. Use STANDARD for insider/ownership/
 sale-notice rules, PRO for holder changes and LITE for IPO stages. Read the API's refusal instead of inferring
 coverage from a ticker. Configure a destination before writing and use `invd alerts test <alert-id>` to test it.
+
+## Select a filing rendering
+
+Use `invd filings financials AAPL --basis as_reported --statement income-statement --period annual --all` to list
+stored renderings, including superseded history. Preserve partial/pending coverage. Send a returned accession
+unchanged to `invd financials AAPL --basis as-reported --statement income-statement --period annual --filing <accession> --json`.
+Inventory uses wire basis `as_reported`; the existing selector uses `as-reported`. Value-source accessions can differ
+from rendering identity. The rendering includes comparison periods and applicable derived figures; `--reported-only`
+controls derived values. `--as-of YYYY-MM-DD` separately selects the latest rendering per period known that day,
+potentially across filings. Table dates and selected filing do not define inventory membership.

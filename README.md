@@ -50,6 +50,26 @@ outline is prepared. A known document with no available item outline returns an 
 This update also includes Data API 13.1's IPO correction. The `sources.listing.security_type` field may be `null`
 when the listing calendar has no security type.
 
+## Financials filing inventory (CLI 14.1 / plugin 0.34)
+
+List stored Financials renderings, including superseded history, then send a chosen accession unchanged to the
+statement command. Inventory scope is company, basis, statement and period; date/year filters and the selected
+filing do not narrow it. Source accessions on individual values may differ from the rendering accession.
+
+```sh
+invd filings financials AAPL --basis as_reported --statement income-statement --period quarterly --all
+invd financials AAPL --basis as-reported --statement income-statement --period quarterly --filing <accession> --json
+invd financials AAPL --basis as-reported --statement income-statement --period quarterly --as-of 2026-01-31 --json
+```
+
+The first read lists actual stored renderings only; general SEC filing membership is insufficient. Follow all pages
+and retain partial/pending coverage. A chosen rendering includes comparison periods and applicable derived values
+(`--reported-only` controls derived figures). Optional value filters can yield an empty display. As-of instead
+selects the latest rendering of each period known by that New York day, potentially across several filings.
+
+The immutable API source is `data-sdk-v14.1.0` at `de71897beca655a42796c5b218917372a0e21aa5`,
+spec SHA-256 `11b644bdedbc2e631bded5fc886d151897f2fa976ab682d0d86cf1f45e3b7bd2`.
+
 ## Upgrade to CLI 14.0 / plugin 0.33
 
 CLI 14.0.0 was published on 29 November 2026. The verified release tag

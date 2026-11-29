@@ -84,6 +84,56 @@ describe('requests', () => {
     expect(JSON.parse(out.join('\n'))).toMatchObject({ data: [{ fiscal_year: 2026 }] });
   });
 
+  it('lists Financials renderings with exact scope and cursor without changing the selector grammar', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(page([{ accession: 'rendering-A', form: null }]));
+    await run('filings', 'financials', 'AAPL', '--basis', 'as_reported', '--statement', 'income-statement', '--period', 'quarterly', '--cursor', 'page-2', '--json');
+    const url = new URL(calls()[0]?.url ?? '');
+    expect(url.pathname).toBe('/v1/financials/filings');
+    expect(Object.fromEntries(url.searchParams)).toEqual({ company: 'AAPL', basis: 'as_reported', statement: 'income-statement', period: 'quarterly', cursor: 'page-2' });
+    expect(JSON.parse(out.join('\n')).data).toEqual([{ accession: 'rendering-A', form: null }]);
+    vi.mocked(fetch).mockResolvedValueOnce(page([]));
+    await run('financials', 'AAPL', '--basis', 'as-reported', '--view', 'summary', '--filing', 'rendering-A', '--json');
+    const selected = new URL(calls()[1]?.url ?? '');
+    expect(selected.pathname).toBe('/v1/financials/as-reported');
+    expect(selected.searchParams.get('filing')).toBe('rendering-A');
+    expect(selected.searchParams.has('as_of')).toBe(false);
+  });
+
+  it('walks every inventory page preserving scope and incomplete coverage', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([{ accession: 'original-A', form: null }], 'next', { coverage: { state: 'partial' } }))
+      .mockResolvedValueOnce(page([{ accession: 'restatement-B', form: '10-K/A' }], null, { coverage: { state: 'partial' } }));
+    await run('filings', 'financials', 'AAPL', '--basis', 'standardized', '--period', 'annual', '--all');
+    expect(out.map((line) => JSON.parse(line).accession)).toEqual(['original-A', 'restatement-B']);
+    expect(Object.fromEntries(new URL(calls()[1]?.url ?? '').searchParams)).toEqual({ company: 'AAPL', basis: 'standardized', period: 'annual', cursor: 'next' });
+    expect(err.join('\n')).toContain('partial');
+  });
+
+  it.each(['jsonl', 'csv'])('renders nullable inventory metadata with %s output', async (format) => {
+    vi.mocked(fetch).mockResolvedValueOnce(page([{ accession: 'rendering-A', form: null }]));
+    await run('filings', 'financials', 'AAPL', '--basis', 'standardized', '--period', 'annual', '--output', format);
+    expect(out.join('\n')).toContain('rendering-A');
+    expect(out.join('\n')).not.toContain('undefined');
+  });
+
+  it('keeps complete-empty inventory distinct from a refused read', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(page([], null, { coverage: { state: 'complete' } }));
+    await run('filings', 'financials', 'AAPL', '--basis', 'standardized', '--period', 'annual', '--json');
+    expect(JSON.parse(out.join('\n')).data).toEqual([]);
+    vi.mocked(fetch).mockResolvedValueOnce(json({ title: 'Plan', detail: 'Lite required', code: 'plan_required' }, 403));
+    expect(await exitOf('filings', 'financials', 'AAPL', '--basis', 'standardized', '--period', 'annual')).toBe(6);
+    expect(err.join('\n')).toContain('Lite required');
+  });
+
+  it('retains loaded inventory rows and a resume cursor after a later refusal', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([{ accession: 'original-A', form: null }], 'failed-page'))
+      .mockResolvedValueOnce(json({ title: 'Bad cursor', detail: 'Restart traversal', code: 'cursor_mismatch' }, 400));
+    expect(await exitOf('filings', 'financials', 'AAPL', '--basis', 'standardized', '--period', 'annual', '--all')).toBe(7);
+    expect(out).toEqual(['{"accession":"original-A","form":null}']);
+    expect(err.join('\n')).toContain('resume with --cursor failed-page');
+  });
+
   it('several companies + one fiscal year and quarter is one call (period implied, said on stderr)', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(page([]));
     await run('financials', 'AAPL', 'MSFT', '--fiscal-year', '2026', '--fiscal-quarter', '3', '--json');

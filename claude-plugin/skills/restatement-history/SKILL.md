@@ -14,8 +14,15 @@ year (`period=annual`), or a quarter (`period=quarterly fiscal_quarter=…` — 
    - `original_value`, `original_label`, `original_filing_date`, `original_accession`: how it was first filed;
    - `source.accession` and `source.restated`: the filing it is served from today.
    No `original_*` fields means the value never changed since its first filing.
-2. **The first rendering in full**: the same call with `filing=<original_accession>`; the state on a day in between:
-   `as_of=<date>`.
+2. **Find selectable renderings**: discover `listFinancialFilings` with `search_endpoints`, then
+   `call_api path=/v1/financials/filings query={company: "AAPL", basis: "as_reported",
+   statement: "income-statement", period: "annual"}` (Lite, 1 credit per page). Follow every cursor with unchanged
+   scope and retain partial/pending coverage. This lists stored renderings including superseded history, independently
+   of table dates and selected filing. Read a returned accession unchanged with `get_financials filing=<accession>`.
+   Its comparison periods and derived figures belong to that rendering; `reported_only` controls derived values.
+   A cited source or `original_accession` can differ from the rendering accession and does not prove membership.
+   `as_of=<date>` instead selects the latest rendering of each period known by that New York day, possibly across
+   filings. Optional value filters can still leave a selected rendering's display empty.
 3. **Every filing that stated it** (one XBRL concept and period, oldest first, `is_current` on the value in force):
    `call_api path=/v1/financials/vintages query={company: "AAPL", concept:
    "RevenueFromContractWithCustomerExcludingAssessedTax", period_end: "2023-09-30"}` (Pro; the concept exactly as filed,

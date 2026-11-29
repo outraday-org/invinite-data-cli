@@ -377,6 +377,9 @@ invd filings datasets --json
 # List a filing's numeric facts (optional: --tag, --fields, --limit, --cursor, --all)
 invd filings facts 0000320193-26-000026 --json
 
+# List Financials filings (optional: --statement, --sort, --fields, --limit, --cursor, --all)
+invd filings financials AAPL --basis standardized -p annual -s income-statement --json
+
 # Get a filing (optional: --expand, --fields)
 invd filings get 0000320193-26-000026 --json
 

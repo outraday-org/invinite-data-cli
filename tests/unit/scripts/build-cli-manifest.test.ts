@@ -319,7 +319,7 @@ describe('runBuildCliManifest', () => {
     const manifest = buildManifest(JSON.parse(text), text);
     const cases = [
       { name: 'documents', actions: ['fact-places', 'figure', 'get', 'sections'], help: 'immutable SEC filing document' },
-      { name: 'filings', actions: ['datasets', 'facts', 'get', 'holdings', 'list', 'notes', 'review-chain'], help: 'SEC filings' },
+      { name: 'filings', actions: ['datasets', 'facts', 'financials', 'get', 'holdings', 'list', 'notes', 'review-chain'], help: 'SEC filings' },
       { name: 'me', actions: ['alert-user-defaults-get', 'alert-user-defaults-update', 'show', 'usage'], help: 'defaults for your alert end users' },
       { name: 'alert-users', actions: ['batch', 'delete', 'get', 'list', 'pause', 'resume', 'update'], help: 'limits and usage' },
     ];
