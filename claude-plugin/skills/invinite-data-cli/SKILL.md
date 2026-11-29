@@ -125,6 +125,11 @@ Data is on stdout; progress, cost and coverage notes on stderr, so `--json` outp
 `meta.coverage` is `pending` or `partial`, few or no rows are not proof that something does not exist: say the data is
 incomplete instead of "nothing found".
 
+`Latest processed filing` is a maximum successful filing date, not a complete-through guarantee. It can appear on
+complete answers too. The holders overview labels it only for its 13F section; that coverage can describe the whole
+quarter. Changes omit comparisons without reliable current/prior snapshots or amounts. Ending pagination does not
+make partial coverage complete, and future arrivals are uncertain.
+
 Before a large pull (`--all`, many companies, `search filings` at 100 credits a page) check what is left with
 `invd me usage --json` (free) and estimate with `--dry-run`. If the pull would not fit, say so before starting it.
 

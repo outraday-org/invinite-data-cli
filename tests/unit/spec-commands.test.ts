@@ -542,12 +542,119 @@ describe('output', () => {
     expect(err.join('\n')).toContain('Stopped after 1 row(s) — resume with --cursor c2');
   });
 
-  it('a coverage that is not complete is a yellow stderr note', async () => {
+  it('a coverage that is not complete is a yellow stderr note without an old research through guarantee', async () => {
     expect(coverageNote({ meta: { coverage: { state: 'pending', retry_after_s: 30 } } })).toContain('retry in 30s');
     expect(coverageNote({ meta: { coverage: { state: 'complete' } } })).toBeUndefined();
     vi.mocked(fetch).mockResolvedValueOnce(page([], null, { coverage: { state: 'partial', through: '2026-11-09' } }));
     await run('holders', 'AAPL', '--source', '13f', '--json');
-    expect(err.join('\n')).toContain('coverage: partial through 2026-11-09');
+    expect(err.join('\n')).toContain('coverage: partial');
+    expect(err.join('\n')).not.toContain('2026-11-09');
+    expect(JSON.parse(out.join('\n')).meta.coverage.through).toBe('2026-11-09');
+  });
+
+  it.each(['partial', 'complete'])('prints a %s answer latest filing date on stderr while retaining its JSON envelope', async state => {
+    const coverage = { state, latest_processed_filing_date: '2026-11-25' };
+    const body = { data: [{ id: 'reported-holder' }], has_more: false, next_cursor: null, meta: { coverage } };
+    vi.mocked(fetch).mockResolvedValueOnce(json(body));
+    await run('holders', 'AAPL', '--source', '13f', '--json');
+    expect(calls()).toHaveLength(1);
+    expect(JSON.parse(out.join('\n'))).toEqual(body);
+    expect(err.join('\n')).toContain('Latest processed filing: 2026-11-25');
+    expect(err.join('\n')).not.toContain('through');
+  });
+
+  it.each([
+    ['filers', 'holdings', '0000004962'],
+    ['filers', 'holding-changes', '0000004962'],
+    ['holders', 'changes', 'AAPL'],
+  ])('suppresses legacy research boundaries for %s %s', async (...args) => {
+    vi.mocked(fetch).mockResolvedValueOnce(page([], null, { coverage: { state: 'partial', through: '2026-11-25' } }));
+    await run(...args, '--json');
+    expect(calls()).toHaveLength(1);
+    expect(err.join('\n')).toContain('coverage: partial');
+    expect(err.join('\n')).not.toContain('through');
+  });
+
+  it('keeps latest date omission and explicit null intact in JSON and rejects invalid display dates', async () => {
+    for (const coverage of [
+      { state: 'partial' },
+      { state: 'partial', latest_processed_filing_date: null },
+      { state: 'partial', latest_processed_filing_date: '2026-02-30' },
+      { state: 'partial', latest_processed_filing_date: '2026-11-25T00:00:00Z' },
+    ]) {
+      vi.mocked(fetch).mockResolvedValueOnce(page([], null, { coverage }));
+      await run('holders', 'AAPL', '--source', '13f', '--json');
+      expect(JSON.parse(out.at(-1) ?? '{}').meta.coverage).toEqual(coverage);
+    }
+    expect(err.join('\n')).not.toContain('Latest processed filing');
+    expect(coverageNote({ meta: {} })).toBeUndefined();
+  });
+
+  it.each(['nport', 'issuer_file'])('keeps a genuine complete-through boundary for %s separately from a latest filing date', async source => {
+    const coverage = { state: 'complete', through: '2026-11-20', latest_processed_filing_date: '2026-11-25' };
+    expect(coverageNote({ meta: { coverage } })).toBe('Complete through: 2026-11-20\nLatest processed filing: 2026-11-25');
+    vi.mocked(fetch).mockResolvedValueOnce(page([], null, { coverage: { state: 'partial', through: '2026-11-20' } }));
+    await run('holders', 'AAPL', '--source', source, '--json');
+    expect(calls()).toHaveLength(1);
+    expect(err.join('\n')).toContain('Complete through: 2026-11-20');
+  });
+
+  it('labels only the overview 13F section date and never its old aggregate research boundary', async () => {
+    const meta = {
+      coverage: { state: 'partial', through: '2026-11-25' },
+      sections: [
+        { source: '13f', state: 'partial', as_of: '2026-09-30', latest_processed_filing_date: '2026-11-25' },
+        { source: 'nport', state: 'complete', as_of: '2026-08-31', latest_processed_filing_date: '2026-11-24' },
+        { source: 'issuer_file', state: 'complete', as_of: '2026-11-28' },
+      ],
+    };
+    vi.mocked(fetch).mockResolvedValueOnce(page([], null, meta));
+    await run('holders', 'AAPL', '--json');
+    expect(JSON.parse(out.join('\n')).meta).toEqual(meta);
+    expect(err.join('\n')).toContain('13F coverage: partial');
+    expect(err.join('\n')).toContain('13F latest processed filing: 2026-11-25');
+    expect(err.join('\n')).not.toContain('through');
+    expect(err.join('\n')).not.toContain('2026-11-24');
+    expect(err.join('\n')).not.toContain('Latest processed filing:');
+  });
+
+  it.each(['--json', '--all'].flatMap(flag => [undefined, null, []].map(sections => ({ flag, sections }))))(
+    'does not attribute legacy aggregate dates to an overview ($flag; sections=$sections)', async ({ flag, sections }) => {
+      const meta = {
+        coverage: { state: 'partial', through: '2026-11-25', latest_processed_filing_date: '2026-11-25' },
+        ...(sections === undefined ? {} : { sections }),
+      };
+      vi.mocked(fetch).mockResolvedValueOnce(page([{ id: 'reported-holder' }], null, meta));
+      await run('holders', 'AAPL', flag);
+      expect(calls()).toHaveLength(1);
+      expect(err.join('\n')).toContain('coverage: partial');
+      expect(err.join('\n')).not.toContain('through');
+      expect(err.join('\n')).not.toContain('2026-11-25');
+      expect(JSON.parse(out.join('\n'))).toEqual(flag === '--json'
+        ? { data: [{ id: 'reported-holder' }], has_more: false, next_cursor: null, meta }
+        : { id: 'reported-holder' });
+    });
+
+  it('keeps row framing during an all-pages walk and each coverage notice on stderr', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([{ id: 'first' }], 'page-2', { coverage: { state: 'partial', latest_processed_filing_date: '2026-11-25' } }))
+      .mockResolvedValueOnce(page([{ id: 'second' }], null, { coverage: { state: 'complete', latest_processed_filing_date: '2026-11-25' } }));
+    await run('holders', 'AAPL', '--source', '13f', '--all');
+    expect(out.map(line => JSON.parse(line))).toEqual([{ id: 'first' }, { id: 'second' }]);
+    expect(err.filter(line => line.includes('Latest processed filing'))).toHaveLength(2);
+    expect(calls()).toHaveLength(2);
+  });
+
+  it('keeps explicit JSONL rows and jq selection separate from metadata notices', async () => {
+    const meta = { coverage: { state: 'partial', latest_processed_filing_date: '2026-11-25' } };
+    vi.mocked(fetch).mockResolvedValueOnce(page([{ id: 'one' }], null, meta));
+    await run('holders', 'AAPL', '--source', '13f', '--output', 'jsonl');
+    expect(out).toEqual(['{"id":"one"}']);
+    vi.mocked(fetch).mockResolvedValueOnce(page([{ id: 'two' }], null, meta));
+    await run('holders', 'AAPL', '--source', '13f', '--all', '--jq', '.meta.coverage.latest_processed_filing_date');
+    expect(out.at(-1)).toBe('2026-11-25');
+    expect(err.filter(line => line.includes('Latest processed filing'))).toHaveLength(2);
+    expect(calls()).toHaveLength(2);
   });
 
   it('a known document without an outline explains its complete empty answer on stderr', async () => {

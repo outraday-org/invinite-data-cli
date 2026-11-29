@@ -711,6 +711,10 @@ invd events AAPL --plain | cut -f1
 
 `NO_COLOR` / `FORCE_COLOR` control colour; `INVD_PAGER` (then `PAGER`) pages long output on a terminal. When a response's
 `meta.coverage` is `pending` or `partial`, invd prints a note on stderr: few or no rows are then not proof of absence.
+When supplied, `latest_processed_filing_date` is labelled **Latest processed filing**, including on complete answers.
+It is a maximum successful filing date, not a completeness boundary. A holders overview labels that date only
+beside its 13F section; quarter-wide partial coverage does not prove that one selected security is missing holders.
+Research views suppress legacy unproven `through` labels; other sources retain genuine complete-through boundaries.
 
 ### Pagination
 

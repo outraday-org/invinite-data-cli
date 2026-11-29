@@ -1,3 +1,10 @@
+# Prepared 14.2 coverage candidate
+
+CLI 14.2.0 / plugin 0.35.0 are prepared, not published. The candidate adopts API reference
+`cfa83409e1262dc958443edf7f9e5c85b2751926` (spec SHA-256
+`ac4ad781660fc19fddea8effed079cb6f859818f6a77253a277294579f54855c`).
+Published 14.1 identities below remain historical facts; task 8 verifies publication and final adoption.
+
 # invinite-data-cli (`invd`)
 
 CLI 14.1.0 / plugin 0.34.0 adopts immutable API/SDK 14.1.0, tag `data-sdk-v14.1.0` at
@@ -177,6 +184,12 @@ that differs from the v2 groups + the roster. There is no WebSocket command in 4
 
 ## Output, errors, exit codes
 
+- Research stderr dates use `latest_processed_filing_date` independently of complete/partial state. The holders
+  overview labels its 13F section only; its aggregate date is not a source completeness guarantee. Legacy research
+  `through` labels are suppressed at operation boundaries while genuine unrelated boundaries remain. JSON envelopes
+  and JSONL/jq rows preserve the received data. A successful `--all --jq` walk never appends a human table header.
+  The holders overview keeps this source separation even when legacy responses omit `sections` or return it empty;
+  an aggregate filing date cannot stand in for a source-scoped date.
 - Data to stdout (table on a terminal, tab-separated when piped, or JSON / JSONL / CSV); progress, cost, the
   `meta.coverage` note (`pending` / `partial`), confirmations and hints to stderr. A hand-written command prints only
   the value it was asked for on stdout (`config get / list / path`, `auth token`, `auth status`). `NO_COLOR` / `FORCE_COLOR`; human output longer
