@@ -5,7 +5,10 @@ CLI 14.0.0 / plugin 0.33.0 adopt the published Data API/SDK 14.0.0 release at
 `bde768dd31859518331f9ad498bd422d060ddee07b4fe579284f7e357e484cc2`.
 Keep the bundle's producer generation base unchanged. Guidance `--review` and internal metadata selectors are
 removed; evidence and typed printed-label trust remain. CAGR calculations retain their terminal table adapter
-and ordinary selected JSON/plain/CSV output. These versions are release inputs; publication is recorded separately.
+and ordinary selected JSON/plain/CSV output. CLI 14.0.0 was published to npm on 2026-11-29 at 00:00:22 UTC;
+the verified remote tag `v14.0.0` points to `9028052f55a625b175bbbb37775e70b7823406c4`.
+The plugin's immutable download and normal reference generation base remain
+`f3079f1a1bee54e8aabbf00335991bd148235f86`; do not restamp those fields after the release.
 
 The manifest's `fieldSelection` graph validates local dotted selectors against every response branch, composed
 object, nullable child, recursive reference and open map. Root `fields` remain the help list; do not use that list

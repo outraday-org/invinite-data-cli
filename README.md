@@ -52,6 +52,11 @@ when the listing calendar has no security type.
 
 ## Upgrade to CLI 14.0 / plugin 0.33
 
+CLI 14.0.0 was published on 29 November 2026. The verified release tag
+[`v14.0.0`](https://github.com/outraday-org/invinite-data-cli/tree/v14.0.0) points to
+`9028052f55a625b175bbbb37775e70b7823406c4`; plugin 0.33.0's immutable download uses
+`f3079f1a1bee54e8aabbf00335991bd148235f86`.
+
 This release adopts the published Data API 14.0 bundle at `data-sdk-v14.0.0`
 (`d7a905bc1b75ba1c10d5be4f32d2f578fd16284c`, spec SHA-256
 `bde768dd31859518331f9ad498bd422d060ddee07b4fe579284f7e357e484cc2`).
