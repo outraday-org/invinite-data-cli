@@ -24,6 +24,14 @@ insiders bought, sold or hold.
 - One 13F-HR or NPORT-P filing's lines as filed: `accession=<…>`.
 - Lite, 1 credit per call (changes: Pro).
 
+
+- Partial 13F coverage can describe the whole reporting quarter; some reported holders may be missing, even on
+  an empty page. `has_more=false` only ends pagination. `latest_processed_filing_date` is a maximum successful
+  filing date, not a complete-through boundary, reporting-period end or response pin. In an overview it belongs
+  only to its 13F source section. Omit unknown dates; do not promise future arrivals.
+- Changes omits comparisons without reliable current/prior snapshots or required amounts. Absence from an
+  incomplete snapshot does not prove a new purchase or a sale.
+
 ## What a fund holds: `get_fund`
 
 - `fund`: an ETF or closed-end fund ticker, or its fund key. `include` any of `profile` (default), `holdings`,

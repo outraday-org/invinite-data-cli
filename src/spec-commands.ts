@@ -429,17 +429,56 @@ function printPlan(operation: ManifestOperation, plan: Plan, opts: Opts, all: bo
   emit(lines.join('\n'));
 }
 
-/** The stderr coverage note, including a known document's deliberately empty item outline. */
-export function coverageNote(body: unknown): string | undefined {
-  const coverage = pick(body, 'meta.coverage');
-  if (!isRecord(coverage) || typeof coverage.state !== 'string') return undefined;
-  if (coverage.state === 'complete') {
-    return coverage.reason === 'no_legacy_outline' ? `coverage: complete — ${REASON_LABELS.no_legacy_outline}` : undefined;
+/** Optional filing dates are whole calendar days, never a timestamp prefix or a normalized impossible day. */
+function filingDay(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return undefined;
+  const day = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(day.valueOf()) && day.toISOString().slice(0, 10) === value ? value : undefined;
+}
+
+function coverageLines(value: unknown, research: boolean, section = false, latest = true): string[] {
+  if (!isRecord(value) || typeof value.state !== 'string') return [];
+  const label = section ? '13F coverage' : 'coverage';
+  const lines: string[] = [];
+  if (value.state !== 'complete') {
+    const retry = typeof value.retry_after_s === 'number' ? `; retry in ${value.retry_after_s}s` : '';
+    const meaning = value.state === 'pending' ? 'not available yet — no rows is not "nothing exists"' : 'the answer is incomplete';
+    lines.push(`${label}: ${value.state} — ${meaning}${retry}`);
+  } else if (value.reason === 'no_legacy_outline') {
+    lines.push(`${label}: complete — ${REASON_LABELS.no_legacy_outline}`);
   }
-  const through = typeof coverage.through === 'string' ? ` through ${coverage.through}` : '';
-  const retry = typeof coverage.retry_after_s === 'number' ? `; retry in ${coverage.retry_after_s}s` : '';
-  const meaning = coverage.state === 'pending' ? 'not available yet — no rows is not "nothing exists"' : 'the answer is incomplete';
-  return `coverage: ${coverage.state}${through} — ${meaning}${retry}`;
+  // Older research servers supplied a maximum-success date under through; that does not prove a boundary.
+  if (!research && typeof value.through === 'string') lines.push(`Complete through: ${value.through}`);
+  const date = latest ? filingDay(value.latest_processed_filing_date) : undefined;
+  if (date && (!section || value.state === 'complete' || value.state === 'partial')) {
+    lines.push(`${section ? '13F latest' : 'Latest'} processed filing: ${date}`);
+  }
+  return lines;
+}
+
+type CoverageScope = 'research' | 'overview';
+
+/** The shared stderr note, keeping quarter-wide 13F metadata separate from an overview's other sources. */
+export function coverageNote(body: unknown, scope?: CoverageScope): string | undefined {
+  const sections = pick(body, 'meta.sections');
+  const overview = scope === 'overview'
+    || (Array.isArray(sections) && sections.some(section => isRecord(section) && section.source === '13f'));
+  const lines = coverageLines(pick(body, 'meta.coverage'), scope === 'research' || overview, false, !overview && !Array.isArray(sections));
+  if (Array.isArray(sections)) {
+    for (const section of sections) {
+      if (isRecord(section) && section.source === '13f') lines.push(...coverageLines(section, true, true));
+    }
+  }
+  return lines.length ? lines.join('\n') : undefined;
+}
+
+const RESEARCH_COVERAGE_OPERATIONS = new Set(['listFilerHoldings', 'listHolderChanges', 'listFilerHoldingChanges']);
+
+function coverageScopeOf(operation: ManifestOperation, request: RequestOptions): CoverageScope | undefined {
+  if (RESEARCH_COVERAGE_OPERATIONS.has(operation.operationId)) return 'research';
+  if (operation.operationId !== 'listHolders') return undefined;
+  if (request.query?.source === '13f') return 'research';
+  return request.query?.source === undefined ? 'overview' : undefined;
 }
 
 const SOURCE_LABELS: Readonly<Record<string, string>> = {
@@ -624,7 +663,7 @@ function printUrl(operation: ManifestOperation, body: unknown): void {
  * `--all`: every page streamed in the chosen format; a failure after written rows exits 7 with the resume cursor,
  * Ctrl-C prints the cursor and exits 130 (`resumeOnInterrupt`).
  */
-async function streamAll(request: RequestOptions, first: Awaited<ReturnType<typeof apiCall>>, shape: ShapeInfo, settings: OutputSettings): Promise<void> {
+async function streamAll(request: RequestOptions, first: Awaited<ReturnType<typeof apiCall>>, shape: ShapeInfo, settings: OutputSettings, coverageScope: CoverageScope | undefined): Promise<void> {
   let written = 0;
   let cursor: string | undefined;
   let columns: string[] | undefined;
@@ -634,7 +673,7 @@ async function streamAll(request: RequestOptions, first: Awaited<ReturnType<type
   if (header && (settings.format === 'table' || settings.format === 'plain') && !settings.jq) console.error(chalk.cyan(header));
   try {
     for await (const page of walkPages(request, first)) {
-      const note = coverageNote(page.body);
+      const note = coverageNote(page.body, coverageScope);
       if (note) console.error(chalk.yellow(note));
       if (settings.jq) {
         emit(runJq(settings.jq, page.body).join('\n'));
@@ -660,7 +699,7 @@ async function streamAll(request: RequestOptions, first: Awaited<ReturnType<type
   } finally {
     unregister();
   }
-  if (settings.format === 'table' || settings.format === 'plain') {
+  if (!settings.jq && (settings.format === 'table' || settings.format === 'plain')) {
     emit(humanText({ data: collected }, shape, settings), { human: true });
   }
 }
@@ -700,10 +739,10 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   };
   const first = await apiCall(plan.request);
   if (all) {
-    await streamAll(plan.request, first, shape, settings);
+    await streamAll(plan.request, first, shape, settings, coverageScopeOf(operation, plan.request));
     return;
   }
-  const note = coverageNote(first.body);
+  const note = coverageNote(first.body, coverageScopeOf(operation, plan.request));
   if (note) console.error(chalk.yellow(note));
   const header = sourceNote(first.body);
   if (header && (settings.format === 'table' || settings.format === 'plain') && !settings.jq) console.error(chalk.cyan(header));

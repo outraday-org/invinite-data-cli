@@ -37,6 +37,13 @@ description: Use when the user asks who owns a company or a fund, which institut
 
 ## Rules
 
+- Partial 13F coverage can describe the whole reporting quarter; some reported holders may be missing, even on
+  an empty page. `has_more=false` only ends pagination. `latest_processed_filing_date` is a maximum successful
+  filing date, not a complete-through boundary, reporting-period end or response pin. In an overview it belongs
+  only to its 13F source section. Omit unknown dates; do not promise future arrivals.
+- Changes omits comparisons without reliable current/prior snapshots or required amounts. Absence from an
+  incomplete snapshot does not prove a new purchase or a sale.
+
 - Keep the sources apart and never add them up: a manager's 13F contains its funds' N-PORT positions.
 - 13F positions are as of the quarter end and filed up to 45 days later; N-PORT reports about 60 days after their
   quarter end. State both dates (position date and filing date) and the lag.

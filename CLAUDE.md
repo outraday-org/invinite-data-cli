@@ -1,5 +1,11 @@
 # invinite-data-cli (`invd`)
 
+CLI 14.2.0 / plugin 0.35.0 adopt published API/SDK 14.2.0, tag `data-sdk-v14.2.0` at
+`7e00170048e8259902b7af33b30f15ef2bc2c3d0`, spec SHA-256
+`766d70fcd461a914a4d511972fa78005460d5c9a0cd8a9efd86cf520fa7c64a6`. The skills pin uses the same API
+revision. The 13F coverage notice distinguishes the latest processed filing date from a completeness boundary
+and uses source-specific metadata in the holders overview.
+
 CLI 14.1.0 / plugin 0.34.0 adopts immutable API/SDK 14.1.0, tag `data-sdk-v14.1.0` at
 `de71897beca655a42796c5b218917372a0e21aa5`, spec SHA-256
 `11b644bdedbc2e631bded5fc886d151897f2fa976ab682d0d86cf1f45e3b7bd2`.
@@ -177,6 +183,12 @@ that differs from the v2 groups + the roster. There is no WebSocket command in 4
 
 ## Output, errors, exit codes
 
+- Research stderr dates use `latest_processed_filing_date` independently of complete/partial state. The holders
+  overview labels its 13F section only; its aggregate date is not a source completeness guarantee. Legacy research
+  `through` labels are suppressed at operation boundaries while genuine unrelated boundaries remain. JSON envelopes
+  and JSONL/jq rows preserve the received data. A successful `--all --jq` walk never appends a human table header.
+  The holders overview keeps this source separation even when legacy responses omit `sections` or return it empty;
+  an aggregate filing date cannot stand in for a source-scoped date.
 - Data to stdout (table on a terminal, tab-separated when piped, or JSON / JSONL / CSV); progress, cost, the
   `meta.coverage` note (`pending` / `partial`), confirmations and hints to stderr. A hand-written command prints only
   the value it was asked for on stdout (`config get / list / path`, `auth token`, `auth status`). `NO_COLOR` / `FORCE_COLOR`; human output longer
