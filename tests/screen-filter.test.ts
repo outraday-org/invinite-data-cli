@@ -29,3 +29,82 @@ describe('compact Screener filters', () => {
     expect(() => parseScreenFilter(input)).toThrow();
   });
 });
+
+describe('generated screen command', () => {
+  it('collects repeated filters and sends the same body on both cursor pages', async () => {
+    const { Command } = await import('commander');
+    const { vi } = await import('vitest');
+    const { buildManifest } = await import('../scripts/build-cli-manifest.js');
+    const { registerSpecCommands } = await import('../src/spec-commands.js');
+    const spec = {
+      openapi: '3.0.0',
+      info: { title: 'local screen fixture', version: '2026-11-29' },
+      security: [{ bearerAuth: [] }],
+      tags: [{ name: 'Screen', description: 'Screens' }],
+      paths: {
+        '/v1/screen': {
+          post: {
+            operationId: 'screenCompanies',
+            summary: 'Screen companies',
+            tags: ['Screen'],
+            'x-credits': 5,
+            'x-tier': 'pro',
+            'x-cli': { group: 'screen', action: 'list', columns: ['cik'] },
+            requestBody: {
+              required: true,
+              content: { 'application/json': { schema: {
+                type: 'object',
+                properties: { filters: {
+                  type: 'array', items: { type: 'object' }, 'x-cli-screen-filter': true,
+                } },
+              } } },
+            },
+            parameters: [{ name: 'cursor', in: 'query', schema: { type: 'string' } }],
+            responses: {
+              200: { description: 'Screen page', content: { 'application/json': { schema: {
+                type: 'object',
+                properties: {
+                  data: { type: 'array', items: { type: 'object', properties: { cik: { type: 'string' } } } },
+                  has_more: { type: 'boolean' }, next_cursor: { type: 'string', nullable: true },
+                  meta: { type: 'object' },
+                },
+              } } } },
+            },
+          },
+        },
+      },
+    };
+    const manifest = buildManifest(spec, JSON.stringify(spec));
+    expect(manifest.operations[0]?.body?.fields).toMatchObject([{ flag: 'filter', type: 'screen-filter' }]);
+    const reply = (cik: string, next_cursor: string | null) => new Response(JSON.stringify({
+      data: [{ cik }], has_more: next_cursor !== null, next_cursor, meta: {},
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply('1', 'next-page')).mockResolvedValueOnce(reply('2', null));
+    vi.stubGlobal('fetch', fetcher);
+    vi.stubEnv('INVD_API_KEY', 'fixture');
+    vi.stubEnv('INVD_BASE_URL', 'https://screen.test');
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    try {
+      const program = new Command().exitOverride();
+      registerSpecCommands(program, manifest);
+      await program.parseAsync([
+        'screen', '--filter', 'sector:in:Technology', '--filter', 'growth_total_revenue:yoy:gte:10',
+        '--all', '--yes',
+      ], { from: 'user' });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      for (const [, request] of fetcher.mock.calls) {
+        expect(request?.method).toBe('POST');
+        expect(JSON.parse(String(request?.body))).toEqual({ filters: [
+          { field: 'sector', op: 'in', value: ['Technology'] },
+          { field: 'growth_total_revenue:yoy', op: 'gte', value: 10 },
+        ] });
+      }
+      expect(new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.get('cursor')).toBeNull();
+      expect(new URL(String(fetcher.mock.calls[1]?.[0])).searchParams.get('cursor')).toBe('next-page');
+    } finally {
+      log.mockRestore();
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
+  });
+});

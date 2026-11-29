@@ -36,7 +36,7 @@ const manifestParamSchema = z.object({
 const bodyFieldSchema = z.object({
   /** The property's path in the JSON body (`["filters", "ciks"]`). */
   path: z.array(z.string().min(1)).min(1),
-  type: z.enum([...MANIFEST_PARAM_TYPES, 'json']),
+  type: z.enum([...MANIFEST_PARAM_TYPES, 'json', 'screen-filter']),
   enum: z.array(z.string()).optional(),
   items: z.enum(MANIFEST_ITEM_TYPES).optional(),
   required: z.boolean(),

@@ -123,6 +123,9 @@ function paramOptions(param: ManifestParam, required: boolean): Option[] {
 function bodyOptions(field: ManifestBodyField): Option[] {
   const short = field.alias ? `-${field.alias}, ` : '';
   const description = `${field.description ?? ''} (body ${field.path.join('.')})`.trim();
+  if (field.type === 'screen-filter') {
+    return [new Option(`--${field.flag} <filter>`, description).argParser((value: string, prior: string[] = []) => [...prior, value])];
+  }
   if (field.type === 'boolean') {
     return [new Option(`${short}--${field.flag}`, `${description}: true`), new Option(`--no-${field.flag}`, `${description}: false`)];
   }

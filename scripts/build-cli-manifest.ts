@@ -302,6 +302,10 @@ function manifestParam(
 }
 
 function manifestBodyField(path: string[], property: JsonSchema, required: boolean, flag: string, alias: string | undefined, structured: boolean): ManifestBodyField | undefined {
+  if (property['x-cli-screen-filter'] === true) {
+    if (path.join('.') !== 'filters' || property.type !== 'array') throw new Error('x-cli-screen-filter must annotate a filters array');
+    return { path, type: 'screen-filter', required, flag, description: 'Repeat a screen filter as field:operator[:value]' };
+  }
   const items = isRecord(property.items) ? property.items.type : undefined;
   const json = structured && (property.type === 'object' || (property.type === 'array' && !isItemType(items)));
   let type: ManifestBodyField['type'];
@@ -343,7 +347,7 @@ function bodyFields(
   const add = (path: string[], property: JsonSchema, isRequired: boolean) => {
     const name = path[path.length - 1] ?? '';
     const shared = path.length > 1 && (collisions ? collisions.has(name) : (nestedParents.get(name) ?? 0) > 1);
-    const flag = flagName(shared ? path.join('_') : name);
+    const flag = property['x-cli-screen-filter'] === true ? 'filter' : flagName(shared ? path.join('_') : name);
     const field = manifestBodyField(path, property, isRequired, flag, aliases[name], structured);
     if (!field) return;
     if (taken.has(flag) || RESERVED_FLAGS.includes(flag) || COMMAND_FLAGS.includes(flag)) {

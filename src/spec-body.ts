@@ -1,3 +1,4 @@
+import { parseScreenFilter } from './screen-filter.js';
 import { readFile } from 'node:fs/promises';
 import { pick } from './formatters/flatten.js';
 import { UsageError } from './shared/errors.js';
@@ -29,6 +30,10 @@ function checkEnum(field: ManifestBodyField, value: unknown): void {
 }
 
 function fieldValue(field: ManifestBodyField, raw: unknown): unknown {
+  if (field.type === 'screen-filter') {
+    if (!Array.isArray(raw) || !raw.every(value => typeof value === 'string')) throw new UsageError('--filter expects strings');
+    return raw.map(parseScreenFilter);
+  }
   if (field.type === 'json') {
     try {
       return JSON.parse(String(raw));
