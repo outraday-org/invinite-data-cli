@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "14.0.0",
+    "version": "14.1.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -9,11 +9,11 @@
     "engines": {
       "node": ">=20"
     },
-    "verifiedOn": "2026-11-28",
+    "verifiedOn": "2026-11-29",
     "sourceHashes": {
-      "api-contract.json": "50070ad25d7c56f31ea4bfbd14de6a5dc8ab56cab74327174db44961e6c7be4b",
-      "openapi.json": "bde768dd31859518331f9ad498bd422d060ddee07b4fe579284f7e357e484cc2",
-      "package.json": "3010b90a0927d3d071fb9dfdc5d79ac338284f20fe2ea82e2817829194e57664",
+      "api-contract.json": "8651b8b58e7aa5c6e983fda9b0316d49fe6ec153c4bdd3cf40e0cee4def404c2",
+      "openapi.json": "11b644bdedbc2e631bded5fc886d151897f2fa976ab682d0d86cf1f45e3b7bd2",
+      "package.json": "3a248a44348407c0962f6df8127506b8c9265bbfc875fd81165376cfda9552ea",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "ed216f689f39e3dbf72c7d6a1c74ee6cb9c22fbaf9982a9b4ddee2873f2d5536",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "52e7dd8afce125ec49f3e2d1319a2d2545542b97ac00fb73b3526ad59442fc7b",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "444c5853bc356a094ba3ea694bcdfa89fc2a951711aa2dcbd5adebdef5efa571",
+      "src/generated/cli-manifest.json": "43a8fa35ed2c4ce1ec78ced92f807629200858af682be99afb2aada562bc11e0",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "296be47b6b13ebf2d2639fc6ae36ca4dc8409709905bb7cb85a04619c7d81821",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -54,9 +54,9 @@
       "src/spec-manifest.ts": "7b1ac06aefc74ddff8356f6ef3a76737ac61b3d8e4bd3a4de0128a410258944b",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "bde768dd31859518331f9ad498bd422d060ddee07b4fe579284f7e357e484cc2",
-    "revision": "f3079f1a1bee54e8aabbf00335991bd148235f86",
-    "fingerprint": "0372ed3112988b4edf1ba2ec18b5d800f0bbcf7a6cd7010ca993a87f6b3723d1"
+    "specSha256": "11b644bdedbc2e631bded5fc886d151897f2fa976ab682d0d86cf1f45e3b7bd2",
+    "revision": "9520726f201a452fbca7d1e81e50780e07f75149",
+    "fingerprint": "ba443ef3790d3f54ac33ff698d4065d934462e36f4db540d7a4e8e98d4102aea"
   },
   "globalOptions": [
     {
@@ -8446,6 +8446,129 @@
           "flags": "-t, --tag <value>",
           "description": "Concepts, comma list (e.g. us-gaap:Revenues)",
           "required": false
+        },
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "filings financials",
+      "group": "filings",
+      "origin": "spec",
+      "description": "List Financials filings",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/financials/filings"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "company",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a listed closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Required. A delisted company’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker. (one or more; sent as a comma list)",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "--basis <value>",
+          "description": "Financials basis (e.g. standardized)",
+          "required": true,
+          "choices": [
+            "standardized",
+            "as_reported"
+          ]
+        },
+        {
+          "flags": "-s, --statement <value>",
+          "description": "Statements (default all three) — any of `income-statement`, `balance-sheet`, `cash-flow`, comma-separated (e.g. income-statement)",
+          "required": false
+        },
+        {
+          "flags": "-p, --period <value>",
+          "description": "Period type (e.g. annual)",
+          "required": true,
+          "choices": [
+            "annual",
+            "quarterly",
+            "ytd",
+            "ttm"
+          ]
+        },
+        {
+          "flags": "--sort <value>",
+          "description": "Sort by filing instant with stable company and accession tiebreakers (default: \"-filed_at\"; e.g. -filed_at)",
+          "required": false,
+          "choices": [
+            "filed_at",
+            "-filed_at"
+          ]
         },
         {
           "flags": "-l, --limit <value>",
