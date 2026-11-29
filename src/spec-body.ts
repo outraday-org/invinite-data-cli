@@ -32,6 +32,7 @@ function checkEnum(field: ManifestBodyField, value: unknown): void {
 function fieldValue(field: ManifestBodyField, raw: unknown): unknown {
   if (field.type === 'screen-filter') {
     if (!Array.isArray(raw) || !raw.every(value => typeof value === 'string')) throw new UsageError('--filter expects strings');
+    if (raw.length < 1 || raw.length > 20) throw new UsageError('Pass 1 to 20 --filter options');
     return raw.map(parseScreenFilter);
   }
   if (field.type === 'json') {

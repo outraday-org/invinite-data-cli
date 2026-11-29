@@ -101,6 +101,13 @@ describe('generated screen command', () => {
       }
       expect(new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.get('cursor')).toBeNull();
       expect(new URL(String(fetcher.mock.calls[1]?.[0])).searchParams.get('cursor')).toBe('next-page');
+      const { requestBody } = await import('../src/spec-body.js');
+      const operation = manifest.operations[0];
+      expect(operation).toBeDefined();
+      if (!operation) throw new Error('Missing screen fixture operation');
+      await expect(requestBody(
+        operation, { filter: Array<string>(21).fill('sector:eq:Technology') }, async () => '',
+      )).rejects.toThrow('Pass 1 to 20 --filter options');
     } finally {
       log.mockRestore();
       vi.unstubAllGlobals();
