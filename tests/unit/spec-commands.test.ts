@@ -75,6 +75,48 @@ describe('flag values', () => {
   });
 });
 
+describe('webhook command surface', () => {
+  it('registers the eight contract actions and exposes the webhook query flag in help and completion', () => {
+    const operations = loadManifest().operations.filter(operation => operation.group === 'webhooks');
+    expect(operations.map(operation => operation.action).sort()).toEqual(['create', 'delete', 'deliveries', 'get', 'list', 'rotate-secret', 'test', 'update']);
+    const alerts = createProgram().commands.find(command => command.name() === 'alerts')!.commands.find(command => command.name() === 'list')!;
+    expect(alerts.helpInformation()).toContain('--webhook-id');
+    expect(completionTable(createProgram()).get('alerts list')).toContain('--webhook-id');
+    expect(alerts.helpInformation()).not.toContain('--destination-id');
+  });
+
+  it.each([
+    [['list'], 'GET', '/v1/webhooks'],
+    [['get', 'whk_one'], 'GET', '/v1/webhooks/whk_one'],
+    [['deliveries', 'whk_one'], 'GET', '/v1/webhooks/whk_one/deliveries'],
+    [['create', '--url', 'https://example.com/hook'], 'POST', '/v1/webhooks'],
+    [['update', 'whk_one', '--url', 'https://example.com/hook'], 'PATCH', '/v1/webhooks/whk_one'],
+    [['delete', 'whk_one'], 'DELETE', '/v1/webhooks/whk_one'],
+    [['rotate-secret', 'whk_one'], 'POST', '/v1/webhooks/whk_one:rotate-secret'],
+    [['test', 'whk_one'], 'POST', '/v1/webhooks/whk_one:test'],
+  ])('dispatches %j', async (args, method, path) => {
+    vi.mocked(fetch).mockImplementation(async () => json({ data: [], id: 'whk_one' }));
+    await run('webhooks', ...args, '--yes', '--json');
+    expect(calls()[0]?.url).toBe(`https://api.example.com${path}`);
+    expect(calls()[0]?.init?.method ?? 'GET').toBe(method);
+  });
+
+  it('rejects the former group and flag', async () => {
+    const program = createProgram().exitOverride().configureOutput({ writeErr: line => { err.push(line); } });
+    await expect(program.parseAsync(['node', 'invd', 'destinations', 'list'])).rejects.toMatchObject({ code: 'commander.unknownCommand' });
+    const second = createProgram().exitOverride().configureOutput({ writeErr: line => { err.push(line); } });
+    await expect(second.parseAsync(['node', 'invd', 'alerts', 'list', '--destination-id', 'whk_one'])).rejects.toMatchObject({ code: 'commander.unknownOption' });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('prints a one-time secret in JSON', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(json({ id: 'whk_one', secret: 'whsec_once' }, 201));
+    await run('webhooks', 'create', '--url', 'https://example.com/hook', '--json');
+    expect(JSON.parse(out.join('\n'))).toMatchObject({ secret: 'whsec_once' });
+    expect(calls()[0]?.url).toBe('https://api.example.com/v1/webhooks');
+  });
+});
+
 describe('requests', () => {
   it('invd financials AAPL --statement … --view detailed --limit 4 --json hits getStandardizedFinancialsDetailed', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(page([{ fiscal_year: 2026 }]));
