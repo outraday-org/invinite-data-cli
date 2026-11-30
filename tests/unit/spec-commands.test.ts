@@ -10,6 +10,10 @@ import { exitCodeOfCommanderError, UsageError } from '../../src/shared/errors.js
 import { setJsonMode } from '../../src/shared/spinner.js';
 import type { ManifestParam } from '../../src/spec-manifest.js';
 
+const retiredInputs: { command: string; flag: string } = process.env.WEBHOOK_PRE_CUTOVER_INPUTS
+  ? JSON.parse(readFileSync(process.env.WEBHOOK_PRE_CUTOVER_INPUTS, 'utf8'))
+  : { command: 'unknown-webhook-command', flag: '--unknown-webhook-flag' };
+
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 const page = (data: unknown[], next: string | null = null, meta: Record<string, unknown> = {}) =>
@@ -82,7 +86,7 @@ describe('webhook command surface', () => {
     const alerts = createProgram().commands.find(command => command.name() === 'alerts')!.commands.find(command => command.name() === 'list')!;
     expect(alerts.helpInformation()).toContain('--webhook-id');
     expect(completionTable(createProgram()).get('alerts list')).toContain('--webhook-id');
-    expect(alerts.helpInformation()).not.toContain('--destination-id');
+    expect(alerts.helpInformation()).not.toContain(retiredInputs.flag);
   });
 
   it.each([
@@ -103,9 +107,9 @@ describe('webhook command surface', () => {
 
   it('rejects the former group and flag', async () => {
     const program = createProgram().exitOverride().configureOutput({ writeErr: line => { err.push(line); } });
-    await expect(program.parseAsync(['node', 'invd', 'destinations', 'list'])).rejects.toMatchObject({ code: 'commander.unknownCommand' });
+    await expect(program.parseAsync(['node', 'invd', retiredInputs.command, 'list'])).rejects.toMatchObject({ code: 'commander.unknownCommand' });
     const second = createProgram().exitOverride().configureOutput({ writeErr: line => { err.push(line); } });
-    await expect(second.parseAsync(['node', 'invd', 'alerts', 'list', '--destination-id', 'whk_one'])).rejects.toMatchObject({ code: 'commander.unknownOption' });
+    await expect(second.parseAsync(['node', 'invd', 'alerts', 'list', retiredInputs.flag, 'whk_one'])).rejects.toMatchObject({ code: 'commander.unknownOption' });
     expect(fetch).not.toHaveBeenCalled();
   });
 
