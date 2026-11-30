@@ -1,6 +1,6 @@
 {
-  "specVersion": "2026-11-28",
-  "specSha256": "766d70fcd461a914a4d511972fa78005460d5c9a0cd8a9efd86cf520fa7c64a6",
+  "specVersion": "2026-11-30",
+  "specSha256": "dc2af9dfdb501fc3259d99ae95fb54cee8deef84a24323f8dd3ebed0f627c04e",
   "groups": [
     {
       "name": "alert-events",
@@ -29,10 +29,6 @@
     {
       "name": "companies",
       "description": "Operating companies: list, profile and fiscal periods (a fund is `invd funds`)"
-    },
-    {
-      "name": "destinations",
-      "description": "Webhook endpoints alert events are delivered to: secrets, test deliveries and the delivery log"
     },
     {
       "name": "dividends",
@@ -137,6 +133,10 @@
     {
       "name": "splits",
       "description": "Stock splits of any instrument (a stock, an ETF, a closed-end fund, an ETN)"
+    },
+    {
+      "name": "webhooks",
+      "description": "Webhook endpoints alert events are delivered to: secrets, test deliveries and the delivery log"
     }
   ],
   "operations": [
@@ -2385,7 +2385,7 @@
           "732": {
             "properties": {
               "event_id": "733",
-              "destination": "734",
+              "webhook": "734",
               "reason": "737",
               "disabled_at": "738"
             }
@@ -2429,7 +2429,7 @@
           "747": {
             "properties": {
               "event_id": "748",
-              "destination": "749",
+              "webhook": "749",
               "test": "752",
               "sent_at": "753"
             }
@@ -2524,8 +2524,8 @@
       "discriminatorValues": [
         "alert.fired",
         "alert.status_changed",
-        "destination.disabled",
-        "destination.test",
+        "webhook.disabled",
+        "webhook.test",
         "account.fire_cap_reached",
         "alert_user.fire_cap_reached"
       ]
@@ -2578,8 +2578,8 @@
           "enum": [
             "alert.fired",
             "alert.status_changed",
-            "destination.disabled",
-            "destination.test",
+            "webhook.disabled",
+            "webhook.test",
             "account.fire_cap_reached",
             "alert_user.fire_cap_reached"
           ],
@@ -4826,7 +4826,7 @@
           "732": {
             "properties": {
               "event_id": "733",
-              "destination": "734",
+              "webhook": "734",
               "reason": "737",
               "disabled_at": "738"
             }
@@ -4870,7 +4870,7 @@
           "747": {
             "properties": {
               "event_id": "748",
-              "destination": "749",
+              "webhook": "749",
               "test": "752",
               "sent_at": "753"
             }
@@ -4965,8 +4965,8 @@
       "discriminatorValues": [
         "alert.fired",
         "alert.status_changed",
-        "destination.disabled",
-        "destination.test",
+        "webhook.disabled",
+        "webhook.test",
         "account.fire_cap_reached",
         "alert_user.fire_cap_reached"
       ]
@@ -6052,7 +6052,7 @@
               "disabled_reason": "16",
               "condition": "17",
               "trigger": "29",
-              "destination_ids": "49",
+              "webhook_ids": "49",
               "client_reference_id": "51",
               "external_user_id": "52",
               "metadata": "53",
@@ -6180,7 +6180,7 @@
               "disabled_reason": "66",
               "condition": "67",
               "trigger": "79",
-              "destination_ids": "99",
+              "webhook_ids": "99",
               "client_reference_id": "101",
               "external_user_id": "102",
               "metadata": "103",
@@ -6308,7 +6308,7 @@
               "disabled_reason": "116",
               "condition": "117",
               "trigger": "128",
-              "destination_ids": "148",
+              "webhook_ids": "148",
               "client_reference_id": "150",
               "external_user_id": "151",
               "metadata": "152",
@@ -6434,7 +6434,7 @@
               "disabled_reason": "165",
               "condition": "166",
               "trigger": "179",
-              "destination_ids": "199",
+              "webhook_ids": "199",
               "client_reference_id": "201",
               "external_user_id": "202",
               "metadata": "203",
@@ -6564,7 +6564,7 @@
               "disabled_reason": "216",
               "condition": "217",
               "trigger": "227",
-              "destination_ids": "247",
+              "webhook_ids": "247",
               "client_reference_id": "249",
               "external_user_id": "250",
               "metadata": "251",
@@ -6688,7 +6688,7 @@
               "disabled_reason": "264",
               "condition": "265",
               "trigger": "281",
-              "destination_ids": "301",
+              "webhook_ids": "301",
               "client_reference_id": "303",
               "external_user_id": "304",
               "metadata": "305",
@@ -6827,7 +6827,7 @@
               "disabled_reason": "318",
               "condition": "319",
               "trigger": "335",
-              "destination_ids": "355",
+              "webhook_ids": "355",
               "client_reference_id": "357",
               "external_user_id": "358",
               "metadata": "359",
@@ -6969,7 +6969,7 @@
               "disabled_reason": "372",
               "condition": "373",
               "trigger": "383",
-              "destination_ids": "403",
+              "webhook_ids": "403",
               "client_reference_id": "405",
               "external_user_id": "406",
               "metadata": "407",
@@ -7093,7 +7093,7 @@
               "disabled_reason": "420",
               "condition": "421",
               "trigger": "431",
-              "destination_ids": "451",
+              "webhook_ids": "451",
               "client_reference_id": "453",
               "external_user_id": "454",
               "metadata": "455",
@@ -7217,7 +7217,7 @@
               "disabled_reason": "468",
               "condition": "469",
               "trigger": "480",
-              "destination_ids": "500",
+              "webhook_ids": "500",
               "client_reference_id": "502",
               "external_user_id": "503",
               "metadata": "504",
@@ -7344,7 +7344,7 @@
               "disabled_reason": "517",
               "condition": "518",
               "trigger": "530",
-              "destination_ids": "550",
+              "webhook_ids": "550",
               "client_reference_id": "552",
               "external_user_id": "553",
               "metadata": "554",
@@ -7469,7 +7469,7 @@
               "disabled_reason": "567",
               "condition": "568",
               "trigger": "574",
-              "destination_ids": "596",
+              "webhook_ids": "596",
               "client_reference_id": "598",
               "external_user_id": "599",
               "metadata": "600",
@@ -7585,7 +7585,7 @@
               "disabled_reason": "613",
               "condition": "614",
               "trigger": "622",
-              "destination_ids": "644",
+              "webhook_ids": "644",
               "client_reference_id": "646",
               "external_user_id": "647",
               "metadata": "648",
@@ -7705,7 +7705,7 @@
               "disabled_reason": "661",
               "condition": "662",
               "trigger": "673",
-              "destination_ids": "695",
+              "webhook_ids": "695",
               "client_reference_id": "697",
               "external_user_id": "698",
               "metadata": "699",
@@ -7831,7 +7831,7 @@
               "disabled_reason": "712",
               "condition": "713",
               "trigger": "724",
-              "destination_ids": "744",
+              "webhook_ids": "744",
               "client_reference_id": "746",
               "external_user_id": "747",
               "metadata": "748",
@@ -7954,7 +7954,7 @@
               "disabled_reason": "761",
               "condition": "762",
               "trigger": "829",
-              "destination_ids": "850",
+              "webhook_ids": "850",
               "client_reference_id": "852",
               "external_user_id": "853",
               "metadata": "854",
@@ -8301,7 +8301,7 @@
               "disabled_reason": "867",
               "condition": "868",
               "trigger": "899",
-              "destination_ids": "920",
+              "webhook_ids": "920",
               "client_reference_id": "922",
               "external_user_id": "923",
               "metadata": "924",
@@ -8498,7 +8498,7 @@
               "disabled_reason": "937",
               "condition": "938",
               "trigger": "953",
-              "destination_ids": "973",
+              "webhook_ids": "973",
               "client_reference_id": "975",
               "external_user_id": "976",
               "metadata": "977",
@@ -8640,7 +8640,7 @@
               "disabled_reason": "990",
               "condition": "991",
               "trigger": "1007",
-              "destination_ids": "1027",
+              "webhook_ids": "1027",
               "client_reference_id": "1029",
               "external_user_id": "1030",
               "metadata": "1031",
@@ -8778,7 +8778,7 @@
               "disabled_reason": "1044",
               "condition": "1045",
               "trigger": "1057",
-              "destination_ids": "1077",
+              "webhook_ids": "1077",
               "client_reference_id": "1079",
               "external_user_id": "1080",
               "metadata": "1081",
@@ -8906,7 +8906,7 @@
               "disabled_reason": "1094",
               "condition": "1095",
               "trigger": "1104",
-              "destination_ids": "1124",
+              "webhook_ids": "1124",
               "client_reference_id": "1126",
               "external_user_id": "1127",
               "metadata": "1128",
@@ -9027,7 +9027,7 @@
               "disabled_reason": "1141",
               "condition": "1142",
               "trigger": "1152",
-              "destination_ids": "1172",
+              "webhook_ids": "1172",
               "client_reference_id": "1174",
               "external_user_id": "1175",
               "metadata": "1176",
@@ -9149,7 +9149,7 @@
               "disabled_reason": "1189",
               "condition": "1190",
               "trigger": "1199",
-              "destination_ids": "1219",
+              "webhook_ids": "1219",
               "client_reference_id": "1221",
               "external_user_id": "1222",
               "metadata": "1223",
@@ -9300,7 +9300,7 @@
           "type": "boolean",
           "default": false,
           "example": true,
-          "description": "true = run every check of the create (body, plan, coverage, destinations, quotas, end user) and answer 204 without creating anything; the same problems as a real create. Idempotency-Key is ignored",
+          "description": "true = run every check of the create (body, plan, coverage, webhooks, quotas, end user) and answer 204 without creating anything; the same problems as a real create. Idempotency-Key is ignored",
           "flag": "validate-only"
         },
         {
@@ -9504,13 +9504,13 @@
           },
           {
             "path": [
-              "destination_ids"
+              "webhook_ids"
             ],
             "type": "array",
             "items": "string",
             "required": false,
-            "description": "Destination ids (≤ 10)",
-            "flag": "destination-ids"
+            "description": "Webhook ids (≤ 10)",
+            "flag": "webhook-ids"
           },
           {
             "path": [
@@ -10740,13 +10740,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -10982,13 +10982,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -11222,13 +11222,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -11468,13 +11468,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -11692,13 +11692,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -11960,13 +11960,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -12216,13 +12216,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -12492,13 +12492,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -12682,13 +12682,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -12925,13 +12925,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -13208,13 +13208,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -13456,13 +13456,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -13733,13 +13733,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -14058,13 +14058,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -14324,13 +14324,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -14609,13 +14609,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -15082,13 +15082,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -15408,13 +15408,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -15689,13 +15689,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -15924,13 +15924,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -16142,13 +16142,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -16373,13 +16373,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -16580,13 +16580,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -16657,7 +16657,7 @@
         "disabled_reason",
         "condition",
         "trigger",
-        "destination_ids",
+        "webhook_ids",
         "client_reference_id",
         "external_user_id",
         "metadata",
@@ -16712,7 +16712,7 @@
               "disabled_reason": "6",
               "condition": "7",
               "trigger": "19",
-              "destination_ids": "39",
+              "webhook_ids": "39",
               "client_reference_id": "41",
               "external_user_id": "42",
               "metadata": "43",
@@ -16840,7 +16840,7 @@
               "disabled_reason": "56",
               "condition": "57",
               "trigger": "69",
-              "destination_ids": "89",
+              "webhook_ids": "89",
               "client_reference_id": "91",
               "external_user_id": "92",
               "metadata": "93",
@@ -16968,7 +16968,7 @@
               "disabled_reason": "106",
               "condition": "107",
               "trigger": "118",
-              "destination_ids": "138",
+              "webhook_ids": "138",
               "client_reference_id": "140",
               "external_user_id": "141",
               "metadata": "142",
@@ -17094,7 +17094,7 @@
               "disabled_reason": "155",
               "condition": "156",
               "trigger": "169",
-              "destination_ids": "189",
+              "webhook_ids": "189",
               "client_reference_id": "191",
               "external_user_id": "192",
               "metadata": "193",
@@ -17224,7 +17224,7 @@
               "disabled_reason": "206",
               "condition": "207",
               "trigger": "217",
-              "destination_ids": "237",
+              "webhook_ids": "237",
               "client_reference_id": "239",
               "external_user_id": "240",
               "metadata": "241",
@@ -17348,7 +17348,7 @@
               "disabled_reason": "254",
               "condition": "255",
               "trigger": "271",
-              "destination_ids": "291",
+              "webhook_ids": "291",
               "client_reference_id": "293",
               "external_user_id": "294",
               "metadata": "295",
@@ -17487,7 +17487,7 @@
               "disabled_reason": "308",
               "condition": "309",
               "trigger": "325",
-              "destination_ids": "345",
+              "webhook_ids": "345",
               "client_reference_id": "347",
               "external_user_id": "348",
               "metadata": "349",
@@ -17629,7 +17629,7 @@
               "disabled_reason": "362",
               "condition": "363",
               "trigger": "373",
-              "destination_ids": "393",
+              "webhook_ids": "393",
               "client_reference_id": "395",
               "external_user_id": "396",
               "metadata": "397",
@@ -17753,7 +17753,7 @@
               "disabled_reason": "410",
               "condition": "411",
               "trigger": "421",
-              "destination_ids": "441",
+              "webhook_ids": "441",
               "client_reference_id": "443",
               "external_user_id": "444",
               "metadata": "445",
@@ -17877,7 +17877,7 @@
               "disabled_reason": "458",
               "condition": "459",
               "trigger": "470",
-              "destination_ids": "490",
+              "webhook_ids": "490",
               "client_reference_id": "492",
               "external_user_id": "493",
               "metadata": "494",
@@ -18004,7 +18004,7 @@
               "disabled_reason": "507",
               "condition": "508",
               "trigger": "520",
-              "destination_ids": "540",
+              "webhook_ids": "540",
               "client_reference_id": "542",
               "external_user_id": "543",
               "metadata": "544",
@@ -18129,7 +18129,7 @@
               "disabled_reason": "557",
               "condition": "558",
               "trigger": "564",
-              "destination_ids": "586",
+              "webhook_ids": "586",
               "client_reference_id": "588",
               "external_user_id": "589",
               "metadata": "590",
@@ -18245,7 +18245,7 @@
               "disabled_reason": "603",
               "condition": "604",
               "trigger": "612",
-              "destination_ids": "634",
+              "webhook_ids": "634",
               "client_reference_id": "636",
               "external_user_id": "637",
               "metadata": "638",
@@ -18365,7 +18365,7 @@
               "disabled_reason": "651",
               "condition": "652",
               "trigger": "663",
-              "destination_ids": "685",
+              "webhook_ids": "685",
               "client_reference_id": "687",
               "external_user_id": "688",
               "metadata": "689",
@@ -18491,7 +18491,7 @@
               "disabled_reason": "702",
               "condition": "703",
               "trigger": "714",
-              "destination_ids": "734",
+              "webhook_ids": "734",
               "client_reference_id": "736",
               "external_user_id": "737",
               "metadata": "738",
@@ -18614,7 +18614,7 @@
               "disabled_reason": "751",
               "condition": "752",
               "trigger": "819",
-              "destination_ids": "840",
+              "webhook_ids": "840",
               "client_reference_id": "842",
               "external_user_id": "843",
               "metadata": "844",
@@ -18961,7 +18961,7 @@
               "disabled_reason": "857",
               "condition": "858",
               "trigger": "889",
-              "destination_ids": "910",
+              "webhook_ids": "910",
               "client_reference_id": "912",
               "external_user_id": "913",
               "metadata": "914",
@@ -19158,7 +19158,7 @@
               "disabled_reason": "927",
               "condition": "928",
               "trigger": "943",
-              "destination_ids": "963",
+              "webhook_ids": "963",
               "client_reference_id": "965",
               "external_user_id": "966",
               "metadata": "967",
@@ -19300,7 +19300,7 @@
               "disabled_reason": "980",
               "condition": "981",
               "trigger": "997",
-              "destination_ids": "1017",
+              "webhook_ids": "1017",
               "client_reference_id": "1019",
               "external_user_id": "1020",
               "metadata": "1021",
@@ -19438,7 +19438,7 @@
               "disabled_reason": "1034",
               "condition": "1035",
               "trigger": "1047",
-              "destination_ids": "1067",
+              "webhook_ids": "1067",
               "client_reference_id": "1069",
               "external_user_id": "1070",
               "metadata": "1071",
@@ -19566,7 +19566,7 @@
               "disabled_reason": "1084",
               "condition": "1085",
               "trigger": "1094",
-              "destination_ids": "1114",
+              "webhook_ids": "1114",
               "client_reference_id": "1116",
               "external_user_id": "1117",
               "metadata": "1118",
@@ -19687,7 +19687,7 @@
               "disabled_reason": "1131",
               "condition": "1132",
               "trigger": "1142",
-              "destination_ids": "1162",
+              "webhook_ids": "1162",
               "client_reference_id": "1164",
               "external_user_id": "1165",
               "metadata": "1166",
@@ -19809,7 +19809,7 @@
               "disabled_reason": "1179",
               "condition": "1180",
               "trigger": "1189",
-              "destination_ids": "1209",
+              "webhook_ids": "1209",
               "client_reference_id": "1211",
               "external_user_id": "1212",
               "metadata": "1213",
@@ -20021,8 +20021,8 @@
           "enum": [
             "alert.fired",
             "alert.status_changed",
-            "destination.disabled",
-            "destination.test",
+            "webhook.disabled",
+            "webhook.test",
             "account.fire_cap_reached",
             "alert_user.fire_cap_reached"
           ],
@@ -22264,7 +22264,7 @@
           "732": {
             "properties": {
               "event_id": "733",
-              "destination": "734",
+              "webhook": "734",
               "reason": "737",
               "disabled_at": "738"
             }
@@ -22308,7 +22308,7 @@
           "747": {
             "properties": {
               "event_id": "748",
-              "destination": "749",
+              "webhook": "749",
               "test": "752",
               "sent_at": "753"
             }
@@ -22403,8 +22403,8 @@
       "discriminatorValues": [
         "alert.fired",
         "alert.status_changed",
-        "destination.disabled",
-        "destination.test",
+        "webhook.disabled",
+        "webhook.test",
         "account.fire_cap_reached",
         "alert_user.fire_cap_reached"
       ]
@@ -22450,7 +22450,7 @@
         "disabled_reason",
         "condition",
         "trigger",
-        "destination_ids",
+        "webhook_ids",
         "client_reference_id",
         "external_user_id",
         "metadata",
@@ -22505,7 +22505,7 @@
               "disabled_reason": "6",
               "condition": "7",
               "trigger": "19",
-              "destination_ids": "39",
+              "webhook_ids": "39",
               "client_reference_id": "41",
               "external_user_id": "42",
               "metadata": "43",
@@ -22633,7 +22633,7 @@
               "disabled_reason": "56",
               "condition": "57",
               "trigger": "69",
-              "destination_ids": "89",
+              "webhook_ids": "89",
               "client_reference_id": "91",
               "external_user_id": "92",
               "metadata": "93",
@@ -22761,7 +22761,7 @@
               "disabled_reason": "106",
               "condition": "107",
               "trigger": "118",
-              "destination_ids": "138",
+              "webhook_ids": "138",
               "client_reference_id": "140",
               "external_user_id": "141",
               "metadata": "142",
@@ -22887,7 +22887,7 @@
               "disabled_reason": "155",
               "condition": "156",
               "trigger": "169",
-              "destination_ids": "189",
+              "webhook_ids": "189",
               "client_reference_id": "191",
               "external_user_id": "192",
               "metadata": "193",
@@ -23017,7 +23017,7 @@
               "disabled_reason": "206",
               "condition": "207",
               "trigger": "217",
-              "destination_ids": "237",
+              "webhook_ids": "237",
               "client_reference_id": "239",
               "external_user_id": "240",
               "metadata": "241",
@@ -23141,7 +23141,7 @@
               "disabled_reason": "254",
               "condition": "255",
               "trigger": "271",
-              "destination_ids": "291",
+              "webhook_ids": "291",
               "client_reference_id": "293",
               "external_user_id": "294",
               "metadata": "295",
@@ -23280,7 +23280,7 @@
               "disabled_reason": "308",
               "condition": "309",
               "trigger": "325",
-              "destination_ids": "345",
+              "webhook_ids": "345",
               "client_reference_id": "347",
               "external_user_id": "348",
               "metadata": "349",
@@ -23422,7 +23422,7 @@
               "disabled_reason": "362",
               "condition": "363",
               "trigger": "373",
-              "destination_ids": "393",
+              "webhook_ids": "393",
               "client_reference_id": "395",
               "external_user_id": "396",
               "metadata": "397",
@@ -23546,7 +23546,7 @@
               "disabled_reason": "410",
               "condition": "411",
               "trigger": "421",
-              "destination_ids": "441",
+              "webhook_ids": "441",
               "client_reference_id": "443",
               "external_user_id": "444",
               "metadata": "445",
@@ -23670,7 +23670,7 @@
               "disabled_reason": "458",
               "condition": "459",
               "trigger": "470",
-              "destination_ids": "490",
+              "webhook_ids": "490",
               "client_reference_id": "492",
               "external_user_id": "493",
               "metadata": "494",
@@ -23797,7 +23797,7 @@
               "disabled_reason": "507",
               "condition": "508",
               "trigger": "520",
-              "destination_ids": "540",
+              "webhook_ids": "540",
               "client_reference_id": "542",
               "external_user_id": "543",
               "metadata": "544",
@@ -23922,7 +23922,7 @@
               "disabled_reason": "557",
               "condition": "558",
               "trigger": "564",
-              "destination_ids": "586",
+              "webhook_ids": "586",
               "client_reference_id": "588",
               "external_user_id": "589",
               "metadata": "590",
@@ -24038,7 +24038,7 @@
               "disabled_reason": "603",
               "condition": "604",
               "trigger": "612",
-              "destination_ids": "634",
+              "webhook_ids": "634",
               "client_reference_id": "636",
               "external_user_id": "637",
               "metadata": "638",
@@ -24158,7 +24158,7 @@
               "disabled_reason": "651",
               "condition": "652",
               "trigger": "663",
-              "destination_ids": "685",
+              "webhook_ids": "685",
               "client_reference_id": "687",
               "external_user_id": "688",
               "metadata": "689",
@@ -24284,7 +24284,7 @@
               "disabled_reason": "702",
               "condition": "703",
               "trigger": "714",
-              "destination_ids": "734",
+              "webhook_ids": "734",
               "client_reference_id": "736",
               "external_user_id": "737",
               "metadata": "738",
@@ -24407,7 +24407,7 @@
               "disabled_reason": "751",
               "condition": "752",
               "trigger": "819",
-              "destination_ids": "840",
+              "webhook_ids": "840",
               "client_reference_id": "842",
               "external_user_id": "843",
               "metadata": "844",
@@ -24754,7 +24754,7 @@
               "disabled_reason": "857",
               "condition": "858",
               "trigger": "889",
-              "destination_ids": "910",
+              "webhook_ids": "910",
               "client_reference_id": "912",
               "external_user_id": "913",
               "metadata": "914",
@@ -24951,7 +24951,7 @@
               "disabled_reason": "927",
               "condition": "928",
               "trigger": "943",
-              "destination_ids": "963",
+              "webhook_ids": "963",
               "client_reference_id": "965",
               "external_user_id": "966",
               "metadata": "967",
@@ -25093,7 +25093,7 @@
               "disabled_reason": "980",
               "condition": "981",
               "trigger": "997",
-              "destination_ids": "1017",
+              "webhook_ids": "1017",
               "client_reference_id": "1019",
               "external_user_id": "1020",
               "metadata": "1021",
@@ -25231,7 +25231,7 @@
               "disabled_reason": "1034",
               "condition": "1035",
               "trigger": "1047",
-              "destination_ids": "1067",
+              "webhook_ids": "1067",
               "client_reference_id": "1069",
               "external_user_id": "1070",
               "metadata": "1071",
@@ -25359,7 +25359,7 @@
               "disabled_reason": "1084",
               "condition": "1085",
               "trigger": "1094",
-              "destination_ids": "1114",
+              "webhook_ids": "1114",
               "client_reference_id": "1116",
               "external_user_id": "1117",
               "metadata": "1118",
@@ -25480,7 +25480,7 @@
               "disabled_reason": "1131",
               "condition": "1132",
               "trigger": "1142",
-              "destination_ids": "1162",
+              "webhook_ids": "1162",
               "client_reference_id": "1164",
               "external_user_id": "1165",
               "metadata": "1166",
@@ -25602,7 +25602,7 @@
               "disabled_reason": "1179",
               "condition": "1180",
               "trigger": "1189",
-              "destination_ids": "1209",
+              "webhook_ids": "1209",
               "client_reference_id": "1211",
               "external_user_id": "1212",
               "metadata": "1213",
@@ -25849,14 +25849,14 @@
           "flag": "symbol"
         },
         {
-          "name": "destination_id",
+          "name": "webhook_id",
           "in": "query",
           "required": false,
           "type": "string",
-          "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
-          "description": "Only alerts that deliver to this destination (one of their `destination_ids`). An unknown id or one of another account answers an empty page",
+          "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
+          "description": "Only alerts that deliver to this webhook (one of their `webhook_ids`). An unknown id or one of another account answers an empty page",
           "alias": "d",
-          "flag": "destination-id"
+          "flag": "webhook-id"
         }
       ],
       "list": true,
@@ -25875,7 +25875,7 @@
         "disabled_reason",
         "condition",
         "trigger",
-        "destination_ids",
+        "webhook_ids",
         "client_reference_id",
         "external_user_id",
         "metadata",
@@ -25930,7 +25930,7 @@
               "disabled_reason": "6",
               "condition": "7",
               "trigger": "19",
-              "destination_ids": "39",
+              "webhook_ids": "39",
               "client_reference_id": "41",
               "external_user_id": "42",
               "metadata": "43",
@@ -26058,7 +26058,7 @@
               "disabled_reason": "56",
               "condition": "57",
               "trigger": "69",
-              "destination_ids": "89",
+              "webhook_ids": "89",
               "client_reference_id": "91",
               "external_user_id": "92",
               "metadata": "93",
@@ -26186,7 +26186,7 @@
               "disabled_reason": "106",
               "condition": "107",
               "trigger": "118",
-              "destination_ids": "138",
+              "webhook_ids": "138",
               "client_reference_id": "140",
               "external_user_id": "141",
               "metadata": "142",
@@ -26312,7 +26312,7 @@
               "disabled_reason": "155",
               "condition": "156",
               "trigger": "169",
-              "destination_ids": "189",
+              "webhook_ids": "189",
               "client_reference_id": "191",
               "external_user_id": "192",
               "metadata": "193",
@@ -26442,7 +26442,7 @@
               "disabled_reason": "206",
               "condition": "207",
               "trigger": "217",
-              "destination_ids": "237",
+              "webhook_ids": "237",
               "client_reference_id": "239",
               "external_user_id": "240",
               "metadata": "241",
@@ -26566,7 +26566,7 @@
               "disabled_reason": "254",
               "condition": "255",
               "trigger": "271",
-              "destination_ids": "291",
+              "webhook_ids": "291",
               "client_reference_id": "293",
               "external_user_id": "294",
               "metadata": "295",
@@ -26705,7 +26705,7 @@
               "disabled_reason": "308",
               "condition": "309",
               "trigger": "325",
-              "destination_ids": "345",
+              "webhook_ids": "345",
               "client_reference_id": "347",
               "external_user_id": "348",
               "metadata": "349",
@@ -26847,7 +26847,7 @@
               "disabled_reason": "362",
               "condition": "363",
               "trigger": "373",
-              "destination_ids": "393",
+              "webhook_ids": "393",
               "client_reference_id": "395",
               "external_user_id": "396",
               "metadata": "397",
@@ -26971,7 +26971,7 @@
               "disabled_reason": "410",
               "condition": "411",
               "trigger": "421",
-              "destination_ids": "441",
+              "webhook_ids": "441",
               "client_reference_id": "443",
               "external_user_id": "444",
               "metadata": "445",
@@ -27095,7 +27095,7 @@
               "disabled_reason": "458",
               "condition": "459",
               "trigger": "470",
-              "destination_ids": "490",
+              "webhook_ids": "490",
               "client_reference_id": "492",
               "external_user_id": "493",
               "metadata": "494",
@@ -27222,7 +27222,7 @@
               "disabled_reason": "507",
               "condition": "508",
               "trigger": "520",
-              "destination_ids": "540",
+              "webhook_ids": "540",
               "client_reference_id": "542",
               "external_user_id": "543",
               "metadata": "544",
@@ -27347,7 +27347,7 @@
               "disabled_reason": "557",
               "condition": "558",
               "trigger": "564",
-              "destination_ids": "586",
+              "webhook_ids": "586",
               "client_reference_id": "588",
               "external_user_id": "589",
               "metadata": "590",
@@ -27463,7 +27463,7 @@
               "disabled_reason": "603",
               "condition": "604",
               "trigger": "612",
-              "destination_ids": "634",
+              "webhook_ids": "634",
               "client_reference_id": "636",
               "external_user_id": "637",
               "metadata": "638",
@@ -27583,7 +27583,7 @@
               "disabled_reason": "651",
               "condition": "652",
               "trigger": "663",
-              "destination_ids": "685",
+              "webhook_ids": "685",
               "client_reference_id": "687",
               "external_user_id": "688",
               "metadata": "689",
@@ -27709,7 +27709,7 @@
               "disabled_reason": "702",
               "condition": "703",
               "trigger": "714",
-              "destination_ids": "734",
+              "webhook_ids": "734",
               "client_reference_id": "736",
               "external_user_id": "737",
               "metadata": "738",
@@ -27832,7 +27832,7 @@
               "disabled_reason": "751",
               "condition": "752",
               "trigger": "819",
-              "destination_ids": "840",
+              "webhook_ids": "840",
               "client_reference_id": "842",
               "external_user_id": "843",
               "metadata": "844",
@@ -28179,7 +28179,7 @@
               "disabled_reason": "857",
               "condition": "858",
               "trigger": "889",
-              "destination_ids": "910",
+              "webhook_ids": "910",
               "client_reference_id": "912",
               "external_user_id": "913",
               "metadata": "914",
@@ -28376,7 +28376,7 @@
               "disabled_reason": "927",
               "condition": "928",
               "trigger": "943",
-              "destination_ids": "963",
+              "webhook_ids": "963",
               "client_reference_id": "965",
               "external_user_id": "966",
               "metadata": "967",
@@ -28518,7 +28518,7 @@
               "disabled_reason": "980",
               "condition": "981",
               "trigger": "997",
-              "destination_ids": "1017",
+              "webhook_ids": "1017",
               "client_reference_id": "1019",
               "external_user_id": "1020",
               "metadata": "1021",
@@ -28656,7 +28656,7 @@
               "disabled_reason": "1034",
               "condition": "1035",
               "trigger": "1047",
-              "destination_ids": "1067",
+              "webhook_ids": "1067",
               "client_reference_id": "1069",
               "external_user_id": "1070",
               "metadata": "1071",
@@ -28784,7 +28784,7 @@
               "disabled_reason": "1084",
               "condition": "1085",
               "trigger": "1094",
-              "destination_ids": "1114",
+              "webhook_ids": "1114",
               "client_reference_id": "1116",
               "external_user_id": "1117",
               "metadata": "1118",
@@ -28905,7 +28905,7 @@
               "disabled_reason": "1131",
               "condition": "1132",
               "trigger": "1142",
-              "destination_ids": "1162",
+              "webhook_ids": "1162",
               "client_reference_id": "1164",
               "external_user_id": "1165",
               "metadata": "1166",
@@ -29027,7 +29027,7 @@
               "disabled_reason": "1179",
               "condition": "1180",
               "trigger": "1189",
-              "destination_ids": "1209",
+              "webhook_ids": "1209",
               "client_reference_id": "1211",
               "external_user_id": "1212",
               "metadata": "1213",
@@ -29204,7 +29204,7 @@
         "disabled_reason",
         "condition",
         "trigger",
-        "destination_ids",
+        "webhook_ids",
         "client_reference_id",
         "external_user_id",
         "metadata",
@@ -29259,7 +29259,7 @@
               "disabled_reason": "6",
               "condition": "7",
               "trigger": "19",
-              "destination_ids": "39",
+              "webhook_ids": "39",
               "client_reference_id": "41",
               "external_user_id": "42",
               "metadata": "43",
@@ -29387,7 +29387,7 @@
               "disabled_reason": "56",
               "condition": "57",
               "trigger": "69",
-              "destination_ids": "89",
+              "webhook_ids": "89",
               "client_reference_id": "91",
               "external_user_id": "92",
               "metadata": "93",
@@ -29515,7 +29515,7 @@
               "disabled_reason": "106",
               "condition": "107",
               "trigger": "118",
-              "destination_ids": "138",
+              "webhook_ids": "138",
               "client_reference_id": "140",
               "external_user_id": "141",
               "metadata": "142",
@@ -29641,7 +29641,7 @@
               "disabled_reason": "155",
               "condition": "156",
               "trigger": "169",
-              "destination_ids": "189",
+              "webhook_ids": "189",
               "client_reference_id": "191",
               "external_user_id": "192",
               "metadata": "193",
@@ -29771,7 +29771,7 @@
               "disabled_reason": "206",
               "condition": "207",
               "trigger": "217",
-              "destination_ids": "237",
+              "webhook_ids": "237",
               "client_reference_id": "239",
               "external_user_id": "240",
               "metadata": "241",
@@ -29895,7 +29895,7 @@
               "disabled_reason": "254",
               "condition": "255",
               "trigger": "271",
-              "destination_ids": "291",
+              "webhook_ids": "291",
               "client_reference_id": "293",
               "external_user_id": "294",
               "metadata": "295",
@@ -30034,7 +30034,7 @@
               "disabled_reason": "308",
               "condition": "309",
               "trigger": "325",
-              "destination_ids": "345",
+              "webhook_ids": "345",
               "client_reference_id": "347",
               "external_user_id": "348",
               "metadata": "349",
@@ -30176,7 +30176,7 @@
               "disabled_reason": "362",
               "condition": "363",
               "trigger": "373",
-              "destination_ids": "393",
+              "webhook_ids": "393",
               "client_reference_id": "395",
               "external_user_id": "396",
               "metadata": "397",
@@ -30300,7 +30300,7 @@
               "disabled_reason": "410",
               "condition": "411",
               "trigger": "421",
-              "destination_ids": "441",
+              "webhook_ids": "441",
               "client_reference_id": "443",
               "external_user_id": "444",
               "metadata": "445",
@@ -30424,7 +30424,7 @@
               "disabled_reason": "458",
               "condition": "459",
               "trigger": "470",
-              "destination_ids": "490",
+              "webhook_ids": "490",
               "client_reference_id": "492",
               "external_user_id": "493",
               "metadata": "494",
@@ -30551,7 +30551,7 @@
               "disabled_reason": "507",
               "condition": "508",
               "trigger": "520",
-              "destination_ids": "540",
+              "webhook_ids": "540",
               "client_reference_id": "542",
               "external_user_id": "543",
               "metadata": "544",
@@ -30676,7 +30676,7 @@
               "disabled_reason": "557",
               "condition": "558",
               "trigger": "564",
-              "destination_ids": "586",
+              "webhook_ids": "586",
               "client_reference_id": "588",
               "external_user_id": "589",
               "metadata": "590",
@@ -30792,7 +30792,7 @@
               "disabled_reason": "603",
               "condition": "604",
               "trigger": "612",
-              "destination_ids": "634",
+              "webhook_ids": "634",
               "client_reference_id": "636",
               "external_user_id": "637",
               "metadata": "638",
@@ -30912,7 +30912,7 @@
               "disabled_reason": "651",
               "condition": "652",
               "trigger": "663",
-              "destination_ids": "685",
+              "webhook_ids": "685",
               "client_reference_id": "687",
               "external_user_id": "688",
               "metadata": "689",
@@ -31038,7 +31038,7 @@
               "disabled_reason": "702",
               "condition": "703",
               "trigger": "714",
-              "destination_ids": "734",
+              "webhook_ids": "734",
               "client_reference_id": "736",
               "external_user_id": "737",
               "metadata": "738",
@@ -31161,7 +31161,7 @@
               "disabled_reason": "751",
               "condition": "752",
               "trigger": "819",
-              "destination_ids": "840",
+              "webhook_ids": "840",
               "client_reference_id": "842",
               "external_user_id": "843",
               "metadata": "844",
@@ -31508,7 +31508,7 @@
               "disabled_reason": "857",
               "condition": "858",
               "trigger": "889",
-              "destination_ids": "910",
+              "webhook_ids": "910",
               "client_reference_id": "912",
               "external_user_id": "913",
               "metadata": "914",
@@ -31705,7 +31705,7 @@
               "disabled_reason": "927",
               "condition": "928",
               "trigger": "943",
-              "destination_ids": "963",
+              "webhook_ids": "963",
               "client_reference_id": "965",
               "external_user_id": "966",
               "metadata": "967",
@@ -31847,7 +31847,7 @@
               "disabled_reason": "980",
               "condition": "981",
               "trigger": "997",
-              "destination_ids": "1017",
+              "webhook_ids": "1017",
               "client_reference_id": "1019",
               "external_user_id": "1020",
               "metadata": "1021",
@@ -31985,7 +31985,7 @@
               "disabled_reason": "1034",
               "condition": "1035",
               "trigger": "1047",
-              "destination_ids": "1067",
+              "webhook_ids": "1067",
               "client_reference_id": "1069",
               "external_user_id": "1070",
               "metadata": "1071",
@@ -32113,7 +32113,7 @@
               "disabled_reason": "1084",
               "condition": "1085",
               "trigger": "1094",
-              "destination_ids": "1114",
+              "webhook_ids": "1114",
               "client_reference_id": "1116",
               "external_user_id": "1117",
               "metadata": "1118",
@@ -32234,7 +32234,7 @@
               "disabled_reason": "1131",
               "condition": "1132",
               "trigger": "1142",
-              "destination_ids": "1162",
+              "webhook_ids": "1162",
               "client_reference_id": "1164",
               "external_user_id": "1165",
               "metadata": "1166",
@@ -32356,7 +32356,7 @@
               "disabled_reason": "1179",
               "condition": "1180",
               "trigger": "1189",
-              "destination_ids": "1209",
+              "webhook_ids": "1209",
               "client_reference_id": "1211",
               "external_user_id": "1212",
               "metadata": "1213",
@@ -32533,7 +32533,7 @@
         "disabled_reason",
         "condition",
         "trigger",
-        "destination_ids",
+        "webhook_ids",
         "client_reference_id",
         "external_user_id",
         "metadata",
@@ -32588,7 +32588,7 @@
               "disabled_reason": "6",
               "condition": "7",
               "trigger": "19",
-              "destination_ids": "39",
+              "webhook_ids": "39",
               "client_reference_id": "41",
               "external_user_id": "42",
               "metadata": "43",
@@ -32716,7 +32716,7 @@
               "disabled_reason": "56",
               "condition": "57",
               "trigger": "69",
-              "destination_ids": "89",
+              "webhook_ids": "89",
               "client_reference_id": "91",
               "external_user_id": "92",
               "metadata": "93",
@@ -32844,7 +32844,7 @@
               "disabled_reason": "106",
               "condition": "107",
               "trigger": "118",
-              "destination_ids": "138",
+              "webhook_ids": "138",
               "client_reference_id": "140",
               "external_user_id": "141",
               "metadata": "142",
@@ -32970,7 +32970,7 @@
               "disabled_reason": "155",
               "condition": "156",
               "trigger": "169",
-              "destination_ids": "189",
+              "webhook_ids": "189",
               "client_reference_id": "191",
               "external_user_id": "192",
               "metadata": "193",
@@ -33100,7 +33100,7 @@
               "disabled_reason": "206",
               "condition": "207",
               "trigger": "217",
-              "destination_ids": "237",
+              "webhook_ids": "237",
               "client_reference_id": "239",
               "external_user_id": "240",
               "metadata": "241",
@@ -33224,7 +33224,7 @@
               "disabled_reason": "254",
               "condition": "255",
               "trigger": "271",
-              "destination_ids": "291",
+              "webhook_ids": "291",
               "client_reference_id": "293",
               "external_user_id": "294",
               "metadata": "295",
@@ -33363,7 +33363,7 @@
               "disabled_reason": "308",
               "condition": "309",
               "trigger": "325",
-              "destination_ids": "345",
+              "webhook_ids": "345",
               "client_reference_id": "347",
               "external_user_id": "348",
               "metadata": "349",
@@ -33505,7 +33505,7 @@
               "disabled_reason": "362",
               "condition": "363",
               "trigger": "373",
-              "destination_ids": "393",
+              "webhook_ids": "393",
               "client_reference_id": "395",
               "external_user_id": "396",
               "metadata": "397",
@@ -33629,7 +33629,7 @@
               "disabled_reason": "410",
               "condition": "411",
               "trigger": "421",
-              "destination_ids": "441",
+              "webhook_ids": "441",
               "client_reference_id": "443",
               "external_user_id": "444",
               "metadata": "445",
@@ -33753,7 +33753,7 @@
               "disabled_reason": "458",
               "condition": "459",
               "trigger": "470",
-              "destination_ids": "490",
+              "webhook_ids": "490",
               "client_reference_id": "492",
               "external_user_id": "493",
               "metadata": "494",
@@ -33880,7 +33880,7 @@
               "disabled_reason": "507",
               "condition": "508",
               "trigger": "520",
-              "destination_ids": "540",
+              "webhook_ids": "540",
               "client_reference_id": "542",
               "external_user_id": "543",
               "metadata": "544",
@@ -34005,7 +34005,7 @@
               "disabled_reason": "557",
               "condition": "558",
               "trigger": "564",
-              "destination_ids": "586",
+              "webhook_ids": "586",
               "client_reference_id": "588",
               "external_user_id": "589",
               "metadata": "590",
@@ -34121,7 +34121,7 @@
               "disabled_reason": "603",
               "condition": "604",
               "trigger": "612",
-              "destination_ids": "634",
+              "webhook_ids": "634",
               "client_reference_id": "636",
               "external_user_id": "637",
               "metadata": "638",
@@ -34241,7 +34241,7 @@
               "disabled_reason": "651",
               "condition": "652",
               "trigger": "663",
-              "destination_ids": "685",
+              "webhook_ids": "685",
               "client_reference_id": "687",
               "external_user_id": "688",
               "metadata": "689",
@@ -34367,7 +34367,7 @@
               "disabled_reason": "702",
               "condition": "703",
               "trigger": "714",
-              "destination_ids": "734",
+              "webhook_ids": "734",
               "client_reference_id": "736",
               "external_user_id": "737",
               "metadata": "738",
@@ -34490,7 +34490,7 @@
               "disabled_reason": "751",
               "condition": "752",
               "trigger": "819",
-              "destination_ids": "840",
+              "webhook_ids": "840",
               "client_reference_id": "842",
               "external_user_id": "843",
               "metadata": "844",
@@ -34837,7 +34837,7 @@
               "disabled_reason": "857",
               "condition": "858",
               "trigger": "889",
-              "destination_ids": "910",
+              "webhook_ids": "910",
               "client_reference_id": "912",
               "external_user_id": "913",
               "metadata": "914",
@@ -35034,7 +35034,7 @@
               "disabled_reason": "927",
               "condition": "928",
               "trigger": "943",
-              "destination_ids": "963",
+              "webhook_ids": "963",
               "client_reference_id": "965",
               "external_user_id": "966",
               "metadata": "967",
@@ -35176,7 +35176,7 @@
               "disabled_reason": "980",
               "condition": "981",
               "trigger": "997",
-              "destination_ids": "1017",
+              "webhook_ids": "1017",
               "client_reference_id": "1019",
               "external_user_id": "1020",
               "metadata": "1021",
@@ -35314,7 +35314,7 @@
               "disabled_reason": "1034",
               "condition": "1035",
               "trigger": "1047",
-              "destination_ids": "1067",
+              "webhook_ids": "1067",
               "client_reference_id": "1069",
               "external_user_id": "1070",
               "metadata": "1071",
@@ -35442,7 +35442,7 @@
               "disabled_reason": "1084",
               "condition": "1085",
               "trigger": "1094",
-              "destination_ids": "1114",
+              "webhook_ids": "1114",
               "client_reference_id": "1116",
               "external_user_id": "1117",
               "metadata": "1118",
@@ -35563,7 +35563,7 @@
               "disabled_reason": "1131",
               "condition": "1132",
               "trigger": "1142",
-              "destination_ids": "1162",
+              "webhook_ids": "1162",
               "client_reference_id": "1164",
               "external_user_id": "1165",
               "metadata": "1166",
@@ -35685,7 +35685,7 @@
               "disabled_reason": "1179",
               "condition": "1180",
               "trigger": "1189",
-              "destination_ids": "1209",
+              "webhook_ids": "1209",
               "client_reference_id": "1211",
               "external_user_id": "1212",
               "metadata": "1213",
@@ -36076,13 +36076,13 @@
           },
           {
             "path": [
-              "destination_ids"
+              "webhook_ids"
             ],
             "type": "array",
             "items": "string",
             "required": false,
-            "description": "Destination ids (≤ 10)",
-            "flag": "destination-ids"
+            "description": "Webhook ids (≤ 10)",
+            "flag": "webhook-ids"
           },
           {
             "path": [
@@ -37320,13 +37320,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -37555,13 +37555,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -37789,13 +37789,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -38032,13 +38032,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -38250,13 +38250,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -38512,13 +38512,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -38762,13 +38762,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -39032,13 +39032,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -39223,13 +39223,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -39457,13 +39457,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -39736,13 +39736,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -39981,13 +39981,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -40255,13 +40255,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -40576,13 +40576,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -40837,13 +40837,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -41118,13 +41118,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -41586,13 +41586,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -41909,13 +41909,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -42184,13 +42184,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -42411,13 +42411,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -42622,13 +42622,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -42850,13 +42850,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -43052,13 +43052,13 @@
               },
               {
                 "path": [
-                  "destination_ids"
+                  "webhook_ids"
                 ],
                 "type": "array",
                 "items": "string",
                 "required": false,
-                "description": "Destination ids (≤ 10)",
-                "flag": "destination-ids"
+                "description": "Webhook ids (≤ 10)",
+                "flag": "webhook-ids"
               },
               {
                 "path": [
@@ -43126,7 +43126,7 @@
         "disabled_reason",
         "condition",
         "trigger",
-        "destination_ids",
+        "webhook_ids",
         "client_reference_id",
         "external_user_id",
         "metadata",
@@ -43181,7 +43181,7 @@
               "disabled_reason": "6",
               "condition": "7",
               "trigger": "19",
-              "destination_ids": "39",
+              "webhook_ids": "39",
               "client_reference_id": "41",
               "external_user_id": "42",
               "metadata": "43",
@@ -43309,7 +43309,7 @@
               "disabled_reason": "56",
               "condition": "57",
               "trigger": "69",
-              "destination_ids": "89",
+              "webhook_ids": "89",
               "client_reference_id": "91",
               "external_user_id": "92",
               "metadata": "93",
@@ -43437,7 +43437,7 @@
               "disabled_reason": "106",
               "condition": "107",
               "trigger": "118",
-              "destination_ids": "138",
+              "webhook_ids": "138",
               "client_reference_id": "140",
               "external_user_id": "141",
               "metadata": "142",
@@ -43563,7 +43563,7 @@
               "disabled_reason": "155",
               "condition": "156",
               "trigger": "169",
-              "destination_ids": "189",
+              "webhook_ids": "189",
               "client_reference_id": "191",
               "external_user_id": "192",
               "metadata": "193",
@@ -43693,7 +43693,7 @@
               "disabled_reason": "206",
               "condition": "207",
               "trigger": "217",
-              "destination_ids": "237",
+              "webhook_ids": "237",
               "client_reference_id": "239",
               "external_user_id": "240",
               "metadata": "241",
@@ -43817,7 +43817,7 @@
               "disabled_reason": "254",
               "condition": "255",
               "trigger": "271",
-              "destination_ids": "291",
+              "webhook_ids": "291",
               "client_reference_id": "293",
               "external_user_id": "294",
               "metadata": "295",
@@ -43956,7 +43956,7 @@
               "disabled_reason": "308",
               "condition": "309",
               "trigger": "325",
-              "destination_ids": "345",
+              "webhook_ids": "345",
               "client_reference_id": "347",
               "external_user_id": "348",
               "metadata": "349",
@@ -44098,7 +44098,7 @@
               "disabled_reason": "362",
               "condition": "363",
               "trigger": "373",
-              "destination_ids": "393",
+              "webhook_ids": "393",
               "client_reference_id": "395",
               "external_user_id": "396",
               "metadata": "397",
@@ -44222,7 +44222,7 @@
               "disabled_reason": "410",
               "condition": "411",
               "trigger": "421",
-              "destination_ids": "441",
+              "webhook_ids": "441",
               "client_reference_id": "443",
               "external_user_id": "444",
               "metadata": "445",
@@ -44346,7 +44346,7 @@
               "disabled_reason": "458",
               "condition": "459",
               "trigger": "470",
-              "destination_ids": "490",
+              "webhook_ids": "490",
               "client_reference_id": "492",
               "external_user_id": "493",
               "metadata": "494",
@@ -44473,7 +44473,7 @@
               "disabled_reason": "507",
               "condition": "508",
               "trigger": "520",
-              "destination_ids": "540",
+              "webhook_ids": "540",
               "client_reference_id": "542",
               "external_user_id": "543",
               "metadata": "544",
@@ -44598,7 +44598,7 @@
               "disabled_reason": "557",
               "condition": "558",
               "trigger": "564",
-              "destination_ids": "586",
+              "webhook_ids": "586",
               "client_reference_id": "588",
               "external_user_id": "589",
               "metadata": "590",
@@ -44714,7 +44714,7 @@
               "disabled_reason": "603",
               "condition": "604",
               "trigger": "612",
-              "destination_ids": "634",
+              "webhook_ids": "634",
               "client_reference_id": "636",
               "external_user_id": "637",
               "metadata": "638",
@@ -44834,7 +44834,7 @@
               "disabled_reason": "651",
               "condition": "652",
               "trigger": "663",
-              "destination_ids": "685",
+              "webhook_ids": "685",
               "client_reference_id": "687",
               "external_user_id": "688",
               "metadata": "689",
@@ -44960,7 +44960,7 @@
               "disabled_reason": "702",
               "condition": "703",
               "trigger": "714",
-              "destination_ids": "734",
+              "webhook_ids": "734",
               "client_reference_id": "736",
               "external_user_id": "737",
               "metadata": "738",
@@ -45083,7 +45083,7 @@
               "disabled_reason": "751",
               "condition": "752",
               "trigger": "819",
-              "destination_ids": "840",
+              "webhook_ids": "840",
               "client_reference_id": "842",
               "external_user_id": "843",
               "metadata": "844",
@@ -45430,7 +45430,7 @@
               "disabled_reason": "857",
               "condition": "858",
               "trigger": "889",
-              "destination_ids": "910",
+              "webhook_ids": "910",
               "client_reference_id": "912",
               "external_user_id": "913",
               "metadata": "914",
@@ -45627,7 +45627,7 @@
               "disabled_reason": "927",
               "condition": "928",
               "trigger": "943",
-              "destination_ids": "963",
+              "webhook_ids": "963",
               "client_reference_id": "965",
               "external_user_id": "966",
               "metadata": "967",
@@ -45769,7 +45769,7 @@
               "disabled_reason": "980",
               "condition": "981",
               "trigger": "997",
-              "destination_ids": "1017",
+              "webhook_ids": "1017",
               "client_reference_id": "1019",
               "external_user_id": "1020",
               "metadata": "1021",
@@ -45907,7 +45907,7 @@
               "disabled_reason": "1034",
               "condition": "1035",
               "trigger": "1047",
-              "destination_ids": "1067",
+              "webhook_ids": "1067",
               "client_reference_id": "1069",
               "external_user_id": "1070",
               "metadata": "1071",
@@ -46035,7 +46035,7 @@
               "disabled_reason": "1084",
               "condition": "1085",
               "trigger": "1094",
-              "destination_ids": "1114",
+              "webhook_ids": "1114",
               "client_reference_id": "1116",
               "external_user_id": "1117",
               "metadata": "1118",
@@ -46156,7 +46156,7 @@
               "disabled_reason": "1131",
               "condition": "1132",
               "trigger": "1142",
-              "destination_ids": "1162",
+              "webhook_ids": "1162",
               "client_reference_id": "1164",
               "external_user_id": "1165",
               "metadata": "1166",
@@ -46278,7 +46278,7 @@
               "disabled_reason": "1179",
               "condition": "1180",
               "trigger": "1189",
-              "destination_ids": "1209",
+              "webhook_ids": "1209",
               "client_reference_id": "1211",
               "external_user_id": "1212",
               "metadata": "1213",
@@ -48876,792 +48876,6 @@
           "5": {},
           "6": {},
           "7": {}
-        }
-      }
-    },
-    {
-      "operationId": "createDestination",
-      "group": "destinations",
-      "action": "create",
-      "method": "post",
-      "path": "/v1/destinations",
-      "auth": true,
-      "summary": "Create a destination",
-      "credits": 1,
-      "tier": "lite",
-      "params": [
-        {
-          "name": "Idempotency-Key",
-          "in": "header",
-          "required": false,
-          "type": "string",
-          "example": "6f1c0f3e-7b7a-4a8e-9d63-3c1b2f0e9a11",
-          "description": "Replays the first answer for 24 h; 409 while in flight (R13)",
-          "flag": "idempotency-key"
-        }
-      ],
-      "body": {
-        "required": true,
-        "contentType": "application/json",
-        "example": {
-          "url": "https://hooks.example.com/invinite-alerts",
-          "description": "Production alert receiver"
-        },
-        "fields": [
-          {
-            "path": [
-              "url"
-            ],
-            "type": "string",
-            "required": true,
-            "description": "https endpoint (port 443, public addresses only)",
-            "alias": "u",
-            "flag": "url"
-          },
-          {
-            "path": [
-              "kind"
-            ],
-            "type": "string",
-            "enum": [
-              "webhook",
-              "batch_webhook"
-            ],
-            "required": false,
-            "description": "Default webhook",
-            "flag": "kind"
-          },
-          {
-            "path": [
-              "description"
-            ],
-            "type": "string",
-            "required": false,
-            "flag": "description"
-          },
-          {
-            "path": [
-              "body_template"
-            ],
-            "type": "string",
-            "required": false,
-            "description": "Custom body template (≤ 16 KB)",
-            "flag": "body-template"
-          },
-          {
-            "path": [
-              "preset"
-            ],
-            "type": "string",
-            "enum": [
-              "standard",
-              "claude_routine"
-            ],
-            "required": false,
-            "description": "Default standard",
-            "flag": "preset"
-          },
-          {
-            "path": [
-              "max_events_per_minute"
-            ],
-            "type": "integer",
-            "required": false,
-            "description": "Events per minute this destination receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped; default 600",
-            "flag": "max-events-per-minute"
-          },
-          {
-            "path": [
-              "digest_seconds"
-            ],
-            "type": "integer",
-            "required": false,
-            "description": "Digest window: new events are held until the oldest is this many seconds old, then go out together as ONE alert.fired.batch (≤ 500 events / 1 MB per request); retries are not held. Not with preset claude_routine; default null (off)",
-            "flag": "digest-seconds"
-          }
-        ]
-      },
-      "list": false,
-      "view": "keyValue",
-      "columns": [
-        "id",
-        "url",
-        "secret"
-      ],
-      "fields": [
-        "id",
-        "kind",
-        "url",
-        "description",
-        "preset",
-        "status",
-        "disabled_reason",
-        "consecutive_failures",
-        "secret_hint",
-        "header_names",
-        "body_template",
-        "max_events_per_minute",
-        "digest_seconds",
-        "previous_secret_expires_at",
-        "created_at",
-        "updated_at",
-        "secret"
-      ],
-      "fieldSelection": {
-        "root": "0",
-        "nodes": {
-          "0": {
-            "properties": {
-              "id": "1",
-              "kind": "2",
-              "url": "3",
-              "description": "4",
-              "preset": "5",
-              "status": "6",
-              "disabled_reason": "7",
-              "consecutive_failures": "8",
-              "secret_hint": "9",
-              "header_names": "10",
-              "body_template": "12",
-              "max_events_per_minute": "13",
-              "digest_seconds": "14",
-              "previous_secret_expires_at": "15",
-              "created_at": "16",
-              "updated_at": "17",
-              "secret": "18"
-            }
-          },
-          "1": {},
-          "2": {},
-          "3": {},
-          "4": {},
-          "5": {},
-          "6": {},
-          "7": {},
-          "8": {},
-          "9": {},
-          "10": {
-            "items": "11"
-          },
-          "11": {},
-          "12": {},
-          "13": {},
-          "14": {},
-          "15": {},
-          "16": {},
-          "17": {},
-          "18": {}
-        }
-      }
-    },
-    {
-      "operationId": "deleteDestination",
-      "group": "destinations",
-      "action": "delete",
-      "method": "delete",
-      "path": "/v1/destinations/{id}",
-      "auth": true,
-      "summary": "Delete a destination",
-      "credits": 1,
-      "tier": "lite",
-      "params": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "type": "string",
-          "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
-          "description": "Destination id",
-          "flag": "id"
-        }
-      ],
-      "positional": {
-        "name": "id",
-        "required": true
-      },
-      "list": false,
-      "view": "json",
-      "fields": [],
-      "fieldSelection": {
-        "root": "0",
-        "nodes": {
-          "0": {
-            "additional": true
-          }
-        }
-      }
-    },
-    {
-      "operationId": "listDestinationDeliveries",
-      "group": "destinations",
-      "action": "deliveries",
-      "method": "get",
-      "path": "/v1/destinations/{id}/deliveries",
-      "auth": true,
-      "summary": "List a destination's deliveries",
-      "credits": 1,
-      "tier": "lite",
-      "params": [
-        {
-          "name": "limit",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "default": 25,
-          "example": 25,
-          "description": "Rows per page (default 25, max 200)",
-          "alias": "l",
-          "flag": "limit"
-        },
-        {
-          "name": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "example": "eyJ2IjoyfQ",
-          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
-          "flag": "cursor"
-        },
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "type": "string",
-          "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
-          "description": "Destination id",
-          "flag": "id"
-        }
-      ],
-      "positional": {
-        "name": "id",
-        "required": true
-      },
-      "list": true,
-      "view": "table",
-      "columns": [
-        "id",
-        "event_id",
-        "status",
-        "attempts"
-      ],
-      "fields": [
-        "id",
-        "event_id",
-        "batch_id",
-        "status",
-        "attempts",
-        "last_status",
-        "last_error",
-        "duration_ms",
-        "next_attempt_at",
-        "created_at",
-        "delivered_at"
-      ],
-      "fieldSelection": {
-        "root": "0",
-        "nodes": {
-          "0": {
-            "properties": {
-              "id": "1",
-              "event_id": "2",
-              "batch_id": "3",
-              "status": "4",
-              "attempts": "5",
-              "last_status": "6",
-              "last_error": "7",
-              "duration_ms": "8",
-              "next_attempt_at": "9",
-              "created_at": "10",
-              "delivered_at": "11"
-            }
-          },
-          "1": {},
-          "2": {},
-          "3": {},
-          "4": {},
-          "5": {},
-          "6": {},
-          "7": {},
-          "8": {},
-          "9": {},
-          "10": {},
-          "11": {}
-        }
-      }
-    },
-    {
-      "operationId": "getDestination",
-      "group": "destinations",
-      "action": "get",
-      "method": "get",
-      "path": "/v1/destinations/{id}",
-      "auth": true,
-      "summary": "Get a destination",
-      "credits": 1,
-      "tier": "lite",
-      "params": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "type": "string",
-          "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
-          "description": "Destination id",
-          "flag": "id"
-        }
-      ],
-      "positional": {
-        "name": "id",
-        "required": true
-      },
-      "list": false,
-      "view": "keyValue",
-      "columns": [
-        "id",
-        "url",
-        "kind",
-        "status"
-      ],
-      "fields": [
-        "id",
-        "kind",
-        "url",
-        "description",
-        "preset",
-        "status",
-        "disabled_reason",
-        "consecutive_failures",
-        "secret_hint",
-        "header_names",
-        "body_template",
-        "max_events_per_minute",
-        "digest_seconds",
-        "previous_secret_expires_at",
-        "created_at",
-        "updated_at"
-      ],
-      "fieldSelection": {
-        "root": "0",
-        "nodes": {
-          "0": {
-            "properties": {
-              "id": "1",
-              "kind": "2",
-              "url": "3",
-              "description": "4",
-              "preset": "5",
-              "status": "6",
-              "disabled_reason": "7",
-              "consecutive_failures": "8",
-              "secret_hint": "9",
-              "header_names": "10",
-              "body_template": "12",
-              "max_events_per_minute": "13",
-              "digest_seconds": "14",
-              "previous_secret_expires_at": "15",
-              "created_at": "16",
-              "updated_at": "17"
-            }
-          },
-          "1": {},
-          "2": {},
-          "3": {},
-          "4": {},
-          "5": {},
-          "6": {},
-          "7": {},
-          "8": {},
-          "9": {},
-          "10": {
-            "items": "11"
-          },
-          "11": {},
-          "12": {},
-          "13": {},
-          "14": {},
-          "15": {},
-          "16": {},
-          "17": {}
-        }
-      }
-    },
-    {
-      "operationId": "listDestinations",
-      "group": "destinations",
-      "action": "list",
-      "method": "get",
-      "path": "/v1/destinations",
-      "auth": true,
-      "summary": "List destinations",
-      "credits": 1,
-      "tier": "lite",
-      "params": [
-        {
-          "name": "limit",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "default": 25,
-          "example": 25,
-          "description": "Rows per page (default 25, max 200)",
-          "alias": "l",
-          "flag": "limit"
-        },
-        {
-          "name": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "example": "eyJ2IjoyfQ",
-          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
-          "flag": "cursor"
-        }
-      ],
-      "list": true,
-      "view": "table",
-      "columns": [
-        "id",
-        "url",
-        "kind",
-        "status"
-      ],
-      "fields": [
-        "id",
-        "kind",
-        "url",
-        "description",
-        "preset",
-        "status",
-        "disabled_reason",
-        "consecutive_failures",
-        "secret_hint",
-        "header_names",
-        "body_template",
-        "max_events_per_minute",
-        "digest_seconds",
-        "previous_secret_expires_at",
-        "created_at",
-        "updated_at"
-      ],
-      "fieldSelection": {
-        "root": "0",
-        "nodes": {
-          "0": {
-            "properties": {
-              "id": "1",
-              "kind": "2",
-              "url": "3",
-              "description": "4",
-              "preset": "5",
-              "status": "6",
-              "disabled_reason": "7",
-              "consecutive_failures": "8",
-              "secret_hint": "9",
-              "header_names": "10",
-              "body_template": "12",
-              "max_events_per_minute": "13",
-              "digest_seconds": "14",
-              "previous_secret_expires_at": "15",
-              "created_at": "16",
-              "updated_at": "17"
-            }
-          },
-          "1": {},
-          "2": {},
-          "3": {},
-          "4": {},
-          "5": {},
-          "6": {},
-          "7": {},
-          "8": {},
-          "9": {},
-          "10": {
-            "items": "11"
-          },
-          "11": {},
-          "12": {},
-          "13": {},
-          "14": {},
-          "15": {},
-          "16": {},
-          "17": {}
-        }
-      }
-    },
-    {
-      "operationId": "rotateDestinationSecret",
-      "group": "destinations",
-      "action": "rotate-secret",
-      "method": "post",
-      "path": "/v1/destinations/{id}:rotate-secret",
-      "auth": true,
-      "summary": "Rotate a destination's secret",
-      "credits": 1,
-      "tier": "lite",
-      "params": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "type": "string",
-          "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
-          "description": "Destination id",
-          "flag": "id"
-        }
-      ],
-      "positional": {
-        "name": "id",
-        "required": true
-      },
-      "list": false,
-      "view": "keyValue",
-      "columns": [
-        "secret",
-        "previous_secret_expires_at"
-      ],
-      "fields": [
-        "secret",
-        "previous_secret_expires_at"
-      ],
-      "fieldSelection": {
-        "root": "0",
-        "nodes": {
-          "0": {
-            "properties": {
-              "secret": "1",
-              "previous_secret_expires_at": "2"
-            }
-          },
-          "1": {},
-          "2": {}
-        }
-      }
-    },
-    {
-      "operationId": "testDestination",
-      "group": "destinations",
-      "action": "test",
-      "method": "post",
-      "path": "/v1/destinations/{id}:test",
-      "auth": true,
-      "summary": "Send a test delivery",
-      "credits": 1,
-      "tier": "lite",
-      "params": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "type": "string",
-          "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
-          "description": "Destination id",
-          "flag": "id"
-        }
-      ],
-      "positional": {
-        "name": "id",
-        "required": true
-      },
-      "list": false,
-      "view": "keyValue",
-      "columns": [
-        "event_id",
-        "delivery_id"
-      ],
-      "fields": [],
-      "fieldSelection": {
-        "root": "0",
-        "nodes": {
-          "0": {
-            "additional": true
-          }
-        }
-      }
-    },
-    {
-      "operationId": "updateDestination",
-      "group": "destinations",
-      "action": "update",
-      "method": "patch",
-      "path": "/v1/destinations/{id}",
-      "auth": true,
-      "summary": "Update a destination",
-      "credits": 1,
-      "tier": "lite",
-      "params": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "type": "string",
-          "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
-          "description": "Destination id",
-          "flag": "id"
-        }
-      ],
-      "positional": {
-        "name": "id",
-        "required": true
-      },
-      "body": {
-        "required": true,
-        "contentType": "application/json",
-        "example": {
-          "status": "active"
-        },
-        "fields": [
-          {
-            "path": [
-              "url"
-            ],
-            "type": "string",
-            "required": false,
-            "alias": "u",
-            "flag": "url"
-          },
-          {
-            "path": [
-              "kind"
-            ],
-            "type": "string",
-            "enum": [
-              "webhook",
-              "batch_webhook"
-            ],
-            "required": false,
-            "description": "Switches between one event per request (webhook) and alert.fired.batch (batch_webhook)",
-            "flag": "kind"
-          },
-          {
-            "path": [
-              "description"
-            ],
-            "type": "string",
-            "required": false,
-            "flag": "description"
-          },
-          {
-            "path": [
-              "body_template"
-            ],
-            "type": "string",
-            "required": false,
-            "description": "null removes it",
-            "flag": "body-template"
-          },
-          {
-            "path": [
-              "preset"
-            ],
-            "type": "string",
-            "enum": [
-              "standard",
-              "claude_routine"
-            ],
-            "required": false,
-            "flag": "preset"
-          },
-          {
-            "path": [
-              "max_events_per_minute"
-            ],
-            "type": "integer",
-            "required": false,
-            "description": "Events per minute this destination receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped",
-            "flag": "max-events-per-minute"
-          },
-          {
-            "path": [
-              "digest_seconds"
-            ],
-            "type": "integer",
-            "required": false,
-            "description": "Digest window: new events are held until the oldest is this many seconds old, then go out together as ONE alert.fired.batch (≤ 500 events / 1 MB per request); retries are not held. Not with preset claude_routine; null turns it off",
-            "flag": "digest-seconds"
-          },
-          {
-            "path": [
-              "status"
-            ],
-            "type": "string",
-            "enum": [
-              "active",
-              "disabled"
-            ],
-            "required": false,
-            "description": "active re-enables; disabled pauses it",
-            "flag": "status"
-          }
-        ]
-      },
-      "list": false,
-      "view": "keyValue",
-      "columns": [
-        "id",
-        "url",
-        "kind",
-        "status"
-      ],
-      "fields": [
-        "id",
-        "kind",
-        "url",
-        "description",
-        "preset",
-        "status",
-        "disabled_reason",
-        "consecutive_failures",
-        "secret_hint",
-        "header_names",
-        "body_template",
-        "max_events_per_minute",
-        "digest_seconds",
-        "previous_secret_expires_at",
-        "created_at",
-        "updated_at"
-      ],
-      "fieldSelection": {
-        "root": "0",
-        "nodes": {
-          "0": {
-            "properties": {
-              "id": "1",
-              "kind": "2",
-              "url": "3",
-              "description": "4",
-              "preset": "5",
-              "status": "6",
-              "disabled_reason": "7",
-              "consecutive_failures": "8",
-              "secret_hint": "9",
-              "header_names": "10",
-              "body_template": "12",
-              "max_events_per_minute": "13",
-              "digest_seconds": "14",
-              "previous_secret_expires_at": "15",
-              "created_at": "16",
-              "updated_at": "17"
-            }
-          },
-          "1": {},
-          "2": {},
-          "3": {},
-          "4": {},
-          "5": {},
-          "6": {},
-          "7": {},
-          "8": {},
-          "9": {},
-          "10": {
-            "items": "11"
-          },
-          "11": {},
-          "12": {},
-          "13": {},
-          "14": {},
-          "15": {},
-          "16": {},
-          "17": {}
         }
       }
     },
@@ -69048,6 +68262,792 @@
           "16": {},
           "17": {},
           "18": {}
+        }
+      }
+    },
+    {
+      "operationId": "createWebhook",
+      "group": "webhooks",
+      "action": "create",
+      "method": "post",
+      "path": "/v1/webhooks",
+      "auth": true,
+      "summary": "Create a webhook",
+      "credits": 1,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "type": "string",
+          "example": "6f1c0f3e-7b7a-4a8e-9d63-3c1b2f0e9a11",
+          "description": "Replays the first answer for 24 h; 409 while in flight (R13)",
+          "flag": "idempotency-key"
+        }
+      ],
+      "body": {
+        "required": true,
+        "contentType": "application/json",
+        "example": {
+          "url": "https://hooks.example.com/invinite-alerts",
+          "description": "Production alert receiver"
+        },
+        "fields": [
+          {
+            "path": [
+              "url"
+            ],
+            "type": "string",
+            "required": true,
+            "description": "https endpoint (port 443, public addresses only)",
+            "alias": "u",
+            "flag": "url"
+          },
+          {
+            "path": [
+              "kind"
+            ],
+            "type": "string",
+            "enum": [
+              "webhook",
+              "batch_webhook"
+            ],
+            "required": false,
+            "description": "Default webhook",
+            "flag": "kind"
+          },
+          {
+            "path": [
+              "description"
+            ],
+            "type": "string",
+            "required": false,
+            "flag": "description"
+          },
+          {
+            "path": [
+              "body_template"
+            ],
+            "type": "string",
+            "required": false,
+            "description": "Custom body template (≤ 16 KB)",
+            "flag": "body-template"
+          },
+          {
+            "path": [
+              "preset"
+            ],
+            "type": "string",
+            "enum": [
+              "standard",
+              "claude_routine"
+            ],
+            "required": false,
+            "description": "Default standard",
+            "flag": "preset"
+          },
+          {
+            "path": [
+              "max_events_per_minute"
+            ],
+            "type": "integer",
+            "required": false,
+            "description": "Events per minute this webhook receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped; default 600",
+            "flag": "max-events-per-minute"
+          },
+          {
+            "path": [
+              "digest_seconds"
+            ],
+            "type": "integer",
+            "required": false,
+            "description": "Digest window: new events are held until the oldest is this many seconds old, then go out together as ONE alert.fired.batch (≤ 500 events / 1 MB per request); retries are not held. Not with preset claude_routine; default null (off)",
+            "flag": "digest-seconds"
+          }
+        ]
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "id",
+        "url",
+        "secret"
+      ],
+      "fields": [
+        "id",
+        "kind",
+        "url",
+        "description",
+        "preset",
+        "status",
+        "disabled_reason",
+        "consecutive_failures",
+        "secret_hint",
+        "header_names",
+        "body_template",
+        "max_events_per_minute",
+        "digest_seconds",
+        "previous_secret_expires_at",
+        "created_at",
+        "updated_at",
+        "secret"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "id": "1",
+              "kind": "2",
+              "url": "3",
+              "description": "4",
+              "preset": "5",
+              "status": "6",
+              "disabled_reason": "7",
+              "consecutive_failures": "8",
+              "secret_hint": "9",
+              "header_names": "10",
+              "body_template": "12",
+              "max_events_per_minute": "13",
+              "digest_seconds": "14",
+              "previous_secret_expires_at": "15",
+              "created_at": "16",
+              "updated_at": "17",
+              "secret": "18"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {},
+          "10": {
+            "items": "11"
+          },
+          "11": {},
+          "12": {},
+          "13": {},
+          "14": {},
+          "15": {},
+          "16": {},
+          "17": {},
+          "18": {}
+        }
+      }
+    },
+    {
+      "operationId": "deleteWebhook",
+      "group": "webhooks",
+      "action": "delete",
+      "method": "delete",
+      "path": "/v1/webhooks/{id}",
+      "auth": true,
+      "summary": "Delete a webhook",
+      "credits": 1,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
+          "description": "Webhook id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "list": false,
+      "view": "json",
+      "fields": [],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "additional": true
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listWebhookDeliveries",
+      "group": "webhooks",
+      "action": "deliveries",
+      "method": "get",
+      "path": "/v1/webhooks/{id}/deliveries",
+      "auth": true,
+      "summary": "List a webhook's deliveries",
+      "credits": 1,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": 25,
+          "example": 25,
+          "description": "Rows per page (default 25, max 200)",
+          "alias": "l",
+          "flag": "limit"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "eyJ2IjoyfQ",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+          "flag": "cursor"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
+          "description": "Webhook id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "list": true,
+      "view": "table",
+      "columns": [
+        "id",
+        "event_id",
+        "status",
+        "attempts"
+      ],
+      "fields": [
+        "id",
+        "event_id",
+        "batch_id",
+        "status",
+        "attempts",
+        "last_status",
+        "last_error",
+        "duration_ms",
+        "next_attempt_at",
+        "created_at",
+        "delivered_at"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "id": "1",
+              "event_id": "2",
+              "batch_id": "3",
+              "status": "4",
+              "attempts": "5",
+              "last_status": "6",
+              "last_error": "7",
+              "duration_ms": "8",
+              "next_attempt_at": "9",
+              "created_at": "10",
+              "delivered_at": "11"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {},
+          "10": {},
+          "11": {}
+        }
+      }
+    },
+    {
+      "operationId": "getWebhook",
+      "group": "webhooks",
+      "action": "get",
+      "method": "get",
+      "path": "/v1/webhooks/{id}",
+      "auth": true,
+      "summary": "Get a webhook",
+      "credits": 1,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
+          "description": "Webhook id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "id",
+        "url",
+        "kind",
+        "status"
+      ],
+      "fields": [
+        "id",
+        "kind",
+        "url",
+        "description",
+        "preset",
+        "status",
+        "disabled_reason",
+        "consecutive_failures",
+        "secret_hint",
+        "header_names",
+        "body_template",
+        "max_events_per_minute",
+        "digest_seconds",
+        "previous_secret_expires_at",
+        "created_at",
+        "updated_at"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "id": "1",
+              "kind": "2",
+              "url": "3",
+              "description": "4",
+              "preset": "5",
+              "status": "6",
+              "disabled_reason": "7",
+              "consecutive_failures": "8",
+              "secret_hint": "9",
+              "header_names": "10",
+              "body_template": "12",
+              "max_events_per_minute": "13",
+              "digest_seconds": "14",
+              "previous_secret_expires_at": "15",
+              "created_at": "16",
+              "updated_at": "17"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {},
+          "10": {
+            "items": "11"
+          },
+          "11": {},
+          "12": {},
+          "13": {},
+          "14": {},
+          "15": {},
+          "16": {},
+          "17": {}
+        }
+      }
+    },
+    {
+      "operationId": "listWebhooks",
+      "group": "webhooks",
+      "action": "list",
+      "method": "get",
+      "path": "/v1/webhooks",
+      "auth": true,
+      "summary": "List webhooks",
+      "credits": 1,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": 25,
+          "example": 25,
+          "description": "Rows per page (default 25, max 200)",
+          "alias": "l",
+          "flag": "limit"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "eyJ2IjoyfQ",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+          "flag": "cursor"
+        }
+      ],
+      "list": true,
+      "view": "table",
+      "columns": [
+        "id",
+        "url",
+        "kind",
+        "status"
+      ],
+      "fields": [
+        "id",
+        "kind",
+        "url",
+        "description",
+        "preset",
+        "status",
+        "disabled_reason",
+        "consecutive_failures",
+        "secret_hint",
+        "header_names",
+        "body_template",
+        "max_events_per_minute",
+        "digest_seconds",
+        "previous_secret_expires_at",
+        "created_at",
+        "updated_at"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "id": "1",
+              "kind": "2",
+              "url": "3",
+              "description": "4",
+              "preset": "5",
+              "status": "6",
+              "disabled_reason": "7",
+              "consecutive_failures": "8",
+              "secret_hint": "9",
+              "header_names": "10",
+              "body_template": "12",
+              "max_events_per_minute": "13",
+              "digest_seconds": "14",
+              "previous_secret_expires_at": "15",
+              "created_at": "16",
+              "updated_at": "17"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {},
+          "10": {
+            "items": "11"
+          },
+          "11": {},
+          "12": {},
+          "13": {},
+          "14": {},
+          "15": {},
+          "16": {},
+          "17": {}
+        }
+      }
+    },
+    {
+      "operationId": "rotateWebhookSecret",
+      "group": "webhooks",
+      "action": "rotate-secret",
+      "method": "post",
+      "path": "/v1/webhooks/{id}:rotate-secret",
+      "auth": true,
+      "summary": "Rotate a webhook's secret",
+      "credits": 1,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
+          "description": "Webhook id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "secret",
+        "previous_secret_expires_at"
+      ],
+      "fields": [
+        "secret",
+        "previous_secret_expires_at"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "secret": "1",
+              "previous_secret_expires_at": "2"
+            }
+          },
+          "1": {},
+          "2": {}
+        }
+      }
+    },
+    {
+      "operationId": "testWebhook",
+      "group": "webhooks",
+      "action": "test",
+      "method": "post",
+      "path": "/v1/webhooks/{id}:test",
+      "auth": true,
+      "summary": "Send a test delivery",
+      "credits": 1,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
+          "description": "Webhook id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "event_id",
+        "delivery_id"
+      ],
+      "fields": [],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "additional": true
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateWebhook",
+      "group": "webhooks",
+      "action": "update",
+      "method": "patch",
+      "path": "/v1/webhooks/{id}",
+      "auth": true,
+      "summary": "Update a webhook",
+      "credits": 1,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
+          "description": "Webhook id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "body": {
+        "required": true,
+        "contentType": "application/json",
+        "example": {
+          "status": "active"
+        },
+        "fields": [
+          {
+            "path": [
+              "url"
+            ],
+            "type": "string",
+            "required": false,
+            "alias": "u",
+            "flag": "url"
+          },
+          {
+            "path": [
+              "kind"
+            ],
+            "type": "string",
+            "enum": [
+              "webhook",
+              "batch_webhook"
+            ],
+            "required": false,
+            "description": "Switches between one event per request (webhook) and alert.fired.batch (batch_webhook)",
+            "flag": "kind"
+          },
+          {
+            "path": [
+              "description"
+            ],
+            "type": "string",
+            "required": false,
+            "flag": "description"
+          },
+          {
+            "path": [
+              "body_template"
+            ],
+            "type": "string",
+            "required": false,
+            "description": "null removes it",
+            "flag": "body-template"
+          },
+          {
+            "path": [
+              "preset"
+            ],
+            "type": "string",
+            "enum": [
+              "standard",
+              "claude_routine"
+            ],
+            "required": false,
+            "flag": "preset"
+          },
+          {
+            "path": [
+              "max_events_per_minute"
+            ],
+            "type": "integer",
+            "required": false,
+            "description": "Events per minute this webhook receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped",
+            "flag": "max-events-per-minute"
+          },
+          {
+            "path": [
+              "digest_seconds"
+            ],
+            "type": "integer",
+            "required": false,
+            "description": "Digest window: new events are held until the oldest is this many seconds old, then go out together as ONE alert.fired.batch (≤ 500 events / 1 MB per request); retries are not held. Not with preset claude_routine; null turns it off",
+            "flag": "digest-seconds"
+          },
+          {
+            "path": [
+              "status"
+            ],
+            "type": "string",
+            "enum": [
+              "active",
+              "disabled"
+            ],
+            "required": false,
+            "description": "active re-enables; disabled pauses it",
+            "flag": "status"
+          }
+        ]
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "id",
+        "url",
+        "kind",
+        "status"
+      ],
+      "fields": [
+        "id",
+        "kind",
+        "url",
+        "description",
+        "preset",
+        "status",
+        "disabled_reason",
+        "consecutive_failures",
+        "secret_hint",
+        "header_names",
+        "body_template",
+        "max_events_per_minute",
+        "digest_seconds",
+        "previous_secret_expires_at",
+        "created_at",
+        "updated_at"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "id": "1",
+              "kind": "2",
+              "url": "3",
+              "description": "4",
+              "preset": "5",
+              "status": "6",
+              "disabled_reason": "7",
+              "consecutive_failures": "8",
+              "secret_hint": "9",
+              "header_names": "10",
+              "body_template": "12",
+              "max_events_per_minute": "13",
+              "digest_seconds": "14",
+              "previous_secret_expires_at": "15",
+              "created_at": "16",
+              "updated_at": "17"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {},
+          "10": {
+            "items": "11"
+          },
+          "11": {},
+          "12": {},
+          "13": {},
+          "14": {},
+          "15": {},
+          "16": {},
+          "17": {}
         }
       }
     }

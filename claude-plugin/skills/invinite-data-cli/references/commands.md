@@ -85,7 +85,7 @@ Alert rules: create, change, pause, batch and test them, and read one alert's ev
 # Change alerts in bulk (optional: --body, --body-file)
 invd alerts batch --body '{"items":[{"op":"upsert","client_reference_id":"watchlist-msft-div","type":"dividend","condition":{"symbols":["AAPL"],"kinds":["declared"]}},{"op":"pause","client_reference_id":"watchlist-aapl-8k"}]}' --json
 
-# Create an alert (optional: --validate-only, --idempotency-key, --type, --ciks, --symbols, --form-types, --form-categories, --include-amendments, --stage, --trigger-mode, --cooldown-seconds, --max-fires, --expires-at, --delete-on-expiry, --activate-at, --pause-until, --active-window, --destination-ids, --client-reference-id, --external-user-id, --metadata, --keywords, --match, --scope, --sources, --kinds, --earnings-only, --events, --speaker-roles, --min-mentions, --mention-delta-rule, --amount-change, --dividend-types, --yield-rule, --statuses, --reason-codes, --cik, --symbol, --rules, --report-kinds, --yoy-rules, --event, --days-before, --offsets-days, --minutes-before, --time-of-day-minutes, --timezone, --notify-on-date-change, --asset-class, --operator, --level, --rearm, --rearm-distance-pct, --direction, --pct, --baseline, --window-minutes, --condition-mode, --interval, --multiple, --threshold, --lookback-bars, --baseline-mode, --price-direction, --frequency, --at, --weekday, --days, --template, --condition, --filters, --evaluation, --cooldown-bars, --script-version-id, --inputs, --series-inputs, --nodes, --alert-ids, --macro-events, --macro-families, --macro-series-ids, --macro-threshold, --sides, --codes, --roles, --min-value-usd, --include-derivatives, --owners, --managers, --min-change-pct, --stages, --is-spac, --schedule, --min-percent-of-class, --crossing, --min-market-value-usd, --relationships, --body, --body-file)
+# Create an alert (optional: --validate-only, --idempotency-key, --type, --ciks, --symbols, --form-types, --form-categories, --include-amendments, --stage, --trigger-mode, --cooldown-seconds, --max-fires, --expires-at, --delete-on-expiry, --activate-at, --pause-until, --active-window, --webhook-ids, --client-reference-id, --external-user-id, --metadata, --keywords, --match, --scope, --sources, --kinds, --earnings-only, --events, --speaker-roles, --min-mentions, --mention-delta-rule, --amount-change, --dividend-types, --yield-rule, --statuses, --reason-codes, --cik, --symbol, --rules, --report-kinds, --yoy-rules, --event, --days-before, --offsets-days, --minutes-before, --time-of-day-minutes, --timezone, --notify-on-date-change, --asset-class, --operator, --level, --rearm, --rearm-distance-pct, --direction, --pct, --baseline, --window-minutes, --condition-mode, --interval, --multiple, --threshold, --lookback-bars, --baseline-mode, --price-direction, --frequency, --at, --weekday, --days, --template, --condition, --filters, --evaluation, --cooldown-bars, --script-version-id, --inputs, --series-inputs, --nodes, --alert-ids, --macro-events, --macro-families, --macro-series-ids, --macro-threshold, --sides, --codes, --roles, --min-value-usd, --include-derivatives, --owners, --managers, --min-change-pct, --stages, --is-spac, --schedule, --min-percent-of-class, --crossing, --min-market-value-usd, --relationships, --body, --body-file)
 invd alerts create --body '{"type":"filing","condition":{"symbols":["AAPL"],"form_types":["8-K"],"stage":"detected"},"client_reference_id":"watchlist-aapl-8k"}' --json
 
 # Delete an alert
@@ -97,7 +97,7 @@ invd alerts events alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 # Get an alert
 invd alerts get alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 
-# List alerts (optional: --limit, --cursor, --status, --type, --external-user-id, --client-reference-id, --symbol, --destination-id, --all)
+# List alerts (optional: --limit, --cursor, --status, --type, --external-user-id, --client-reference-id, --symbol, --webhook-id, --all)
 invd alerts list --json
 
 # Pause an alert
@@ -109,7 +109,7 @@ invd alerts resume alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 # Send a test event
 invd alerts test alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 
-# Update an alert (optional: --type, --ciks, --symbols, --form-types, --form-categories, --include-amendments, --stage, --trigger-mode, --cooldown-seconds, --max-fires, --expires-at, --delete-on-expiry, --activate-at, --pause-until, --active-window, --destination-ids, --client-reference-id, --external-user-id, --metadata, --version, --keywords, --match, --scope, --sources, --kinds, --earnings-only, --events, --speaker-roles, --min-mentions, --mention-delta-rule, --amount-change, --dividend-types, --yield-rule, --statuses, --reason-codes, --cik, --symbol, --rules, --report-kinds, --yoy-rules, --event, --days-before, --offsets-days, --minutes-before, --time-of-day-minutes, --timezone, --notify-on-date-change, --asset-class, --operator, --level, --rearm, --rearm-distance-pct, --direction, --pct, --baseline, --window-minutes, --condition-mode, --interval, --multiple, --threshold, --lookback-bars, --baseline-mode, --price-direction, --frequency, --at, --weekday, --days, --template, --condition, --filters, --evaluation, --cooldown-bars, --script-version-id, --inputs, --series-inputs, --nodes, --alert-ids, --macro-events, --macro-families, --macro-series-ids, --macro-threshold, --sides, --codes, --roles, --min-value-usd, --include-derivatives, --owners, --managers, --min-change-pct, --stages, --is-spac, --schedule, --min-percent-of-class, --crossing, --min-market-value-usd, --relationships, --body, --body-file)
+# Update an alert (optional: --type, --ciks, --symbols, --form-types, --form-categories, --include-amendments, --stage, --trigger-mode, --cooldown-seconds, --max-fires, --expires-at, --delete-on-expiry, --activate-at, --pause-until, --active-window, --webhook-ids, --client-reference-id, --external-user-id, --metadata, --version, --keywords, --match, --scope, --sources, --kinds, --earnings-only, --events, --speaker-roles, --min-mentions, --mention-delta-rule, --amount-change, --dividend-types, --yield-rule, --statuses, --reason-codes, --cik, --symbol, --rules, --report-kinds, --yoy-rules, --event, --days-before, --offsets-days, --minutes-before, --time-of-day-minutes, --timezone, --notify-on-date-change, --asset-class, --operator, --level, --rearm, --rearm-distance-pct, --direction, --pct, --baseline, --window-minutes, --condition-mode, --interval, --multiple, --threshold, --lookback-bars, --baseline-mode, --price-direction, --frequency, --at, --weekday, --days, --template, --condition, --filters, --evaluation, --cooldown-bars, --script-version-id, --inputs, --series-inputs, --nodes, --alert-ids, --macro-events, --macro-families, --macro-series-ids, --macro-threshold, --sides, --codes, --roles, --min-value-usd, --include-derivatives, --owners, --managers, --min-change-pct, --stages, --is-spac, --schedule, --min-percent-of-class, --crossing, --min-market-value-usd, --relationships, --body, --body-file)
 invd alerts update alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --body '{"type":"filing","condition":{"symbols":["AAPL"],"form_types":["8-K"],"stage":"detected"},"version":1}' --json
 ```
 
@@ -239,36 +239,6 @@ invd config unset pager
 invd config path
 ```
 <!-- /invd:hand:config -->
-
-### destinations
-
-Webhook endpoints alert events are delivered to: secrets, test deliveries and the delivery log
-
-```bash
-# Create a destination (optional: --idempotency-key, --url, --kind, --description, --body-template, --preset, --max-events-per-minute, --digest-seconds, --body, --body-file)
-invd destinations create --body '{"url":"https://hooks.example.com/invinite-alerts","description":"Production alert receiver"}' --json
-
-# Delete a destination
-invd destinations delete dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --json
-
-# List a destination's deliveries (optional: --limit, --cursor, --all)
-invd destinations deliveries dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --json
-
-# Get a destination
-invd destinations get dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --json
-
-# List destinations (optional: --limit, --cursor, --all)
-invd destinations list --json
-
-# Rotate a destination's secret
-invd destinations rotate-secret dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --json
-
-# Send a test delivery
-invd destinations test dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --json
-
-# Update a destination (optional: --url, --kind, --description, --body-template, --preset, --max-events-per-minute, --digest-seconds, --status, --body, --body-file)
-invd destinations update dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --body '{"status":"active"}' --json
-```
 
 ### dividends
 
@@ -726,6 +696,36 @@ Stock splits of any instrument (a stock, an ETF, a closed-end fund, an ETN)
 ```bash
 # List stock splits (optional: --sort, --fields, --limit, --cursor, --all)
 invd splits list AAPL --json
+```
+
+### webhooks
+
+Webhook endpoints alert events are delivered to: secrets, test deliveries and the delivery log
+
+```bash
+# Create a webhook (optional: --idempotency-key, --url, --kind, --description, --body-template, --preset, --max-events-per-minute, --digest-seconds, --body, --body-file)
+invd webhooks create --body '{"url":"https://hooks.example.com/invinite-alerts","description":"Production alert receiver"}' --json
+
+# Delete a webhook
+invd webhooks delete whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --json
+
+# List a webhook's deliveries (optional: --limit, --cursor, --all)
+invd webhooks deliveries whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --json
+
+# Get a webhook
+invd webhooks get whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --json
+
+# List webhooks (optional: --limit, --cursor, --all)
+invd webhooks list --json
+
+# Rotate a webhook's secret
+invd webhooks rotate-secret whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --json
+
+# Send a test delivery
+invd webhooks test whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --json
+
+# Update a webhook (optional: --url, --kind, --description, --body-template, --preset, --max-events-per-minute, --digest-seconds, --status, --body, --body-file)
+invd webhooks update whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --body '{"status":"active"}' --json
 ```
 
 <!-- invd:commands:end -->

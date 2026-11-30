@@ -116,7 +116,7 @@ invd alerts create --type beneficial_ownership --symbols AAPL --schedule 13D --m
 invd alerts create --type insider_sale_notice --symbols AAPL --min-market-value-usd 100000 --relationships Officer --dry-run
 ```
 
-`--dry-run` previews the request offline. Remove it only after choosing delivery destinations and checking the
+`--dry-run` previews the request offline. Remove it only after choosing delivery webhooks and checking the
 account's plan and coverage. IPO rules may omit subjects for the whole market; holder changes require at least
 one symbol or CIK. Leave `--is-spac` unset for either class. Insider derivatives default off; beneficial-ownership amendments default on.
 Missing prices/percentages do not meet numeric thresholds, and ownership crossing requires a percent threshold
@@ -341,7 +341,7 @@ Commands are noun-verb over the API's groups:
 | `ipos`, `offerings`, `market` | offerings from registration to listing; Form D private offerings; US market holidays |
 | `catalog` | static catalogs: metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, sector KPIs (`catalog kpis`) |
 | `me` | your account and usage (free) |
-| `alerts`, `destinations`, `alert-events` | alert rules (filings, news, halts, dividends, earnings calls and results, metrics, countdowns …), the webhook endpoints their events are delivered to, and the event log (pull feed; `invd alert-events tail` follows it) |
+| `alerts`, `webhooks`, `alert-events` | alert rules (filings, news, halts, dividends, earnings calls and results, metrics, countdowns …), the webhook endpoints their events are delivered to, and the event log (pull feed; `invd alert-events tail` follows it) |
 | `scripts`, `script-versions`, `alert-templates` | hosted chartlang scripts for `script` alerts (`invd scripts upload` reads a file) and their versions; the built-in templates of `indicator` alerts |
 | `alert-users` | your own end users on the alerts platform (B2B2C): per-user limits and usage, pause / resume, erasure; the account defaults are `invd me alert-user-defaults-get\|alert-user-defaults-update` |
 
@@ -385,7 +385,7 @@ Plans (Data API 10.0): `companies` (with `companies fiscal-periods`), `instrumen
 `events list` / `get` and `me` reach every plan. Lite adds filings, filers, `documents`, `financials` (summary
 view), `metrics`, `guidance list`, `holders list`, `dividends`, `splits`, `news`, `funds`, `ipos`, `offerings`,
 `people`, `events press-release` and the alerts commands (`alerts`, `alert-events`, `alert-templates`, `alert-users`,
-`destinations`, `scripts`, `script-versions`). Standard adds `segments list`, `insider-trades` (incl. `holdings`), `ownership`, `search filings` and
+`webhooks`, `scripts`, `script-versions`). Standard adds `segments list`, `insider-trades` (incl. `holdings`), `ownership`, `search filings` and
 `search news`. Pro adds the earnings-call content (transcripts, Q&A, stats, audio, slides, comparison, prosody, price
 attribution, transcript diff and versions), `investor-documents`, `search transcripts`, `search investor-documents`,
 the detailed and presentation `financials` views, `segments list-detailed`, `guidance kpis`, `guidance kpi-series`, `guidance non-gaap`, holder changes and fact
@@ -630,16 +630,16 @@ filing): name the publisher and link the source whenever you show a headline or 
 ```bash
 invd me show
 invd me usage --days 7
-invd destinations create --url https://hooks.example.com/invinite-alerts
-invd alerts create --body '{"type":"filing","condition":{"symbols":["AAPL"],"form_types":["8-K"]},"trigger":{"mode":"every_time"},"destination_ids":["<dst-id>"]}'
+invd webhooks create --url https://hooks.example.com/invinite-alerts
+invd alerts create --body '{"type":"filing","condition":{"symbols":["AAPL"],"form_types":["8-K"]},"trigger":{"mode":"every_time"},"webhook_ids":["<whk-id>"]}'
 invd alerts list
 invd alerts test <alert-id>
-invd destinations deliveries <dst-id>
+invd webhooks deliveries <whk-id>
 invd alert-events tail
 ```
 
-An alert fires an event into the pull feed (`invd alert-events list --after <event-id>`) and to its destinations. A
-destination's signing secret is printed once on create (`invd destinations rotate-secret` issues a new one).
+An alert fires an event into the pull feed (`invd alert-events list --after <event-id>`) and to its webhooks. A
+webhook's signing secret is printed once on create (`invd webhooks rotate-secret` issues a new one).
 `invd alert-events tail` polls the feed every 2 s (one metered request each, `--interval` changes it) and prints each
 new event as one JSON line; Ctrl-C prints the `--after` that resumes.
 
@@ -960,7 +960,7 @@ exit code changes; the new condition fields are nested objects, sent with `--bod
 ## Upgrading from 6.x
 
 7.0 follows the Data API's alerts release: the `webhooks` group is gone with `/v1/webhooks`. Its replacement is
-`invd alerts` (alert rules), `invd destinations` (the webhook endpoints alert events are delivered to, each with its own
+`invd alerts` (alert rules), `invd webhooks` (the webhook endpoints alert events are delivered to, each with its own
 signing secret) and `invd alert-events` (the event log; `invd alert-events tail` follows it live). Every other command,
 flag and output is unchanged.
 

@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Invinite API",
-    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to your destinations (`POST /v1/destinations`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md): `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `destination.disabled`, `destination.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the destination's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the destination's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/destinations/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the destination at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `destination.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` destination receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits; no daily fire cap; at most 60 fires per alert per rolling hour (beyond: suppressed and counted in the next fire's `suppressed_since_last`); an Enterprise contract may set a daily cap (beyond it: written to the feed with `delivery_skipped: fire_cap`, not delivered; one `account.fire_cap_reached` per day). An end user's `max_fires_per_day` (or the account default) caps that user first: beyond it `delivery_skipped: alert_user_fire_cap`, not counted against the account's cap, one `alert_user.fire_cap_reached` per user and day.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Every paid plan may use the data inside the licensee's own organisation: analysis, internal tools and dashboards for the licensee's own staff. Nothing is shown or passed to third parties below STANDARD.\n\nPolicy version: 2026-11-draft-2.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: Branded PDFs of transcripts and news items are permanent URLs to one shared file per version. They may be shown, downloaded and forwarded unmodified with the notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary of the issuer's or the SEC's publication under the attribution stated on their notice page; a PDF disappears when the item is taken down or its source's reuse is denied.\n\nEvery `/v1/*` data operation carries `x-license`, the minimum use right its data ships with; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk Data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Destinations, Scripts.",
-    "version": "2026-11-28"
+    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to your webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md): `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits; no daily fire cap; at most 60 fires per alert per rolling hour (beyond: suppressed and counted in the next fire's `suppressed_since_last`); an Enterprise contract may set a daily cap (beyond it: written to the feed with `delivery_skipped: fire_cap`, not delivered; one `account.fire_cap_reached` per day). An end user's `max_fires_per_day` (or the account default) caps that user first: beyond it `delivery_skipped: alert_user_fire_cap`, not counted against the account's cap, one `alert_user.fire_cap_reached` per user and day.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Every paid plan may use the data inside the licensee's own organisation: analysis, internal tools and dashboards for the licensee's own staff. Nothing is shown or passed to third parties below STANDARD.\n\nPolicy version: 2026-11-draft-2.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: Branded PDFs of transcripts and news items are permanent URLs to one shared file per version. They may be shown, downloaded and forwarded unmodified with the notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary of the issuer's or the SEC's publication under the attribution stated on their notice page; a PDF disappears when the item is taken down or its source's reuse is denied.\n\nEvery `/v1/*` data operation carries `x-license`, the minimum use right its data ships with; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk Data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
+    "version": "2026-11-30"
   },
   "components": {
     "securitySchemes": {
@@ -14630,7 +14630,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -14675,12 +14675,12 @@
           "trigger": {
             "$ref": "#/components/schemas/FilingAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -14937,7 +14937,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -14982,12 +14982,12 @@
           "trigger": {
             "$ref": "#/components/schemas/FilingKeywordAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -15251,7 +15251,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -15296,12 +15296,12 @@
           "trigger": {
             "$ref": "#/components/schemas/NewsAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -15557,7 +15557,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -15602,12 +15602,12 @@
           "trigger": {
             "$ref": "#/components/schemas/NewsKeywordAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -15871,7 +15871,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -15916,12 +15916,12 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsCallAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -16175,7 +16175,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -16220,12 +16220,12 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsCallKeywordAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -16521,7 +16521,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -16566,12 +16566,12 @@
           "trigger": {
             "$ref": "#/components/schemas/DividendAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -16865,7 +16865,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -16910,12 +16910,12 @@
           "trigger": {
             "$ref": "#/components/schemas/HaltAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -17154,7 +17154,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -17199,12 +17199,12 @@
           "trigger": {
             "$ref": "#/components/schemas/FundamentalMetricAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -17460,7 +17460,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -17505,12 +17505,12 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsResultsAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -17770,7 +17770,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -17815,12 +17815,12 @@
           "trigger": {
             "$ref": "#/components/schemas/EventCountdownAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -18078,7 +18078,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -18123,12 +18123,12 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -18374,7 +18374,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -18419,12 +18419,12 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceMoveAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -18686,7 +18686,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -18731,12 +18731,12 @@
           "trigger": {
             "$ref": "#/components/schemas/VolumeSpikeAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -19023,7 +19023,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -19068,12 +19068,12 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceReminderAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -19331,7 +19331,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -19376,12 +19376,12 @@
           "trigger": {
             "$ref": "#/components/schemas/IndicatorAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -20033,7 +20033,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -20078,12 +20078,12 @@
           "trigger": {
             "$ref": "#/components/schemas/ScriptAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -20472,7 +20472,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -20517,12 +20517,12 @@
           "trigger": {
             "$ref": "#/components/schemas/MacroAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -20942,7 +20942,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -20987,12 +20987,12 @@
           "trigger": {
             "$ref": "#/components/schemas/InsiderTradeAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -21263,7 +21263,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -21308,12 +21308,12 @@
           "trigger": {
             "$ref": "#/components/schemas/HolderChangeAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -21563,7 +21563,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -21608,12 +21608,12 @@
           "trigger": {
             "$ref": "#/components/schemas/IpoStageAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -21851,7 +21851,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -21896,12 +21896,12 @@
           "trigger": {
             "$ref": "#/components/schemas/BeneficialOwnershipAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -22143,7 +22143,7 @@
           "disabled_reason",
           "condition",
           "trigger",
-          "destination_ids",
+          "webhook_ids",
           "client_reference_id",
           "external_user_id",
           "metadata",
@@ -22188,12 +22188,12 @@
           "trigger": {
             "$ref": "#/components/schemas/InsiderSaleNoticeAlertTrigger"
           },
-          "destination_ids": {
+          "webhook_ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Destinations the fires are delivered to (empty = pull feed and WebSocket only)"
+            "description": "Webhooks the fires are delivered to (empty = pull feed and WebSocket only)"
           },
           "client_reference_id": {
             "type": "string",
@@ -22466,8 +22466,8 @@
           "trigger": {
             "$ref": "#/components/schemas/FilingAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -22694,14 +22694,14 @@
         },
         "additionalProperties": false
       },
-      "AlertDestinationIds": {
+      "AlertWebhookIds": {
         "type": "array",
         "maxItems": 10,
         "items": {
           "type": "string",
           "maxLength": 64
         },
-        "description": "Destination ids (≤ 10)"
+        "description": "Webhook ids (≤ 10)"
       },
       "AlertClientReferenceId": {
         "type": "string",
@@ -22734,8 +22734,8 @@
           "trigger": {
             "$ref": "#/components/schemas/FilingKeywordAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -22984,8 +22984,8 @@
           "trigger": {
             "$ref": "#/components/schemas/NewsAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -23223,8 +23223,8 @@
           "trigger": {
             "$ref": "#/components/schemas/NewsKeywordAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -23473,8 +23473,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsCallAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -23713,8 +23713,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsCallKeywordAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -23995,8 +23995,8 @@
           "trigger": {
             "$ref": "#/components/schemas/DividendAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -24281,8 +24281,8 @@
           "trigger": {
             "$ref": "#/components/schemas/HaltAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -24536,8 +24536,8 @@
           "trigger": {
             "$ref": "#/components/schemas/FundamentalMetricAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -24781,8 +24781,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsResultsAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -25025,8 +25025,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EventCountdownAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -25266,8 +25266,8 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -25495,8 +25495,8 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceMoveAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -25741,8 +25741,8 @@
           "trigger": {
             "$ref": "#/components/schemas/VolumeSpikeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -26013,8 +26013,8 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceReminderAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -26255,8 +26255,8 @@
           "trigger": {
             "$ref": "#/components/schemas/IndicatorAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -26804,8 +26804,8 @@
           "trigger": {
             "$ref": "#/components/schemas/ScriptAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -27172,8 +27172,8 @@
           "trigger": {
             "$ref": "#/components/schemas/MacroAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -27578,8 +27578,8 @@
           "trigger": {
             "$ref": "#/components/schemas/InsiderTradeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -27837,8 +27837,8 @@
           "trigger": {
             "$ref": "#/components/schemas/HolderChangeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -28125,8 +28125,8 @@
           "trigger": {
             "$ref": "#/components/schemas/IpoStageAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -28346,8 +28346,8 @@
           "trigger": {
             "$ref": "#/components/schemas/BeneficialOwnershipAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -28606,8 +28606,8 @@
           "trigger": {
             "$ref": "#/components/schemas/InsiderSaleNoticeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -28822,8 +28822,8 @@
           "trigger": {
             "$ref": "#/components/schemas/FilingAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -28870,8 +28870,8 @@
           "trigger": {
             "$ref": "#/components/schemas/FilingKeywordAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -28918,8 +28918,8 @@
           "trigger": {
             "$ref": "#/components/schemas/NewsAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -28966,8 +28966,8 @@
           "trigger": {
             "$ref": "#/components/schemas/NewsKeywordAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29014,8 +29014,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsCallAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29062,8 +29062,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsCallKeywordAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29110,8 +29110,8 @@
           "trigger": {
             "$ref": "#/components/schemas/DividendAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29158,8 +29158,8 @@
           "trigger": {
             "$ref": "#/components/schemas/HaltAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29206,8 +29206,8 @@
           "trigger": {
             "$ref": "#/components/schemas/FundamentalMetricAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29254,8 +29254,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsResultsAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29302,8 +29302,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EventCountdownAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29350,8 +29350,8 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29398,8 +29398,8 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceMoveAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29446,8 +29446,8 @@
           "trigger": {
             "$ref": "#/components/schemas/VolumeSpikeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29494,8 +29494,8 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceReminderAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29542,8 +29542,8 @@
           "trigger": {
             "$ref": "#/components/schemas/IndicatorAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29590,8 +29590,8 @@
           "trigger": {
             "$ref": "#/components/schemas/ScriptAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29638,8 +29638,8 @@
           "trigger": {
             "$ref": "#/components/schemas/MacroAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29686,8 +29686,8 @@
           "trigger": {
             "$ref": "#/components/schemas/InsiderTradeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29734,8 +29734,8 @@
           "trigger": {
             "$ref": "#/components/schemas/HolderChangeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29782,8 +29782,8 @@
           "trigger": {
             "$ref": "#/components/schemas/IpoStageAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29830,8 +29830,8 @@
           "trigger": {
             "$ref": "#/components/schemas/BeneficialOwnershipAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29878,8 +29878,8 @@
           "trigger": {
             "$ref": "#/components/schemas/InsiderSaleNoticeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -29922,8 +29922,8 @@
           "trigger": {
             "$ref": "#/components/schemas/AlertTriggerUpdateInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "allOf": [
@@ -30285,8 +30285,8 @@
           "trigger": {
             "$ref": "#/components/schemas/FilingAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30332,8 +30332,8 @@
           "trigger": {
             "$ref": "#/components/schemas/FilingKeywordAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30379,8 +30379,8 @@
           "trigger": {
             "$ref": "#/components/schemas/NewsAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30426,8 +30426,8 @@
           "trigger": {
             "$ref": "#/components/schemas/NewsKeywordAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30473,8 +30473,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsCallAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30520,8 +30520,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsCallKeywordAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30567,8 +30567,8 @@
           "trigger": {
             "$ref": "#/components/schemas/DividendAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30614,8 +30614,8 @@
           "trigger": {
             "$ref": "#/components/schemas/HaltAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30661,8 +30661,8 @@
           "trigger": {
             "$ref": "#/components/schemas/FundamentalMetricAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30708,8 +30708,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EarningsResultsAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30755,8 +30755,8 @@
           "trigger": {
             "$ref": "#/components/schemas/EventCountdownAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30802,8 +30802,8 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30849,8 +30849,8 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceMoveAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30896,8 +30896,8 @@
           "trigger": {
             "$ref": "#/components/schemas/VolumeSpikeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30943,8 +30943,8 @@
           "trigger": {
             "$ref": "#/components/schemas/PriceReminderAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -30990,8 +30990,8 @@
           "trigger": {
             "$ref": "#/components/schemas/IndicatorAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -31037,8 +31037,8 @@
           "trigger": {
             "$ref": "#/components/schemas/ScriptAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -31084,8 +31084,8 @@
           "trigger": {
             "$ref": "#/components/schemas/MacroAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -31131,8 +31131,8 @@
           "trigger": {
             "$ref": "#/components/schemas/InsiderTradeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -31178,8 +31178,8 @@
           "trigger": {
             "$ref": "#/components/schemas/HolderChangeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -31225,8 +31225,8 @@
           "trigger": {
             "$ref": "#/components/schemas/IpoStageAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -31272,8 +31272,8 @@
           "trigger": {
             "$ref": "#/components/schemas/BeneficialOwnershipAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -31319,8 +31319,8 @@
           "trigger": {
             "$ref": "#/components/schemas/InsiderSaleNoticeAlertTriggerInput"
           },
-          "destination_ids": {
-            "$ref": "#/components/schemas/AlertDestinationIds"
+          "webhook_ids": {
+            "$ref": "#/components/schemas/AlertWebhookIds"
           },
           "client_reference_id": {
             "$ref": "#/components/schemas/AlertClientReferenceId"
@@ -31378,10 +31378,10 @@
             "$ref": "#/components/schemas/AlertStatusChangedEvent"
           },
           {
-            "$ref": "#/components/schemas/DestinationDisabledEvent"
+            "$ref": "#/components/schemas/WebhookDisabledEvent"
           },
           {
-            "$ref": "#/components/schemas/DestinationTestEvent"
+            "$ref": "#/components/schemas/WebhookTestEvent"
           },
           {
             "$ref": "#/components/schemas/AccountFireCapReachedEvent"
@@ -31395,8 +31395,8 @@
           "mapping": {
             "alert.fired": "#/components/schemas/AlertFiredEvent",
             "alert.status_changed": "#/components/schemas/AlertStatusChangedEvent",
-            "destination.disabled": "#/components/schemas/DestinationDisabledEvent",
-            "destination.test": "#/components/schemas/DestinationTestEvent",
+            "webhook.disabled": "#/components/schemas/WebhookDisabledEvent",
+            "webhook.test": "#/components/schemas/WebhookTestEvent",
             "account.fire_cap_reached": "#/components/schemas/AccountFireCapReachedEvent",
             "alert_user.fire_cap_reached": "#/components/schemas/AlertUserFireCapReachedEvent"
           }
@@ -36375,7 +36375,7 @@
           }
         }
       },
-      "DestinationDisabledEvent": {
+      "WebhookDisabledEvent": {
         "type": "object",
         "title": "AlertEvent",
         "required": [
@@ -36394,7 +36394,7 @@
           "type": {
             "type": "string",
             "enum": [
-              "destination.disabled"
+              "webhook.disabled"
             ]
           },
           "alert_id": {
@@ -36411,16 +36411,16 @@
             "format": "date-time"
           },
           "payload": {
-            "$ref": "#/components/schemas/DestinationDisabledData"
+            "$ref": "#/components/schemas/WebhookDisabledData"
           }
         }
       },
-      "DestinationDisabledData": {
+      "WebhookDisabledData": {
         "type": "object",
-        "description": "A destination was disabled: it answered 410 (`gone`) or only failures for 72 h with at least 10 failed attempts in a row (`failing`). Its open deliveries are dead. Recorded on the pull feed (GET /v1/alert-events) and mailed to the account; never sent to a webhook (the destination is the one that failed)",
+        "description": "A webhook was disabled: it answered 410 (`gone`) or only failures for 72 h with at least 10 failed attempts in a row (`failing`). Its open deliveries are dead. Recorded on the pull feed (GET /v1/alert-events) and mailed to the account; never sent to a webhook (the webhook is the one that failed)",
         "required": [
           "event_id",
-          "destination",
+          "webhook",
           "reason",
           "disabled_at"
         ],
@@ -36429,7 +36429,7 @@
             "type": "string",
             "description": "Event id (`evt_…`) = the `webhook-id` of its single deliveries; dedupe on it"
           },
-          "destination": {
+          "webhook": {
             "type": "object",
             "required": [
               "id",
@@ -36438,11 +36438,11 @@
             "properties": {
               "id": {
                 "type": "string",
-                "description": "Destination id (`dst_…`)"
+                "description": "Webhook id (`whk_…`)"
               },
               "url": {
                 "type": "string",
-                "description": "The destination's URL"
+                "description": "The webhook's URL"
               }
             }
           },
@@ -36461,7 +36461,7 @@
           }
         }
       },
-      "DestinationTestEvent": {
+      "WebhookTestEvent": {
         "type": "object",
         "title": "AlertEvent",
         "required": [
@@ -36480,7 +36480,7 @@
           "type": {
             "type": "string",
             "enum": [
-              "destination.test"
+              "webhook.test"
             ]
           },
           "alert_id": {
@@ -36497,16 +36497,16 @@
             "format": "date-time"
           },
           "payload": {
-            "$ref": "#/components/schemas/DestinationTestData"
+            "$ref": "#/components/schemas/WebhookTestData"
           }
         }
       },
-      "DestinationTestData": {
+      "WebhookTestData": {
         "type": "object",
-        "description": "`POST /v1/destinations/{id}:test`: one event to that destination only",
+        "description": "`POST /v1/webhooks/{id}:test`: one event to that webhook only",
         "required": [
           "event_id",
-          "destination",
+          "webhook",
           "test",
           "sent_at"
         ],
@@ -36515,7 +36515,7 @@
             "type": "string",
             "description": "Event id (`evt_…`) = the `webhook-id` of its single deliveries; dedupe on it"
           },
-          "destination": {
+          "webhook": {
             "type": "object",
             "required": [
               "id",
@@ -36524,11 +36524,11 @@
             "properties": {
               "id": {
                 "type": "string",
-                "description": "Destination id (`dst_…`)"
+                "description": "Webhook id (`whk_…`)"
               },
               "url": {
                 "type": "string",
-                "description": "The destination's URL"
+                "description": "The webhook's URL"
               }
             }
           },
@@ -36588,7 +36588,7 @@
       },
       "AccountFireCapReachedData": {
         "type": "object",
-        "description": "The account reached the daily fire cap of its Enterprise deal (`fires_per_day`; no plan has a daily cap), once per UTC day, to every active destination. Further fires of the day stay on the pull feed with `delivery_skipped: fire_cap`; deliveries resume at 00:00 UTC. An end user's own cap has its own event, `alert_user.fire_cap_reached`",
+        "description": "The account reached the daily fire cap of its Enterprise deal (`fires_per_day`; no plan has a daily cap), once per UTC day, to every active webhook. Further fires of the day stay on the pull feed with `delivery_skipped: fire_cap`; deliveries resume at 00:00 UTC. An end user's own cap has its own event, `alert_user.fire_cap_reached`",
         "required": [
           "event_id",
           "day",
@@ -36664,7 +36664,7 @@
       },
       "AlertUserFireCapReachedData": {
         "type": "object",
-        "description": "An end user reached its daily fire cap (`max_fires_per_day` of the user, else the account default; once per user and UTC day, to every active destination of the account). Its further fires of the day stay on the pull feed with `delivery_skipped: alert_user_fire_cap` and do not count against the account's cap; deliveries resume at 00:00 UTC",
+        "description": "An end user reached its daily fire cap (`max_fires_per_day` of the user, else the account default; once per user and UTC day, to every active webhook of the account). Its further fires of the day stay on the pull feed with `delivery_skipped: alert_user_fire_cap` and do not count against the account's cap; deliveries resume at 00:00 UTC",
         "required": [
           "event_id",
           "external_user_id",
@@ -36961,9 +36961,9 @@
           }
         }
       },
-      "Destination": {
+      "Webhook": {
         "type": "object",
-        "title": "Destination",
+        "title": "Webhook",
         "required": [
           "id",
           "kind",
@@ -36985,7 +36985,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Destination id (`dst_…`)"
+            "description": "Webhook id (`whk_…`)"
           },
           "kind": {
             "type": "string",
@@ -37046,7 +37046,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 100000,
-            "description": "Events per minute this destination receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped"
+            "description": "Events per minute this webhook receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped"
           },
           "digest_seconds": {
             "type": "integer",
@@ -37071,10 +37071,10 @@
           }
         }
       },
-      "DestinationCreated": {
+      "WebhookCreated": {
         "type": "object",
-        "title": "DestinationCreated",
-        "description": "A new destination with its secret",
+        "title": "WebhookCreated",
+        "description": "A new webhook with its secret",
         "required": [
           "id",
           "kind",
@@ -37097,7 +37097,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Destination id (`dst_…`)"
+            "description": "Webhook id (`whk_…`)"
           },
           "kind": {
             "type": "string",
@@ -37158,7 +37158,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 100000,
-            "description": "Events per minute this destination receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped"
+            "description": "Events per minute this webhook receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped"
           },
           "digest_seconds": {
             "type": "integer",
@@ -37187,9 +37187,9 @@
           }
         }
       },
-      "DestinationSecret": {
+      "WebhookSecret": {
         "type": "object",
-        "title": "DestinationSecret",
+        "title": "WebhookSecret",
         "required": [
           "secret",
           "previous_secret_expires_at"
@@ -37206,9 +37206,9 @@
           }
         }
       },
-      "DestinationTestAccepted": {
+      "WebhookTestAccepted": {
         "type": "object",
-        "title": "DestinationTestAccepted",
+        "title": "WebhookTestAccepted",
         "required": [
           "event_id",
           "delivery_id"
@@ -37216,7 +37216,7 @@
         "properties": {
           "event_id": {
             "type": "string",
-            "description": "The queued `destination.test` event"
+            "description": "The queued `webhook.test` event"
           },
           "delivery_id": {
             "type": "string",
@@ -37224,9 +37224,9 @@
           }
         }
       },
-      "DestinationDelivery": {
+      "WebhookDelivery": {
         "type": "object",
-        "title": "DestinationDelivery",
+        "title": "WebhookDelivery",
         "required": [
           "id",
           "event_id",
@@ -37282,14 +37282,14 @@
               "gone",
               "body_too_large",
               "sealed_unreadable",
-              "destination_disabled",
-              "destination_deleted",
+              "webhook_disabled",
+              "webhook_deleted",
               "event_missing",
               "lease_expired",
               "alert_user_deleted",
               "account_deleted"
             ],
-            "description": "Why the last attempt failed, or why the delivery ended without being sent; null = no failure. blocked_address = the URL is not https on port 443, or its host did not resolve to public addresses only (a private or reserved address, or a name that does not resolve); http_status = your endpoint answered with a status other than 2xx (see last_status); network = the connection failed or broke before an answer; redirect = your endpoint answered with a redirect, which is never followed; timeout = no answer within 10 seconds, or the host name did not resolve in time; gone = your endpoint answered 410 Gone; the destination was disabled; body_too_large = the request body exceeded the size limit; the delivery is not retried; sealed_unreadable = the destination's stored secret or headers could not be read; the delivery is not retried; destination_disabled = the destination was disabled before the delivery was sent; destination_deleted = the destination was deleted before the delivery was sent; event_missing = the event was no longer stored when the delivery was due; lease_expired = the delivery worker stopped during the attempt; the attempt counts, and the delivery is retried unless it was the last; alert_user_deleted = the alert's end user was deleted before the delivery was sent; account_deleted = the account was deleted before the delivery was sent"
+            "description": "Why the last attempt failed, or why the delivery ended without being sent; null = no failure. blocked_address = the URL is not https on port 443, or its host did not resolve to public addresses only (a private or reserved address, or a name that does not resolve); http_status = your endpoint answered with a status other than 2xx (see last_status); network = the connection failed or broke before an answer; redirect = your endpoint answered with a redirect, which is never followed; timeout = no answer within 10 seconds, or the host name did not resolve in time; gone = your endpoint answered 410 Gone; the webhook was disabled; body_too_large = the request body exceeded the size limit; the delivery is not retried; sealed_unreadable = the webhook's stored secret or headers could not be read; the delivery is not retried; webhook_disabled = the webhook was disabled before the delivery was sent; webhook_deleted = the webhook was deleted before the delivery was sent; event_missing = the event was no longer stored when the delivery was due; lease_expired = the delivery worker stopped during the attempt; the attempt counts, and the delivery is retried unless it was the last; alert_user_deleted = the alert's end user was deleted before the delivery was sent; account_deleted = the account was deleted before the delivery was sent"
           },
           "duration_ms": {
             "type": "integer",
@@ -40942,8 +40942,8 @@
               "enum": [
                 "alert.fired",
                 "alert.status_changed",
-                "destination.disabled",
-                "destination.test",
+                "webhook.disabled",
+                "webhook.test",
                 "account.fire_cap_reached",
                 "alert_user.fire_cap_reached"
               ]
@@ -41853,10 +41853,10 @@
             "$ref": "#/components/schemas/AlertStatusChangedWebhookEvent"
           },
           {
-            "$ref": "#/components/schemas/DestinationDisabledWebhookEvent"
+            "$ref": "#/components/schemas/WebhookDisabledWebhookEvent"
           },
           {
-            "$ref": "#/components/schemas/DestinationTestWebhookEvent"
+            "$ref": "#/components/schemas/WebhookTestWebhookEvent"
           },
           {
             "$ref": "#/components/schemas/AccountFireCapReachedWebhookEvent"
@@ -41873,8 +41873,8 @@
           "mapping": {
             "alert.fired": "#/components/schemas/AlertFiredWebhookEvent",
             "alert.status_changed": "#/components/schemas/AlertStatusChangedWebhookEvent",
-            "destination.disabled": "#/components/schemas/DestinationDisabledWebhookEvent",
-            "destination.test": "#/components/schemas/DestinationTestWebhookEvent",
+            "webhook.disabled": "#/components/schemas/WebhookDisabledWebhookEvent",
+            "webhook.test": "#/components/schemas/WebhookTestWebhookEvent",
             "account.fire_cap_reached": "#/components/schemas/AccountFireCapReachedWebhookEvent",
             "alert_user.fire_cap_reached": "#/components/schemas/AlertUserFireCapReachedWebhookEvent",
             "alert.fired.batch": "#/components/schemas/AlertFiredBatchWebhookEvent"
@@ -42123,14 +42123,14 @@
           "data"
         ]
       },
-      "DestinationDisabledWebhookEvent": {
+      "WebhookDisabledWebhookEvent": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "type": {
             "type": "string",
             "enum": [
-              "destination.disabled"
+              "webhook.disabled"
             ]
           },
           "timestamp": {
@@ -42138,7 +42138,7 @@
             "format": "date-time"
           },
           "data": {
-            "$ref": "#/components/schemas/DestinationDisabledData"
+            "$ref": "#/components/schemas/WebhookDisabledData"
           }
         },
         "required": [
@@ -42147,14 +42147,14 @@
           "data"
         ]
       },
-      "DestinationTestWebhookEvent": {
+      "WebhookTestWebhookEvent": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "type": {
             "type": "string",
             "enum": [
-              "destination.test"
+              "webhook.test"
             ]
           },
           "timestamp": {
@@ -42162,7 +42162,7 @@
             "format": "date-time"
           },
           "data": {
-            "$ref": "#/components/schemas/DestinationTestData"
+            "$ref": "#/components/schemas/WebhookTestData"
           }
         },
         "required": [
@@ -42273,10 +42273,10 @@
             "$ref": "#/components/schemas/AlertStatusChangedWebhookEvent"
           },
           {
-            "$ref": "#/components/schemas/DestinationDisabledWebhookEvent"
+            "$ref": "#/components/schemas/WebhookDisabledWebhookEvent"
           },
           {
-            "$ref": "#/components/schemas/DestinationTestWebhookEvent"
+            "$ref": "#/components/schemas/WebhookTestWebhookEvent"
           },
           {
             "$ref": "#/components/schemas/AccountFireCapReachedWebhookEvent"
@@ -42290,8 +42290,8 @@
           "mapping": {
             "alert.fired": "#/components/schemas/AlertFiredWebhookEvent",
             "alert.status_changed": "#/components/schemas/AlertStatusChangedWebhookEvent",
-            "destination.disabled": "#/components/schemas/DestinationDisabledWebhookEvent",
-            "destination.test": "#/components/schemas/DestinationTestWebhookEvent",
+            "webhook.disabled": "#/components/schemas/WebhookDisabledWebhookEvent",
+            "webhook.test": "#/components/schemas/WebhookTestWebhookEvent",
             "account.fire_cap_reached": "#/components/schemas/AccountFireCapReachedWebhookEvent",
             "alert_user.fire_cap_reached": "#/components/schemas/AlertUserFireCapReachedWebhookEvent"
           }
@@ -42584,7 +42584,7 @@
                               "alerts",
                               "alert_users",
                               "alert_events",
-                              "destinations",
+                              "webhooks",
                               "scripts"
                             ],
                             "description": "Docs group of the v2 API"
@@ -75284,7 +75284,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "List your account’s alert rules, oldest first.\n\nUse `symbol` to find rules for an instrument or `destination_id` to find rules that send to a particular webhook. Each page includes the account’s alert quota usage in `meta.quota`. Returns `503` when the alerts platform is switched off.\n\nSet type=macro to list rules on economic releases.",
+        "description": "List your account’s alert rules, oldest first.\n\nUse `symbol` to find rules for an instrument or `webhook_id` to find rules that send to a particular webhook. Each page includes the account’s alert quota usage in `meta.quota`. Returns `503` when the alerts platform is switched off.\n\nSet type=macro to list rules on economic releases.",
         "parameters": [
           {
             "schema": {
@@ -75401,10 +75401,10 @@
               "maxLength": 64
             },
             "in": "query",
-            "name": "destination_id",
+            "name": "webhook_id",
             "required": false,
-            "description": "Only alerts that deliver to this destination (one of their `destination_ids`). An unknown id or one of another account answers an empty page",
-            "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
+            "description": "Only alerts that deliver to this webhook (one of their `webhook_ids`). An unknown id or one of another account answers an empty page",
+            "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
           }
         ],
         "security": [
@@ -75538,7 +75538,7 @@
           "action": "list",
           "flags": {
             "symbol": "s",
-            "destination_id": "d",
+            "webhook_id": "d",
             "limit": "l"
           },
           "columns": [
@@ -75689,7 +75689,7 @@
             "in": "query",
             "name": "validate_only",
             "required": false,
-            "description": "true = run every check of the create (body, plan, coverage, destinations, quotas, end user) and answer 204 without creating anything; the same problems as a real create. Idempotency-Key is ignored",
+            "description": "true = run every check of the create (body, plan, coverage, webhooks, quotas, end user) and answer 204 without creating anything; the same problems as a real create. Idempotency-Key is ignored",
             "example": true
           },
           {
@@ -76013,7 +76013,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Update the rule or delivery settings of one alert.\n\nA supplied `condition`, `trigger` or `destination_ids` replaces that part of the rule. The alert keeps its type. Send the `version` from your last read to reject a concurrent edit with `409`. Returns `503` when the alerts platform is switched off.\n\nSend type with condition. An alert's type cannot change; create a new alert of another type. Settings-only changes may omit type; trigger-only edits are validated against the stored type.",
+        "description": "Update the rule or delivery settings of one alert.\n\nA supplied `condition`, `trigger` or `webhook_ids` replaces that part of the rule. The alert keeps its type. Send the `version` from your last read to reject a concurrent edit with `409`. Returns `503` when the alerts platform is switched off.\n\nSend type with condition. An alert's type cannot change; create a new alert of another type. Settings-only changes may omit type; trigger-only edits are validated against the stored type.",
         "requestBody": {
           "required": true,
           "content": {
@@ -76743,8 +76743,8 @@
               "enum": [
                 "alert.fired",
                 "alert.status_changed",
-                "destination.disabled",
-                "destination.test",
+                "webhook.disabled",
+                "webhook.test",
                 "account.fire_cap_reached",
                 "alert_user.fire_cap_reached"
               ]
@@ -77199,8 +77199,8 @@
               "enum": [
                 "alert.fired",
                 "alert.status_changed",
-                "destination.disabled",
-                "destination.test",
+                "webhook.disabled",
+                "webhook.test",
                 "account.fire_cap_reached",
                 "alert_user.fire_cap_reached"
               ]
@@ -77444,7 +77444,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Send a test event through an alert’s destinations.\n\nThe test appears in the feed as `alert.fired` with `data.test` set to `true`. It queues delivery to active destinations and leaves the alert’s fire count unchanged. The `202` response identifies the event. Returns `503` when the alerts platform is switched off.",
+        "description": "Send a test event through an alert’s webhooks.\n\nThe test appears in the feed as `alert.fired` with `data.test` set to `true`. It queues delivery to active webhooks and leaves the alert’s fire count unchanged. The `202` response identifies the event. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -77550,14 +77550,14 @@
         "x-example-params": []
       }
     },
-    "/v1/destinations": {
+    "/v1/webhooks": {
       "get": {
-        "operationId": "listDestinations",
-        "summary": "List destinations",
+        "operationId": "listWebhooks",
+        "summary": "List webhooks",
         "tags": [
-          "Destinations"
+          "Webhooks"
         ],
-        "description": "List your account’s webhook endpoints, oldest first.\n\nUse the destination IDs to filter alerts by `destination_id`. The list includes each endpoint’s status and a hint for its signing secret. Returns `503` when the alerts platform is switched off.",
+        "description": "List your account’s webhook endpoints, oldest first.\n\nUse the webhook IDs to filter alerts by `webhook_id`. The list includes each endpoint’s status and a hint for its signing secret. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -77635,7 +77635,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "A page of Destination rows (the list envelope, R3)",
+                  "description": "A page of Webhook rows (the list envelope, R3)",
                   "type": "object",
                   "required": [
                     "data",
@@ -77648,7 +77648,7 @@
                       "type": "array",
                       "description": "The rows of this page",
                       "items": {
-                        "$ref": "#/components/schemas/Destination"
+                        "$ref": "#/components/schemas/Webhook"
                       }
                     },
                     "has_more": {
@@ -77707,7 +77707,7 @@
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
-          "group": "destinations",
+          "group": "webhooks",
           "action": "list",
           "flags": {
             "limit": "l"
@@ -77722,10 +77722,10 @@
         "x-example-params": []
       },
       "post": {
-        "operationId": "createDestination",
-        "summary": "Create a destination",
+        "operationId": "createWebhook",
+        "summary": "Create a webhook",
         "tags": [
-          "Destinations"
+          "Webhooks"
         ],
         "description": "Create a webhook endpoint for alert deliveries.\n\nSupply a public HTTPS endpoint on port 443. Save the Standard Webhooks signing secret from the creation response. A later read returns only its hint. Use `Idempotency-Key` when retrying the same request. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
@@ -77733,7 +77733,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "title": "CreateDestinationRequest",
+                "title": "CreateWebhookRequest",
                 "required": [
                   "url"
                 ],
@@ -77779,7 +77779,7 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 100000,
-                    "description": "Events per minute this destination receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped; default 600"
+                    "description": "Events per minute this webhook receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped; default 600"
                   },
                   "digest_seconds": {
                     "type": "integer",
@@ -77854,7 +77854,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DestinationCreated"
+                  "$ref": "#/components/schemas/WebhookCreated"
                 }
               }
             }
@@ -77892,7 +77892,7 @@
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
-          "group": "destinations",
+          "group": "webhooks",
           "action": "create",
           "flags": {
             "url": "u"
@@ -77906,14 +77906,14 @@
         "x-example-params": []
       }
     },
-    "/v1/destinations/{id}": {
+    "/v1/webhooks/{id}": {
       "get": {
-        "operationId": "getDestination",
-        "summary": "Get a destination",
+        "operationId": "getWebhook",
+        "summary": "Get a webhook",
         "tags": [
-          "Destinations"
+          "Webhooks"
         ],
-        "description": "Get the delivery settings for one webhook endpoint.\n\nUse the destination ID to check its status and consecutive failures. Custom headers appear by name, and the signing secret is represented by a hint. Returns `503` when the alerts platform is switched off.",
+        "description": "Get the delivery settings for one webhook endpoint.\n\nUse the webhook ID to check its status and consecutive failures. Custom headers appear by name, and the signing secret is represented by a hint. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -77923,8 +77923,8 @@
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "Destination id",
-            "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
+            "description": "Webhook id",
+            "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
           }
         ],
         "security": [
@@ -77976,7 +77976,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Destination"
+                  "$ref": "#/components/schemas/Webhook"
                 }
               }
             }
@@ -78014,7 +78014,7 @@
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
-          "group": "destinations",
+          "group": "webhooks",
           "action": "get",
           "positional": "id",
           "flags": {},
@@ -78028,18 +78028,18 @@
         "x-example-params": []
       },
       "patch": {
-        "operationId": "updateDestination",
-        "summary": "Update a destination",
+        "operationId": "updateWebhook",
+        "summary": "Update a webhook",
         "tags": [
-          "Destinations"
+          "Webhooks"
         ],
-        "description": "Update how a webhook endpoint receives alerts.\n\nSet `status` to `active` to re-enable a disabled destination and reset its consecutive failure count. Returns `503` when the alerts platform is switched off.",
+        "description": "Update how a webhook endpoint receives alerts.\n\nSet `status` to `active` to re-enable a disabled webhook and reset its consecutive failure count. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "title": "UpdateDestinationRequest",
+                "title": "UpdateWebhookRequest",
                 "minProperties": 1,
                 "description": "Any of the fields; at least one",
                 "properties": {
@@ -78085,7 +78085,7 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 100000,
-                    "description": "Events per minute this destination receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped"
+                    "description": "Events per minute this webhook receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped"
                   },
                   "digest_seconds": {
                     "type": "integer",
@@ -78121,8 +78121,8 @@
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "Destination id",
-            "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
+            "description": "Webhook id",
+            "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
           }
         ],
         "security": [
@@ -78168,7 +78168,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Destination"
+                  "$ref": "#/components/schemas/Webhook"
                 }
               }
             }
@@ -78203,7 +78203,7 @@
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
-          "group": "destinations",
+          "group": "webhooks",
           "action": "update",
           "positional": "id",
           "flags": {
@@ -78219,12 +78219,12 @@
         "x-example-params": []
       },
       "delete": {
-        "operationId": "deleteDestination",
-        "summary": "Delete a destination",
+        "operationId": "deleteWebhook",
+        "summary": "Delete a webhook",
         "tags": [
-          "Destinations"
+          "Webhooks"
         ],
-        "description": "Delete a webhook endpoint from your account.\n\nThe destination is removed from each alert that used it. Those alerts keep their other destinations. Returns `503` when the alerts platform is switched off.",
+        "description": "Delete a webhook endpoint from your account.\n\nThe webhook is removed from each alert that used it. Those alerts keep their other webhooks. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -78234,8 +78234,8 @@
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "Destination id",
-            "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
+            "description": "Webhook id",
+            "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
           }
         ],
         "security": [
@@ -78316,7 +78316,7 @@
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
-          "group": "destinations",
+          "group": "webhooks",
           "action": "delete",
           "positional": "id",
           "flags": {}
@@ -78324,12 +78324,12 @@
         "x-example-params": []
       }
     },
-    "/v1/destinations/{id}:rotate-secret": {
+    "/v1/webhooks/{id}:rotate-secret": {
       "post": {
-        "operationId": "rotateDestinationSecret",
-        "summary": "Rotate a destination's secret",
+        "operationId": "rotateWebhookSecret",
+        "summary": "Rotate a webhook's secret",
         "tags": [
-          "Destinations"
+          "Webhooks"
         ],
         "description": "Rotate the signing secret for a webhook endpoint.\n\nSave the new secret from this response. Deliveries carry signatures from both secrets for 24 hours. Use `previous_secret_expires_at` to see when the overlap ends. Returns `503` when the alerts platform is switched off.",
         "parameters": [
@@ -78341,8 +78341,8 @@
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "Destination id",
-            "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
+            "description": "Webhook id",
+            "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
           }
         ],
         "security": [
@@ -78388,7 +78388,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DestinationSecret"
+                  "$ref": "#/components/schemas/WebhookSecret"
                 }
               }
             }
@@ -78423,7 +78423,7 @@
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
-          "group": "destinations",
+          "group": "webhooks",
           "action": "rotate-secret",
           "positional": "id",
           "flags": {},
@@ -78435,14 +78435,14 @@
         "x-example-params": []
       }
     },
-    "/v1/destinations/{id}:test": {
+    "/v1/webhooks/{id}:test": {
       "post": {
-        "operationId": "testDestination",
+        "operationId": "testWebhook",
         "summary": "Send a test delivery",
         "tags": [
-          "Destinations"
+          "Webhooks"
         ],
-        "description": "Send a signed test event to one webhook endpoint.\n\nThe `202` response identifies the queued event and delivery. Check the delivery log for its outcome. A disabled destination returns `409`. If a test is rate limited, follow `Retry-After`. Returns `503` when the alerts platform is switched off.",
+        "description": "Send a signed test event to one webhook endpoint.\n\nThe `202` response identifies the queued event and delivery. Check the delivery log for its outcome. A disabled webhook returns `409`. If a test is rate limited, follow `Retry-After`. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -78452,8 +78452,8 @@
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "Destination id",
-            "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
+            "description": "Webhook id",
+            "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
           }
         ],
         "security": [
@@ -78499,7 +78499,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DestinationTestAccepted"
+                  "$ref": "#/components/schemas/WebhookTestAccepted"
                 }
               }
             }
@@ -78537,7 +78537,7 @@
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
-          "group": "destinations",
+          "group": "webhooks",
           "action": "test",
           "positional": "id",
           "flags": {},
@@ -78549,14 +78549,14 @@
         "x-example-params": []
       }
     },
-    "/v1/destinations/{id}/deliveries": {
+    "/v1/webhooks/{id}/deliveries": {
       "get": {
-        "operationId": "listDestinationDeliveries",
-        "summary": "List a destination's deliveries",
+        "operationId": "listWebhookDeliveries",
+        "summary": "List a webhook's deliveries",
         "tags": [
-          "Destinations"
+          "Webhooks"
         ],
-        "description": "List webhook deliveries for one destination, newest first.\n\nUse the event ID to find the related payload. Failed attempts include their outcome and a next attempt time when a retry is scheduled. Returns `503` when the alerts platform is switched off.",
+        "description": "List webhook deliveries for one webhook, newest first.\n\nUse the event ID to find the related payload. Failed attempts include their outcome and a next attempt time when a retry is scheduled. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -78589,8 +78589,8 @@
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "Destination id",
-            "example": "dst_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
+            "description": "Webhook id",
+            "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
           }
         ],
         "security": [
@@ -78645,7 +78645,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "A page of DestinationDelivery rows (the list envelope, R3)",
+                  "description": "A page of WebhookDelivery rows (the list envelope, R3)",
                   "type": "object",
                   "required": [
                     "data",
@@ -78658,7 +78658,7 @@
                       "type": "array",
                       "description": "The rows of this page",
                       "items": {
-                        "$ref": "#/components/schemas/DestinationDelivery"
+                        "$ref": "#/components/schemas/WebhookDelivery"
                       }
                     },
                     "has_more": {
@@ -78720,7 +78720,7 @@
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
-          "group": "destinations",
+          "group": "webhooks",
           "action": "deliveries",
           "positional": "id",
           "flags": {
@@ -81239,10 +81239,10 @@
         }
       }
     },
-    "destination.disabled": {
+    "webhook.disabled": {
       "post": {
-        "summary": "destination.disabled",
-        "description": "destination.disabled",
+        "summary": "webhook.disabled",
+        "description": "webhook.disabled",
         "tags": [
           "Alert events"
         ],
@@ -81279,7 +81279,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DestinationDisabledWebhookEvent"
+                "$ref": "#/components/schemas/WebhookDisabledWebhookEvent"
               }
             }
           }
@@ -81291,10 +81291,10 @@
         }
       }
     },
-    "destination.test": {
+    "webhook.test": {
       "post": {
-        "summary": "destination.test",
-        "description": "destination.test",
+        "summary": "webhook.test",
+        "description": "webhook.test",
         "tags": [
           "Alert events"
         ],
@@ -81331,7 +81331,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DestinationTestWebhookEvent"
+                "$ref": "#/components/schemas/WebhookTestWebhookEvent"
               }
             }
           }
@@ -81550,7 +81550,7 @@
       "description": "The fire log of your alerts: the pull feed and test events"
     },
     {
-      "name": "Destinations",
+      "name": "Webhooks",
       "description": "Webhook endpoints alert events are delivered to"
     },
     {

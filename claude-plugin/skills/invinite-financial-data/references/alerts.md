@@ -1,4 +1,4 @@
-# Alerts, destinations and end users
+# Alerts, webhooks and end users
 
 Read this before you read or change the user's alerts. To set one up end to end, load the `alert-setup` skill.
 
@@ -8,8 +8,8 @@ Read this before you read or change the user's alerts. To set one up end to end,
   a fundamental metric, earnings results, an event countdown, a US macro release, a price level or move, a volume
   spike, a price reminder, a chartlang script or indicator), a `condition` and a `trigger`. When it matches it fires
   an event.
-- Every event lands in the account's pull feed (`manage_alerts action=events`), with or without a destination.
-- A **destination** (`dst_…`) is a webhook endpoint that receives each event as a signed POST (Standard Webhooks).
+- Every event lands in the account's pull feed (`manage_alerts action=events`), with or without a webhook.
+- A **webhook** (`whk_…`) is a webhook endpoint that receives each event as a signed POST (Standard Webhooks).
   Its signing secret is shown exactly once, on create or `rotate_secret`.
 - An **end user** is one of the user's own customers, the `external_user_id` on their alerts, with optional limits.
 - Management calls cost 1 credit each (the end-user defaults 0); fires and deliveries are included in the plan. The
@@ -18,14 +18,14 @@ Read this before you read or change the user's alerts. To set one up end to end,
 
 ## Reading
 
-- `manage_alerts action=list` (`status`, `type`, `symbol`, `destination_id`, `external_user_id` filters),
+- `manage_alerts action=list` (`status`, `type`, `symbol`, `webhook_id`, `external_user_id` filters),
   `action=get id=alt_…`.
 - `manage_alerts action=events`: the account's feed, oldest first; `after=evt_…` continues after the last event you
   hold. `id=alt_…` lists one alert's events instead (paged by cursor, no `after`); `event_type` narrows to one kind
-  (`alert.fired`, `alert.status_changed`, `destination.disabled`, …). An event whose payload has `delivery_skipped`
+  (`alert.fired`, `alert.status_changed`, `webhook.disabled`, …). An event whose payload has `delivery_skipped`
   (`fire_cap` for the account's daily cap, `alert_user_fire_cap` for an end user's) was kept in the feed but not
   delivered.
-- `manage_destinations action=deliveries id=dst_…`: the delivery log (status, attempts, last HTTP status).
+- `manage_webhooks action=deliveries id=whk_…`: the delivery log (status, attempts, last HTTP status).
 - `manage_alert_users action=list` / `get` shows each end user's limits and usage; `get_defaults` the account
   defaults.
 
@@ -33,7 +33,7 @@ Read this before you read or change the user's alerts. To set one up end to end,
 
 - `create`, `update`, `pause`, `resume`, `test` change only the user's own resources. `validate_only=true` on create
   runs every check and writes nothing.
-- **Permanent actions** — `manage_alerts action=delete`, `manage_destinations action=delete` and
+- **Permanent actions** — `manage_alerts action=delete`, `manage_webhooks action=delete` and
   `action=rotate_secret`, `manage_alert_users action=delete` (an erasure of the end user's alerts, events and
   deliveries) — run only after the user's yes. Call them WITHOUT `confirm`: a host that supports it asks the user
   with a form, and a decline is a normal answer (nothing is deleted or rotated); otherwise the tool answers with an error

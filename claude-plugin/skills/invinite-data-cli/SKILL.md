@@ -49,7 +49,7 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | News items, text, announcements, news search | `get_news` | `invd news list` (omit company for the seven-day market window), `invd news get\|text\|announcements`, `invd search news` |
 | Account and usage | `get_account` | `invd me show\|usage` |
 | Alerts, their event log | `manage_alerts` | `invd alerts …`, `invd alert-events list\|get\|tail` |
-| Alert destinations (webhook endpoints) | `manage_destinations` | `invd destinations …` |
+| Alert webhooks (webhook endpoints) | `manage_webhooks` | `invd webhooks …` |
 | End users of your alerts, their limits and the account defaults | `manage_alert_users` | `invd alert-users …`, `invd me alert-user-defaults-get\|alert-user-defaults-update` |
 | Hosted chartlang scripts, indicator templates | `call_api` (`/v1/scripts`, `/v1/alert-templates`) | `invd scripts list\|get\|upload\|delete`, `invd script-versions list`, `invd alert-templates list` |
 | Any other operation | `search_endpoints` + `call_api` | `invd api GET /v1/…` |
@@ -97,7 +97,7 @@ An auth failure exits 4: reconnect the MCP connector, or tell the user to run `i
   `events list` / `get` and `me` reach every plan. Lite adds filings, filers, `documents`, `financials` (summary
   view), `metrics`, `guidance list`, `holders list`, `dividends`, `splits`, `news`, `funds`, `ipos`, `offerings`,
   `people`, `events press-release` and the alerts commands (`alerts`, `alert-events`, `alert-templates`, `alert-users`,
-  `destinations`, `scripts`, `script-versions`). Standard adds `segments list`, `insider-trades` (incl. `holdings`), `ownership`, `search filings` and
+  `webhooks`, `scripts`, `script-versions`). Standard adds `segments list`, `insider-trades` (incl. `holdings`), `ownership`, `search filings` and
   `search news`. Pro adds the earnings-call content (transcripts, Q&A, stats, audio, slides, comparison, prosody, price
   attribution, transcript diff and versions), `investor-documents`, `search transcripts`, `search investor-documents`,
   the detailed and presentation `financials` views, `segments list-detailed`, `guidance kpis`, holder changes and fact
@@ -176,7 +176,7 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
   each new export counts against a daily limit, so download only what the user asked for.
 - **Alerts**: `invd alert-events tail` follows new events live as JSON lines (no MCP equivalent);
   `invd alerts batch --body-file alerts.json` upserts many alerts by `client_reference_id`; a delete asks first unless
-  `--yes`. The `alert-setup` skill walks through choosing a type, a destination, testing and changing an alert.
+  `--yes`. The `alert-setup` skill walks through choosing a type, a webhook, testing and changing an alert.
 - **Hosted chartlang scripts** (CLI and REST only): `invd scripts upload ema-cross.chart --json` compiles server-side
   and prints the version (`scv_…`, the alert's `script_version_id`), its `alert_ids` (what `condition.alert_ids` may
   name) and each diagnostic as `file:line:column severity message`; a compile error exits 1 (the version is stored with
@@ -288,7 +288,7 @@ may omit companies for a market-wide rule; holder_change requires subjects. Insi
 Preview with `invd alerts create --type insider_trade --symbols AAPL --sides buy --min-value-usd 10000 --dry-run`
 or `invd alerts create --type ipo_stage --stages registered,priced --dry-run`. Use STANDARD for insider/ownership/
 sale-notice rules, PRO for holder changes and LITE for IPO stages. Read the API's refusal instead of inferring
-coverage from a ticker. Configure a destination before writing and use `invd alerts test <alert-id>` to test it.
+coverage from a ticker. Configure a webhook before writing and use `invd alerts test <alert-id>` to test it.
 
 ## Select a filing rendering
 

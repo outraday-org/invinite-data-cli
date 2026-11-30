@@ -71,7 +71,7 @@ documents fact-places), `list_filings` (filings list), `read_filing` (filings ge
 holdings), `get_insider_trades` (insider-trades), `list_events`
 (events list), `get_event` (events get, transcript, transcript-text, qa, stats, comparison, press-release, slides …),
 `search_transcripts` (search transcripts, search investor-documents), `get_news` (news, search news), `get_account`
-(me), `manage_alerts` (alerts, alert-events), `manage_destinations` (destinations), `manage_alert_users`
+(me), `manage_alerts` (alerts, alert-events), `manage_webhooks` (webhooks), `manage_alert_users`
 (alert-users), and `search_endpoints` + `call_api`
 (invd api). `invd alert-events tail` follows the alert event log live (no MCP tool).
 

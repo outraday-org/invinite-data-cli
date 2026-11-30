@@ -55,9 +55,9 @@ describe('the hand-written roster', () => {
     const top = createProgram().commands.map(command => command.name()).sort();
     expect(top).toEqual([
       'agent-setup', 'alert-events', 'alert-templates', 'alert-users', 'alerts', 'api', 'auth', 'bulk', 'catalog', 'companies',
-      'completion', 'config', 'destinations', 'dividends', 'documents', 'events', 'filers', 'filings', 'financials',
+      'completion', 'config', 'dividends', 'documents', 'events', 'filers', 'filings', 'financials',
       'funds', 'guidance', 'holders', 'insider-trades', 'instruments', 'investor-documents', 'ipos', 'macro', 'market', 'me',
-      'metrics', 'news', 'offerings', 'ownership', 'people', 'plugin', 'script-versions', 'scripts', 'search', 'segments', 'splits',
+      'metrics', 'news', 'offerings', 'ownership', 'people', 'plugin', 'script-versions', 'scripts', 'search', 'segments', 'splits', 'webhooks',
     ]);
     const tree = leaves(createProgram());
     expect(new Set(tree).size).toBe(tree.length);

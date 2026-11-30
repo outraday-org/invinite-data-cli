@@ -44,7 +44,7 @@ routing guide; read a file under `references/` when the question goes deep into 
 | What was said on calls / in investor documents | `search_transcripts` |
 | Company news, newsroom announcements | `get_news` |
 | Credits left, plan | `get_account` (free) |
-| Alerts, webhooks, end users | `manage_alerts`, `manage_destinations`, `manage_alert_users` (load `alert-setup`) |
+| Alerts, webhooks, end users | `manage_alerts`, `manage_webhooks`, `manage_alert_users` (load `alert-setup`) |
 | Anything else (IPOs, market holidays, insider holdings, fact vintages, macro, people) | `search_endpoints`, then `call_api` |
 
 Use the dedicated tool before `call_api`. `search_endpoints` is free and prints each operation's exact path, query
@@ -109,7 +109,7 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
 
 ## 7. Changes to the user's account
 
-Only `manage_alerts`, `manage_destinations` and `manage_alert_users` write, and only the user's own alert resources.
+Only `manage_alerts`, `manage_webhooks` and `manage_alert_users` write, and only the user's own alert resources.
 A delete or a secret rotation is permanent: call it without `confirm` (the host asks the user where it can), and
 send `confirm=true` only after the user's explicit yes in this conversation; the `alert-setup` skill has the full flow.
 
@@ -124,7 +124,7 @@ send `confirm=true` only after the user's explicit yes in this conversation; the
 - [references/ownership.md](references/ownership.md): holders by source, 13F changes, fund holdings and weights,
   insider trades and holdings.
 - [references/news.md](references/news.md): news items, announcements, news search and how to attribute them.
-- [references/alerts.md](references/alerts.md): what alerts, destinations and end users are, before reading or
+- [references/alerts.md](references/alerts.md): what alerts, webhooks and end users are, before reading or
   changing them.
 
 Workflow skills of this server, for whole tasks: `financial-research`, `compare-companies`, `analyze-earnings-call`,

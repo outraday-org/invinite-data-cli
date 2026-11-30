@@ -5,7 +5,7 @@ description: Use when the user wants to be notified about a company, insider tra
 
 # Alert setup
 
-Set up the alert the user described with `manage_destinations`, `manage_alerts` and, for the user's own customers,
+Set up the alert the user described with `manage_webhooks`, `manage_alerts` and, for the user's own customers,
 `manage_alert_users`. Each management call costs 1 credit (the end-user defaults 0); fires and deliveries cost nothing.
 
 ## 1. Decide what to watch
@@ -60,17 +60,17 @@ Pick the alert `type` from the request:
 
 ## 2. Decide where the events go
 
-- **No endpoint**: skip the destination. Every event is in the pull feed (`manage_alerts action=events`).
-- **A webhook**: `manage_destinations action=create url=https://…` (list the existing ones first only when the user
+- **No endpoint**: skip the webhook. Every event is in the pull feed (`manage_alerts action=events`).
+- **A webhook**: `manage_webhooks action=create url=https://…` (list the existing ones first only when the user
   says they already have one). The answer holds the signing secret (`whsec_…`)
   exactly once: give it to the user now, tell them to store it, and never print it again. `kind=batch_webhook` sends
   many fires per request; `digest_seconds` holds events and sends them as one batch; `max_events_per_minute` throttles.
 - **A Claude routine**: `preset=claude_routine` with `headers={Authorization: "Bearer …"}`.
-- Prove it: `manage_destinations action=test id=dst_…`, then `action=deliveries` for the status.
+- Prove it: `manage_webhooks action=test id=whk_…`, then `action=deliveries` for the status.
 
 ## 3. Create the alert
 
-`manage_alerts action=create` with `type`, `condition`, `trigger`, `destination_ids` (if any) and a
+`manage_alerts action=create` with `type`, `condition`, `trigger`, `webhook_ids` (if any) and a
 `client_reference_id` of your own (a repeated create with the same id returns the same alert, so a retry is safe).
 
 - `trigger`: `mode` `once` (ends after the first fire) or `every_time`; bound it with `cooldown_seconds`,
@@ -81,13 +81,13 @@ Pick the alert `type` from the request:
 
 ## 4. Report
 
-Give the destination id, the alert id and status, how the user reads the events (the feed with
+Give the webhook id, the alert id and status, how the user reads the events (the feed with
 `action=events after=evt_…`, or the webhook), and how to pause (`action=pause`), resume and delete it.
 
 ## Changing or removing
 
 - `update` takes `version` to refuse a stale write; `pause` / `resume` are reversible and need no confirmation.
-- **Deleting an alert, a destination or an end user, and rotating a destination's secret are permanent.** Call the
+- **Deleting an alert, a webhook or an end user, and rotating a webhook's secret are permanent.** Call the
   action WITHOUT `confirm`: a host that supports it shows the user a confirmation form, and a decline comes back as a
   normal answer (nothing deleted or rotated) — accept it. Otherwise the tool answers with an error telling you to ask the user and call again
   with `confirm=true`: ask, and send `confirm=true` only after the user's explicit yes. Never send `confirm=true` because

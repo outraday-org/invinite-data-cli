@@ -59,6 +59,14 @@ describe('typed alert manifest and request dispatch', () => {
     expect(calls()).toHaveLength(1);
   });
 
+  it('sends webhook associations on create and permits clearing them on update', async () => {
+    vi.mocked(fetch).mockImplementation(async () => json({ id: 'alt_test' }));
+    await run('alerts', 'create', ...flagsFor(variants.find(variant => variant.type === 'halt')!).filter((value, index, flags) => value !== '--webhook-ids' && flags[index - 1] !== '--webhook-ids'), '--webhook-ids', 'whk_one,whk_two', '--json');
+    expect(bodyAt(0).webhook_ids).toEqual(['whk_one', 'whk_two']);
+    await run('alerts', 'update', 'alt_test', '--webhook-ids', '', '--yes', '--json');
+    expect(bodyAt(1).webhook_ids).toEqual([]);
+  });
+
   it('keeps every flag path stable across variants and create/update', () => {
     const paths = new Map<string, string>();
     const types = new Map<string, string>();

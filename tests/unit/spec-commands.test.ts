@@ -207,13 +207,13 @@ describe('requests', () => {
     expect(err.join('\n')).toContain('resolved NVDA 2026Q3 → event ev-1');
   });
 
-  it('invd alerts list filters by symbol and destination (Data API 7.1: --symbol / -s, --destination-id / -d)', async () => {
+  it('invd alerts list filters by symbol and webhook (Data API 7.1: --symbol / -s, --webhook-id / -d)', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(page([{ id: 'alt_1' }])).mockResolvedValueOnce(page([{ id: 'alt_1' }]));
-    await run('alerts', 'list', '--symbol', 'AAPL', '--destination-id', 'dst_1', '--json');
-    await run('alerts', 'list', '-s', 'msft', '-d', 'dst_2', '--json');
+    await run('alerts', 'list', '--symbol', 'AAPL', '--webhook-id', 'whk_1', '--json');
+    await run('alerts', 'list', '-s', 'msft', '-d', 'whk_2', '--json');
     expect(calls().map(call => call.url)).toEqual([
-      'https://api.example.com/v1/alerts?symbol=AAPL&destination_id=dst_1',
-      'https://api.example.com/v1/alerts?symbol=msft&destination_id=dst_2',
+      'https://api.example.com/v1/alerts?symbol=AAPL&webhook_id=whk_1',
+      'https://api.example.com/v1/alerts?symbol=msft&webhook_id=whk_2',
     ]);
   });
 
@@ -358,18 +358,18 @@ describe('--dry-run, confirmation, delete', () => {
   });
 
   it('a delete under --no-input exits 2 naming --yes; --dry-run of a delete sends nothing', async () => {
-    expect(await exitOf('destinations', 'delete', 'dst_1', '--no-input')).toBe(2);
+    expect(await exitOf('webhooks', 'delete', 'whk_1', '--no-input')).toBe(2);
     expect(err.join('\n')).toContain('--yes');
-    await run('destinations', 'delete', 'dst_1', '--dry-run');
-    expect(out.join('\n')).toContain('DELETE https://api.example.com/v1/destinations/dst_1');
+    await run('webhooks', 'delete', 'whk_1', '--dry-run');
+    expect(out.join('\n')).toContain('DELETE https://api.example.com/v1/webhooks/whk_1');
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it('a delete needs --yes without a terminal', async () => {
-    expect(await exitOf('destinations', 'delete', 'dst_1')).toBe(2);
+    expect(await exitOf('webhooks', 'delete', 'whk_1')).toBe(2);
     expect(fetch).not.toHaveBeenCalled();
     vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
-    await run('destinations', 'delete', 'dst_1', '--yes');
+    await run('webhooks', 'delete', 'whk_1', '--yes');
     expect(calls()[0]?.init?.method).toBe('DELETE');
     expect(err.join('\n')).toContain('Done.');
   });
@@ -905,7 +905,7 @@ describe('US macro generated commands', () => {
     expect(shell.get('macro labor')).toContain('--series');
     const file = join(mkdtempSync(join(tmpdir(), 'invd-rule-')), 'macro-alert.json');
     const body = {type:'macro', condition:{macro_events:['macro.released','macro.revised'],macro_families:['yield_curve'],
-      macro_threshold:{series_id:'treasury_par_y10',field:'value',operator:'gt',value:4}},trigger:{mode:'every_time'},destination_ids:['dst_macro_test']};
+      macro_threshold:{series_id:'treasury_par_y10',field:'value',operator:'gt',value:4}},trigger:{mode:'every_time'},webhook_ids:['whk_macro_test']};
     writeFileSync(file, JSON.stringify(body));
     for (const flags of [['--validate-only'], []]) {
       vi.mocked(fetch).mockResolvedValueOnce(flags.length ? new Response(null,{status:204}) : json({id:'alt_macro',...body},201));

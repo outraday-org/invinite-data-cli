@@ -54,7 +54,7 @@ export const GROUP_DESCRIPTIONS: Readonly<Record<string, string>> = {
   alerts: 'Alert rules: create, change, pause, batch and test them, and read one alert\'s events',
   bulk: 'SEC data sets as files (Enterprise): raw SEC release files, parsed period files and company export jobs; downloads go to disk with --out / --save',
   companies: 'Operating companies: list, profile and fiscal periods (a fund is `invd funds`)',
-  destinations: 'Webhook endpoints alert events are delivered to: secrets, test deliveries and the delivery log',
+  webhooks: 'Webhook endpoints alert events are delivered to: secrets, test deliveries and the delivery log',
   documents: 'Read an immutable SEC filing document, its sections and figures, or locate facts in the document',
   events: 'Earnings calls and other corporate events: transcripts, Q&A, media and call analytics',
   dividends: 'Cash dividends of any instrument (a stock, an ETF, a closed-end fund, an ETN)',
