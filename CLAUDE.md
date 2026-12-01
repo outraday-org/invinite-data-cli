@@ -2,8 +2,8 @@
 
 CLI 15.3.0 / plugin 0.39.0 (REHEARSAL, not published; backend `tasks/13f-history-and-ranges/` task 4) adopt the 13F
 period ranges of the Data API 15.3.0 candidate (PR #120, `feat/13f-period-ranges` at
-`205578f1b66b8675466799425d97847700ccd9db`, on top of the published 15.2.0), spec SHA-256
-`bff4450d63cfa543cfe2555674546ab312f726cad301f926403eb18800a38c89`; the skills pin uses the same revision. `--period-end-gte` /
+`43d2de4a5b6a666225dd042c21483b15f4b69a4b`, on top of the published 15.2.0), spec SHA-256
+`692f08042f796810ebfbc504263be1c557874f8bd9b1d1e66ca0575ba920edc1`; the skills pin uses the same revision. `--period-end-gte` /
 `--period-end-lte` (generated from `period_end.gte` / `.lte`) on `holders` (with `--source 13f`), `holders changes`
 (at most one `--filer`), `filers holdings` and `filers holding-changes`: every quarter of the range, newest first, a
 row's quarter in `as_of` (changes `as_of` / `prior_as_of`). `periodsNote` (`src/spec-commands.ts`) prints the stderr
