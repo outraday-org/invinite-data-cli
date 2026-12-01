@@ -1,15 +1,14 @@
 # invinite-data-cli (`invd`)
 
-CLI 15.1.0 / plugin 0.37.0 (REHEARSAL, not published) adopt the statement member rows: as-reported statements carry
+CLI 15.1.0 / plugin 0.37.0 adopt published API/SDK 15.1.0 (statement member rows), tag `data-sdk-v15.1.0` at
+`5deb2bda3b66670758bf182754fd36e90f4f925b` (API Fly v225), spec SHA-256
+`f789d9845a4406c5b1c5a3bc5f8ff34beca461b4d78322e508f0165d8a1160f3` (bundle producer revision
+`95b08dc7d49902a20c3c80f08ca3c41239cca7d5`). The skills pin uses the same tag commit. As-reported statements carry
 the breakdown rows a filing prints (presentation tree nodes with `key` / `dimensions`; `member_facts` in summary and
-detailed). The rehearsal pins the unpublished API candidate `feature/statement-member-rows` at
-`573bc8ebedae22dc1ba2c88bd2366087fd3ecc3d` (bundle producer revision `b0639169b0ec4c12a29a7ff65ad6e63864769c1d`), spec
-SHA-256 `ad6d39287cc0faa1438642bbed28c46e0425a79c3191eac395832097d60a4f86`. Before publishing, repin `openapi.json`,
-`api-contract.json` and the skills import to the tagged `data-sdk-v15.1.0` commit and rewrite this paragraph with
-its tag, commit and spec SHA-256. Grammar, flags and table columns are unchanged; only `fieldSelection` of the three
-as-reported operations changed, so CLI 15.0.0 keeps working against the member API (its JSON passes the new fields
-through). Separately from member rows, API main after the 15.0.0 tag added `resolveAlertSubjects`
-(`invd alerts resolve-subjects`, MCP `resolve_alert_subjects`): 151 operations, 34 groups.
+detailed). Grammar, flags and table columns are unchanged; only `fieldSelection` of the three as-reported operations
+changed, so CLI 15.0.0 keeps working against the member API (its JSON passes the new fields through). Separately from
+member rows, API main after the 15.0.0 tag added `resolveAlertSubjects` (`invd alerts resolve-subjects`, MCP
+`resolve_alert_subjects`): 151 operations, 34 groups.
 
 CLI 14.2.0 / plugin 0.35.0 adopt published API/SDK 14.2.0, tag `data-sdk-v14.2.0` at
 `7e00170048e8259902b7af33b30f15ef2bc2c3d0`, spec SHA-256
