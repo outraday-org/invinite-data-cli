@@ -22,7 +22,8 @@ description: Use when the user asks who owns a company or a fund, which institut
    filer=<cik> period_end_gte=2025-03-31` for the portfolio over time, `get_holders symbol=AAPL period_end_gte=2025-03-31`
    for the 13F holders over time, `get_holders symbol=AAPL filer=<cik> changes=true period_end_gte=2025-03-31` for one
    position's change history. Read `meta.periods`: a `quarter_unavailable` quarter is a gap in the store, not a sale.
-   Each page is billed as one call; the store holds about 8 quarters of history today, so keep the range within them.
+   Each page is billed as one call. 13F history is still being loaded (to 8 quarters): a quarter not loaded yet reads
+   `quarter_unavailable`, so keep the range to the quarters you need.
 7. **Holders above 5 % and activists**: `call_api path=/v1/beneficial-ownership query={company: "AAPL"}` for the
    latest Schedule 13D (activist) and 13G (passive) filing of each holder and class, with shares and percent of
    class per reporting person; `type: "activist"` for 13D only, `current: false` for the whole amendment chain

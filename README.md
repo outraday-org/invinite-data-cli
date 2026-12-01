@@ -625,7 +625,7 @@ invd holders changes AAPL --type new,sold_out       # 13F changes quarter over q
 invd filers holdings 0000102909                     # one 13F manager's portfolio
 invd filers holding-changes 0000102909
 # 13F history (Data API 15.3): calendar quarter ends, at most 40 quarters, newest quarter first; each page is one
-# call and the store holds about 8 quarters today
+# call; 13F history is still being loaded (to 8 quarters) and a quarter not loaded yet reads quarter_unavailable
 invd holders AAPL --source 13f --period-end-gte 2025-09-30 --period-end-lte 2026-09-30   # holders over time
 invd filers holdings 0000102909 --period-end-gte 2025-09-30 --all                        # a portfolio over time
 invd holders changes AAPL --filer 0000102909 --period-end-gte 2025-09-30                 # one position's change history

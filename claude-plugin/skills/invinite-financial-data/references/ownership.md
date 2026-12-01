@@ -30,8 +30,8 @@ insiders bought, sold or hold.
   A quarter the store does not hold is listed as `quarter_unavailable`, never dropped: say so instead of reading the
   gap as no position, and never read a change across it. Follow `next_cursor` while `has_more` is true, even on a
   short page. Example: `get_holders symbol=AAPL filer=0000102909 changes=true period_end_gte=2025-03-31` is that
-  manager's AAPL change history. Every page is billed as one call: the store holds about 8 quarters of 13F history
-  today, so keep the range within them rather than paging through unavailable quarters.
+  manager's AAPL change history. Every page is billed as one call. 13F history is still being loaded (to 8 quarters):
+  a quarter not loaded yet reads `quarter_unavailable`, so keep the range to the quarters you need.
 - Lite, 1 credit per call (changes: Pro).
 
 

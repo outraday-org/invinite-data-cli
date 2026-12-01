@@ -137,7 +137,8 @@ make partial coverage complete, and future arrivals are uncertain.
 `--filer` at most), `filers holdings` and `filers holding-changes` return every quarter of the range, newest first.
 The stderr `range:` note names each quarter that is not complete; a pair marked `comparison unavailable` has no
 change rows, so never read it as a sale. The note goes to stderr in every format; with `--json` read `meta.periods`.
-Each page is one call and about 8 quarters are loaded: keep ranges short.
+Each page is one call; 13F history is still being loaded (to 8 quarters) and a quarter not loaded yet reads
+`quarter_unavailable`: keep ranges to the quarters you need.
 
 Before a large pull (`--all`, many companies, `search filings` at 100 credits a page) check what is left with
 `invd me usage --json` (free) and estimate with `--dry-run`. If the pull would not fit, say so before starting it.
