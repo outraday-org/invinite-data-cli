@@ -12,8 +12,12 @@ year (`period=annual`), or a quarter (`period=quarterly fiscal_quarter=…` — 
    `get_financials company=AAPL basis=as_reported view=detailed fiscal_year=2023 period=annual` (Pro). Per value read:
    - `value`, and `value_as_reported` with `split_factor` (a stock split after the filing);
    - `original_value`, `original_label`, `original_filing_date`, `original_accession`: how it was first filed;
-   - `source.accession` and `source.restated`: the filing it is served from today.
-   No `original_*` fields means the value never changed since its first filing.
+   - `source.accession` and `source.restated` on the period identify its statement source and restatement status.
+   When a consolidated fact includes `original_*` fields, use them to compare with the first filed value.
+   For a printed breakdown, take the row from `member_facts` using its `key` and `dimensions`. Use that row's own
+   `accession` and `html_tag_id` to cite its source cell where available. For a derived value, read the formula's
+   operands. As-reported summary also includes `member_facts`. Presentation shows the breakdown in filed order,
+   with stable row keys and source cells on valued nodes where available.
 2. **Find selectable renderings**: discover `listFinancialFilings` with `search_endpoints`, then
    `call_api path=/v1/financials/filings query={company: "AAPL", basis: "as_reported",
    statement: "income-statement", period: "annual"}` (Lite, 1 credit per page). Follow every cursor with unchanged
@@ -22,7 +26,8 @@ year (`period=annual`), or a quarter (`period=quarterly fiscal_quarter=…` — 
    Its comparison periods and derived figures belong to that rendering; `reported_only` controls derived values.
    A cited source or `original_accession` can differ from the rendering accession and does not prove membership.
    `as_of=<date>` instead selects the latest rendering of each period known by that New York day, possibly across
-   filings. Optional value filters can still leave a selected rendering's display empty.
+   filings. Optional value filters can still leave a selected rendering's display empty. For a printed breakdown,
+   compare the same `key` across inventory renderings.
 3. **Every filing that stated it** (one XBRL concept and period, oldest first, `is_current` on the value in force):
    `call_api path=/v1/financials/vintages query={company: "AAPL", concept:
    "RevenueFromContractWithCustomerExcludingAssessedTax", period_end: "2023-09-30"}` (Pro; the concept exactly as filed,

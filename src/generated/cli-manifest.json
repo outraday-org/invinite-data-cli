@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-11-30",
-  "specSha256": "3725e84df7a801c7b60ee147ede48a525c9c62afd2b4bd249379b9406564e778",
+  "specSha256": "ad6d39287cc0faa1438642bbed28c46e0425a79c3191eac395832097d60a4f86",
   "groups": [
     {
       "name": "alert-events",
@@ -32493,6 +32493,172 @@
       ]
     },
     {
+      "operationId": "resolveAlertSubjects",
+      "group": "alerts",
+      "action": "resolve-subjects",
+      "method": "post",
+      "path": "/v1/alert-subjects:resolve",
+      "auth": true,
+      "summary": "Resolve alert subjects",
+      "credits": 1,
+      "tier": "free",
+      "params": [],
+      "body": {
+        "required": true,
+        "contentType": "application/json",
+        "example": {
+          "inputs": [
+            {
+              "kind": "symbol",
+              "value": "AAPL"
+            }
+          ],
+          "context": {
+            "type": "filing"
+          }
+        },
+        "fields": [
+          {
+            "path": [
+              "context",
+              "type"
+            ],
+            "type": "string",
+            "enum": [
+              "filing",
+              "filing_keyword",
+              "news",
+              "news_keyword",
+              "earnings_call",
+              "earnings_call_keyword",
+              "dividend",
+              "halt",
+              "fundamental_metric",
+              "earnings_results",
+              "event_countdown",
+              "price",
+              "price_move",
+              "volume_spike",
+              "price_reminder",
+              "indicator",
+              "script",
+              "macro",
+              "insider_trade",
+              "holder_change",
+              "ipo_stage",
+              "beneficial_ownership",
+              "insider_sale_notice"
+            ],
+            "required": false,
+            "flag": "type"
+          },
+          {
+            "path": [
+              "context",
+              "event"
+            ],
+            "type": "string",
+            "required": false,
+            "flag": "event"
+          },
+          {
+            "path": [
+              "context",
+              "volume_mode"
+            ],
+            "type": "string",
+            "required": false,
+            "flag": "volume-mode"
+          },
+          {
+            "path": [
+              "context",
+              "asset_class"
+            ],
+            "type": "string",
+            "enum": [
+              "stock",
+              "us_stock",
+              "crypto",
+              "commodity"
+            ],
+            "required": false,
+            "flag": "asset-class"
+          }
+        ]
+      },
+      "list": true,
+      "view": "table",
+      "columns": [
+        "input",
+        "status",
+        "subjects"
+      ],
+      "fields": [
+        "input",
+        "status",
+        "subjects"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "input": "1",
+              "status": "5",
+              "subjects": "6"
+            }
+          },
+          "1": {
+            "variants": [
+              "2"
+            ]
+          },
+          "2": {
+            "properties": {
+              "kind": "3",
+              "value": "4"
+            }
+          },
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {
+            "items": "7"
+          },
+          "7": {
+            "variants": [
+              "8"
+            ]
+          },
+          "8": {
+            "properties": {
+              "key": "9",
+              "kind": "10",
+              "symbol": "11",
+              "cik": "12",
+              "name": "13",
+              "logo_url": "14",
+              "exchange": "15",
+              "is_active": "16",
+              "coverage": "17",
+              "own_registrant": "18"
+            }
+          },
+          "9": {},
+          "10": {},
+          "11": {},
+          "12": {},
+          "13": {},
+          "14": {},
+          "15": {},
+          "16": {},
+          "17": {},
+          "18": {}
+        }
+      }
+    },
+    {
       "operationId": "resumeAlert",
       "group": "alerts",
       "action": "resume",
@@ -54159,13 +54325,14 @@
           "20": {
             "properties": {
               "income_statement": "21",
-              "balance_sheet": "28",
-              "cash_flow": "30"
+              "balance_sheet": "42",
+              "cash_flow": "46"
             }
           },
           "21": {
             "properties": {
-              "facts": "22"
+              "facts": "22",
+              "member_facts": "28"
             }
           },
           "22": {
@@ -54190,23 +54357,82 @@
           "26": {},
           "27": {},
           "28": {
-            "properties": {
-              "facts": "29"
-            }
+            "items": "29"
           },
           "29": {
             "variants": [
-              "23"
+              "30"
             ]
           },
           "30": {
             "properties": {
-              "facts": "31"
+              "key": "31",
+              "concept": "32",
+              "dimensions": "33",
+              "value": "38",
+              "derived": "39",
+              "label": "40",
+              "company_label": "41"
             }
           },
-          "31": {
+          "31": {},
+          "32": {},
+          "33": {
+            "items": "34"
+          },
+          "34": {
+            "variants": [
+              "35"
+            ]
+          },
+          "35": {
+            "properties": {
+              "axis": "36",
+              "member": "37"
+            }
+          },
+          "36": {},
+          "37": {},
+          "38": {},
+          "39": {},
+          "40": {},
+          "41": {},
+          "42": {
+            "properties": {
+              "facts": "43",
+              "member_facts": "44"
+            }
+          },
+          "43": {
             "variants": [
               "23"
+            ]
+          },
+          "44": {
+            "items": "45"
+          },
+          "45": {
+            "variants": [
+              "30"
+            ]
+          },
+          "46": {
+            "properties": {
+              "facts": "47",
+              "member_facts": "48"
+            }
+          },
+          "47": {
+            "variants": [
+              "23"
+            ]
+          },
+          "48": {
+            "items": "49"
+          },
+          "49": {
+            "variants": [
+              "30"
             ]
           }
         }
@@ -54505,13 +54731,14 @@
           "20": {
             "properties": {
               "income_statement": "21",
-              "balance_sheet": "55",
-              "cash_flow": "57"
+              "balance_sheet": "96",
+              "cash_flow": "100"
             }
           },
           "21": {
             "properties": {
-              "facts": "22"
+              "facts": "22",
+              "member_facts": "55"
             }
           },
           "22": {
@@ -54602,23 +54829,152 @@
           "53": {},
           "54": {},
           "55": {
-            "properties": {
-              "facts": "56"
-            }
+            "items": "56"
           },
           "56": {
             "variants": [
-              "23"
+              "57"
             ]
           },
           "57": {
             "properties": {
-              "facts": "58"
+              "key": "58",
+              "concept": "59",
+              "dimensions": "60",
+              "value": "65",
+              "derived": "66",
+              "label": "67",
+              "company_label": "68",
+              "decimals": "69",
+              "formula": "70",
+              "accession": "92",
+              "html_tag_id": "93",
+              "value_as_reported": "94",
+              "split_factor": "95"
             }
           },
-          "58": {
+          "58": {},
+          "59": {},
+          "60": {
+            "items": "61"
+          },
+          "61": {
+            "variants": [
+              "62"
+            ]
+          },
+          "62": {
+            "properties": {
+              "axis": "63",
+              "member": "64"
+            }
+          },
+          "63": {},
+          "64": {},
+          "65": {},
+          "66": {},
+          "67": {},
+          "68": {},
+          "69": {},
+          "70": {
+            "variants": [
+              "71"
+            ]
+          },
+          "71": {
+            "properties": {
+              "formula_str": "72",
+              "members": "73"
+            }
+          },
+          "72": {},
+          "73": {
+            "items": "74"
+          },
+          "74": {
+            "variants": [
+              "75"
+            ]
+          },
+          "75": {
+            "properties": {
+              "type": "76",
+              "value": "77",
+              "split_execution_dates": "78",
+              "fact_id": "80",
+              "accession": "81",
+              "html_tag_id": "82",
+              "concept": "83",
+              "start_date": "84",
+              "end_date": "85",
+              "instant_date": "86",
+              "segment": "87",
+              "fiscal_period_type": "88",
+              "metric_id": "89",
+              "fiscal_year": "90",
+              "fiscal_quarter": "91"
+            }
+          },
+          "76": {},
+          "77": {},
+          "78": {
+            "items": "79"
+          },
+          "79": {},
+          "80": {},
+          "81": {},
+          "82": {},
+          "83": {},
+          "84": {},
+          "85": {},
+          "86": {},
+          "87": {
+            "additional": true
+          },
+          "88": {},
+          "89": {},
+          "90": {},
+          "91": {},
+          "92": {},
+          "93": {},
+          "94": {},
+          "95": {},
+          "96": {
+            "properties": {
+              "facts": "97",
+              "member_facts": "98"
+            }
+          },
+          "97": {
             "variants": [
               "23"
+            ]
+          },
+          "98": {
+            "items": "99"
+          },
+          "99": {
+            "variants": [
+              "57"
+            ]
+          },
+          "100": {
+            "properties": {
+              "facts": "101",
+              "member_facts": "102"
+            }
+          },
+          "101": {
+            "variants": [
+              "23"
+            ]
+          },
+          "102": {
+            "items": "103"
+          },
+          "103": {
+            "variants": [
+              "57"
             ]
           }
         }
@@ -54917,8 +55273,8 @@
           "20": {
             "properties": {
               "income_statement": "21",
-              "balance_sheet": "34",
-              "cash_flow": "37"
+              "balance_sheet": "42",
+              "cash_flow": "45"
             }
           },
           "21": {
@@ -54943,7 +55299,11 @@
               "company_label": "29",
               "depth": "30",
               "is_total": "31",
-              "children": "32"
+              "children": "32",
+              "key": "34",
+              "dimensions": "35",
+              "accession": "40",
+              "html_tag_id": "41"
             }
           },
           "25": {},
@@ -54961,28 +55321,47 @@
               "24"
             ]
           },
-          "34": {
-            "properties": {
-              "facts": "35"
-            }
-          },
+          "34": {},
           "35": {
             "items": "36"
           },
           "36": {
             "variants": [
-              "24"
+              "37"
             ]
           },
           "37": {
             "properties": {
-              "facts": "38"
+              "axis": "38",
+              "member": "39"
             }
           },
-          "38": {
-            "items": "39"
+          "38": {},
+          "39": {},
+          "40": {},
+          "41": {},
+          "42": {
+            "properties": {
+              "facts": "43"
+            }
           },
-          "39": {
+          "43": {
+            "items": "44"
+          },
+          "44": {
+            "variants": [
+              "24"
+            ]
+          },
+          "45": {
+            "properties": {
+              "facts": "46"
+            }
+          },
+          "46": {
+            "items": "47"
+          },
+          "47": {
             "variants": [
               "24"
             ]

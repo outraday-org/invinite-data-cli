@@ -15,10 +15,22 @@ number comes from, or how it changed since it was first filed. Companies only: a
   (`is_total_revenue`, `is_net_income`). Read `invinite://catalog/metrics` before choosing or explaining an id.
 - `basis=as_reported`: the company's own XBRL concepts and line labels, as filed. `reported_only=true` drops the
   values Invinite derived (a Q4 computed from the year, for example).
-- `view=summary` (default, Lite) is the table; `view=detailed` (Pro) adds per value its `fact_id`, formula and
-  accession; `view=presentation` (Pro) is the statement tree as the company presents it.
+- `view=summary` (default, Lite) shows statement values. `view=detailed` (Pro) adds formulas and filing lineage.
+  Standardized detailed also provides `unit` and the `fact_id` for `explain_fact`. `view=presentation` (Pro)
+  follows the filing's statement tree.
+- For Apple's Products and Services net sales, use `get_financials company=AAPL basis=as_reported view=presentation
+  statement=income-statement period=quarterly limit=1`. Presentation includes the breakdown rows the filing printed,
+  with each member's caption and dimensions. A group header has no value. Follow the filed order and align rows
+  across periods by `key`, since two concepts can both have a line labelled Products.
+- In as-reported summary and detailed, the consolidated lines are in `facts` and the printed breakdowns are in
+  `member_facts`. Use their `concept`, `dimensions` and `key` to identify the requested value.
+- For a source cell, inspect the valued presentation node or detailed member in the JSON
+  (`response_format=detailed`). Use that row's `accession` with `read_filing` and locate the original HTML element
+  by `html_tag_id` when present. A derived member has no source cell of its own. Use its detailed formula to trace
+  reported operands.
 - Point in time: `as_of=YYYY-MM-DD` returns the newest rendering filed on or before that day (what an investor could
-  have known); `filing=<accession>` returns exactly that filing's rendering.
+  have known). `filing=<accession>` returns exactly that filing's rendering. The selected version determines
+  both the consolidated lines and the available member rows.
 - A row whose `source.is_preliminary` is true comes from a preliminary source (the earnings release before the 10-Q or
   10-K): say so when you quote it.
 - Only some metrics: the tool has no metric filter. Use `call_api` `path=/v1/financials/standardized`
@@ -127,7 +139,7 @@ retain their original qualified names. Page with every filter unchanged.
 
 ## Where a number comes from: `explain_fact`
 
-- Pass `fact_id` (from `get_financials view=detailed`, shape `{cik}|{metric_id}|{period}|{fiscal_year}|{fiscal_quarter}`)
+- Pass `fact_id` (from `get_financials basis=standardized view=detailed`, shape `{cik}|{metric_id}|{period}|{fiscal_year}|{fiscal_quarter}`)
   or `company` + `metric` + `period` + `fiscal_year` (+ `fiscal_quarter`, default 4).
 - It returns the formula, the reported XBRL facts it is built from and their filings (Lite, 1 credit).
 - `places=true` also locates the value in the filing document (block id, page, HTML tag; Pro, 1 more credit). Then

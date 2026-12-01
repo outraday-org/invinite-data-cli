@@ -150,6 +150,10 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
   `--fiscal-quarter` is 1–3, else `annual`), `--fiscal-year-gte` / `--fiscal-year-lte`, `--as-of`, `--filing`,
   `--metrics` (only the listed metric ids or XBRL concepts), and on `--basis as-reported` only `--reported-only` and
   `--display-sign cash_flow_direction`.
+  As-reported statements include the breakdown rows a filing prints (Products / Services, or EPS per share class):
+  in JSON they are tree nodes with `dimensions` (presentation) or the `member_facts` list (summary, detailed), and
+  `key` identifies a line across periods. Example:
+  `invd financials FVAV --basis as-reported --view presentation -s income-statement --fiscal-year 2026 --fiscal-quarter 3 --json`.
 - **Lineage**: `invd metrics explain "<fact_id>"`, `invd documents fact-places --fact <fact_id>` (Pro),
   `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` (`--period-start`,
   `--member` narrow it).

@@ -456,6 +456,15 @@ invd financials AAPL --basis as-reported --metrics Revenues,NetIncomeLoss
 
 Standardized values are keyed by `metric_id`; `invd catalog metrics` lists them.
 
+As-reported statements include the breakdown rows a filing prints on the statement itself (Products / Services, or
+basic EPS per share class): a header row, the members and the total when the filing prints one. In JSON they are tree
+nodes with `dimensions` (presentation) or the `member_facts` list (summary, detailed); `key` identifies a line across
+periods, and the table output is unchanged.
+
+```bash
+invd financials FVAV --basis as-reported --view presentation -s income-statement --fiscal-year 2026 --fiscal-quarter 3 --json
+```
+
 ### Metrics and segments
 
 ```bash

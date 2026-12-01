@@ -156,4 +156,12 @@ When an update sends condition, also send the stored type. A different type is r
 Settings-only updates may omit type. A trigger-only update is checked against the stored type; rearm and
 rearm_distance_pct apply to price, price_move and volume_spike, and cooldown_bars only to script and indicator.
 
+### Verify explicit selections
+
+Before creating a rule, use `resolve_alert_subjects` with `inputs` (ticker or CIK identities) and the intended alert
+`context.type`. This read uses `resolveAlertSubjects`, costs one credit per batch of up to 100 selections, and creates
+no rules. People never appear as eligible subjects. Keep unknown, ambiguous and unverified identities unresolved;
+never replace a CIK by an arbitrary fund series. Create and condition edits reject incompatible selections with
+`invalid_parameter`, absent processing coverage with `not_covered`, and a failed verification read with `unavailable`.
+
 Without a connected Invinite Data MCP server, load the `invinite-data-cli` skill: it maps every tool named here to an `invd` command.

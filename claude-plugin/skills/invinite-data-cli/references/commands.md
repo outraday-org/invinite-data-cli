@@ -103,6 +103,9 @@ invd alerts list --json
 # Pause an alert
 invd alerts pause alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 
+# Resolve alert subjects (optional: --type, --event, --volume-mode, --asset-class, --body, --body-file, --all)
+invd alerts resolve-subjects --body '{"inputs":[{"kind":"symbol","value":"AAPL"}],"context":{"type":"filing"}}' --json
+
 # Resume an alert
 invd alerts resume alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 

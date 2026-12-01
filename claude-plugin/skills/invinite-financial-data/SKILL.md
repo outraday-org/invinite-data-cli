@@ -44,7 +44,7 @@ routing guide; read a file under `references/` when the question goes deep into 
 | What was said on calls / in investor documents | `search_transcripts` |
 | Company news, newsroom announcements | `get_news` |
 | Credits left, plan | `get_account` (free) |
-| Alerts, webhooks, end users | `manage_alerts`, `manage_webhooks`, `manage_alert_users` (load `alert-setup`) |
+| Alerts, webhooks, end users | `resolve_alert_subjects`, `manage_alerts`, `manage_webhooks`, `manage_alert_users` (load `alert-setup`) |
 | Anything else (IPOs, market holidays, insider holdings, fact vintages, macro, people) | `search_endpoints`, then `call_api` |
 
 Use the dedicated tool before `call_api`. `search_endpoints` is free and prints each operation's exact path, query
@@ -67,8 +67,12 @@ reference date, source and unit; a null tenor on the yield curve is no quote, no
 - `basis=standardized` (default) gives comparable metric ids (`is_total_revenue`); `basis=as_reported` gives the
   company's own XBRL concepts and labels. Read the resource `invinite://catalog/metrics` before choosing a metric id
   or naming what an id means.
+- For a breakdown printed on the statement, such as Apple's Products and Services net sales, use `basis=as_reported`.
+  `view=presentation` preserves the filed order and `key` aligns rows across periods. Summary and detailed expose
+  the same breakdowns in `member_facts`. Presentation and detailed can identify a source cell with `accession`
+  and `html_tag_id` when the cell is available.
 - Point in time: `as_of=YYYY-MM-DD` returns what was known that day; `filing=<accession>` exactly one filing's
-  rendering.
+  rendering. Member rows follow the selected filing version.
 
 For segments, the catalog has 12 categories. Business-only additions are operating income, D&A, assets, goodwill
 and capex; product/geography remain revenue-only. Assets and goodwill have annual/filed quarterly period-end
@@ -81,7 +85,7 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
 ## 4. Read the answer
 
 - `response_format=concise` (default) is a table with units and period labels; `detailed` is the JSON with every id
-  (fact ids, accessions, lineage). Ask for `detailed` only when you need an id the table does not show.
+  (standardized fact ids, accessions and other lineage where available). Use it to inspect source or row identifiers.
 - Lists page by cursor: while `has_more` is true, pass `next_cursor` as `cursor` with every other argument unchanged.
   Stop paging once the question is answered.
 - A text cut at `max_chars` says so; narrow the request or page instead of raising the limit by default.
