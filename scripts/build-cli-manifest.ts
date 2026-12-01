@@ -446,7 +446,9 @@ export function buildManifest(rawSpec: unknown, specText: string): Manifest {
       const successProps = success ? propertiesOf(spec, success) : {};
       const list = 'next_cursor' in successProps && 'data' in successProps;
       const row = list ? resolveSchema(spec, successProps.data?.items) : (success ?? {});
-      const fields = Object.keys(propertiesOf(spec, row));
+      const fields = operation.operationId === 'listInsiderPositions' && Array.isArray(row.oneOf)
+        ? [...new Set(row.oneOf.flatMap(branch => Object.keys(propertiesOf(spec, resolveSchema(spec, branch)))))]
+        : Object.keys(propertiesOf(spec, row));
 
       const out: ManifestOperation = {
         operationId: operation.operationId,

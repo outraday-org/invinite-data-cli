@@ -357,7 +357,7 @@ Commands are noun-verb over the API's groups:
 | `guidance` | guidance items (numeric and statements), KPI mentions, KPI series (`guidance kpi-series`) and reported non-GAAP figures with their reconciliation (`guidance non-gaap`) |
 | `people` | executives and analysts, and who took part in which event |
 | `holders` | who holds ONE stock or fund: `--source 13f` (13F managers), `nport` (funds' N-PORT reports), `issuer_file` (ETF issuer files), or without `--source` an overview of all three; `holders changes` = 13F quarter-over-quarter changes |
-| `insider-trades` | Form 4 transactions (trade date, owner CIK, derivative and 10b5-1 flags where the SEC Form 3/4/5 dataset has them) and Form 3/4/5 holdings (`insider-trades holdings`), by company or by insider (`--owner`) |
+| `insider-trades` | Form 4 transactions (trade date, owner CIK, derivative and 10b5-1 flags where the SEC Form 3/4/5 dataset has them), historical Form 3/4/5 holdings (`insider-trades holdings`), and latest reported positions (`insider-trades positions`), by company or insider (`--owner`) |
 | `ownership` | Schedule 13D / 13G filings of holders above 5 % (`ownership beneficial`, by company or by reporting person with `--filer`) and Form 144 notices of planned insider sales (`ownership sale-notices`, by company or by seller with `--owner`) |
 | `investor-documents` | company-published documents (annual reports, decks, letters) |
 | `news` | news from SEC filings and the companies' own newsrooms, with attribution |
@@ -637,6 +637,36 @@ invd ownership beneficial --filer 0001517137 --type activist     # one holder's 
 invd ownership sale-notices AAPL --filed-at-gte 2026-01-01       # Form 144 notices of planned insider sales
 invd ownership sale-notices --owner 0001214156                   # one seller's notices across issuers
 ```
+
+### Latest reported insider positions
+
+```bash
+invd insider-trades positions AAPL
+invd insider-trades positions --owner 0001214156
+invd insider-trades positions AAPL --owner 0001214156 --include-unresolved
+invd insider-trades positions AAPL --jq '.meta.summaries[].totals'
+invd insider-trades positions AAPL --all --jq '.data[]'
+invd insider-trades position opaque-position-id --snapshot opaque-signed-snapshot --json
+invd insider-trades position-observations opaque-position-id --snapshot opaque-signed-snapshot --all
+```
+
+`positions` defaults to open, resolved records. The full-filter unresolved count is always
+available in `meta.unresolved_count` and on stderr. With `--include-unresolved`, an issue has
+a drilldown `id`, a null `position_id` and its own evidence. The latest report date can lag
+later changes. Position and stock-equivalent quantities are exact decimal strings or null
+when unknown. Each summary scope separates reported stock, other potential stock and
+performance targets. A target records a conditional amount. `insider-trades holdings` reads
+historical filings.
+
+Use the record `id` and `meta.snapshot` from the same list response for detail and source
+observations. Single-page `--json` retains the full envelope with readiness, exclusions,
+summary, pin and cursor. Extract summary totals from a single page, even when `data` is
+empty. In a walk, `--jq` runs on every page body, so `.data[]` streams rows and a summary
+expression would repeat the full-filter summary. JSONL and CSV walks contain only row data.
+
+A walk sends its original pin with every continuation. To resume an interrupted walk,
+reuse its printed cursor and snapshot with the same filters. If the API returns
+`restart_required`, start the list without either token and replace the previous output.
 
 ### News, investor documents, IPOs, market
 

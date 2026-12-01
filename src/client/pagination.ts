@@ -1,4 +1,5 @@
 import { apiCall, type ApiResponse, type RequestOptions } from './api-client.js';
+import { pick } from '../formatters/flatten.js';
 import { ApiError } from '../shared/errors.js';
 import { createSpinner } from '../shared/spinner.js';
 
@@ -41,6 +42,18 @@ export function nextCursorOf(body: unknown): string | undefined {
 /** The rows of a v2 list page (`data[]`). */
 export const rowsOf = (body: unknown): unknown[] => (isRecord(body) && Array.isArray(body.data) ? body.data : []);
 
+interface PositionsPin {
+  snapshot: string;
+  expiresAt: string;
+}
+
+export function positionsPin(body: unknown): PositionsPin | undefined {
+  const snapshot = pick(body, 'meta.snapshot');
+  const expiresAt = pick(body, 'meta.snapshot_expires_at');
+  if (typeof snapshot !== 'string' || !snapshot || typeof expiresAt !== 'string' || !expiresAt) return undefined;
+  return { snapshot, expiresAt };
+}
+
 /** The request of the page after `page`: `next_cursor` on the same request, else the `Link rel="next"` URL. */
 export function nextRequest(request: RequestOptions, page: ApiResponse): RequestOptions | undefined {
   const cursor = nextCursorOf(page.body);
@@ -70,9 +83,16 @@ async function fetchPage(request: RequestOptions, onWait: (seconds: number, retr
  * Every page from `first` on, following `next_cursor` (or `Link rel="next"`) until `has_more` is false. A failure
  * after the first page is thrown as is; the caller knows what it already wrote (`PartialResultError`).
  */
-export async function* walkPages(request: RequestOptions, first: ApiResponse): AsyncGenerator<ApiResponse> {
+export async function* walkPages(request: RequestOptions, first: ApiResponse, pin?: PositionsPin): AsyncGenerator<ApiResponse> {
+  const following = (current: RequestOptions, page: ApiResponse): RequestOptions | undefined => {
+    if (!pin) return nextRequest(current, page);
+    const cursor = nextCursorOf(page.body);
+    if (cursor) return { ...current, query: { ...current.query, cursor, snapshot: pin.snapshot } };
+    if (isRecord(page.body) && page.body.has_more === false) return undefined;
+    throw new Error('The Positions page is missing its pinned continuation cursor.');
+  };
   yield first;
-  let next = nextRequest(request, first);
+  let next = following(request, first);
   let page = 1;
   while (next) {
     page += 1;
@@ -81,9 +101,14 @@ export async function* walkPages(request: RequestOptions, first: ApiResponse): A
       const current = await fetchPage(next, (seconds, retry) => {
         spinner.text = `Page ${page} refused (rate limit) — retry ${retry}/${PAGE_RETRY.retries} in ${seconds}s...`;
       });
+      // The API verifies the original pin and cursor together. A rotated signing key can reissue
+      // the opaque token, but the original pin's absolute expiry is preserved.
+      if (pin && positionsPin(current.body)?.expiresAt !== pin.expiresAt) {
+        throw new Error('The Positions continuation changed or omitted the snapshot expiry.');
+      }
       spinner.succeed(`Page ${page} fetched`);
       yield current;
-      next = nextRequest(next, current);
+      next = following(next, current);
     } catch (error) {
       spinner.fail(`Page ${page} failed`);
       throw error;

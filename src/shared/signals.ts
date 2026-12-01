@@ -1,3 +1,4 @@
+import { resumeSuffix } from './errors.js';
 import { stopSpinners } from './spinner.js';
 
 /** Exit codes of the signals that stop a command (128 + signal number, as a shell reports them). */
@@ -48,9 +49,9 @@ export function onInterrupt(cleanup: InterruptCleanup): () => void {
  * While a walk runs, Ctrl-C / SIGTERM print `Stopped after N row(s) — resume with --cursor X` (when rows were written
  * and a cursor is known) before the interrupt exit 130 / 143. Returns the unregister function.
  */
-export function resumeOnInterrupt(progress: () => { written: number; cursor?: string }): () => void {
+export function resumeOnInterrupt(progress: () => { written: number; cursor?: string; snapshot?: string }): () => void {
   return onInterrupt(() => {
-    const { written, cursor } = progress();
-    if (written > 0 && cursor) console.error(`Stopped after ${written} row(s) — resume with --cursor ${cursor}`);
+    const { written, cursor, snapshot } = progress();
+    if (cursor && (written > 0 || snapshot)) console.error(`Stopped after ${written} row(s)${resumeSuffix(cursor, snapshot)}`);
   });
 }
