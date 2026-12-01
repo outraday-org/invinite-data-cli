@@ -43983,7 +43983,13 @@
                     "pdf_documents": "Branded PDFs of transcripts and news items are permanent URLs to one shared file per version. They may be shown, downloaded and forwarded unmodified with the notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's …"
                   },
                   "rights": [
-                    "display"
+                    "display",
+                    "redistribute",
+                    "rag",
+                    "train",
+                    "audio",
+                    "redistribute_api",
+                    "resell"
                   ],
                   "tiers": {
                     "free": {
@@ -44033,7 +44039,8 @@
                     }
                   },
                   "by_contract": [
-                    "train"
+                    "train",
+                    "redistribute_api"
                   ],
                   "families": [
                     {
@@ -44048,10 +44055,10 @@
                     }
                   ],
                   "universe": {
-                    "companies": 5567,
+                    "companies": 5565,
                     "earnings_calls": {
                       "scope": "all",
-                      "companies": 5241
+                      "companies": 5240
                     }
                   }
                 }
@@ -44293,7 +44300,14 @@
                         "registrant_cik": "0001174610"
                       },
                       "datasets": [
-                        "profile"
+                        "profile",
+                        "filings",
+                        "dividends",
+                        "splits",
+                        "holders",
+                        "fund_holdings",
+                        "fund_weights",
+                        "alerts"
                       ]
                     }
                   ],
@@ -44301,9 +44315,7 @@
                   "next_cursor": null,
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null
+                      "state": "complete"
                     },
                     "source": {
                       "dataset_release": null,
@@ -44466,7 +44478,14 @@
                     "registrant_cik": "0001174610"
                   },
                   "datasets": [
-                    "profile"
+                    "profile",
+                    "filings",
+                    "dividends",
+                    "splits",
+                    "holders",
+                    "fund_holdings",
+                    "fund_weights",
+                    "alerts"
                   ]
                 }
               }
@@ -44930,8 +44949,8 @@
                   "net_assets_as_of": "2026-05-31",
                   "net_assets_scope": "fund",
                   "market_cap": 39772685912.05,
-                  "shares_outstanding": 561300000,
-                  "short_float_pct": 3.9,
+                  "shares_outstanding": 581450000,
+                  "short_float_pct": 4.6,
                   "investment_company_type": "N-1A",
                   "is_index": true,
                   "expense_ratio_net": 0.0078,
@@ -44957,7 +44976,11 @@
                   ],
                   "homepage_url": null,
                   "logo_url": null,
-                  "brand_colors": null,
+                  "brand_colors": [
+                    "#639a1c",
+                    "#00526a",
+                    "#ffffff"
+                  ],
                   "coverage": {
                     "families": [
                       {
@@ -46063,19 +46086,20 @@
                   "composite_figi": "BBG000B9XRY4",
                   "list_date": "1980-12-12",
                   "employees": 167000,
-                  "market_cap": 4975383151340,
+                  "market_cap": 5167353275560,
                   "shares_outstanding": 14532182000,
-                  "insider_own_pct": 0.06,
-                  "insider_own_shares": 9332966,
-                  "inst_own_pct": 63.38,
-                  "inst_own_shares": 9211218265,
-                  "short_float_pct": 0.91,
-                  "short_float_shares": 131591865,
+                  "insider_own_pct": 0.07,
+                  "insider_own_shares": 9940599,
+                  "inst_own_pct": 63.65,
+                  "inst_own_shares": 9250375827,
+                  "short_float_pct": 0.99,
+                  "short_float_shares": 143471087,
                   "homepage_url": "https://www.apple.com",
                   "investor_relations_url": "https://www.apple.com",
                   "logo_url": "https://storage.invinite.com/company_logos/AAPL.png",
                   "brand_colors": [
-                    "#000000"
+                    "#000000",
+                    "#ffffff"
                   ],
                   "street": "ONE APPLE PARK WAY",
                   "city": "CUPERTINO",
@@ -46090,7 +46114,8 @@
                         "through": "2026-09-26"
                       }
                     ]
-                  }
+                  },
+                  "former_tickers": []
                 }
               }
             }
@@ -48524,7 +48549,14 @@
                         }
                       ],
                       "trigger_fields": [
-                        "mode"
+                        "mode",
+                        "cooldown_seconds",
+                        "max_fires",
+                        "expires_at",
+                        "delete_on_expiry",
+                        "activate_at",
+                        "pause_until",
+                        "active_window"
                       ],
                       "related": [],
                       "example": {
@@ -48579,10 +48611,7 @@
                   "next_cursor": null,
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null,
-                      "reason": "period_not_computed"
+                      "state": "complete"
                     },
                     "source": {
                       "dataset_release": null,
@@ -51143,7 +51172,10 @@
                       "label": "Available seat miles",
                       "unit": "count",
                       "period_kinds": [
-                        "quarter"
+                        "quarter",
+                        "half",
+                        "nine_months",
+                        "year"
                       ]
                     }
                   ],
@@ -51151,10 +51183,7 @@
                   "next_cursor": "eyJ2IjoyLCJhZnRlciI6WyJhdXRvbW90aXZlXHUwMDAwZmxlZXRfc2FsZXNfc2hhcmUiXSwiZiI6ImZjYjEyOGE0YzI5NTQwYzUifQ",
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null,
-                      "reason": "period_not_computed"
+                      "state": "complete"
                     },
                     "source": {
                       "dataset_release": null,
@@ -54337,13 +54366,41 @@
                   },
                   "credits": {
                     "included": 4000000,
-                    "used": 271017,
-                    "remaining": 3728983,
-                    "resets_at": "2026-11-28T12:43:10.000Z",
+                    "used": 63,
+                    "remaining": 3999937,
+                    "resets_at": "2027-01-01T00:00:00.000Z",
                     "prepaid_balance_usd": 0
                   },
                   "allowed_families": [
-                    "Companies"
+                    "Corporate actions",
+                    "Calendar",
+                    "Instruments",
+                    "Companies",
+                    "Funds",
+                    "Catalog",
+                    "Macro",
+                    "News",
+                    "Realtime",
+                    "Financials",
+                    "Metrics",
+                    "Screen",
+                    "Offerings",
+                    "Holders",
+                    "Insider trades",
+                    "Ownership",
+                    "Filings",
+                    "Events",
+                    "Call analytics",
+                    "Transcripts",
+                    "Guidance",
+                    "Investor documents",
+                    "Alerts",
+                    "Alert users",
+                    "Alert events",
+                    "Webhooks",
+                    "Scripts",
+                    "Account",
+                    "Status"
                   ]
                 }
               }
@@ -61505,12 +61562,24 @@
                       "kind": "stock",
                       "unit": "usd",
                       "operators": [
-                        "eq"
+                        "eq",
+                        "ne",
+                        "in",
+                        "not_in",
+                        "gt",
+                        "gte",
+                        "lt",
+                        "lte",
+                        "between",
+                        "is_null",
+                        "not_null"
                       ],
                       "projectable": true,
                       "sortable": true,
                       "supported_bases": [
-                        "ttm"
+                        "ttm",
+                        "annual",
+                        "quarterly"
                       ]
                     }
                   ],
@@ -63264,7 +63333,10 @@
                       "release": "01jun2026-31aug2026",
                       "released_at": "2026-09-14",
                       "forms": [
-                        "13F-HR"
+                        "13F-HR",
+                        "13F-HR/A",
+                        "13F-NT",
+                        "13F-NT/A"
                       ]
                     }
                   ],
@@ -63272,14 +63344,12 @@
                   "next_cursor": null,
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null
+                      "state": "complete"
                     },
                     "source": {
-                      "dataset_release": "2026q3",
+                      "dataset_release": null,
                       "version_id": null,
-                      "accession": "0000320193-26-000026",
+                      "accession": null,
                       "fetched_at": null
                     }
                   }
@@ -63814,7 +63884,46 @@
                   "pages": [
                     {
                       "block_ids": [
-                        "b00001"
+                        "b00001",
+                        "b00002",
+                        "b00003",
+                        "b00004",
+                        "b00005",
+                        "b00006",
+                        "b00007",
+                        "b00008",
+                        "b00009",
+                        "b00010",
+                        "b00011",
+                        "b00012",
+                        "b00013",
+                        "b00014",
+                        "b00015",
+                        "b00016",
+                        "b00017",
+                        "b00018",
+                        "b00019",
+                        "b00020",
+                        "b00021",
+                        "b00022",
+                        "b00023",
+                        "b00024",
+                        "b00025",
+                        "b00026",
+                        "b00027",
+                        "b00028",
+                        "b00029",
+                        "b00030",
+                        "b00031",
+                        "b00032",
+                        "b00033",
+                        "b00034",
+                        "b00035",
+                        "b00036",
+                        "b00037",
+                        "b00038",
+                        "b00039",
+                        "b00040"
                       ],
                       "ordinal": 1,
                       "printed": null,
@@ -65308,7 +65417,13 @@
                         "from": "2025-01-01",
                         "through": "2025-06-30",
                         "releases": [
-                          "01dec2024-28feb2025"
+                          "01dec2024-28feb2025",
+                          "01dec2025-28feb2026",
+                          "01jun2025-31aug2025",
+                          "01jun2026-31aug2026",
+                          "01mar2025-31may2025",
+                          "01mar2026-31may2026",
+                          "01sep2025-30nov2025"
                         ],
                         "reason": null,
                         "scope": null
@@ -65319,10 +65434,7 @@
                   "next_cursor": null,
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null,
-                      "reason": "period_not_computed"
+                      "state": "complete"
                     }
                   }
                 }
@@ -65475,7 +65587,13 @@
                     "from": "2025-01-01",
                     "through": "2025-06-30",
                     "releases": [
-                      "01dec2024-28feb2025"
+                      "01dec2024-28feb2025",
+                      "01dec2025-28feb2026",
+                      "01jun2025-31aug2025",
+                      "01jun2026-31aug2026",
+                      "01mar2025-31may2025",
+                      "01mar2026-31may2026",
+                      "01sep2025-30nov2025"
                     ],
                     "reason": null,
                     "scope": null
@@ -69665,7 +69783,9 @@
                   "first_accession": "0001991882-24-000001",
                   "latest_accession": "0001991882-26-000001",
                   "accessions": [
-                    "0001991882-24-000001"
+                    "0001991882-24-000001",
+                    "0001991882-25-000002",
+                    "0001991882-26-000001"
                   ],
                   "primary_issuer_cik": "0001991882",
                   "issuer_name": "Southview Timberland Fund LLC",
@@ -70358,7 +70478,8 @@
                     },
                     "fiscal_period_quality": "stated",
                     "warnings": [
-                      "date_only_call"
+                      "date_only_call",
+                      "report_time_from_filing_acceptance"
                     ]
                   },
                   "observations": [
