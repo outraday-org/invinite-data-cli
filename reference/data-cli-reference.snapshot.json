@@ -11,8 +11,8 @@
     },
     "verifiedOn": "2026-12-01",
     "sourceHashes": {
-      "api-contract.json": "4bc7726aee3f79c19bae2d375e40aba96b151f8abb2d288e8e368c6f24a51017",
-      "openapi.json": "f21742a1f23de12a5946c85aaee879ed484564a80a6561bbef3af16aa09d2f96",
+      "api-contract.json": "710918c04821aaf67bbcdccd5108d0d470154d3855911c31363fe9e0db7a4fbe",
+      "openapi.json": "85e76ec0f84f9ca478f93cac14b8c1548711b250a09e32996929f99f476fdc5e",
       "package.json": "ee238e70f0accd2e9b15cb494b2330e913498f88bbf899344f632dd25e16440d",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "52e7dd8afce125ec49f3e2d1319a2d2545542b97ac00fb73b3526ad59442fc7b",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "00ce31f8eeddc7c1ed983efab90fe0537ed3e0699e1274ccd1b0785bcedb0b05",
+      "src/generated/cli-manifest.json": "681be631503193f67575da806956f61e087c1a1b629d2a9a75507e24992d98d8",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "296be47b6b13ebf2d2639fc6ae36ca4dc8409709905bb7cb85a04619c7d81821",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -55,9 +55,9 @@
       "src/spec-manifest.ts": "13db9f40c88c65b8da7fd90f93258d7246bee2fbc3839944f55f82c1e7be564e",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "f21742a1f23de12a5946c85aaee879ed484564a80a6561bbef3af16aa09d2f96",
-    "revision": "1c4277f3b7376751f057e318d9d396911a27c8d6",
-    "fingerprint": "741e3b1c07c545e24ce02ca73f0d33bcaaa8a496f3a36cd01c26c414eadf591a"
+    "specSha256": "85e76ec0f84f9ca478f93cac14b8c1548711b250a09e32996929f99f476fdc5e",
+    "revision": "5385eaaa43755eccea20f754fcf47e4db359e567",
+    "fingerprint": "7af67e81c45f08a56c1b4437ad33ad47ae0b7b0101fa741622a58854e98361e7"
   },
   "globalOptions": [
     {
@@ -7511,7 +7511,7 @@
         },
         {
           "flags": "--period-end-gte <value>",
-          "description": "13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: the store holds about 8 quarters of 13F history today, so keep the range within them to avoid pages of unavailable quarters. (e.g. 2026-06-30)",
+          "description": "13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need. (e.g. 2026-06-30)",
           "required": false
         },
         {
@@ -7620,7 +7620,7 @@
         },
         {
           "flags": "--period-end-gte <value>",
-          "description": "13F history: the oldest quarter end of a range (a calendar quarter end; default the upper bound minus 39 quarters). With a range the rows of every quarter come newest quarter first and meta.periods lists each quarter's availability. At most 40 quarters; not with period_end. Each page is billed as one call: the store holds about 8 quarters of 13F history today, so keep the range within them to avoid pages of unavailable quarters. (e.g. 2026-06-30)",
+          "description": "13F history: the oldest quarter end of a range (a calendar quarter end; default the upper bound minus 39 quarters). With a range the rows of every quarter come newest quarter first and meta.periods lists each quarter's availability. At most 40 quarters; not with period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need. (e.g. 2026-06-30)",
           "required": false
         },
         {
@@ -9771,7 +9771,7 @@
         },
         {
           "flags": "--period-end-gte <value>",
-          "description": "With a range `filer` takes one CIK. 13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: the store holds about 8 quarters of 13F history today, so keep the range within them to avoid pages of unavailable quarters. (e.g. 2026-06-30)",
+          "description": "With a range `filer` takes one CIK. 13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need. (e.g. 2026-06-30)",
           "required": false
         },
         {
@@ -9890,7 +9890,7 @@
         },
         {
           "flags": "--period-end-gte <value>",
-          "description": "13F only: give source=13f with a range. 13F history: the oldest quarter end of a range (a calendar quarter end; default the upper bound minus 39 quarters). With a range the rows of every quarter come newest quarter first and meta.periods lists each quarter's availability. At most 40 quarters; not with period_end. Each page is billed as one call: the store holds about 8 quarters of 13F history today, so keep the range within them to avoid pages of unavailable quarters. (e.g. 2026-06-30)",
+          "description": "13F only: give source=13f with a range. 13F history: the oldest quarter end of a range (a calendar quarter end; default the upper bound minus 39 quarters). With a range the rows of every quarter come newest quarter first and meta.periods lists each quarter's availability. At most 40 quarters; not with period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need. (e.g. 2026-06-30)",
           "required": false
         },
         {
