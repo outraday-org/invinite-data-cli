@@ -11,6 +11,8 @@ repeatable `--filter field:operator[:value]` (`src/screen-filter.ts` parses it; 
 field, suffixes `:yoy` / `:qoq` / `:5y` included; scalar, list, two bounds or no value by operator; malformed input
 is a usage error before any request). `tests/unit/commands/screen-entrypoint.test.ts` proves `--all` through
 `bin/invd.ts`: the same body on both pages, the cursor in the query.
+Published to npm 2026-12-01 at 10:01:46 UTC (merge commit of #29, plugin revision `8fd5705` kept reachable); tag
+`v15.2.0` points to `76ae51145d4c0bab1a53491042a9cf28554fdf5c`.
 
 CLI 15.1.0 / plugin 0.37.0 adopt published API/SDK 15.1.0 (statement member rows), tag `data-sdk-v15.1.0` at
 `5deb2bda3b66670758bf182754fd36e90f4f925b` (API Fly v225), spec SHA-256
@@ -21,6 +23,7 @@ detailed). Grammar, flags and table columns are unchanged; only `fieldSelection`
 changed, so CLI 15.0.0 keeps working against the member API (its JSON passes the new fields through). Separately from
 member rows, API main after the 15.0.0 tag added `resolveAlertSubjects` (`invd alerts resolve-subjects`, MCP
 `resolve_alert_subjects`): 151 operations, 34 groups.
+Published to npm 2026-12-01 at 09:08:30 UTC; tag `v15.1.0` points to `b14ef69cb9165f11909980e16de989ebc78cf391`.
 
 CLI 14.2.0 / plugin 0.35.0 adopt published API/SDK 14.2.0, tag `data-sdk-v14.2.0` at
 `7e00170048e8259902b7af33b30f15ef2bc2c3d0`, spec SHA-256
