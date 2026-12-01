@@ -44,6 +44,17 @@ describe('the hand-written roster', () => {
     }
   });
 
+  it('generates the three new insider-position commands inside the historical group', () => {
+    const commands = loadManifest().operations.filter(operation => operation.group === 'insider-trades');
+    expect(commands.map(operation => operation.action).sort()).toEqual([
+      'get', 'holdings', 'list', 'position', 'position-observations', 'positions',
+    ]);
+    const registered = createProgram().commands.find(command => command.name() === 'insider-trades')?.commands;
+    expect(registered?.find(command => command.name() === 'positions')?.helpInformation()).toContain('--include-unresolved');
+    expect(registered?.find(command => command.name() === 'position')?.helpInformation()).toContain('--snapshot');
+    expect(registered?.find(command => command.name() === 'position-observations')?.helpInformation()).toContain('--all');
+  });
+
   it('invd financials is one command over its six operations', () => {
     const financials = loadManifest().operations.filter(operation => operation.group === 'financials');
     expect(financials).toHaveLength(6);

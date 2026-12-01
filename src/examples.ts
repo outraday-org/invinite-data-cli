@@ -1,3 +1,4 @@
+import { POSITION_DETAIL, POSITION_OBSERVATIONS, POSITIONS_LIST } from './output/insider-positions.js';
 import { commandName, exampleValue, type ManifestOperation, type ManifestParam } from './spec-manifest.js';
 
 /**
@@ -56,10 +57,37 @@ export function exampleLines(
   const head = ['invd', commandName(operation), ...positionalWords(operation)];
   const required = operation.params.filter(param => isRequiredFlag(operation, param, implied));
   const shown = new Set(operation.exampleParams ?? []);
+  if (operation.operationId === POSITION_DETAIL || operation.operationId === POSITION_OBSERVATIONS) shown.add('snapshot');
   const optional = operation.params.filter(param =>
     shown.has(param.name) && !required.includes(param) && param.name !== operation.positional?.name);
   const body = bodyWords(operation);
   const first = [...head, ...flagWords(operation, required), ...body].join(' ');
   const second = [...head, ...flagWords(operation, [...required, ...optional]), ...(options.extra ?? []), ...body, '--json'].join(' ');
   return [first, second];
+}
+
+/** Usage notes specific to the Positions response envelope and its pinned drilldowns. */
+export function positionsHelp(operationId: string): string | undefined {
+  if (operationId === POSITIONS_LIST) {
+    return `
+These are latest reported positions and can lag later changes. Supply a company, --owner, or both.
+--include-unresolved includes separate issue records. The full-filter unresolved count is always shown.
+A performance target is conditional. The summary separates stock, potential stock and performance target.
+An unknown quantity is shown as a dash in tables. Use the record id and --snapshot for source drilldown.
+Use a single page for summary extraction. With --all, --jq runs on each page and JSONL/CSV contain rows.
+If the snapshot expires, start again and replace partial output.
+
+  $ invd insider-trades positions --owner 0001214156
+  $ invd insider-trades positions AAPL --jq '.meta.summaries[].totals'
+  $ invd insider-trades positions AAPL --all --jq '.data[]'
+`;
+  }
+  if (operationId === POSITION_DETAIL || operationId === POSITION_OBSERVATIONS) {
+    return `
+Use the record id and --snapshot from the list to inspect the same reported evidence.
+An unresolved issue's record id identifies the issue; its position_id is empty.
+If the snapshot expires, start the Positions list again.
+`;
+  }
+  return undefined;
 }

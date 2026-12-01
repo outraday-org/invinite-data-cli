@@ -19,6 +19,19 @@ describe('owner reference provenance', () => {
     expect(upstream.provenance.repository).toBe('https://github.com/outraday-org/invinite-data-api');
     expect(upstream.provenance.specSha256).toBe(sha256('openapi.json'));
   });
+  it('exports the Positions commands as spec-owned registration with the snapshot option', () => {
+    const artifact = JSON.parse(readFileSync(resolve(ROOT, 'reference/data-cli-reference.snapshot.json'), 'utf8'));
+    const commands = artifact.commands.filter(({ command }: { command: string }) => command.startsWith('insider-trades position'));
+    expect(commands.map(({ command, origin, operations }: { command: string; origin: string; operations: unknown }) =>
+      ({ command, origin, operations }))).toEqual([
+      { command: 'insider-trades position', origin: 'spec', operations: [{ method: 'GET', path: '/v1/insider-positions/{id}' }] },
+      { command: 'insider-trades position-observations', origin: 'spec', operations: [{ method: 'GET', path: '/v1/insider-positions/{id}/observations' }] },
+      { command: 'insider-trades positions', origin: 'spec', operations: [{ method: 'GET', path: '/v1/insider-positions' }] },
+    ]);
+    for (const command of commands) {
+      expect(command.options.map(({ flags }: { flags: string }) => flags)).toContain('--snapshot <value>');
+    }
+  });
   for (const name of ['data-cli-reference.snapshot.json', 'data-plugin-identity.snapshot.json']) {
     it(`checks ${name} source hashes and payload fingerprint offline`, () => {
       const artifact = JSON.parse(readFileSync(resolve(ROOT, 'reference', name), 'utf8'));

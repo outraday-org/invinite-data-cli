@@ -59,11 +59,35 @@ insiders bought, sold or hold.
 - `id=<…>` returns one transaction.
 - Funds have no insider trades.
 
-## Insider holdings (positions, not trades)
+## Insider holdings (historical holding-only lines)
 
 `call_api path=/v1/insider-holdings query={company: "AAPL"}` (or `owner: "<cik>"`): the holdings stated on Forms 3,
 4 and 5 without a transaction, direct or indirect, with derivative terms (options, RSUs); `as_of` is the reported
-date. Standard, 1 credit.
+date. These are historical lines, not a current portfolio. Standard, 1 credit.
+
+## Insider positions (latest reported state)
+
+`call_api path=/v1/insider-positions query={company: "AAPL"}` reconstructs the latest publicly reported state from
+holdings and trade closing balances. Use `owner: "<cik>"` for one person across issuers; supplying both filters
+selects their intersection. This is reported evidence, not guaranteed present-day ownership or complete coverage.
+Trades remain historical movements and Holdings remain historical holding-only lines. Never derive a current
+portfolio from raw holdings pages or sum repeated post-transaction closing balances.
+
+The default is open resolved positions. `include_unresolved: true` includes separate issue records, not confirmed
+extra holdings; unresolved counts and exclusions remain visible by default. Check readiness, source coverage,
+missing history and last reported dates: partial or pending coverage is not an empty portfolio, and unknown
+quantities are not zero. Standard, 1 credit per operation; the list summary is included.
+
+Use the list's full-filter summary rather than summing pages. It aggregates eligible positions by owner within
+compatible issuer, underlying class and share basis. Present actual stock, non-target potential stock and
+performance targets separately; a supported target contributes once and is not guaranteed to vest. Do not combine
+issuers or incompatible classes/bases. Explain exclusions, including unknown equivalents and unallocatable
+beneficial-ownership overlaps; the total is reported interests, not necessarily unique shares. The exact Other
+owners bucket covers the remaining eligible owners, not unloaded pages. Narrow an over-broad query when requested.
+
+Keep the returned `snapshot` and filters for list continuation, and pass the same snapshot to
+`/v1/insider-positions/{id}` and `/v1/insider-positions/{id}/observations` (including observation pagination).
+If a pin expires and returns `restart_required`, restart the list; do not append fresh rows to old results.
 
 ## Holders above 5 % (Schedule 13D / 13G)
 

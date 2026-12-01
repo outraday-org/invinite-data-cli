@@ -3,12 +3,13 @@ import chalk from 'chalk';
 import { Command, Option } from 'commander';
 import { apiCall, buildUrl, type HttpMethod, type QueryValue, type RequestOptions } from './client/api-client.js';
 import { DownloadStatusError, exists, safeFileName, saveVerified } from './client/download.js';
-import { nextCursorOf, rowsOf, walkPages } from './client/pagination.js';
+import { nextCursorOf, positionsPin, rowsOf, walkPages } from './client/pagination.js';
 import { getSetting } from './config/config-manager.js';
-import { exampleLines } from './examples.js';
+import { exampleLines, positionsHelp } from './examples.js';
 import { JOB_WAITS, waitForJob } from './job-wait.js';
 import { pick } from './formatters/flatten.js';
 import { runJq } from './output/jq.js';
+import { isPositionsOperation, positionsColumns, positionsEmptyTableNote, positionsNotes, POSITIONS_LIST } from './output/insider-positions.js';
 import { addOutputOptions, resolveOutput, type OutputFlags } from './output/options.js';
 import {
   bodyRows,
@@ -22,7 +23,7 @@ import {
   type OutputSettings,
   type ShapeInfo,
 } from './output/render.js';
-import { JobEndedError, PartialResultError, UsageError, withErrorHandling } from './shared/errors.js';
+import { ApiError, JobEndedError, PartialResultError, resumeSuffix, UsageError, withErrorHandling } from './shared/errors.js';
 import { splitList } from './shared/options.js';
 import { confirmOrRefuse } from './shared/prompt.js';
 import { onInterrupt, resumeOnInterrupt } from './shared/signals.js';
@@ -268,6 +269,8 @@ function defineOperationCommand(command: Command, operation: ManifestOperation, 
   addCommandOptions(command, operation, context);
   addBodyHelp(command, operation);
   command.addHelpText('after', helpFooter([operation]));
+  const positions = positionsHelp(operation.operationId);
+  if (positions) command.addHelpText('after', positions);
   command.action(withErrorHandling(async (...args: unknown[]) => {
     const invoked = args[args.length - 1] as Command;
     await runOperation(operation, invoked.processedArgs, invoked.opts<Opts>(), context);
@@ -368,6 +371,10 @@ async function planRequest(operation: ManifestOperation, positionals: unknown[],
     if (value === undefined) continue;
     values.set(name, value);
     console.error(chalk.dim(`--${name} ${value} assumed (pass --${name} to choose)`));
+  }
+
+  if (operation.operationId === POSITIONS_LIST && !values.has('company') && !values.has('owner')) {
+    throw new UsageError('Supply a company, --owner <cik>, or both to intersect the two filters.');
   }
 
   const query: Record<string, QueryValue> = {};
@@ -671,28 +678,49 @@ function printUrl(operation: ManifestOperation, body: unknown): void {
  * `--all`: every page streamed in the chosen format; a failure after written rows exits 7 with the resume cursor,
  * Ctrl-C prints the cursor and exits 130 (`resumeOnInterrupt`).
  */
-async function streamAll(request: RequestOptions, first: Awaited<ReturnType<typeof apiCall>>, shape: ShapeInfo, settings: OutputSettings, coverageScope: CoverageScope | undefined): Promise<void> {
+async function streamAll(
+  request: RequestOptions,
+  first: Awaited<ReturnType<typeof apiCall>>,
+  shape: ShapeInfo,
+  settings: OutputSettings,
+  coverageScope: CoverageScope | undefined,
+  operationId: string,
+): Promise<void> {
+  const positions = isPositionsOperation(operationId);
+  const positionList = operationId === POSITIONS_LIST;
+  const pin = positions ? positionsPin(first.body) : undefined;
+  if (positions && !pin) throw new Error('The Positions page is missing its snapshot and expiry.');
+  const human = !settings.jq && (settings.format === 'table' || settings.format === 'plain');
   let written = 0;
-  let cursor: string | undefined;
+  let cursor = pin && typeof request.query?.cursor === 'string' ? request.query.cursor : undefined;
   let columns: string[] | undefined;
   const collected: unknown[] = [];
   let incompleteManagerQuarter = false;
-  const unregister = resumeOnInterrupt(() => ({ written, cursor }));
+  const unregister = resumeOnInterrupt(() => ({ written, cursor, snapshot: pin?.snapshot }));
+  const unregisterHuman = positions && human ? onInterrupt(() => {
+    if (collected.length > 0) emit(humanText({ data: collected }, shape, settings));
+  }) : undefined;
   const header = sourceNote(first.body);
-  if (header && (settings.format === 'table' || settings.format === 'plain') && !settings.jq) console.error(chalk.cyan(header));
+  if (header && human) console.error(chalk.cyan(header));
+  if (positions) for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(chalk.cyan(note));
   try {
-    for await (const page of walkPages(request, first)) {
+    for await (const page of walkPages(request, first, pin)) {
       const note = coverageNote(page.body, coverageScope);
       incompleteManagerQuarter ||= hasIncompleteManagerQuarter(page.body, coverageScope);
       if (note) console.error(chalk.yellow(note));
       if (settings.jq) {
-        emit(runJq(settings.jq, page.body).join('\n'));
-        written += rowsOf(page.body).length || 1;
+        const lines = runJq(settings.jq, page.body);
+        const output = lines.join('\n');
+        emit(output);
+        if (positions) written += output === '' ? 0 : lines.length;
+        else written += rowsOf(page.body).length || 1;
       } else {
         const rows = bodyRows(shapeBody(page.body, shape, settings), shape);
         if (settings.format === 'csv') {
-          columns ??= settings.select ?? settings.prune ?? settings.order ?? csvColumns(rows);
-          if (written === 0) emit(csvHeader(columns));
+          if (!columns && (rows.length || shape.csvFields)) {
+            columns = settings.select ?? settings.prune ?? settings.order ?? shape.csvFields ?? csvColumns(rows);
+            emit(csvHeader(columns));
+          }
           emit(rows.map(row => csvRow(row, columns ?? [])).join('\n'));
         } else if (settings.format === 'table' || settings.format === 'plain') {
           collected.push(...bodyRows(page.body, shape));
@@ -704,13 +732,22 @@ async function streamAll(request: RequestOptions, first: Awaited<ReturnType<type
       cursor = nextCursorOf(page.body);
     }
   } catch (error) {
-    if (written > 0) throw new PartialResultError(error, written, cursor);
+    const expired = positions && error instanceof ApiError && error.code === 'restart_required';
+    const resumeCursor = expired ? undefined : cursor;
+    if (written > 0) {
+      if (positions && human) emit(humanText({ data: collected }, shape, settings), { human });
+      throw new PartialResultError(error, written, resumeCursor, pin?.snapshot);
+    }
+    if (pin && resumeCursor) console.error(chalk.yellow(`Stopped${resumeSuffix(resumeCursor, pin.snapshot)}`));
     throw error;
   } finally {
+    unregisterHuman?.();
     unregister();
   }
-  if (!settings.jq && (settings.format === 'table' || settings.format === 'plain')) {
-    const suppressEmptyTable = settings.format === 'table' && collected.length === 0 && incompleteManagerQuarter;
+  if (human) {
+    const emptyNote = positions && collected.length === 0 ? positionsEmptyTableNote(first.body, positionList) : undefined;
+    if (emptyNote) console.error(chalk.yellow(emptyNote));
+    const suppressEmptyTable = settings.format === 'table' && collected.length === 0 && (incompleteManagerQuarter || emptyNote);
     if (!suppressEmptyTable) emit(humanText({ data: collected }, shape, settings), { human: true });
   }
 }
@@ -743,15 +780,18 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   plan = await resolveLookup(plan);
   const columns = operation.group === 'macro' && operation.columns?.includes('reference_date')
     ? [...operation.columns, operation.action.startsWith('inflation') ? 'change_1m_pct' : 'change_prior']
-    : operation.columns;
+    : positionsColumns(operation.operationId) ?? operation.columns;
+  const positionList = operation.operationId === POSITIONS_LIST;
+  const positions = isPositionsOperation(operation.operationId);
   const shape: ShapeInfo = {
     list: operation.list, view: operation.view, ...(columns ? { columns } : {}),
+    ...(positionList ? { csvFields: operation.fields } : {}),
     ...(operation.operationId === 'listCagr' && plan.request.query?.expand === 'calculations' ? { cagrCalculations: true } : {}),
   };
   const first = await apiCall(plan.request);
   const coverageScope = coverageScopeOf(operation, plan.request);
   if (all) {
-    await streamAll(plan.request, first, shape, settings, coverageScope);
+    await streamAll(plan.request, first, shape, settings, coverageScope, operation.operationId);
     return;
   }
   const note = coverageNote(first.body, coverageScope);
@@ -771,6 +811,9 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     return;
   }
   const human = !settings.jq && (settings.format === 'table' || settings.format === 'plain');
+  if (positions) {
+    for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(chalk.cyan(note));
+  }
   let body: unknown = first.body;
   if (target) body = await saveDownload(operation, body, target, async () => (await apiCall(plan.request)).body);
   const coverage = operation.list ? undefined : jobCoverageNote(body);
@@ -780,11 +823,18 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     shape.columns = [...(shape.columns ?? operation.fields), 'payload.alert_type', ...(isRecord(details) ? Object.keys(details).map(key => `payload.reason.details.${key}`) : [])];
     shape.view = 'keyValue';
   }
-  const suppressEmptyTable = human && settings.format === 'table' && hasIncompleteManagerQuarter(body, coverageScope) && bodyRows(body, shape).length === 0;
+  const emptyTable = human && settings.format === 'table' && operation.list && bodyRows(body, shape).length === 0;
+  const emptyNote = emptyTable && positions ? positionsEmptyTableNote(body, positionList) : undefined;
+  if (emptyNote) console.error(chalk.yellow(emptyNote));
+  const suppressEmptyTable = emptyTable && (hasIncompleteManagerQuarter(body, coverageScope) || emptyNote);
   if (!suppressEmptyTable) emit(renderBody(withHiddenUrl(operation, body), shape, settings), { human });
   const cursor = operation.list ? nextCursorOf(first.body) : undefined;
   if (cursor && human) {
-    console.error(chalk.dim(`More rows: --all for every page, or --cursor ${cursor} (same flags) for the next one.`));
+    const pin = positions ? positionsPin(first.body) : undefined;
+    console.error(chalk.dim(
+      pin ? `More rows${resumeSuffix(cursor, pin.snapshot)}.`
+        : `More rows: --all for every page, or --cursor ${cursor} (same flags) for the next one.`,
+    ));
   }
 }
 
