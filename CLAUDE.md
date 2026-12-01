@@ -1,5 +1,18 @@
 # invinite-data-cli (`invd`)
 
+CLI 15.3.0 / plugin 0.39.0 (REHEARSAL, not published; backend `tasks/13f-history-and-ranges/` task 4) adopt the 13F
+period ranges of the Data API 15.3.0 candidate (PR #120, `feat/13f-period-ranges` at
+`1d8684d55913651cdacc53d8e622dcbb6f2daa0f`, which merges the published 15.2.0), spec SHA-256
+`79c8ee2c499cd0bb8513a9625322d9ba115d7b37e906bfbdd2e3591cd9c220f4`; the skills pin uses the same revision. `--period-end-gte` /
+`--period-end-lte` (generated from `period_end.gte` / `.lte`) on `holders` (with `--source 13f`), `holders changes`
+(at most one `--filer`), `filers holdings` and `filers holding-changes`: every quarter of the range, newest first, a
+row's quarter in `as_of` (changes `as_of` / `prior_as_of`). `periodsNote` (`src/spec-commands.ts`) prints the stderr
+`range:` note once per command (also with `--all`): the count of quarters / pairs and one line per quarter that is not
+complete (`PERIOD_AVAILABILITY_LABELS`, a test reads the `MetaPeriod` / `MetaPeriodPair` enum from `openapi.json`); a
+pair with a missing side reads `comparison unavailable`. The API refuses range misuse as 400 `invalid_parameter`
+(exit 2). Before publishing (task 6), repin `openapi.json`, `api-contract.json` and the skills import to the tagged
+`data-sdk-v15.3.0` commit and rewrite this paragraph with its tag, commit and spec SHA-256.
+
 CLI 15.2.0 / plugin 0.38.0 adopt published API/SDK 15.2.0 (the Screener), tag `data-sdk-v15.2.0` at
 `4520d90f196463da38ec7285d02018ab0623f39d` (API Fly v229), spec SHA-256
 `0d95fcbf465f5231c3d8c19a43c87283a0aa8fc234926876a4bbe21402113eb2` (bundle producer revision

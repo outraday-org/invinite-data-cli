@@ -624,6 +624,12 @@ invd holders SPY --source 13f                       # who holds a fund
 invd holders changes AAPL --type new,sold_out       # 13F changes quarter over quarter
 invd filers holdings 0000102909                     # one 13F manager's portfolio
 invd filers holding-changes 0000102909
+# 13F history (Data API 15.3): calendar quarter ends, at most 40 quarters, newest quarter first; each page is one
+# call and the store holds about 8 quarters today
+invd holders AAPL --source 13f --period-end-gte 2025-09-30 --period-end-lte 2026-09-30   # holders over time
+invd filers holdings 0000102909 --period-end-gte 2025-09-30 --all                        # a portfolio over time
+invd holders changes AAPL --filer 0000102909 --period-end-gte 2025-09-30                 # one position's change history
+invd filers holding-changes 0000102909 --period-end-gte 2026-03-31
 invd filings holdings 0001067983-26-000004          # one 13F-HR or NPORT-P filing's lines as filed
 invd insider-trades AAPL --filed-at-gte 2026-01-01
 invd insider-trades NVDA --transaction-date-gte 2026-10-01 --is-derivative false
@@ -751,6 +757,13 @@ When supplied, `latest_processed_filing_date` is labelled **Latest processed fil
 It is a maximum successful filing date, not a completeness boundary. A holders overview labels that date only
 beside its 13F section; quarter-wide partial coverage does not prove that one selected security is missing holders.
 Research views suppress legacy unproven `through` labels; other sources retain genuine complete-through boundaries.
+A 13F range (`--period-end-gte` / `--period-end-lte`) adds one stderr note: how many quarters (or compared quarter
+pairs) it covers and every one that is not complete (`unavailable — the store holds no 13F data for this quarter`,
+`still processing`, …); a pair with a missing side reads `comparison unavailable` and has no change rows. A row's
+quarter is its `as_of` (changes: `as_of` / `prior_as_of`). A range page can hold fewer rows than `--limit` while
+another page follows: page with `--all` or the printed cursor, not until a short page. The range reads 13F managers
+only (`holders` needs `--source 13f`; `holders changes` at most one `--filer`); a range with `--period-end` is a usage
+error (exit 2).
 
 ### Pagination
 

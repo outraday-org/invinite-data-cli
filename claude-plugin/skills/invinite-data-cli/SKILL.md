@@ -133,6 +133,11 @@ complete answers too. The holders overview labels it only for its 13F section; t
 quarter. Changes omit comparisons without reliable current/prior snapshots or amounts. Ending pagination does not
 make partial coverage complete, and future arrivals are uncertain.
 
+13F history: `--period-end-gte` / `--period-end-lte` (quarter ends) on `holders --source 13f`, `holders changes` (one
+`--filer` at most), `filers holdings` and `filers holding-changes` return every quarter of the range, newest first.
+The stderr `range:` note names each quarter that is not complete; a pair marked `comparison unavailable` has no
+change rows, so never read it as a sale. Each page is one call and about 8 quarters are loaded: keep ranges short.
+
 Before a large pull (`--all`, many companies, `search filings` at 100 credits a page) check what is left with
 `invd me usage --json` (free) and estimate with `--dry-run`. If the pull would not fit, say so before starting it.
 

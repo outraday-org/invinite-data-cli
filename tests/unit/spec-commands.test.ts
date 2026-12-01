@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createProgram, loadManifest } from '../../src/cli.js';
-import { coverageNote, parseFiscalPeriod, REASON_LABELS, sourceNote, wireValue } from '../../src/spec-commands.js';
+import { coverageNote, parseFiscalPeriod, PERIOD_AVAILABILITY_LABELS, periodsNote, REASON_LABELS, sourceNote, wireValue } from '../../src/spec-commands.js';
 import { exitCodeOfCommanderError, UsageError } from '../../src/shared/errors.js';
 import { setJsonMode } from '../../src/shared/spinner.js';
 import type { ManifestParam } from '../../src/spec-manifest.js';
@@ -802,6 +802,67 @@ describe('output', () => {
     ]);
     // ONE held instrument: a second word is a stray argument (usage, exit 2), never a comma list.
     await expect(run('holders', 'NVDA', 'AAPL')).rejects.toThrow("too many arguments for 'list'");
+  });
+
+  it('13F period ranges: --period-end-gte / --period-end-lte on the four 13F commands, sent as period_end.gte / .lte', async () => {
+    for (const args of [
+      ['holders', 'AAPL', '--source', '13f'],
+      ['holders', 'changes', 'AAPL', '--filer', '0000102909'],
+      ['filers', 'holdings', '0002012383'],
+      ['filers', 'holding-changes', '0002012383'],
+    ]) {
+      vi.mocked(fetch).mockResolvedValueOnce(page([], null, { coverage: { state: 'complete' }, periods: [] }));
+      await run(...args, '--period-end-gte', '2026-03-31', '--period-end-lte', '2026-09-30', '--json');
+      const url = new URL(calls().at(-1)?.url ?? '');
+      expect(url.searchParams.get('period_end.gte'), args.join(' ')).toBe('2026-03-31');
+      expect(url.searchParams.get('period_end.lte'), args.join(' ')).toBe('2026-09-30');
+      expect(url.searchParams.has('period_end'), args.join(' ')).toBe(false);
+    }
+  });
+
+  it('names every quarter of a range that is not complete, and a pair with a missing side as comparison unavailable', async () => {
+    const periods = [
+      { period_end: '2026-09-30', availability: 'complete' },
+      { period_end: '2026-06-30', availability: 'complete_empty' },
+      { period_end: '2026-03-31', availability: 'quarter_unavailable' },
+      { period_end: '2025-12-31', availability: 'pending' },
+    ];
+    expect(periodsNote({ meta: { periods } })).toBe([
+      'range: 4 quarters, newest first; 2 not complete',
+      `  2026-03-31: ${PERIOD_AVAILABILITY_LABELS.quarter_unavailable}`,
+      `  2025-12-31: ${PERIOD_AVAILABILITY_LABELS.pending}`,
+    ].join('\n'));
+    const pairs = [
+      { period_end: '2026-09-30', prior_period_end: '2026-06-30', availability: 'complete', prior_availability: 'complete' },
+      { period_end: '2026-06-30', prior_period_end: '2026-03-31', availability: 'partial', prior_availability: 'quarter_unavailable' },
+      { period_end: '2026-03-31', prior_period_end: '2025-12-31', availability: 'partial', prior_availability: 'complete' },
+    ];
+    expect(periodsNote({ meta: { periods: pairs } })).toBe([
+      'range: 3 quarter pairs, newest first; 2 not complete',
+      `  2026-06-30 vs 2026-03-31: comparison unavailable (2026-06-30 ${PERIOD_AVAILABILITY_LABELS.partial}; 2026-03-31 ${PERIOD_AVAILABILITY_LABELS.quarter_unavailable})`,
+      `  2026-03-31 vs 2025-12-31: comparison partial (2026-03-31 ${PERIOD_AVAILABILITY_LABELS.partial})`,
+    ].join('\n'));
+    expect(periodsNote({ meta: { coverage: { state: 'complete' } } })).toBeUndefined();
+    // On the command: once on stderr (also with --all), the rows on stdout unchanged.
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([{ security: { symbol: 'AAPL' }, as_of: '2026-09-30' }], 'c1', { coverage: { state: 'partial' }, periods }))
+      .mockResolvedValueOnce(page([{ security: { symbol: 'MSFT' }, as_of: '2026-09-30' }], null, { coverage: { state: 'partial' }, periods }));
+    await run('filers', 'holdings', '0002012383', '--period-end-gte', '2025-12-31', '--all', '--output', 'table');
+    expect(err.filter(line => line.includes('range: 4 quarters'))).toHaveLength(1);
+    expect(err.join('\n')).toContain('2026-03-31: unavailable');
+    expect(out.join('\n')).toContain('MSFT');
+  });
+
+  it('every 13F range availability of the contract has a label (MetaPeriod / MetaPeriodPair in openapi.json)', () => {
+    const spec = JSON.parse(readFileSync(new URL('../../openapi.json', import.meta.url), 'utf8')) as {
+      components: { schemas: Record<string, { properties: Record<string, { enum?: string[] }> }> };
+    };
+    const values = new Set([
+      ...(spec.components.schemas.MetaPeriod?.properties.availability?.enum ?? []),
+      ...(spec.components.schemas.MetaPeriodPair?.properties.prior_availability?.enum ?? []),
+    ]);
+    expect([...values].sort()).toEqual(['complete', 'complete_empty', 'excluded', 'partial', 'pending', 'quarter_unavailable']);
+    for (const value of values) expect(PERIOD_AVAILABILITY_LABELS[value], value).toBeTruthy();
   });
 
   it('every meta.reason value of the contract has a label (the composition / weights enums of openapi.json)', () => {

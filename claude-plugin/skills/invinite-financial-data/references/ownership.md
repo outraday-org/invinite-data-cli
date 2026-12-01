@@ -22,6 +22,16 @@ insiders bought, sold or hold.
 - One manager's 13F portfolio: `filer=<CIK>` without `symbol` (`changes=true` for its changes). Find the CIK with
   `search_instruments scope=filers phase=manager q=<name>`.
 - One 13F-HR or NPORT-P filing's lines as filed: `accession=<…>`.
+- 13F history (holdings over time, holders over time, a position's change history): `period_end_gte` /
+  `period_end_lte` (calendar quarter ends, at most 40 quarters) instead of `period_end`; 13F managers only (without
+  `source` the tool reads `source=13f`; with `changes=true` at most one `filer`). Rows come newest quarter first, each
+  with its own `as_of` (changes: `as_of` and `prior_as_of`). `meta.periods` lists every quarter (changes: every compared
+  pair) with its availability: `complete`, `complete_empty`, `partial`, `pending`, `excluded` or `quarter_unavailable`.
+  A quarter the store does not hold is listed as `quarter_unavailable`, never dropped: say so instead of reading the
+  gap as no position, and never read a change across it. Follow `next_cursor` while `has_more` is true, even on a
+  short page. Example: `get_holders symbol=AAPL filer=0000102909 changes=true period_end_gte=2025-03-31` is that
+  manager's AAPL change history. Every page is billed as one call: the store holds about 8 quarters of 13F history
+  today, so keep the range within them rather than paging through unavailable quarters.
 - Lite, 1 credit per call (changes: Pro).
 
 
