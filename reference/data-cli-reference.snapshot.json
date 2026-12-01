@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "15.1.0",
+    "version": "15.2.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -11,9 +11,9 @@
     },
     "verifiedOn": "2026-12-01",
     "sourceHashes": {
-      "api-contract.json": "c99d4dfb3cd299421bffbcb0548bd80f106b3dca3caf9ca91fa6ebe3910686f7",
-      "openapi.json": "f789d9845a4406c5b1c5a3bc5f8ff34beca461b4d78322e508f0165d8a1160f3",
-      "package.json": "5aab2aca5279406c2ce54071a5abb2a086de21ae68b68862ce6624a90daa44be",
+      "api-contract.json": "9e46ee1e148862857a6db1260bea0c2b87a1a94c0f1bc516edf63b867f375aa7",
+      "openapi.json": "0d95fcbf465f5231c3d8c19a43c87283a0aa8fc234926876a4bbe21402113eb2",
+      "package.json": "0c58af59c2bb73bb91ac235ee96d61ad0aba248da29ac546cf4943bf585d4363",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "ed216f689f39e3dbf72c7d6a1c74ee6cb9c22fbaf9982a9b4ddee2873f2d5536",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "52e7dd8afce125ec49f3e2d1319a2d2545542b97ac00fb73b3526ad59442fc7b",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "06857f2f548698df3e20ebeb1b62262d552a926298dc2c0fcda7a903cebfab20",
+      "src/generated/cli-manifest.json": "c7fd46d5a34855627a0d02199a6136bd09a6cf39be68efbe4f82201bb0e25047",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "296be47b6b13ebf2d2639fc6ae36ca4dc8409709905bb7cb85a04619c7d81821",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -55,9 +55,9 @@
       "src/spec-manifest.ts": "13db9f40c88c65b8da7fd90f93258d7246bee2fbc3839944f55f82c1e7be564e",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "f789d9845a4406c5b1c5a3bc5f8ff34beca461b4d78322e508f0165d8a1160f3",
-    "revision": "ec6ae3d0d0dd8e764dc210f4b671ed2f6ed5ceb5",
-    "fingerprint": "363e47b5d4564b435da116455a6597d703c4cd0fb3a57280dc7a3ba04ab60c8d"
+    "specSha256": "0d95fcbf465f5231c3d8c19a43c87283a0aa8fc234926876a4bbe21402113eb2",
+    "revision": "8fd57056ab18ce620f42089aa19f6b63f2d8bd2c",
+    "fingerprint": "0598dded3f502596b9c65aa44b838b7a2a77e63ed3fdc17f787b46381dd06e01"
   },
   "globalOptions": [
     {
@@ -101,7 +101,7 @@
     },
     {
       "id": "catalog",
-      "description": "Static catalogs: metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, KPIs"
+      "description": "Static catalogs (metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, KPIs) and the screen fields"
     },
     {
       "id": "companies",
@@ -181,7 +181,7 @@
     },
     {
       "id": "metrics",
-      "description": "Ratios, growth, CAGR, the explanation of one standardized fact and the filed values (vintages) of one concept"
+      "description": "Ratios, growth, CAGR, the metrics matrix of named companies, the explanation of one standardized fact and the filed values (vintages) of one concept"
     },
     {
       "id": "news",
@@ -202,6 +202,10 @@
     {
       "id": "plugin",
       "description": "Install or uninstall AI coding tool plugins"
+    },
+    {
+      "id": "screen",
+      "description": "Screen operating companies and discover the fields available for screening."
     },
     {
       "id": "script-versions",
@@ -4788,6 +4792,89 @@
             "development_topic"
           ]
         },
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "catalog screen-fields",
+      "group": "catalog",
+      "origin": "spec",
+      "description": "List supported screen fields",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/catalog/screen-fields"
+        }
+      ],
+      "arguments": [],
+      "options": [
         {
           "flags": "-l, --limit <value>",
           "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
@@ -12543,6 +12630,110 @@
       ]
     },
     {
+      "command": "metrics matrix",
+      "group": "metrics",
+      "origin": "spec",
+      "description": "Compare companies by metrics",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/metrics/matrix"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "company",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a listed closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Required. A delisted company’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker. (one or more; sent as a comma list)",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "--metrics <value>",
+          "description": "One to thirty metric keys separated by commas. (e.g. is_total_revenue,ratio_gross_margin_pct)",
+          "required": true
+        },
+        {
+          "flags": "--basis <value>",
+          "description": "Select the annual, TTM or single-quarter prepared period. (default: \"ttm\"; e.g. ttm)",
+          "required": false,
+          "choices": [
+            "ttm",
+            "annual",
+            "quarterly"
+          ]
+        },
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
       "command": "metrics ratios",
       "group": "metrics",
       "origin": "spec",
@@ -14100,6 +14291,134 @@
         {
           "flags": "--no-input",
           "description": "Never prompt (missing runtimes or scope fail with exit 2 instead)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "screen list",
+      "group": "screen",
+      "origin": "spec",
+      "description": "Screen operating companies",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/v1/screen"
+        }
+      ],
+      "arguments": [],
+      "options": [
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--basis <value>",
+          "description": "(body basis)",
+          "required": false
+        },
+        {
+          "flags": "--filter <filter>",
+          "description": "Repeat a screen filter as field:operator[:value] (body filters)",
+          "required": false
+        },
+        {
+          "flags": "--columns <list>",
+          "description": "(body columns)",
+          "required": false
+        },
+        {
+          "flags": "--sort <value>",
+          "description": "CIK or numeric field. Prefix with - for descending. Missing values always sort last. (body sort)",
+          "required": false
+        },
+        {
+          "flags": "--include-delisted",
+          "description": "(body include_delisted): true",
+          "required": false
+        },
+        {
+          "flags": "--no-include-delisted",
+          "description": "(body include_delisted): false",
+          "required": false
+        },
+        {
+          "flags": "--max-period-age-months <value>",
+          "description": "(body max_period_age_months)",
+          "required": false
+        },
+        {
+          "flags": "--body <json>",
+          "description": "The whole JSON request body (flags above override its fields)",
+          "required": false
+        },
+        {
+          "flags": "--body-file <path>",
+          "description": "Read the JSON request body from a file (- = stdin)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
           "required": false
         }
       ]
