@@ -1,5 +1,17 @@
 # invinite-data-cli (`invd`)
 
+CLI 15.2.0 / plugin 0.38.0 adopt published API/SDK 15.2.0 (the Screener), tag `data-sdk-v15.2.0` at
+`4520d90f196463da38ec7285d02018ab0623f39d` (API Fly v229), spec SHA-256
+`0d95fcbf465f5231c3d8c19a43c87283a0aa8fc234926876a4bbe21402113eb2` (bundle producer revision
+`3d6a1698fe7179612a7a3d35a083022471a49213`). The skills pin uses the same tag commit. 154 operations, 35 groups: the
+new group `screen` (`invd screen`, POST `/v1/screen` `screenCompanies`), `invd metrics matrix` (`listMetricsMatrix`)
+and `invd catalog screen-fields` (`listScreenFields`); `catalog` now spans the `Catalog` and `Screen` tags, so it
+has a `GROUP_DESCRIPTIONS` line. The API's `x-cli-screen-filter: true` on the request's `filters` array becomes the
+repeatable `--filter field:operator[:value]` (`src/screen-filter.ts` parses it; the operator follows the complete
+field, suffixes `:yoy` / `:qoq` / `:5y` included; scalar, list, two bounds or no value by operator; malformed input
+is a usage error before any request). `tests/unit/commands/screen-entrypoint.test.ts` proves `--all` through
+`bin/invd.ts`: the same body on both pages, the cursor in the query.
+
 CLI 15.1.0 / plugin 0.37.0 adopt published API/SDK 15.1.0 (statement member rows), tag `data-sdk-v15.1.0` at
 `5deb2bda3b66670758bf182754fd36e90f4f925b` (API Fly v225), spec SHA-256
 `f789d9845a4406c5b1c5a3bc5f8ff34beca461b4d78322e508f0165d8a1160f3` (bundle producer revision

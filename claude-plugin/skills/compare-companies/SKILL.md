@@ -25,7 +25,13 @@ Rules:
 
 - Fiscal years end in different months: label each company's period end and say when the years do not line up.
 - Never mix annual and quarterly values without labelling them; use the same `period` for every company.
-- A growth value is a fraction (0.12 = 12 %).
+- Growth units differ by tool. Worked conversion for revenue that grew 10%: the growth endpoint
+  (`get_metrics kind=growth`) returns `0.10`, a fraction; `screen_companies` and Matrix
+  (`call_api path=/v1/metrics/matrix`) return `10`, in percentage points. Multiply a growth-endpoint fraction by 100
+  to compare it with Screen or Matrix, and divide a Screen or Matrix value by 100 for the fraction. A screen filter
+  `{"field": "growth_total_revenue:yoy", "op": "gt", "value": 10}` means more than 10% growth, not 1,000%.
+- For a latest-values comparison of named companies, use Matrix with the same basis for every company.
+  Load the `invinite-financial-data` skill and use its Screen and Matrix examples.
 - Name the period and as-of date of every number, and any company whose data is missing or still pending.
 
 - Compare each segment row's `currency`, not the catalog's nominal unit. New non-revenue measures (operating income,

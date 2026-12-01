@@ -57,6 +57,68 @@ cite facts from B: choose A, not B. A rendering includes comparison periods and 
 ignores selected filing, As-of, year bounds, layout and sign. For a snapshot, use `as_of=YYYY-MM-DD` separately:
 it selects the latest rendering of each period known by that New York day, potentially across several filings.
 
+## Screen listed companies and compare the results
+
+Start with the FREE field catalog: `call_api path=/v1/catalog/screen-fields query={limit: 200}`. Follow
+`next_cursor` to find each key's allowed operators, supported bases and unit. Screen and Matrix require Pro.
+They read prepared latest values for `ttm`, `annual` or `quarterly`. Price-dependent metrics are outside this
+catalog. Show each row's period end and currency alongside the catalog units, and keep missing values distinct
+from zero. Growth of 10% is `10` in Screen and Matrix and `0.10` on the growth endpoint.
+
+### 1. Find technology stocks with TTM gross margins of at least 40%
+
+Pass this object as `body` to `screen_companies`, with `limit` set to 25.
+
+```json
+{
+  "basis": "ttm",
+  "filters": [
+    { "field": "sector", "op": "in", "value": ["Technology"] },
+    { "field": "ratio_gross_margin_pct", "op": "gte", "value": 40 }
+  ],
+  "columns": ["ratio_gross_margin_pct", "is_total_revenue"],
+  "sort": "-ratio_gross_margin_pct"
+}
+```
+
+For another page, send the same body and limit with `cursor` set to the returned `next_cursor`. Each
+Screen page costs 5 credits. Keep the default exclusion of delisted issuers unless the question calls for them.
+
+### 2. Find quarterly revenue growing 10–25% year over year
+
+The bounds in `between` are inclusive. Here YoY compares a fiscal quarter with the same fiscal quarter one year
+earlier. On a TTM basis it compares trailing 12-month periods a year apart.
+
+```json
+{
+  "basis": "quarterly",
+  "filters": [
+    { "field": "growth_total_revenue:yoy", "op": "between", "value": [10, 25] }
+  ],
+  "columns": ["is_total_revenue", "growth_total_revenue:yoy", "growth_total_revenue:qoq"],
+  "sort": "-growth_total_revenue:yoy"
+}
+```
+
+### 3. Compare two named companies on the annual basis
+
+Resolve ambiguous tickers with `search_instruments`, then use `call_api` with this request. Matrix costs
+1 credit per page. Send the same query with the returned cursor for additional pages.
+
+```json
+{
+  "path": "/v1/metrics/matrix",
+  "query": {
+    "company": "AAPL,MSFT",
+    "basis": "annual",
+    "metrics": "is_total_revenue,growth_total_revenue:yoy,cagr_total_revenue:5y"
+  }
+}
+```
+
+Annual five-year CAGR belongs to the annual basis. Label each company's own fiscal period end when presenting
+the comparison.
+
 ## Derived metrics: `get_metrics`
 
 - `kind=ratios` (Lite): `category` any of `profitability`, `liquidity`, `leverage`, `efficiency` (turnover and days
