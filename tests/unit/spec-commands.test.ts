@@ -621,6 +621,37 @@ describe('output', () => {
     expect(err.join('\n')).not.toContain('through');
   });
 
+  it.each([
+    ['holdings', 'pending'],
+    ['holding-changes', 'partial'],
+  ])('keeps %s %s coverage on stderr without claiming a complete empty table', async (action, state) => {
+    const args = ['filers', action, '0001067983', '--period-end', '2026-09-30'];
+    const meta = { coverage: { state } };
+    for (const flags of [['--output', 'table'], ['--all', '--yes', '--output', 'table']]) {
+      vi.mocked(fetch).mockResolvedValueOnce(page([], null, meta));
+      await run(...args, ...flags);
+      expect(out).toEqual([]);
+      expect(err.at(-1)).toContain(`coverage: ${state}`);
+    }
+
+    vi.mocked(fetch).mockResolvedValueOnce(page([], null, meta));
+    await run(...args, '--json');
+    expect(JSON.parse(out.at(-1) ?? '{}')).toEqual({ data: [], has_more: false, next_cursor: null, meta });
+    expect(calls()).toHaveLength(3);
+  });
+
+  it('still renders a complete empty manager table and populated partial manager table', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([], null, { coverage: { state: 'complete' } }))
+      .mockResolvedValueOnce(page([{ security: { symbol: 'AAPL' } }], null, { coverage: { state: 'partial' } }));
+    const args = ['filers', 'holdings', '0001067983', '--output', 'table'];
+    await run(...args);
+    expect(out.at(-1)).toContain('No results.');
+    await run(...args);
+    expect(out.at(-1)).toContain('AAPL');
+    expect(err.at(-1)).toContain('coverage: partial');
+  });
+
   it('keeps latest date omission and explicit null intact in JSON and rejects invalid display dates', async () => {
     for (const coverage of [
       { state: 'partial' },
