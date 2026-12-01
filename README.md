@@ -34,6 +34,29 @@ API's MCP server serves — the data guide `invinite-financial-data` and nine wo
 `commands/*.md` (`/financial-research`, `/analyze-earnings-call`, …) are gone: the workflows are skills now, and
 `invd plugin install` removes the files earlier versions wrote. See [The plugin](#the-plugin).
 
+## Changes in 15.2.0 (Data API 15.2: the Screener)
+
+CLI 15.2.0 and plugin 0.38.0 adopt Data API 15.2.0 (154 operations, additive). Three commands are new:
+
+- `invd screen` (Pro, 5 credits a page): screens operating companies by their latest prepared values. Repeat
+  `--filter field:operator[:value]` (1 to 20); the operator follows the complete field, suffix included
+  (`growth_total_revenue:yoy:gt:10`, `cagr_total_revenue:5y:between:0,20`). `in` / `not_in` take a comma list,
+  `between` two inclusive bounds, `is_null` / `is_not_null` no value; identity values stay strings
+  (`sic:in:0100,3571`). A malformed filter exits 2 before any request. `--basis`, `--columns`, `--sort`,
+  `--include-delisted` and `--max-period-age-months` complete the body; `--body` / `--body-file` take the whole JSON
+  body (needed for a value holding `:` or `,`). `--all` resends the same body with each `next_cursor` in the query.
+- `invd metrics matrix <company…> --metrics a,b` (Pro, 1 credit a page): the same latest values for named companies.
+- `invd catalog screen-fields` (Free): every screen field with its operators, bases and unit.
+
+Screen and Matrix report growth in percentage points (10 = 10 %); `invd metrics growth` keeps fractions (0.10).
+
+```bash
+invd catalog screen-fields --all --json key,kind,unit,operators,supported_bases
+invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm --all
+invd screen --filter growth_total_revenue:yoy:between:10,25 --basis quarterly --sort=-growth_total_revenue:yoy
+invd metrics matrix AAPL MSFT --metrics is_total_revenue,growth_total_revenue:yoy,cagr_total_revenue:5y --basis annual
+```
+
 ## Changes in 13.2.0 (Data API 13.2)
 
 CLI 13.2.0 and plugin 0.30.0 add `--segment-id` and `--follow-links` to both segment commands. The segment
@@ -324,7 +347,8 @@ Commands are noun-verb over the API's groups:
 | `dividends`, `splits` | dividends and splits of any instrument (a stock, a fund, an ETN) |
 | `filers` | every SEC filer (13F managers, pre-IPO issuers, former registrants), listed or not; a 13F manager's portfolio (`filers holdings`) and its changes (`filers holding-changes`) |
 | `financials` | statements: standardized or as-reported, summary / detailed / presentation, point in time |
-| `metrics` | ratios, growth, CAGR, the explanation of one standardized fact, and every filed value of one fact (`metrics vintages`) |
+| `metrics` | ratios, growth, CAGR, the latest metrics of named companies side by side (`metrics matrix`), the explanation of one standardized fact, and every filed value of one fact (`metrics vintages`) |
+| `screen` | screen operating companies by their latest metrics with repeated `--filter field:operator[:value]` |
 | `segments` | revenue/cost breakdowns and business operating income, D&A, assets, goodwill and capex |
 | `filings` | SEC filings, their numeric and text facts, review chains, dataset releases |
 | `bulk` | the SEC data sets as files (Enterprise): raw SEC release files, parsed period files (`csv_gz`, `parquet`) and company export jobs, saved with `--out` / `--save` |
@@ -389,7 +413,7 @@ view), `metrics`, `guidance list`, `holders list`, `dividends`, `splits`, `news`
 `search news`. Pro adds the earnings-call content (transcripts, Q&A, stats, audio, slides, comparison, prosody, price
 attribution, transcript diff and versions), `investor-documents`, `search transcripts`, `search investor-documents`,
 the detailed and presentation `financials` views, `segments list-detailed`, `guidance kpis`, `guidance kpi-series`, `guidance non-gaap`, holder changes and fact
-places, `metrics vintages` (and the WebSocket stream); `filings datasets` and `bulk` need Enterprise. Pay as you go (credits without a plan;
+places, `metrics vintages`, `screen` and `metrics matrix` (and the WebSocket stream); `filings datasets` and `bulk` need Enterprise. Pay as you go (credits without a plan;
 `invd me show` says `payg`) reaches what Pro reaches except live data; the API's refusal says so. `--help` names each
 command's plan; a refused plan exits 6 and the error names the plan.
 
@@ -475,6 +499,9 @@ invd metrics cagr AAPL MSFT -p annual --horizon 5
 invd metrics ratios AAPL -p annual --category efficiency     # turnover ratios
 invd metrics explain "0000320193|is_total_revenue|annual|2026|4"
 invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28           # every value filed for one fact (PRO)
+invd catalog screen-fields                                                                                  # the screen fields (FREE)
+invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm               # screen (PRO)
+invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual             # named companies (PRO)
 invd segments list AAPL -p annual --metric is_total_revenue
 invd segments list-detailed AAPL -p annual
 ```

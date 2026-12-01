@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-11-30",
-  "specSha256": "f789d9845a4406c5b1c5a3bc5f8ff34beca461b4d78322e508f0165d8a1160f3",
+  "specSha256": "0d95fcbf465f5231c3d8c19a43c87283a0aa8fc234926876a4bbe21402113eb2",
   "groups": [
     {
       "name": "alert-events",
@@ -24,7 +24,7 @@
     },
     {
       "name": "catalog",
-      "description": "Static catalogs: metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, KPIs"
+      "description": "Static catalogs (metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, KPIs) and the screen fields"
     },
     {
       "name": "companies",
@@ -96,7 +96,7 @@
     },
     {
       "name": "metrics",
-      "description": "Ratios, growth, CAGR, the explanation of one standardized fact and the filed values (vintages) of one concept"
+      "description": "Ratios, growth, CAGR, the metrics matrix of named companies, the explanation of one standardized fact and the filed values (vintages) of one concept"
     },
     {
       "name": "news",
@@ -113,6 +113,10 @@
     {
       "name": "people",
       "description": "Executives and analysts, and who took part in which event"
+    },
+    {
+      "name": "screen",
+      "description": "Screen operating companies and discover the fields available for screening."
     },
     {
       "name": "script-versions",
@@ -48437,6 +48441,94 @@
       }
     },
     {
+      "operationId": "listScreenFields",
+      "group": "catalog",
+      "action": "screen-fields",
+      "method": "get",
+      "path": "/v1/catalog/screen-fields",
+      "auth": true,
+      "summary": "List supported screen fields",
+      "credits": 1,
+      "tier": "free",
+      "params": [
+        {
+          "name": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "fiscal_year,period_end",
+          "description": "Comma list of root-level fields to keep (R7)",
+          "flag": "fields"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": 25,
+          "example": 25,
+          "description": "Rows per page (default 25, max 200)",
+          "alias": "l",
+          "flag": "limit"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "eyJ2IjoyfQ",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+          "flag": "cursor"
+        }
+      ],
+      "list": true,
+      "view": "table",
+      "columns": [
+        "key",
+        "kind",
+        "unit",
+        "supported_bases"
+      ],
+      "fields": [
+        "key",
+        "kind",
+        "unit",
+        "supported_bases",
+        "operators",
+        "projectable",
+        "sortable"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "key": "1",
+              "kind": "2",
+              "unit": "3",
+              "supported_bases": "4",
+              "operators": "6",
+              "projectable": "8",
+              "sortable": "9"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {
+            "items": "5"
+          },
+          "5": {},
+          "6": {
+            "items": "7"
+          },
+          "7": {},
+          "8": {},
+          "9": {}
+        }
+      }
+    },
+    {
       "operationId": "listSectionCatalog",
       "group": "catalog",
       "action": "sections",
@@ -63313,6 +63405,138 @@
       }
     },
     {
+      "operationId": "listMetricsMatrix",
+      "group": "metrics",
+      "action": "matrix",
+      "method": "get",
+      "path": "/v1/metrics/matrix",
+      "auth": true,
+      "summary": "Compare companies by metrics",
+      "credits": 1,
+      "tier": "pro",
+      "params": [
+        {
+          "name": "company",
+          "in": "query",
+          "required": true,
+          "type": "string",
+          "example": "AAPL",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a listed closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Required. A delisted company’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker.",
+          "flag": "company"
+        },
+        {
+          "name": "metrics",
+          "in": "query",
+          "required": true,
+          "type": "string",
+          "example": "is_total_revenue,ratio_gross_margin_pct",
+          "description": "One to thirty metric keys separated by commas.",
+          "flag": "metrics"
+        },
+        {
+          "name": "basis",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "ttm",
+            "annual",
+            "quarterly"
+          ],
+          "default": "ttm",
+          "example": "ttm",
+          "description": "Select the annual, TTM or single-quarter prepared period.",
+          "flag": "basis"
+        },
+        {
+          "name": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "fiscal_year,period_end",
+          "description": "Comma list of root-level fields to keep (R7)",
+          "flag": "fields"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": 25,
+          "example": 25,
+          "description": "Rows per page (default 25, max 200)",
+          "alias": "l",
+          "flag": "limit"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "eyJ2IjoyfQ",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+          "flag": "cursor"
+        }
+      ],
+      "positional": {
+        "name": "company",
+        "required": true,
+        "variadic": "comma"
+      },
+      "list": true,
+      "view": "table",
+      "columns": [
+        "company",
+        "period_end",
+        "basis",
+        "values"
+      ],
+      "fields": [
+        "company",
+        "basis",
+        "period_end",
+        "currency",
+        "has_preliminary",
+        "values"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "company": "1",
+              "basis": "5",
+              "period_end": "6",
+              "currency": "7",
+              "has_preliminary": "8",
+              "values": "9"
+            }
+          },
+          "1": {
+            "variants": [
+              "2"
+            ]
+          },
+          "2": {
+            "properties": {
+              "cik": "3",
+              "ticker": "4"
+            }
+          },
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {
+            "additional": "10"
+          },
+          "10": {}
+        }
+      }
+    },
+    {
       "operationId": "listRatios",
       "group": "metrics",
       "action": "ratios",
@@ -66158,6 +66382,201 @@
               "start_ms": "12"
             }
           },
+          "11": {},
+          "12": {},
+          "13": {},
+          "14": {}
+        }
+      }
+    },
+    {
+      "operationId": "screenCompanies",
+      "group": "screen",
+      "action": "list",
+      "method": "post",
+      "path": "/v1/screen",
+      "auth": true,
+      "summary": "Screen operating companies",
+      "credits": 5,
+      "tier": "pro",
+      "params": [
+        {
+          "name": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "fiscal_year,period_end",
+          "description": "Comma list of root-level fields to keep (R7)",
+          "flag": "fields"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": 25,
+          "example": 25,
+          "description": "Rows per page (default 25, max 200)",
+          "alias": "l",
+          "flag": "limit"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "eyJ2IjoyfQ",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+          "flag": "cursor"
+        }
+      ],
+      "body": {
+        "required": true,
+        "contentType": "application/json",
+        "example": {
+          "basis": "ttm",
+          "filters": [
+            {
+              "field": "sector",
+              "op": "in",
+              "value": [
+                "Technology"
+              ]
+            },
+            {
+              "field": "ratio_gross_margin_pct",
+              "op": "gte",
+              "value": 40
+            },
+            {
+              "field": "growth_total_revenue:yoy",
+              "op": "gt",
+              "value": 10
+            }
+          ],
+          "columns": [
+            "is_total_revenue",
+            "ratio_gross_margin_pct"
+          ],
+          "sort": "-is_total_revenue"
+        },
+        "fields": [
+          {
+            "path": [
+              "basis"
+            ],
+            "type": "string",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "required": false,
+            "flag": "basis"
+          },
+          {
+            "path": [
+              "filters"
+            ],
+            "type": "screen-filter",
+            "required": true,
+            "description": "Repeat a screen filter as field:operator[:value]",
+            "flag": "filter"
+          },
+          {
+            "path": [
+              "columns"
+            ],
+            "type": "array",
+            "items": "string",
+            "required": false,
+            "flag": "columns"
+          },
+          {
+            "path": [
+              "sort"
+            ],
+            "type": "string",
+            "required": false,
+            "description": "CIK or numeric field. Prefix with - for descending. Missing values always sort last.",
+            "flag": "sort"
+          },
+          {
+            "path": [
+              "include_delisted"
+            ],
+            "type": "boolean",
+            "required": false,
+            "flag": "include-delisted"
+          },
+          {
+            "path": [
+              "max_period_age_months"
+            ],
+            "type": "integer",
+            "required": false,
+            "flag": "max-period-age-months"
+          }
+        ]
+      },
+      "list": true,
+      "view": "table",
+      "columns": [
+        "company",
+        "period_end",
+        "basis",
+        "values"
+      ],
+      "fields": [
+        "company",
+        "basis",
+        "period_end",
+        "currency",
+        "has_preliminary",
+        "values",
+        "name",
+        "exchange",
+        "sector",
+        "industry"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "company": "1",
+              "basis": "5",
+              "period_end": "6",
+              "currency": "7",
+              "has_preliminary": "8",
+              "values": "9",
+              "name": "11",
+              "exchange": "12",
+              "sector": "13",
+              "industry": "14"
+            }
+          },
+          "1": {
+            "variants": [
+              "2"
+            ]
+          },
+          "2": {
+            "properties": {
+              "cik": "3",
+              "ticker": "4"
+            }
+          },
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {
+            "additional": "10"
+          },
+          "10": {},
           "11": {},
           "12": {},
           "13": {},

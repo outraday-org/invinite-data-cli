@@ -31,7 +31,7 @@ describe('compact Screener filters', () => {
 });
 
 describe('generated screen command', () => {
-  it('collects repeated filters and sends the same body on both cursor pages', async () => {
+  it('sends repeated filters and renders both pages from the default screen command', async () => {
     const { Command } = await import('commander');
     const { vi } = await import('vitest');
     const { buildManifest } = await import('../scripts/build-cli-manifest.js');
@@ -49,7 +49,7 @@ describe('generated screen command', () => {
             tags: ['Screen'],
             'x-credits': 5,
             'x-tier': 'pro',
-            'x-cli': { group: 'screen', action: 'list', columns: ['cik'] },
+            'x-cli': { group: 'screen', action: 'list', columns: ['company', 'period_end', 'basis', 'values'] },
             requestBody: {
               required: true,
               content: { 'application/json': { schema: {
@@ -64,7 +64,12 @@ describe('generated screen command', () => {
               200: { description: 'Screen page', content: { 'application/json': { schema: {
                 type: 'object',
                 properties: {
-                  data: { type: 'array', items: { type: 'object', properties: { cik: { type: 'string' } } } },
+                  data: { type: 'array', items: { type: 'object', properties: {
+                    company: { type: 'object', properties: { cik: { type: 'string' }, ticker: { type: 'string' } } },
+                    period_end: { type: 'string' },
+                    basis: { type: 'string' },
+                    values: { type: 'object', additionalProperties: { type: 'number' } },
+                  } } },
                   has_more: { type: 'boolean' }, next_cursor: { type: 'string', nullable: true },
                   meta: { type: 'object' },
                 },
@@ -76,10 +81,26 @@ describe('generated screen command', () => {
     };
     const manifest = buildManifest(spec, JSON.stringify(spec));
     expect(manifest.operations[0]?.body?.fields).toMatchObject([{ flag: 'filter', type: 'screen-filter' }]);
-    const reply = (cik: string, next_cursor: string | null) => new Response(JSON.stringify({
-      data: [{ cik }], has_more: next_cursor !== null, next_cursor, meta: {},
+    const rows = [
+      {
+        company: { cik: '0000123456', ticker: 'FIRST' },
+        period_end: '2026-09-30',
+        basis: 'ttm',
+        values: { 'growth_total_revenue:yoy': 12 },
+      },
+      {
+        company: { cik: '0000654321', ticker: 'SECOND' },
+        period_end: '2026-06-30',
+        basis: 'ttm',
+        values: { 'growth_total_revenue:yoy': 15 },
+      },
+    ];
+    const reply = (row: typeof rows[number], nextCursor: string | null) => new Response(JSON.stringify({
+      data: [row], has_more: nextCursor !== null, next_cursor: nextCursor, meta: {},
     }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply('1', 'next-page')).mockResolvedValueOnce(reply('2', null));
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(reply(rows[0], 'next-page'))
+      .mockResolvedValueOnce(reply(rows[1], null));
     vi.stubGlobal('fetch', fetcher);
     vi.stubEnv('INVD_API_KEY', 'fixture');
     vi.stubEnv('INVD_BASE_URL', 'https://screen.test');
@@ -88,19 +109,33 @@ describe('generated screen command', () => {
       const program = new Command().exitOverride();
       registerSpecCommands(program, manifest);
       await program.parseAsync([
-        'screen', '--filter', 'sector:in:Technology', '--filter', 'growth_total_revenue:yoy:gte:10',
-        '--all', '--yes',
+        'screen',
+        '--filter', 'sector:in:Technology',
+        '--filter', 'growth_total_revenue:yoy:gte:10',
+        '--filter', 'cagr_total_revenue:5y:between:0,20',
+        '--filter', 'sic:in:0100,0210',
+        '--filter', 'is_total_revenue:is_null',
+        '--all', '--yes', '--plain',
       ], { from: 'user' });
       expect(fetcher).toHaveBeenCalledTimes(2);
-      for (const [, request] of fetcher.mock.calls) {
+      for (const [url, request] of fetcher.mock.calls) {
+        expect(new URL(String(url)).pathname).toBe('/v1/screen');
         expect(request?.method).toBe('POST');
         expect(JSON.parse(String(request?.body))).toEqual({ filters: [
           { field: 'sector', op: 'in', value: ['Technology'] },
           { field: 'growth_total_revenue:yoy', op: 'gte', value: 10 },
+          { field: 'cagr_total_revenue:5y', op: 'between', value: [0, 20] },
+          { field: 'sic', op: 'in', value: ['0100', '0210'] },
+          { field: 'is_total_revenue', op: 'is_null' },
         ] });
       }
       expect(new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.get('cursor')).toBeNull();
       expect(new URL(String(fetcher.mock.calls[1]?.[0])).searchParams.get('cursor')).toBe('next-page');
+      expect(log.mock.calls.flatMap(([output]) => String(output).split('\n'))).toEqual([
+        'company\tperiod_end\tbasis\tvalues',
+        '{"cik":"0000123456","ticker":"FIRST"}\t2026-09-30\tttm\t{"growth_total_revenue:yoy":12}',
+        '{"cik":"0000654321","ticker":"SECOND"}\t2026-06-30\tttm\t{"growth_total_revenue:yoy":15}',
+      ]);
       const { requestBody } = await import('../src/spec-body.js');
       const operation = manifest.operations[0];
       expect(operation).toBeDefined();

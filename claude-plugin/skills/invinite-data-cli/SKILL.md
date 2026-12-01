@@ -33,6 +33,8 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | Statements (standardized / as-reported; summary / detailed / presentation) | `get_financials` | `invd financials AAPL --basis … --view …` |
 | Selectable stored statement renderings | `search_endpoints` + `call_api` (`/v1/financials/filings`) | `invd filings financials AAPL --basis as_reported --period annual --all` |
 | Ratios, growth, CAGR, segments | `get_metrics` | `invd metrics ratios\|growth\|cagr`, `invd segments list\|list-detailed` |
+| Screen companies by latest metrics (Pro, 5 credits a page); the screen fields (free) | `screen_companies`; `call_api` (`/v1/catalog/screen-fields`) | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd catalog screen-fields --all` |
+| Latest metrics of named companies side by side (Pro) | `search_endpoints` + `call_api` (`/v1/metrics/matrix`) | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
 | Where a number comes from | `explain_fact` | `invd metrics explain`, `invd documents fact-places` |
 | Every value filed for one XBRL fact (restatements, by filing) | `search_endpoints` + `call_api` (`/v1/financials/vintages`) | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
 | SEC filings of a stock or a fund | `list_filings` | `invd filings list` |
@@ -102,7 +104,7 @@ An auth failure exits 4: reconnect the MCP connector, or tell the user to run `i
   `search news`. Pro adds the earnings-call content (transcripts, Q&A, stats, audio, slides, comparison, prosody, price
   attribution, transcript diff and versions), `investor-documents`, `search transcripts`, `search investor-documents`,
   the detailed and presentation `financials` views, `segments list-detailed`, `guidance kpis`, holder changes and fact
-  places, `metrics vintages` (and the WebSocket stream); `filings datasets` needs Enterprise. Pay as you go (credits without a plan;
+  places, `metrics vintages`, `screen` and `metrics matrix` (and the WebSocket stream); `filings datasets` needs Enterprise. Pay as you go (credits without a plan;
   `invd me show` says `payg`) reaches what Pro reaches except live data; the API's refusal says so. `--help` names each
   command's plan; a refused plan exits 6 and the error names the plan.
 - `invd api` calls any path the tree lacks: `invd api GET /v1/filings?symbol=AAPL --paginate --jq '.data[].accession'`.
@@ -191,7 +193,15 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
 - **End users**: `invd alert-users batch` maps the user's customer tiers (≤ 500 upserts, one result each);
   `invd me alert-user-defaults-update --max-active-alerts 10` sets the account defaults.
 - **Catalogs**: `invd catalog metrics`, `invd catalog sections --form 10-K`, `invd catalog event-types`,
-  `invd catalog forms`, `invd catalog document-kinds`, `invd catalog exchanges`, `invd catalog sectors`.
+  `invd catalog forms`, `invd catalog document-kinds`, `invd catalog exchanges`, `invd catalog sectors`,
+  `invd catalog screen-fields`.
+- **Screen filters**: `invd screen` repeats `--filter field:operator[:value]` (1 to 20). The operator follows the
+  complete field, suffix included (`growth_total_revenue:yoy:gt:10`, `cagr_total_revenue:5y:between:0,20`); `in` /
+  `not_in` take a comma list, `between` two inclusive bounds, `is_null` / `is_not_null` no value. Identity values stay
+  strings (`sic:in:0100,3571`). A malformed filter exits 2 before any request. A value holding `:` or `,` goes in
+  `--body` / `--body-file` (the JSON body of `screen_companies`). `--basis`, `--columns`, `--sort` complete the body;
+  `--all` resends the same body with each `next_cursor`. Growth is in percentage points there (10 = 10 %), a fraction
+  (0.10) on `invd metrics growth`.
 
 ## Common patterns
 
@@ -203,6 +213,15 @@ invd companies get AAPL --json
 invd financials AAPL MSFT GOOGL --fiscal-year 2025 --json
 invd metrics ratios AAPL MSFT GOOGL -p annual --category profitability,valuation --json
 invd metrics cagr AAPL MSFT GOOGL -p annual --horizon 5 --json
+```
+
+### Screening, then comparing the hits
+
+```bash
+invd catalog screen-fields --all --json key,kind,unit,operators,supported_bases
+invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm --sort=-ratio_gross_margin_pct --dry-run
+invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm --sort=-ratio_gross_margin_pct --json
+invd metrics matrix AAPL MSFT --metrics is_total_revenue,growth_total_revenue:yoy,cagr_total_revenue:5y --basis annual --json
 ```
 
 ### The latest quarter
