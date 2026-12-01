@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "15.2.0",
+    "version": "15.3.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -11,9 +11,9 @@
     },
     "verifiedOn": "2026-12-01",
     "sourceHashes": {
-      "api-contract.json": "9e46ee1e148862857a6db1260bea0c2b87a1a94c0f1bc516edf63b867f375aa7",
-      "openapi.json": "0d95fcbf465f5231c3d8c19a43c87283a0aa8fc234926876a4bbe21402113eb2",
-      "package.json": "0c58af59c2bb73bb91ac235ee96d61ad0aba248da29ac546cf4943bf585d4363",
+      "api-contract.json": "6fdb983f0737146ccd166e6bfd8507f1df5f62754cade4cb1f85ca1ae62848d0",
+      "openapi.json": "79c8ee2c499cd0bb8513a9625322d9ba115d7b37e906bfbdd2e3591cd9c220f4",
+      "package.json": "ee238e70f0accd2e9b15cb494b2330e913498f88bbf899344f632dd25e16440d",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "ed216f689f39e3dbf72c7d6a1c74ee6cb9c22fbaf9982a9b4ddee2873f2d5536",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "52e7dd8afce125ec49f3e2d1319a2d2545542b97ac00fb73b3526ad59442fc7b",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "c7fd46d5a34855627a0d02199a6136bd09a6cf39be68efbe4f82201bb0e25047",
+      "src/generated/cli-manifest.json": "a8d18ee42ff1cba9d919ae1b1fda5564354ce2b61d21384584f290a1085472af",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "296be47b6b13ebf2d2639fc6ae36ca4dc8409709905bb7cb85a04619c7d81821",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -50,14 +50,14 @@
       "src/shared/signals.ts": "5c5122b38e35700a9304bf77f06b900a80e3bc42da6241f93313181117b2fa6b",
       "src/shared/spinner.ts": "62e25b34f62faaaa298fbe4664cb0b1eb52fd62b4c82f498718bd14e608d0d87",
       "src/spec-body.ts": "3da1520a38b582bcdbd20221f727ea4e952b48e5d2455ad176a4a3a57d7ff7db",
-      "src/spec-commands.ts": "3633c612770c9940aa2b943371ccb7020691836ecefb6bfa280259a30c6821ad",
+      "src/spec-commands.ts": "2b7e48438e93994f9d78897d3984812deccfae6b32e9a2df441dd3b56e89e81e",
       "src/spec-flags.ts": "0fa10d6d64534de9c10ba418ad8622edd7a4b504f1a7218b96016ebc3366e9cb",
       "src/spec-manifest.ts": "13db9f40c88c65b8da7fd90f93258d7246bee2fbc3839944f55f82c1e7be564e",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "0d95fcbf465f5231c3d8c19a43c87283a0aa8fc234926876a4bbe21402113eb2",
-    "revision": "8fd57056ab18ce620f42089aa19f6b63f2d8bd2c",
-    "fingerprint": "0598dded3f502596b9c65aa44b838b7a2a77e63ed3fdc17f787b46381dd06e01"
+    "specSha256": "79c8ee2c499cd0bb8513a9625322d9ba115d7b37e906bfbdd2e3591cd9c220f4",
+    "revision": "31a1e87cdf1105cb51b9a49c99ceedc5bc13060f",
+    "fingerprint": "cd807b88aa7d5736f8cf55a35df387a87a070e4e417daba59c916c3a0b3e60ed"
   },
   "globalOptions": [
     {
@@ -7501,12 +7501,22 @@
       "options": [
         {
           "flags": "-p, --period-end <value>",
-          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed) (e.g. 2026-06-30)",
+          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed); not with period_end.gte / period_end.lte (e.g. 2026-06-30)",
           "required": false
         },
         {
           "flags": "--prior-period-end <value>",
-          "description": "Quarter compared against (default the previous one) (e.g. 2026-03-31)",
+          "description": "Quarter compared against (default the previous one); not with period_end.gte / period_end.lte (e.g. 2026-03-31)",
+          "required": false
+        },
+        {
+          "flags": "--period-end-gte <value>",
+          "description": "13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: the store holds about 8 quarters of 13F history today, so keep the range within them to avoid pages of unavailable quarters. (e.g. 2026-06-30)",
+          "required": false
+        },
+        {
+          "flags": "--period-end-lte <value>",
+          "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end (e.g. 2026-09-30)",
           "required": false
         },
         {
@@ -7605,7 +7615,17 @@
       "options": [
         {
           "flags": "-p, --period-end <value>",
-          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed) (e.g. 2026-06-30)",
+          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed); not with period_end.gte / period_end.lte (e.g. 2026-06-30)",
+          "required": false
+        },
+        {
+          "flags": "--period-end-gte <value>",
+          "description": "13F history: the oldest quarter end of a range (a calendar quarter end; default the upper bound minus 39 quarters). With a range the rows of every quarter come newest quarter first and meta.periods lists each quarter's availability. At most 40 quarters; not with period_end. Each page is billed as one call: the store holds about 8 quarters of 13F history today, so keep the range within them to avoid pages of unavailable quarters. (e.g. 2026-06-30)",
+          "required": false
+        },
+        {
+          "flags": "--period-end-lte <value>",
+          "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end (e.g. 2026-09-30)",
           "required": false
         },
         {
@@ -7619,7 +7639,7 @@
         },
         {
           "flags": "--sort <value>",
-          "description": "Sort field: `-value_usd` (the only order the store serves); the id tiebreaker is always appended (default: \"-value_usd\"; e.g. -value_usd)",
+          "description": "Sort field: `-value_usd` (the only order the store serves); the id tiebreaker is always appended. With period_end.gte / period_end.lte the rows come newest quarter first, then by value (default: \"-value_usd\"; e.g. -value_usd)",
           "required": false,
           "choices": [
             "-value_usd"
@@ -9741,12 +9761,22 @@
         },
         {
           "flags": "-p, --period-end <value>",
-          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed) (e.g. 2026-06-30)",
+          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed); not with period_end.gte / period_end.lte (e.g. 2026-06-30)",
           "required": false
         },
         {
           "flags": "--prior-period-end <value>",
-          "description": "Quarter compared against (default the previous one) (e.g. 2026-03-31)",
+          "description": "Quarter compared against (default the previous one); not with period_end.gte / period_end.lte (e.g. 2026-03-31)",
+          "required": false
+        },
+        {
+          "flags": "--period-end-gte <value>",
+          "description": "With a range `filer` takes one CIK. 13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: the store holds about 8 quarters of 13F history today, so keep the range within them to avoid pages of unavailable quarters. (e.g. 2026-06-30)",
+          "required": false
+        },
+        {
+          "flags": "--period-end-lte <value>",
+          "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end (e.g. 2026-09-30)",
           "required": false
         },
         {
@@ -9855,7 +9885,17 @@
         },
         {
           "flags": "-p, --period-end <value>",
-          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today) (e.g. 2026-06-30)",
+          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); not with period_end.gte / period_end.lte (e.g. 2026-06-30)",
+          "required": false
+        },
+        {
+          "flags": "--period-end-gte <value>",
+          "description": "13F only: give source=13f with a range. 13F history: the oldest quarter end of a range (a calendar quarter end; default the upper bound minus 39 quarters). With a range the rows of every quarter come newest quarter first and meta.periods lists each quarter's availability. At most 40 quarters; not with period_end. Each page is billed as one call: the store holds about 8 quarters of 13F history today, so keep the range within them to avoid pages of unavailable quarters. (e.g. 2026-06-30)",
+          "required": false
+        },
+        {
+          "flags": "--period-end-lte <value>",
+          "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end (e.g. 2026-09-30)",
           "required": false
         },
         {
@@ -9869,7 +9909,7 @@
         },
         {
           "flags": "--sort <value>",
-          "description": "Sort field: `-value_usd` (the only order the store serves); the id tiebreaker is always appended (default: \"-value_usd\"; e.g. -value_usd)",
+          "description": "Sort field: `-value_usd` (the only order the store serves); the id tiebreaker is always appended. With period_end.gte / period_end.lte the rows come newest quarter first, then by value (default: \"-value_usd\"; e.g. -value_usd)",
           "required": false,
           "choices": [
             "-value_usd"
