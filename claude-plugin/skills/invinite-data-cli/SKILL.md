@@ -48,6 +48,7 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | Search transcripts and investor documents | `search_transcripts` | `invd search transcripts`, `invd search investor-documents` |
 | News items, text, announcements, news search | `get_news` | `invd news list` (omit company for the seven-day market window), `invd news get\|text\|announcements`, `invd search news` |
 | Account and usage | `get_account` | `invd me show\|usage` |
+| Check alert subjects before creating a rule | `resolve_alert_subjects` | `invd alerts resolve-subjects --body '{…}'` |
 | Alerts, their event log | `manage_alerts` | `invd alerts …`, `invd alert-events list\|get\|tail` |
 | Alert webhooks (webhook endpoints) | `manage_webhooks` | `invd webhooks …` |
 | End users of your alerts, their limits and the account defaults | `manage_alert_users` | `invd alert-users …`, `invd me alert-user-defaults-get\|alert-user-defaults-update` |
