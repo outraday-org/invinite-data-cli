@@ -459,14 +459,14 @@ function coverageLines(value: unknown, research: boolean, section = false, lates
   return lines;
 }
 
-type CoverageScope = 'research' | 'overview';
+type CoverageScope = 'manager-quarter' | 'research' | 'overview';
 
 /** The shared stderr note, keeping quarter-wide 13F metadata separate from an overview's other sources. */
 export function coverageNote(body: unknown, scope?: CoverageScope): string | undefined {
   const sections = pick(body, 'meta.sections');
   const overview = scope === 'overview'
     || (Array.isArray(sections) && sections.some(section => isRecord(section) && section.source === '13f'));
-  const lines = coverageLines(pick(body, 'meta.coverage'), scope === 'research' || overview, false, !overview && !Array.isArray(sections));
+  const lines = coverageLines(pick(body, 'meta.coverage'), scope !== undefined || overview, false, !overview && !Array.isArray(sections));
   if (Array.isArray(sections)) {
     for (const section of sections) {
       if (isRecord(section) && section.source === '13f') lines.push(...coverageLines(section, true, true));
@@ -475,13 +475,18 @@ export function coverageNote(body: unknown, scope?: CoverageScope): string | und
   return lines.length ? lines.join('\n') : undefined;
 }
 
-const RESEARCH_COVERAGE_OPERATIONS = new Set(['listFilerHoldings', 'listHolderChanges', 'listFilerHoldingChanges']);
-
 function coverageScopeOf(operation: ManifestOperation, request: RequestOptions): CoverageScope | undefined {
-  if (RESEARCH_COVERAGE_OPERATIONS.has(operation.operationId)) return 'research';
+  if (operation.operationId === 'listFilerHoldings' || operation.operationId === 'listFilerHoldingChanges') return 'manager-quarter';
+  if (operation.operationId === 'listHolderChanges') return 'research';
   if (operation.operationId !== 'listHolders') return undefined;
   if (request.query?.source === '13f') return 'research';
   return request.query?.source === undefined ? 'overview' : undefined;
+}
+
+/** An incomplete manager report has a coverage notice in place of an ordinary empty-table message. */
+function hasIncompleteManagerQuarter(body: unknown, scope: CoverageScope | undefined): boolean {
+  const state = pick(body, 'meta.coverage.state');
+  return scope === 'manager-quarter' && (state === 'pending' || state === 'partial');
 }
 
 const SOURCE_LABELS: Readonly<Record<string, string>> = {
@@ -671,12 +676,14 @@ async function streamAll(request: RequestOptions, first: Awaited<ReturnType<type
   let cursor: string | undefined;
   let columns: string[] | undefined;
   const collected: unknown[] = [];
+  let incompleteManagerQuarter = false;
   const unregister = resumeOnInterrupt(() => ({ written, cursor }));
   const header = sourceNote(first.body);
   if (header && (settings.format === 'table' || settings.format === 'plain') && !settings.jq) console.error(chalk.cyan(header));
   try {
     for await (const page of walkPages(request, first)) {
       const note = coverageNote(page.body, coverageScope);
+      incompleteManagerQuarter ||= hasIncompleteManagerQuarter(page.body, coverageScope);
       if (note) console.error(chalk.yellow(note));
       if (settings.jq) {
         emit(runJq(settings.jq, page.body).join('\n'));
@@ -703,7 +710,8 @@ async function streamAll(request: RequestOptions, first: Awaited<ReturnType<type
     unregister();
   }
   if (!settings.jq && (settings.format === 'table' || settings.format === 'plain')) {
-    emit(humanText({ data: collected }, shape, settings), { human: true });
+    const suppressEmptyTable = settings.format === 'table' && collected.length === 0 && incompleteManagerQuarter;
+    if (!suppressEmptyTable) emit(humanText({ data: collected }, shape, settings), { human: true });
   }
 }
 
@@ -741,11 +749,12 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     ...(operation.operationId === 'listCagr' && plan.request.query?.expand === 'calculations' ? { cagrCalculations: true } : {}),
   };
   const first = await apiCall(plan.request);
+  const coverageScope = coverageScopeOf(operation, plan.request);
   if (all) {
-    await streamAll(plan.request, first, shape, settings, coverageScopeOf(operation, plan.request));
+    await streamAll(plan.request, first, shape, settings, coverageScope);
     return;
   }
-  const note = coverageNote(first.body, coverageScopeOf(operation, plan.request));
+  const note = coverageNote(first.body, coverageScope);
   if (note) console.error(chalk.yellow(note));
   const header = sourceNote(first.body);
   if (header && (settings.format === 'table' || settings.format === 'plain') && !settings.jq) console.error(chalk.cyan(header));
@@ -771,7 +780,8 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     shape.columns = [...(shape.columns ?? operation.fields), 'payload.alert_type', ...(isRecord(details) ? Object.keys(details).map(key => `payload.reason.details.${key}`) : [])];
     shape.view = 'keyValue';
   }
-  emit(renderBody(withHiddenUrl(operation, body), shape, settings), { human });
+  const suppressEmptyTable = human && settings.format === 'table' && hasIncompleteManagerQuarter(body, coverageScope) && bodyRows(body, shape).length === 0;
+  if (!suppressEmptyTable) emit(renderBody(withHiddenUrl(operation, body), shape, settings), { human });
   const cursor = operation.list ? nextCursorOf(first.body) : undefined;
   if (cursor && human) {
     console.error(chalk.dim(`More rows: --all for every page, or --cursor ${cursor} (same flags) for the next one.`));

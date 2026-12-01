@@ -199,6 +199,8 @@ that differs from the v2 groups + the roster. There is no WebSocket command in 4
   and JSONL/jq rows preserve the received data. A successful `--all --jq` walk never appends a human table header.
   The holders overview keeps this source separation even when legacy responses omit `sections` or return it empty;
   an aggregate filing date cannot stand in for a source-scoped date.
+  On manager-quarter reads, the coverage notice is the only empty-table message for a pending or partial result.
+  Complete empty tables still say there are no results.
 - Data to stdout (table on a terminal, tab-separated when piped, or JSON / JSONL / CSV); progress, cost, the
   `meta.coverage` note (`pending` / `partial`), confirmations and hints to stderr. A hand-written command prints only
   the value it was asked for on stdout (`config get / list / path`, `auth token`, `auth status`). `NO_COLOR` / `FORCE_COLOR`; human output longer
