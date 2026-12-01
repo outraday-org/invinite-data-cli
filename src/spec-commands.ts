@@ -511,7 +511,9 @@ const availabilityLabel = (value: unknown): string =>
  * The stderr note of a 13F period range (`--period-end-gte` / `--period-end-lte`): how many quarters (or compared
  * pairs) the range covers and one line per quarter or pair that is not complete, so a missing quarter is named, never
  * a silent gap in the table. A pair with a missing side is a comparison that could not be made: it has no change rows.
- * `undefined` without `meta.periods` (a one-quarter answer).
+ * `undefined` without `meta.periods` (a one-quarter answer). Printed like `coverageNote` (stderr, every output format:
+ * it is about the answer's completeness, not its rows), never like `sourceNote` (a table header); machine output keeps
+ * `meta.periods` itself.
  */
 export function periodsNote(body: unknown): string | undefined {
   const periods = pick(body, 'meta.periods');
@@ -520,7 +522,7 @@ export function periodsNote(body: unknown): string | undefined {
   const pairs = entries.some(entry => typeof entry.prior_period_end === 'string');
   const incomplete = entries.filter(entry =>
     !COMPLETE_AVAILABILITY.has(entry.availability) || (pairs && !COMPLETE_AVAILABILITY.has(entry.prior_availability)));
-  const noun = pairs ? 'quarter pairs' : 'quarters';
+  const noun = `${pairs ? 'quarter pair' : 'quarter'}${entries.length === 1 ? '' : 's'}`;
   const lines = [`range: ${entries.length} ${noun}, newest first; ${incomplete.length === 0 ? 'all complete' : `${incomplete.length} not complete`}`];
   for (const entry of incomplete) {
     const quarter = String(entry.period_end);

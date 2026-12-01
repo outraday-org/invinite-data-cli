@@ -2,12 +2,12 @@
 
 CLI 15.3.0 / plugin 0.39.0 (REHEARSAL, not published; backend `tasks/13f-history-and-ranges/` task 4) adopt the 13F
 period ranges of the Data API 15.3.0 candidate (PR #120, `feat/13f-period-ranges` at
-`1d8684d55913651cdacc53d8e622dcbb6f2daa0f`, which merges the published 15.2.0), spec SHA-256
-`79c8ee2c499cd0bb8513a9625322d9ba115d7b37e906bfbdd2e3591cd9c220f4`; the skills pin uses the same revision. `--period-end-gte` /
+`8e10d6ef3a075885c6f5775c02f05e069d22ccc1`, on top of the published 15.2.0), spec SHA-256
+`f21742a1f23de12a5946c85aaee879ed484564a80a6561bbef3af16aa09d2f96`; the skills pin uses the same revision. `--period-end-gte` /
 `--period-end-lte` (generated from `period_end.gte` / `.lte`) on `holders` (with `--source 13f`), `holders changes`
 (at most one `--filer`), `filers holdings` and `filers holding-changes`: every quarter of the range, newest first, a
 row's quarter in `as_of` (changes `as_of` / `prior_as_of`). `periodsNote` (`src/spec-commands.ts`) prints the stderr
-`range:` note once per command (also with `--all`): the count of quarters / pairs and one line per quarter that is not
+`range:` note once per command (also with `--all`; stderr in every output format, like `coverageNote`): the count of quarters / pairs and one line per quarter that is not
 complete (`PERIOD_AVAILABILITY_LABELS`, a test reads the `MetaPeriod` / `MetaPeriodPair` enum from `openapi.json`); a
 pair with a missing side reads `comparison unavailable`. The API refuses range misuse as 400 `invalid_parameter`
 (exit 2). Before publishing (task 6), repin `openapi.json`, `api-contract.json` and the skills import to the tagged

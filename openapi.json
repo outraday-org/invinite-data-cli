@@ -66039,8 +66039,8 @@
                       }
                     }
                   ],
-                  "has_more": false,
-                  "next_cursor": null,
+                  "has_more": true,
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsImV5SjJJam94TENKeElqb2lPRFV3T1RZM1pXWXhNVEpoTkdZNFlUWXhNVFEzTW1aaElpd2ljQ0k2SWpJd01qWXRNVEV0TWpsVU1UVTZNRGM2TURFdU9UUTNOelF6S3pBd09qQXdJaXdpYXlJNld5SXpOamt3TmpnNU9ESXpJaXdpTnpJd05qY3lJaXdpTmpjd05qWkhNVEEwZkhCdmMybDBh…",
                   "meta": {
                     "coverage": {
                       "state": "partial",
@@ -66052,17 +66052,7 @@
                     "funds_with_issuer_file": null,
                     "reason": "coverage_partial",
                     "snapshot_changed": null,
-                    "sections": null,
-                    "periods": [
-                      {
-                        "period_end": "2026-09-30",
-                        "availability": "partial"
-                      },
-                      {
-                        "period_end": "2026-06-30",
-                        "availability": "partial"
-                      }
-                    ]
+                    "sections": null
                   }
                 }
               }
@@ -66119,8 +66109,7 @@
           ]
         },
         "x-example-params": [
-          "source",
-          "period_end.gte"
+          "source"
         ]
       }
     },
@@ -66382,21 +66371,7 @@
                     "coverage": {
                       "state": "partial",
                       "latest_processed_filing_date": "2026-11-25"
-                    },
-                    "periods": [
-                      {
-                        "period_end": "2026-09-30",
-                        "prior_period_end": "2026-06-30",
-                        "availability": "partial",
-                        "prior_availability": "partial"
-                      },
-                      {
-                        "period_end": "2026-06-30",
-                        "prior_period_end": "2026-03-31",
-                        "availability": "partial",
-                        "prior_availability": "partial"
-                      }
-                    ]
+                    }
                   }
                 }
               }
@@ -66453,7 +66428,6 @@
           ]
         },
         "x-example-params": [
-          "period_end.gte",
           "type"
         ]
       }
@@ -66721,25 +66695,15 @@
                       }
                     }
                   ],
-                  "has_more": false,
-                  "next_cursor": null,
+                  "has_more": true,
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsImV5SjJJam94TENKeElqb2laamt3TVdNek0yTmlPRFZoTVRrNE1qSTFPVFUyTURVMklpd2ljQ0k2SWpJd01qWXRNVEV0TWpsVU1UVTZNRGM2TURVdU9EQXpNRFU0S3pBd09qQXdJaXdpYXlJNld5SXpOak16T0RJNE1EQTFNeUlzSWpJd01USXpPRE1pTENJMU56WXpObEV4TURSOGNHOXph…",
                   "meta": {
                     "coverage": {
                       "state": "partial",
                       "latest_processed_filing_date": "2026-11-25"
                     },
                     "pinned_at": "2026-11-29T15:07:05.803Z",
-                    "counting": "One row per manager and position as that manager reported it in its effective 13F snapshot (amendments applied); rows are never summed across managers",
-                    "periods": [
-                      {
-                        "period_end": "2026-09-30",
-                        "availability": "partial"
-                      },
-                      {
-                        "period_end": "2026-06-30",
-                        "availability": "partial"
-                      }
-                    ]
+                    "counting": "One row per manager and position as that manager reported it in its effective 13F snapshot (amendments applied); rows are never summed across managers"
                   }
                 }
               }
@@ -66793,9 +66757,7 @@
             "as_of"
           ]
         },
-        "x-example-params": [
-          "period_end.gte"
-        ]
+        "x-example-params": []
       }
     },
     "/v1/filers/{cik}/holding-changes": {
@@ -67039,27 +67001,13 @@
                       "put_call": null
                     }
                   ],
-                  "has_more": false,
-                  "next_cursor": null,
+                  "has_more": true,
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsIiIsMjUsMjUsMjAwXSwiZiI6IjRhYjUzNmJmZDVlNzBkMGYifQ",
                   "meta": {
                     "coverage": {
                       "state": "partial",
                       "latest_processed_filing_date": "2026-11-25"
-                    },
-                    "periods": [
-                      {
-                        "period_end": "2026-09-30",
-                        "prior_period_end": "2026-06-30",
-                        "availability": "partial",
-                        "prior_availability": "partial"
-                      },
-                      {
-                        "period_end": "2026-06-30",
-                        "prior_period_end": "2026-03-31",
-                        "availability": "partial",
-                        "prior_availability": "quarter_unavailable"
-                      }
-                    ]
+                    }
                   }
                 }
               }
@@ -67115,7 +67063,6 @@
           ]
         },
         "x-example-params": [
-          "period_end.gte",
           "type"
         ]
       }

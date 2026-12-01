@@ -764,6 +764,8 @@ quarter is its `as_of` (changes: `as_of` / `prior_as_of`). A range page can hold
 another page follows: page with `--all` or the printed cursor, not until a short page. The range reads 13F managers
 only (`holders` needs `--source 13f`; `holders changes` at most one `--filer`); a range with `--period-end` is a usage
 error (exit 2).
+Like the coverage note, the range note is written to stderr in every output format (`--json`, `--jq` and CSV
+included), never to stdout; scripts read the same facts from the answer's `meta.periods` (`--json`).
 
 ### Pagination
 

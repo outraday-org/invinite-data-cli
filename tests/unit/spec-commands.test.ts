@@ -853,6 +853,15 @@ describe('output', () => {
     expect(out.join('\n')).toContain('MSFT');
   });
 
+  it('the range note goes to stderr in machine formats too (like the coverage note); stdout keeps meta.periods', async () => {
+    const periods = [{ period_end: '2026-03-31', availability: 'quarter_unavailable' }];
+    vi.mocked(fetch).mockResolvedValueOnce(page([], null, { coverage: { state: 'partial' }, periods }));
+    await run('filers', 'holdings', '0002012383', '--period-end-gte', '2026-03-31', '--json');
+    expect(JSON.parse(out.join('\n')).meta.periods).toEqual(periods);
+    expect(out.join('\n')).not.toContain('range:');
+    expect(err.join('\n')).toContain('range: 1 quarter, newest first; 1 not complete');
+  });
+
   it('every 13F range availability of the contract has a label (MetaPeriod / MetaPeriodPair in openapi.json)', () => {
     const spec = JSON.parse(readFileSync(new URL('../../openapi.json', import.meta.url), 'utf8')) as {
       components: { schemas: Record<string, { properties: Record<string, { enum?: string[] }> }> };
