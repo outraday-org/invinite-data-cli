@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-11-30",
-  "specSha256": "e93223dd0c0050afe312b164b554462657a999463289bb6fe3280befaf332ab7",
+  "specSha256": "8685b668e77fb23b6647290c8b31ad2e403c8fac760d064b6a63b2815a67ef85",
   "groups": [
     {
       "name": "alert-events",
@@ -52398,7 +52398,7 @@
           "required": false,
           "type": "string",
           "example": "2026-06-30",
-          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed)",
+          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed); not with period_end.gte / period_end.lte",
           "alias": "p",
           "flag": "period-end"
         },
@@ -52408,8 +52408,26 @@
           "required": false,
           "type": "string",
           "example": "2026-03-31",
-          "description": "Quarter compared against (default the previous one)",
+          "description": "Quarter compared against (default the previous one); not with period_end.gte / period_end.lte",
           "flag": "prior-period-end"
+        },
+        {
+          "name": "period_end.gte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2026-06-30",
+          "description": "13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
+          "flag": "period-end-gte"
+        },
+        {
+          "name": "period_end.lte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2026-09-30",
+          "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end",
+          "flag": "period-end-lte"
         },
         {
           "name": "type",
@@ -52595,9 +52613,27 @@
           "required": false,
           "type": "string",
           "example": "2026-06-30",
-          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed)",
+          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed); not with period_end.gte / period_end.lte",
           "alias": "p",
           "flag": "period-end"
+        },
+        {
+          "name": "period_end.gte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2026-06-30",
+          "description": "13F history: the oldest quarter end of a range (a calendar quarter end; default the upper bound minus 39 quarters). With a range the rows of every quarter come newest quarter first and meta.periods lists each quarter's availability. At most 40 quarters; not with period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
+          "flag": "period-end-gte"
+        },
+        {
+          "name": "period_end.lte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2026-09-30",
+          "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end",
+          "flag": "period-end-lte"
         },
         {
           "name": "instruments",
@@ -52623,7 +52659,7 @@
           ],
           "default": "-value_usd",
           "example": "-value_usd",
-          "description": "Sort field: `-value_usd` (the only order the store serves); the id tiebreaker is always appended",
+          "description": "Sort field: `-value_usd` (the only order the store serves); the id tiebreaker is always appended. With period_end.gte / period_end.lte the rows come newest quarter first, then by value",
           "flag": "sort"
         },
         {
@@ -58160,7 +58196,7 @@
           "required": false,
           "type": "string",
           "example": "2026-06-30",
-          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed)",
+          "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed); not with period_end.gte / period_end.lte",
           "alias": "p",
           "flag": "period-end"
         },
@@ -58170,8 +58206,26 @@
           "required": false,
           "type": "string",
           "example": "2026-03-31",
-          "description": "Quarter compared against (default the previous one)",
+          "description": "Quarter compared against (default the previous one); not with period_end.gte / period_end.lte",
           "flag": "prior-period-end"
+        },
+        {
+          "name": "period_end.gte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2026-06-30",
+          "description": "With a range `filer` takes one CIK. 13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
+          "flag": "period-end-gte"
+        },
+        {
+          "name": "period_end.lte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2026-09-30",
+          "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end",
+          "flag": "period-end-lte"
         },
         {
           "name": "type",
@@ -58372,9 +58426,27 @@
           "required": false,
           "type": "string",
           "example": "2026-06-30",
-          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today)",
+          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); not with period_end.gte / period_end.lte",
           "alias": "p",
           "flag": "period-end"
+        },
+        {
+          "name": "period_end.gte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2026-06-30",
+          "description": "13F only: give source=13f with a range. 13F history: the oldest quarter end of a range (a calendar quarter end; default the upper bound minus 39 quarters). With a range the rows of every quarter come newest quarter first and meta.periods lists each quarter's availability. At most 40 quarters; not with period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
+          "flag": "period-end-gte"
+        },
+        {
+          "name": "period_end.lte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2026-09-30",
+          "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end",
+          "flag": "period-end-lte"
         },
         {
           "name": "instruments",
@@ -58400,7 +58472,7 @@
           ],
           "default": "-value_usd",
           "example": "-value_usd",
-          "description": "Sort field: `-value_usd` (the only order the store serves); the id tiebreaker is always appended",
+          "description": "Sort field: `-value_usd` (the only order the store serves); the id tiebreaker is always appended. With period_end.gte / period_end.lte the rows come newest quarter first, then by value",
           "flag": "sort"
         },
         {

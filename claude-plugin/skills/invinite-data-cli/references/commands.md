@@ -336,10 +336,10 @@ Every SEC filer (13F managers, pre-IPO issuers, former registrants), listed or n
 # Get a filer (optional: --expand, --fields)
 invd filers get 0000102909 --json
 
-# List a 13F manager's position changes (optional: --period-end, --prior-period-end, --type, --fields, --limit, --cursor, --all)
+# List a 13F manager's position changes (optional: --period-end, --prior-period-end, --period-end-gte, --period-end-lte, --type, --fields, --limit, --cursor, --all)
 invd filers holding-changes 0002012383 -t new --json
 
-# List a 13F manager's holdings (optional: --period-end, --instruments, --sort, --fields, --limit, --cursor, --all)
+# List a 13F manager's holdings (optional: --period-end, --period-end-gte, --period-end-lte, --instruments, --sort, --fields, --limit, --cursor, --all)
 invd filers holdings 0002012383 --json
 
 # List SEC filers (optional: --q, --form, --phase, --listed, --sort, --fields, --limit, --cursor, --all)
@@ -426,10 +426,10 @@ invd guidance non-gaap AAPL --json
 Who holds a stock or a fund: 13F managers, funds' N-PORT reports or ETF issuer files (--source), and 13F changes
 
 ```bash
-# List 13F position changes in a stock or a fund (optional: --filer, --period-end, --prior-period-end, --type, --fields, --limit, --cursor, --all)
+# List 13F position changes in a stock or a fund (optional: --filer, --period-end, --prior-period-end, --period-end-gte, --period-end-lte, --type, --fields, --limit, --cursor, --all)
 invd holders changes NVDA -t new --json
 
-# List who holds a stock or a fund (optional: --source, --period-end, --instruments, --sort, --fields, --limit, --cursor, --all)
+# List who holds a stock or a fund (optional: --source, --period-end, --period-end-gte, --period-end-lte, --instruments, --sort, --fields, --limit, --cursor, --all)
 invd holders list NVDA -s 13f --json
 ```
 

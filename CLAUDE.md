@@ -1,5 +1,19 @@
 # invinite-data-cli (`invd`)
 
+CLI 15.4.0 / plugin 0.40.0 (backend `tasks/13f-history-and-ranges/` task 4) adopt the 13F period ranges of published
+API/SDK 15.4.0, tag `data-sdk-v15.4.0` at `48e0745849f78f05fb026a77e6e0497fec51503b` (API Fly v247; PR #120), spec
+SHA-256 `8685b668e77fb23b6647290c8b31ad2e403c8fac760d064b6a63b2815a67ef85` (bundle producer revision
+`269021bb0d8f47e665268f4b7ef436e226e1dfe5`). The skills pin uses the tag commit. `--period-end-gte` /
+`--period-end-lte` (generated from `period_end.gte` / `.lte`) on `holders` (with `--source 13f`), `holders changes`
+(at most one `--filer`), `filers holdings` and `filers holding-changes`: every quarter of the range, newest first, a
+row's quarter in `as_of` (changes `as_of` / `prior_as_of`). `periodsNote` (`src/spec-commands.ts`) prints the stderr
+`range:` note once per command (also with `--all`; stderr in every output format, like `coverageNote`): the count of quarters / pairs and one line per quarter that is not
+complete (`PERIOD_AVAILABILITY_LABELS`, a test reads the `MetaPeriod` / `MetaPeriodPair` enum from `openapi.json`); a
+pair with a missing side reads `comparison unavailable`. The API refuses range misuse as 400 `invalid_parameter`
+(exit 2).
+
+CLI 15.3.0 / plugin 0.39.0 adopt the Insider Positions API: position list, detail and observation reads, snapshot-pinned pagination, summaries and unresolved issue records.
+
 CLI 15.2.0 / plugin 0.38.0 adopt published API/SDK 15.2.0 (the Screener), tag `data-sdk-v15.2.0` at
 `4520d90f196463da38ec7285d02018ab0623f39d` (API Fly v229), spec SHA-256
 `0d95fcbf465f5231c3d8c19a43c87283a0aa8fc234926876a4bbe21402113eb2` (bundle producer revision

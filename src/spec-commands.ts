@@ -496,6 +496,57 @@ function hasIncompleteManagerQuarter(body: unknown, scope: CoverageScope | undef
   return scope === 'manager-quarter' && (state === 'pending' || state === 'partial');
 }
 
+/**
+ * A 13F range's per-quarter availability (`meta.periods[].availability` / `prior_availability`, Data API 15.3
+ * `MetaPeriod` / `MetaPeriodPair`) as words; `tests/unit/spec-commands.test.ts` reads the enum from `openapi.json`.
+ */
+export const PERIOD_AVAILABILITY_LABELS: Readonly<Record<string, string>> = {
+  complete: 'complete',
+  complete_empty: 'complete, no positions reported',
+  partial: 'partial — some filings of the quarter may be missing',
+  pending: 'still processing',
+  excluded: 'excluded from the store',
+  quarter_unavailable: 'unavailable — the store holds no 13F data for this quarter',
+};
+
+const COMPLETE_AVAILABILITY: ReadonlySet<unknown> = new Set(['complete', 'complete_empty']);
+
+const availabilityLabel = (value: unknown): string =>
+  typeof value === 'string' ? (PERIOD_AVAILABILITY_LABELS[value] ?? value) : 'unknown';
+
+/**
+ * The stderr note of a 13F period range (`--period-end-gte` / `--period-end-lte`): how many quarters (or compared
+ * pairs) the range covers and one line per quarter or pair that is not complete, so a missing quarter is named, never
+ * a silent gap in the table. A pair with a missing side is a comparison that could not be made: it has no change rows.
+ * `undefined` without `meta.periods` (a one-quarter answer). Printed like `coverageNote` (stderr, every output format:
+ * it is about the answer's completeness, not its rows), never like `sourceNote` (a table header); machine output keeps
+ * `meta.periods` itself.
+ */
+export function periodsNote(body: unknown): string | undefined {
+  const periods = pick(body, 'meta.periods');
+  if (!Array.isArray(periods)) return undefined;
+  const entries = periods.filter(isRecord);
+  const pairs = entries.some(entry => typeof entry.prior_period_end === 'string');
+  const incomplete = entries.filter(entry =>
+    !COMPLETE_AVAILABILITY.has(entry.availability) || (pairs && !COMPLETE_AVAILABILITY.has(entry.prior_availability)));
+  const noun = `${pairs ? 'quarter pair' : 'quarter'}${entries.length === 1 ? '' : 's'}`;
+  const lines = [`range: ${entries.length} ${noun}, newest first; ${incomplete.length === 0 ? 'all complete' : `${incomplete.length} not complete`}`];
+  for (const entry of incomplete) {
+    const quarter = String(entry.period_end);
+    if (!pairs) {
+      lines.push(`  ${quarter}: ${availabilityLabel(entry.availability)}`);
+      continue;
+    }
+    const sides = [
+      ...(COMPLETE_AVAILABILITY.has(entry.availability) ? [] : [`${quarter} ${availabilityLabel(entry.availability)}`]),
+      ...(COMPLETE_AVAILABILITY.has(entry.prior_availability) ? [] : [`${String(entry.prior_period_end)} ${availabilityLabel(entry.prior_availability)}`]),
+    ];
+    const missing = [entry.availability, entry.prior_availability].some(value => value !== 'partial' && !COMPLETE_AVAILABILITY.has(value));
+    lines.push(`  ${quarter} vs ${String(entry.prior_period_end)}: ${missing ? 'comparison unavailable' : 'comparison partial'} (${sides.join('; ')})`);
+  }
+  return lines.join('\n');
+}
+
 const SOURCE_LABELS: Readonly<Record<string, string>> = {
   issuer_daily: 'issuer file (daily)',
   issuer_monthly: 'issuer file (monthly)',
@@ -702,6 +753,9 @@ async function streamAll(
   }) : undefined;
   const header = sourceNote(first.body);
   if (header && human) console.error(chalk.cyan(header));
+  // Every page of a range states the same quarters: named once.
+  const periods = periodsNote(first.body);
+  if (periods) console.error(chalk.yellow(periods));
   if (positions) for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(chalk.cyan(note));
   try {
     for await (const page of walkPages(request, first, pin)) {
@@ -796,6 +850,8 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   }
   const note = coverageNote(first.body, coverageScope);
   if (note) console.error(chalk.yellow(note));
+  const periods = periodsNote(first.body);
+  if (periods) console.error(chalk.yellow(periods));
   const header = sourceNote(first.body);
   if (header && (settings.format === 'table' || settings.format === 'plain') && !settings.jq) console.error(chalk.cyan(header));
   if (first.body === undefined) {

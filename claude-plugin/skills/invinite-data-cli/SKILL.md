@@ -134,6 +134,13 @@ complete answers too. The holders overview labels it only for its 13F section; t
 quarter. Changes omit comparisons without reliable current/prior snapshots or amounts. Ending pagination does not
 make partial coverage complete, and future arrivals are uncertain.
 
+13F history: `--period-end-gte` / `--period-end-lte` (quarter ends) on `holders --source 13f`, `holders changes` (one
+`--filer` at most), `filers holdings` and `filers holding-changes` return every quarter of the range, newest first.
+The stderr `range:` note names each quarter that is not complete; a pair marked `comparison unavailable` has no
+change rows, so never read it as a sale. The note goes to stderr in every format; with `--json` read `meta.periods`.
+Each page is one call; 13F history is still being loaded (to 8 quarters) and a quarter not loaded yet reads
+`quarter_unavailable`: keep ranges to the quarters you need.
+
 For insider positions, use one page for the full-filter summary and pin, and a walk
 for rows. The unresolved count is available even when the page is empty.
 `--include-unresolved` adds issue records separately. Use the list record's `id`
