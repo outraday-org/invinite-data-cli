@@ -1,0 +1,2056 @@
+{
+  "provenance": {
+    "apiBaseRevision": "a5ac469a571fef495b1ec9b9461ea6531f5ff779",
+    "specSha256": "e633262cfcda9ccd68f7cc253515d008a48b7ac1760e3db4e8fadda52edd2447",
+    "generator": "scripts/build-cli-manifest.ts::buildManifest"
+  },
+  "manifest": {
+    "specVersion": "2026-11-30",
+    "specSha256": "e633262cfcda9ccd68f7cc253515d008a48b7ac1760e3db4e8fadda52edd2447",
+    "groups": [
+      {
+        "name": "metrics",
+        "description": "Ratios, growth, CAGR, the metrics matrix of named companies, the explanation of one standardized fact and the filed values (vintages) of one concept"
+      },
+      {
+        "name": "screen",
+        "description": "Screen operating companies and discover the fields available for screening."
+      },
+      {
+        "name": "segments",
+        "description": "Segment revenue, expenses, operating income, assets and capex. Detailed results include lineage (PRO)."
+      }
+    ],
+    "operations": [
+      {
+        "operationId": "listCagr",
+        "group": "metrics",
+        "action": "cagr",
+        "method": "get",
+        "path": "/v1/metrics/cagr",
+        "auth": true,
+        "summary": "List CAGRs",
+        "credits": 1,
+        "tier": "lite",
+        "params": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "example": "AAPL",
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a listed closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Required. A delisted company’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker.",
+            "flag": "company"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "annual",
+              "quarterly",
+              "ytd",
+              "ttm"
+            ],
+            "example": "annual",
+            "description": "Period type. CAGR is computed from annual periods only: quarterly, ytd and ttm answer an empty page with meta.coverage.reason period_not_computed",
+            "alias": "p",
+            "flag": "period"
+          },
+          {
+            "name": "horizon",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "enum": [
+              "3",
+              "5",
+              "10"
+            ],
+            "example": 5,
+            "description": "Years spanned",
+            "flag": "horizon"
+          },
+          {
+            "name": "fiscal_year.gte",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` on or after this value",
+            "flag": "fiscal-year-gte"
+          },
+          {
+            "name": "fiscal_year.gt",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` after this value",
+            "flag": "fiscal-year-gt"
+          },
+          {
+            "name": "fiscal_year.lte",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` on or before this value",
+            "flag": "fiscal-year-lte"
+          },
+          {
+            "name": "fiscal_year.lt",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` before this value",
+            "flag": "fiscal-year-lt"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "2025-01-31",
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "flag": "as-of"
+          },
+          {
+            "name": "filing",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "0000320193-25-000079",
+            "description": "Pin the rendering of one filing (accession)",
+            "flag": "filing"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "period_end",
+              "-period_end"
+            ],
+            "default": "-period_end",
+            "example": "-period_end",
+            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `-period_end`",
+            "flag": "sort"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "fiscal_year,period_end",
+            "description": "Comma list of root-level fields to keep (R7)",
+            "flag": "fields"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 25,
+            "example": 25,
+            "description": "Rows per page (default 25, max 200)",
+            "alias": "l",
+            "flag": "limit"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "eyJ2IjoyfQ",
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "flag": "cursor"
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "calculations"
+            ],
+            "example": "calculations",
+            "description": "Include typed calculation outcomes and evaluated annual periods, including periods with no numeric CAGR. Omission keeps the numeric-only period universe.",
+            "flag": "expand"
+          }
+        ],
+        "positional": {
+          "name": "company",
+          "required": true,
+          "variadic": "comma"
+        },
+        "list": true,
+        "view": "table",
+        "columns": [
+          "fiscal_year",
+          "fiscal_quarter",
+          "period_end",
+          "horizon"
+        ],
+        "fields": [
+          "company",
+          "fiscal_year",
+          "fiscal_quarter",
+          "period",
+          "period_start",
+          "period_end",
+          "calendar_year",
+          "calendar_quarter",
+          "horizon",
+          "facts",
+          "calculations",
+          "source"
+        ],
+        "fieldSelection": {
+          "root": "0",
+          "nodes": {
+            "0": {
+              "properties": {
+                "company": "1",
+                "fiscal_year": "5",
+                "fiscal_quarter": "6",
+                "period": "7",
+                "period_start": "8",
+                "period_end": "9",
+                "calendar_year": "10",
+                "calendar_quarter": "11",
+                "horizon": "12",
+                "facts": "13",
+                "calculations": "15",
+                "source": "76"
+              }
+            },
+            "1": {
+              "variants": [
+                "2"
+              ]
+            },
+            "2": {
+              "properties": {
+                "cik": "3",
+                "ticker": "4"
+              }
+            },
+            "3": {},
+            "4": {},
+            "5": {},
+            "6": {},
+            "7": {},
+            "8": {},
+            "9": {},
+            "10": {},
+            "11": {},
+            "12": {},
+            "13": {
+              "additional": "14"
+            },
+            "14": {},
+            "15": {
+              "additional": "16"
+            },
+            "16": {
+              "variants": [
+                "17"
+              ]
+            },
+            "17": {
+              "variants": [
+                "18",
+                "31",
+                "40",
+                "46",
+                "51",
+                "56",
+                "63",
+                "68",
+                "73"
+              ]
+            },
+            "18": {
+              "variants": [
+                "19"
+              ]
+            },
+            "19": {
+              "properties": {
+                "status": "20",
+                "start": "21",
+                "end": "29",
+                "value": "30"
+              }
+            },
+            "20": {},
+            "21": {
+              "variants": [
+                "22"
+              ]
+            },
+            "22": {
+              "properties": {
+                "fiscal_year": "23",
+                "fiscal_quarter": "24",
+                "value": "25",
+                "fact_id": "26",
+                "unit": "27"
+              }
+            },
+            "23": {},
+            "24": {},
+            "25": {},
+            "26": {},
+            "27": {
+              "variants": [
+                "28"
+              ]
+            },
+            "28": {},
+            "29": {
+              "variants": [
+                "22"
+              ]
+            },
+            "30": {},
+            "31": {
+              "variants": [
+                "32"
+              ]
+            },
+            "32": {
+              "properties": {
+                "status": "33",
+                "start": "34",
+                "end": "35",
+                "missing": "36"
+              }
+            },
+            "33": {},
+            "34": {
+              "variants": [
+                "22"
+              ]
+            },
+            "35": {
+              "variants": [
+                "22"
+              ]
+            },
+            "36": {
+              "variants": [
+                "37"
+              ]
+            },
+            "37": {
+              "items": "38"
+            },
+            "38": {
+              "variants": [
+                "39"
+              ]
+            },
+            "39": {},
+            "40": {
+              "variants": [
+                "41"
+              ]
+            },
+            "41": {
+              "properties": {
+                "status": "42",
+                "start": "43",
+                "end": "44",
+                "invalid": "45"
+              }
+            },
+            "42": {},
+            "43": {
+              "variants": [
+                "22"
+              ]
+            },
+            "44": {
+              "variants": [
+                "22"
+              ]
+            },
+            "45": {
+              "variants": [
+                "37"
+              ]
+            },
+            "46": {
+              "variants": [
+                "47"
+              ]
+            },
+            "47": {
+              "properties": {
+                "status": "48",
+                "start": "49",
+                "end": "50"
+              }
+            },
+            "48": {},
+            "49": {
+              "variants": [
+                "22"
+              ]
+            },
+            "50": {
+              "variants": [
+                "22"
+              ]
+            },
+            "51": {
+              "variants": [
+                "52"
+              ]
+            },
+            "52": {
+              "properties": {
+                "status": "53",
+                "start": "54",
+                "end": "55"
+              }
+            },
+            "53": {},
+            "54": {
+              "variants": [
+                "22"
+              ]
+            },
+            "55": {
+              "variants": [
+                "22"
+              ]
+            },
+            "56": {
+              "variants": [
+                "57"
+              ]
+            },
+            "57": {
+              "properties": {
+                "status": "58",
+                "start": "59",
+                "end": "60",
+                "direction": "61"
+              }
+            },
+            "58": {},
+            "59": {
+              "variants": [
+                "22"
+              ]
+            },
+            "60": {
+              "variants": [
+                "22"
+              ]
+            },
+            "61": {
+              "variants": [
+                "62"
+              ]
+            },
+            "62": {},
+            "63": {
+              "variants": [
+                "64"
+              ]
+            },
+            "64": {
+              "properties": {
+                "status": "65",
+                "start": "66",
+                "end": "67"
+              }
+            },
+            "65": {},
+            "66": {
+              "variants": [
+                "22"
+              ]
+            },
+            "67": {
+              "variants": [
+                "22"
+              ]
+            },
+            "68": {
+              "variants": [
+                "69"
+              ]
+            },
+            "69": {
+              "properties": {
+                "status": "70",
+                "start": "71",
+                "end": "72"
+              }
+            },
+            "70": {},
+            "71": {
+              "variants": [
+                "22"
+              ]
+            },
+            "72": {
+              "variants": [
+                "22"
+              ]
+            },
+            "73": {
+              "variants": [
+                "74"
+              ]
+            },
+            "74": {
+              "properties": {
+                "status": "75"
+              }
+            },
+            "75": {},
+            "76": {
+              "variants": [
+                "77"
+              ]
+            },
+            "77": {
+              "properties": {
+                "accession": "78",
+                "form": "79",
+                "filed_at": "80",
+                "is_preliminary": "81"
+              }
+            },
+            "78": {},
+            "79": {},
+            "80": {},
+            "81": {}
+          }
+        }
+      },
+      {
+        "operationId": "listGrowth",
+        "group": "metrics",
+        "action": "growth",
+        "method": "get",
+        "path": "/v1/metrics/growth",
+        "auth": true,
+        "summary": "List growth rates",
+        "credits": 1,
+        "tier": "lite",
+        "params": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "example": "AAPL",
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a listed closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Required. A delisted company’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker.",
+            "flag": "company"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "annual",
+              "quarterly",
+              "ytd",
+              "ttm"
+            ],
+            "example": "annual",
+            "description": "Period type",
+            "alias": "p",
+            "flag": "period"
+          },
+          {
+            "name": "basis",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "yoy",
+              "qoq"
+            ],
+            "default": "yoy",
+            "example": "yoy",
+            "description": "Comparison basis",
+            "alias": "b",
+            "flag": "basis"
+          },
+          {
+            "name": "fiscal_year.gte",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` on or after this value",
+            "flag": "fiscal-year-gte"
+          },
+          {
+            "name": "fiscal_year.gt",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` after this value",
+            "flag": "fiscal-year-gt"
+          },
+          {
+            "name": "fiscal_year.lte",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` on or before this value",
+            "flag": "fiscal-year-lte"
+          },
+          {
+            "name": "fiscal_year.lt",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` before this value",
+            "flag": "fiscal-year-lt"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "2025-01-31",
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "flag": "as-of"
+          },
+          {
+            "name": "filing",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "0000320193-25-000079",
+            "description": "Pin the rendering of one filing (accession)",
+            "flag": "filing"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "period_end",
+              "-period_end"
+            ],
+            "default": "-period_end",
+            "example": "-period_end",
+            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `-period_end`",
+            "flag": "sort"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "fiscal_year,period_end",
+            "description": "Comma list of root-level fields to keep (R7)",
+            "flag": "fields"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 25,
+            "example": 25,
+            "description": "Rows per page (default 25, max 200)",
+            "alias": "l",
+            "flag": "limit"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "eyJ2IjoyfQ",
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "flag": "cursor"
+          }
+        ],
+        "positional": {
+          "name": "company",
+          "required": true,
+          "variadic": "comma"
+        },
+        "list": true,
+        "view": "table",
+        "columns": [
+          "fiscal_year",
+          "fiscal_quarter",
+          "period_end",
+          "basis"
+        ],
+        "fields": [
+          "company",
+          "fiscal_year",
+          "fiscal_quarter",
+          "period",
+          "period_start",
+          "period_end",
+          "calendar_year",
+          "calendar_quarter",
+          "basis",
+          "facts",
+          "source"
+        ],
+        "fieldSelection": {
+          "root": "0",
+          "nodes": {
+            "0": {
+              "properties": {
+                "company": "1",
+                "fiscal_year": "5",
+                "fiscal_quarter": "6",
+                "period": "7",
+                "period_start": "8",
+                "period_end": "9",
+                "calendar_year": "10",
+                "calendar_quarter": "11",
+                "basis": "12",
+                "facts": "13",
+                "source": "15"
+              }
+            },
+            "1": {
+              "variants": [
+                "2"
+              ]
+            },
+            "2": {
+              "properties": {
+                "cik": "3",
+                "ticker": "4"
+              }
+            },
+            "3": {},
+            "4": {},
+            "5": {},
+            "6": {},
+            "7": {},
+            "8": {},
+            "9": {},
+            "10": {},
+            "11": {},
+            "12": {},
+            "13": {
+              "additional": "14"
+            },
+            "14": {},
+            "15": {
+              "variants": [
+                "16"
+              ]
+            },
+            "16": {
+              "properties": {
+                "accession": "17",
+                "form": "18",
+                "filed_at": "19",
+                "is_preliminary": "20"
+              }
+            },
+            "17": {},
+            "18": {},
+            "19": {},
+            "20": {}
+          }
+        }
+      },
+      {
+        "operationId": "listMetricsMatrix",
+        "group": "metrics",
+        "action": "matrix",
+        "method": "get",
+        "path": "/v1/metrics/matrix",
+        "auth": true,
+        "summary": "Compare companies by metrics",
+        "credits": 1,
+        "tier": "pro",
+        "params": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "example": "AAPL",
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a listed closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Required. A delisted company’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker.",
+            "flag": "company"
+          },
+          {
+            "name": "metrics",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "example": "is_total_revenue,ratio_gross_margin_pct",
+            "description": "One to thirty metric keys separated by commas.",
+            "flag": "metrics"
+          },
+          {
+            "name": "basis",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "default": "ttm",
+            "example": "ttm",
+            "description": "Select the annual, TTM or single-quarter prepared period.",
+            "flag": "basis"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "2025-01-31",
+            "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
+            "flag": "as-of"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "fiscal_year,period_end",
+            "description": "Comma list of root-level fields to keep (R7)",
+            "flag": "fields"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 25,
+            "example": 25,
+            "description": "Rows per page (default 25, max 200)",
+            "alias": "l",
+            "flag": "limit"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "eyJ2IjoyfQ",
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "flag": "cursor"
+          }
+        ],
+        "positional": {
+          "name": "company",
+          "required": true,
+          "variadic": "comma"
+        },
+        "list": true,
+        "view": "table",
+        "columns": [
+          "company",
+          "period_end",
+          "basis",
+          "values"
+        ],
+        "fields": [
+          "company",
+          "basis",
+          "period_end",
+          "currency",
+          "has_preliminary",
+          "values",
+          "identity_as_of"
+        ],
+        "fieldSelection": {
+          "root": "0",
+          "nodes": {
+            "0": {
+              "properties": {
+                "company": "1",
+                "basis": "5",
+                "period_end": "6",
+                "currency": "7",
+                "has_preliminary": "8",
+                "values": "9",
+                "identity_as_of": "11"
+              }
+            },
+            "1": {
+              "variants": [
+                "2"
+              ]
+            },
+            "2": {
+              "properties": {
+                "cik": "3",
+                "ticker": "4"
+              }
+            },
+            "3": {},
+            "4": {},
+            "5": {},
+            "6": {},
+            "7": {},
+            "8": {},
+            "9": {
+              "additional": "10"
+            },
+            "10": {},
+            "11": {}
+          }
+        }
+      },
+      {
+        "operationId": "listRatios",
+        "group": "metrics",
+        "action": "ratios",
+        "method": "get",
+        "path": "/v1/metrics/ratios",
+        "auth": true,
+        "summary": "List ratios",
+        "credits": 1,
+        "tier": "lite",
+        "params": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "example": "AAPL",
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a listed closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Required. A delisted company’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker.",
+            "flag": "company"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "annual",
+              "quarterly",
+              "ytd",
+              "ttm"
+            ],
+            "example": "annual",
+            "description": "Period type",
+            "alias": "p",
+            "flag": "period"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "pattern": "^(profitability|liquidity|leverage|efficiency|valuation)(,(profitability|liquidity|leverage|efficiency|valuation))*$",
+            "example": "profitability",
+            "description": "Ratio categories — any of `profitability`, `liquidity`, `leverage`, `efficiency`, `valuation`, comma-separated",
+            "alias": "c",
+            "flag": "category"
+          },
+          {
+            "name": "fiscal_year.gte",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` on or after this value",
+            "flag": "fiscal-year-gte"
+          },
+          {
+            "name": "fiscal_year.gt",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` after this value",
+            "flag": "fiscal-year-gt"
+          },
+          {
+            "name": "fiscal_year.lte",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` on or before this value",
+            "flag": "fiscal-year-lte"
+          },
+          {
+            "name": "fiscal_year.lt",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` before this value",
+            "flag": "fiscal-year-lt"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "2025-01-31",
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "flag": "as-of"
+          },
+          {
+            "name": "filing",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "0000320193-25-000079",
+            "description": "Pin the rendering of one filing (accession)",
+            "flag": "filing"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "period_end",
+              "-period_end"
+            ],
+            "default": "-period_end",
+            "example": "-period_end",
+            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `-period_end`",
+            "flag": "sort"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "fiscal_year,period_end",
+            "description": "Comma list of root-level fields to keep (R7)",
+            "flag": "fields"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 25,
+            "example": 25,
+            "description": "Rows per page (default 25, max 200)",
+            "alias": "l",
+            "flag": "limit"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "eyJ2IjoyfQ",
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "flag": "cursor"
+          }
+        ],
+        "positional": {
+          "name": "company",
+          "required": true,
+          "variadic": "comma"
+        },
+        "list": true,
+        "view": "table",
+        "columns": [
+          "fiscal_year",
+          "fiscal_quarter",
+          "period_end"
+        ],
+        "fields": [
+          "company",
+          "fiscal_year",
+          "fiscal_quarter",
+          "period",
+          "period_start",
+          "period_end",
+          "calendar_year",
+          "calendar_quarter",
+          "ratios",
+          "source"
+        ],
+        "fieldSelection": {
+          "root": "0",
+          "nodes": {
+            "0": {
+              "properties": {
+                "company": "1",
+                "fiscal_year": "5",
+                "fiscal_quarter": "6",
+                "period": "7",
+                "period_start": "8",
+                "period_end": "9",
+                "calendar_year": "10",
+                "calendar_quarter": "11",
+                "ratios": "12",
+                "source": "15"
+              }
+            },
+            "1": {
+              "variants": [
+                "2"
+              ]
+            },
+            "2": {
+              "properties": {
+                "cik": "3",
+                "ticker": "4"
+              }
+            },
+            "3": {},
+            "4": {},
+            "5": {},
+            "6": {},
+            "7": {},
+            "8": {},
+            "9": {},
+            "10": {},
+            "11": {},
+            "12": {
+              "additional": "13"
+            },
+            "13": {
+              "additional": "14"
+            },
+            "14": {},
+            "15": {
+              "variants": [
+                "16"
+              ]
+            },
+            "16": {
+              "properties": {
+                "accession": "17",
+                "form": "18",
+                "filed_at": "19",
+                "is_preliminary": "20"
+              }
+            },
+            "17": {},
+            "18": {},
+            "19": {},
+            "20": {}
+          }
+        }
+      },
+      {
+        "operationId": "screenCompanies",
+        "group": "screen",
+        "action": "list",
+        "method": "post",
+        "path": "/v1/screen",
+        "auth": true,
+        "summary": "Screen operating companies",
+        "credits": 5,
+        "tier": "pro",
+        "params": [
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "fiscal_year,period_end",
+            "description": "Comma list of root-level fields to keep (R7)",
+            "flag": "fields"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 25,
+            "example": 25,
+            "description": "Rows per page (default 25, max 200)",
+            "alias": "l",
+            "flag": "limit"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "eyJ2IjoyfQ",
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "flag": "cursor"
+          }
+        ],
+        "body": {
+          "required": true,
+          "contentType": "application/json",
+          "example": {
+            "basis": "ttm",
+            "filters": [
+              {
+                "field": "sector",
+                "op": "in",
+                "value": [
+                  "Technology"
+                ]
+              },
+              {
+                "field": "ratio_gross_margin_pct",
+                "op": "gte",
+                "value": 40
+              },
+              {
+                "field": "growth_total_revenue:yoy",
+                "op": "gt",
+                "value": 10
+              }
+            ],
+            "columns": [
+              "is_total_revenue",
+              "ratio_gross_margin_pct"
+            ],
+            "sort": "-is_total_revenue"
+          },
+          "fields": [
+            {
+              "path": [
+                "basis"
+              ],
+              "type": "string",
+              "enum": [
+                "ttm",
+                "annual",
+                "quarterly"
+              ],
+              "required": false,
+              "flag": "basis"
+            },
+            {
+              "path": [
+                "filters"
+              ],
+              "type": "screen-filter",
+              "required": true,
+              "description": "Repeat a screen filter as field:operator[:value]",
+              "flag": "filter"
+            },
+            {
+              "path": [
+                "columns"
+              ],
+              "type": "array",
+              "items": "string",
+              "required": false,
+              "flag": "columns"
+            },
+            {
+              "path": [
+                "sort"
+              ],
+              "type": "string",
+              "required": false,
+              "description": "CIK or numeric field. Prefix with - for descending. Missing values always sort last.",
+              "flag": "sort"
+            },
+            {
+              "path": [
+                "include_delisted"
+              ],
+              "type": "boolean",
+              "required": false,
+              "flag": "include-delisted"
+            },
+            {
+              "path": [
+                "max_period_age_months"
+              ],
+              "type": "integer",
+              "required": false,
+              "flag": "max-period-age-months"
+            },
+            {
+              "path": [
+                "as_of"
+              ],
+              "type": "string",
+              "required": false,
+              "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
+              "flag": "as-of"
+            }
+          ]
+        },
+        "list": true,
+        "view": "table",
+        "columns": [
+          "company",
+          "period_end",
+          "basis",
+          "values"
+        ],
+        "fields": [
+          "company",
+          "basis",
+          "period_end",
+          "currency",
+          "has_preliminary",
+          "values",
+          "name",
+          "exchange",
+          "sector",
+          "industry",
+          "identity_as_of"
+        ],
+        "fieldSelection": {
+          "root": "0",
+          "nodes": {
+            "0": {
+              "properties": {
+                "company": "1",
+                "basis": "5",
+                "period_end": "6",
+                "currency": "7",
+                "has_preliminary": "8",
+                "values": "9",
+                "name": "11",
+                "exchange": "12",
+                "sector": "13",
+                "industry": "14",
+                "identity_as_of": "15"
+              }
+            },
+            "1": {
+              "variants": [
+                "2"
+              ]
+            },
+            "2": {
+              "properties": {
+                "cik": "3",
+                "ticker": "4"
+              }
+            },
+            "3": {},
+            "4": {},
+            "5": {},
+            "6": {},
+            "7": {},
+            "8": {},
+            "9": {
+              "additional": "10"
+            },
+            "10": {},
+            "11": {},
+            "12": {},
+            "13": {},
+            "14": {},
+            "15": {}
+          }
+        }
+      },
+      {
+        "operationId": "listSegments",
+        "group": "segments",
+        "action": "list",
+        "method": "get",
+        "path": "/v1/segments",
+        "auth": true,
+        "summary": "List segment values",
+        "credits": 1,
+        "tier": "standard",
+        "params": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "example": "AAPL",
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a listed closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Required. A delisted company’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker.",
+            "flag": "company"
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "is_total_revenue",
+            "description": "Standardized metric_id comma list (for example is_operating_income). Use segment_id for seg_* catalog ids; both filters intersect.",
+            "alias": "m",
+            "flag": "metric"
+          },
+          {
+            "name": "segment_id",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "seg_operating_income_business_segment",
+            "description": "Segment catalog ids, comma list; unknown ids return 400. Absent means every segment id.",
+            "flag": "segment-id"
+          },
+          {
+            "name": "follow_links",
+            "in": "query",
+            "required": false,
+            "type": "boolean",
+            "default": false,
+            "example": true,
+            "description": "Include one-hop predecessor copies under successor dimensions before first_period_end. Renames and every merge component are followed; splits are never followed. Preserve source_row_id plus target dimensions when pivoting; do not sum non-additive metrics.",
+            "flag": "follow-links"
+          },
+          {
+            "name": "axis",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "srt:ProductOrServiceAxis",
+            "description": "XBRL axis, comma list",
+            "flag": "axis"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "annual",
+              "quarterly",
+              "ytd",
+              "ttm"
+            ],
+            "example": "annual",
+            "description": "Period type",
+            "alias": "p",
+            "flag": "period"
+          },
+          {
+            "name": "fiscal_year.gte",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` on or after this value",
+            "flag": "fiscal-year-gte"
+          },
+          {
+            "name": "fiscal_year.gt",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` after this value",
+            "flag": "fiscal-year-gt"
+          },
+          {
+            "name": "fiscal_year.lte",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` on or before this value",
+            "flag": "fiscal-year-lte"
+          },
+          {
+            "name": "fiscal_year.lt",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` before this value",
+            "flag": "fiscal-year-lt"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "2025-01-31",
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "flag": "as-of"
+          },
+          {
+            "name": "filing",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "0000320193-25-000079",
+            "description": "Pin the rendering of one filing (accession)",
+            "flag": "filing"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "period_end",
+              "-period_end"
+            ],
+            "default": "-period_end",
+            "example": "-period_end",
+            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `-period_end`",
+            "flag": "sort"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "fiscal_year,period_end",
+            "description": "Comma list of root-level fields to keep (R7)",
+            "flag": "fields"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 25,
+            "example": 25,
+            "description": "Rows per page (default 25, max 200)",
+            "alias": "l",
+            "flag": "limit"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "eyJ2IjoyfQ",
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "flag": "cursor"
+          }
+        ],
+        "positional": {
+          "name": "company",
+          "required": true,
+          "variadic": "comma"
+        },
+        "exampleParams": [
+          "segment_id",
+          "follow_links"
+        ],
+        "list": true,
+        "view": "table",
+        "columns": [
+          "fiscal_year",
+          "fiscal_quarter",
+          "period_end",
+          "metric_id",
+          "segment_id",
+          "value"
+        ],
+        "fields": [
+          "company",
+          "fiscal_year",
+          "fiscal_quarter",
+          "period",
+          "period_start",
+          "period_end",
+          "calendar_year",
+          "calendar_quarter",
+          "metric_id",
+          "segment_id",
+          "value",
+          "dimensions",
+          "currency",
+          "via_link",
+          "source_member",
+          "source_row_id",
+          "source"
+        ],
+        "fieldSelection": {
+          "root": "0",
+          "nodes": {
+            "0": {
+              "properties": {
+                "company": "1",
+                "fiscal_year": "5",
+                "fiscal_quarter": "6",
+                "period": "7",
+                "period_start": "8",
+                "period_end": "9",
+                "calendar_year": "10",
+                "calendar_quarter": "11",
+                "metric_id": "12",
+                "segment_id": "13",
+                "value": "14",
+                "dimensions": "15",
+                "currency": "20",
+                "via_link": "21",
+                "source_member": "22",
+                "source_row_id": "23",
+                "source": "24"
+              }
+            },
+            "1": {
+              "variants": [
+                "2"
+              ]
+            },
+            "2": {
+              "properties": {
+                "cik": "3",
+                "ticker": "4"
+              }
+            },
+            "3": {},
+            "4": {},
+            "5": {},
+            "6": {},
+            "7": {},
+            "8": {},
+            "9": {},
+            "10": {},
+            "11": {},
+            "12": {},
+            "13": {},
+            "14": {},
+            "15": {
+              "items": "16"
+            },
+            "16": {
+              "variants": [
+                "17"
+              ]
+            },
+            "17": {
+              "properties": {
+                "axis": "18",
+                "member": "19"
+              }
+            },
+            "18": {},
+            "19": {},
+            "20": {},
+            "21": {},
+            "22": {},
+            "23": {},
+            "24": {
+              "variants": [
+                "25"
+              ]
+            },
+            "25": {
+              "properties": {
+                "accession": "26",
+                "form": "27",
+                "filed_at": "28",
+                "is_preliminary": "29"
+              }
+            },
+            "26": {},
+            "27": {},
+            "28": {},
+            "29": {}
+          }
+        }
+      },
+      {
+        "operationId": "listSegmentsDetailed",
+        "group": "segments",
+        "action": "list-detailed",
+        "method": "get",
+        "path": "/v1/segments/detailed",
+        "auth": true,
+        "summary": "List segment values with lineage",
+        "credits": 1,
+        "tier": "pro",
+        "params": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "example": "AAPL",
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a listed closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Required. A delisted company’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker.",
+            "flag": "company"
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "is_total_revenue",
+            "description": "Standardized metric_id comma list (for example is_operating_income). Use segment_id for seg_* catalog ids; both filters intersect.",
+            "alias": "m",
+            "flag": "metric"
+          },
+          {
+            "name": "segment_id",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "seg_operating_income_business_segment",
+            "description": "Segment catalog ids, comma list; unknown ids return 400. Absent means every segment id.",
+            "flag": "segment-id"
+          },
+          {
+            "name": "follow_links",
+            "in": "query",
+            "required": false,
+            "type": "boolean",
+            "default": false,
+            "example": true,
+            "description": "Include one-hop predecessor copies under successor dimensions before first_period_end. Renames and every merge component are followed; splits are never followed. Preserve source_row_id plus target dimensions when pivoting; do not sum non-additive metrics.",
+            "flag": "follow-links"
+          },
+          {
+            "name": "axis",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "srt:ProductOrServiceAxis",
+            "description": "XBRL axis, comma list",
+            "flag": "axis"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "annual",
+              "quarterly",
+              "ytd",
+              "ttm"
+            ],
+            "example": "annual",
+            "description": "Period type",
+            "alias": "p",
+            "flag": "period"
+          },
+          {
+            "name": "fiscal_year.gte",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` on or after this value",
+            "flag": "fiscal-year-gte"
+          },
+          {
+            "name": "fiscal_year.gt",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` after this value",
+            "flag": "fiscal-year-gt"
+          },
+          {
+            "name": "fiscal_year.lte",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` on or before this value",
+            "flag": "fiscal-year-lte"
+          },
+          {
+            "name": "fiscal_year.lt",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "example": 2020,
+            "description": "`fiscal_year` before this value",
+            "flag": "fiscal-year-lt"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "2025-01-31",
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "flag": "as-of"
+          },
+          {
+            "name": "filing",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "0000320193-25-000079",
+            "description": "Pin the rendering of one filing (accession)",
+            "flag": "filing"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "period_end",
+              "-period_end"
+            ],
+            "default": "-period_end",
+            "example": "-period_end",
+            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `-period_end`",
+            "flag": "sort"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "fiscal_year,period_end",
+            "description": "Comma list of root-level fields to keep (R7)",
+            "flag": "fields"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 25,
+            "example": 25,
+            "description": "Rows per page (default 25, max 200)",
+            "alias": "l",
+            "flag": "limit"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "example": "eyJ2IjoyfQ",
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "flag": "cursor"
+          }
+        ],
+        "positional": {
+          "name": "company",
+          "required": true,
+          "variadic": "comma"
+        },
+        "exampleParams": [
+          "segment_id",
+          "follow_links"
+        ],
+        "list": true,
+        "view": "table",
+        "columns": [
+          "fiscal_year",
+          "fiscal_quarter",
+          "period_end",
+          "metric_id",
+          "segment_id",
+          "value",
+          "accession"
+        ],
+        "fields": [
+          "company",
+          "fiscal_year",
+          "fiscal_quarter",
+          "period",
+          "period_start",
+          "period_end",
+          "calendar_year",
+          "calendar_quarter",
+          "metric_id",
+          "segment_id",
+          "value",
+          "dimensions",
+          "metric",
+          "accession",
+          "html_tag_id",
+          "html_label",
+          "unit",
+          "currency",
+          "via_link",
+          "source_member",
+          "source_row_id",
+          "member_role",
+          "reconciles_to_total",
+          "predecessors",
+          "successors",
+          "source"
+        ],
+        "fieldSelection": {
+          "root": "0",
+          "nodes": {
+            "0": {
+              "properties": {
+                "company": "1",
+                "fiscal_year": "5",
+                "fiscal_quarter": "6",
+                "period": "7",
+                "period_start": "8",
+                "period_end": "9",
+                "calendar_year": "10",
+                "calendar_quarter": "11",
+                "metric_id": "12",
+                "segment_id": "13",
+                "value": "14",
+                "dimensions": "15",
+                "metric": "20",
+                "accession": "21",
+                "html_tag_id": "22",
+                "html_label": "23",
+                "unit": "24",
+                "currency": "25",
+                "via_link": "26",
+                "source_member": "27",
+                "source_row_id": "28",
+                "member_role": "29",
+                "reconciles_to_total": "30",
+                "predecessors": "31",
+                "successors": "54",
+                "source": "56"
+              }
+            },
+            "1": {
+              "variants": [
+                "2"
+              ]
+            },
+            "2": {
+              "properties": {
+                "cik": "3",
+                "ticker": "4"
+              }
+            },
+            "3": {},
+            "4": {},
+            "5": {},
+            "6": {},
+            "7": {},
+            "8": {},
+            "9": {},
+            "10": {},
+            "11": {},
+            "12": {},
+            "13": {},
+            "14": {},
+            "15": {
+              "items": "16"
+            },
+            "16": {
+              "variants": [
+                "17"
+              ]
+            },
+            "17": {
+              "properties": {
+                "axis": "18",
+                "member": "19"
+              }
+            },
+            "18": {},
+            "19": {},
+            "20": {},
+            "21": {},
+            "22": {},
+            "23": {},
+            "24": {},
+            "25": {},
+            "26": {},
+            "27": {},
+            "28": {},
+            "29": {},
+            "30": {},
+            "31": {
+              "items": "32"
+            },
+            "32": {
+              "variants": [
+                "33"
+              ]
+            },
+            "33": {
+              "properties": {
+                "member": "34",
+                "kind": "35",
+                "evidence": "36",
+                "first_period_end": "37",
+                "matched_periods": "38"
+              }
+            },
+            "34": {},
+            "35": {},
+            "36": {},
+            "37": {},
+            "38": {
+              "items": "39"
+            },
+            "39": {
+              "variants": [
+                "40"
+              ]
+            },
+            "40": {
+              "properties": {
+                "start_date": "41",
+                "end_date": "42",
+                "concept": "43",
+                "unit": "44",
+                "from_accession": "45",
+                "to_accession": "46",
+                "qualifiers": "47",
+                "from_members": "50",
+                "to_members": "52"
+              }
+            },
+            "41": {},
+            "42": {},
+            "43": {},
+            "44": {},
+            "45": {},
+            "46": {},
+            "47": {
+              "items": "48"
+            },
+            "48": {
+              "items": "49"
+            },
+            "49": {},
+            "50": {
+              "items": "51"
+            },
+            "51": {},
+            "52": {
+              "items": "53"
+            },
+            "53": {},
+            "54": {
+              "items": "55"
+            },
+            "55": {
+              "variants": [
+                "33"
+              ]
+            },
+            "56": {
+              "variants": [
+                "57"
+              ]
+            },
+            "57": {
+              "properties": {
+                "accession": "58",
+                "form": "59",
+                "filed_at": "60",
+                "is_preliminary": "61"
+              }
+            },
+            "58": {},
+            "59": {},
+            "60": {},
+            "61": {}
+          }
+        }
+      }
+    ]
+  }
+}

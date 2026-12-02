@@ -454,6 +454,8 @@ function coverageLines(value: unknown, research: boolean, section = false, lates
     const retry = typeof value.retry_after_s === 'number' ? `; retry in ${value.retry_after_s}s` : '';
     const meaning = value.state === 'pending' ? 'not available yet — no rows is not "nothing exists"' : 'the answer is incomplete';
     lines.push(`${label}: ${value.state} — ${meaning}${retry}`);
+    const reason = value.state === 'partial' && value.reason === 'missing_price' ? REASON_LABELS.missing_price : undefined;
+    if (reason) lines.push(reason);
   } else if (value.reason === 'no_legacy_outline') {
     lines.push(`${label}: complete — ${REASON_LABELS.no_legacy_outline}`);
   }
@@ -509,6 +511,7 @@ const SOURCE_LABELS: Readonly<Record<string, string>> = {
  */
 export const REASON_LABELS: Readonly<Record<string, string>> = {
   no_legacy_outline: 'this known document has no available item outline',
+  missing_price: 'One or more historical valuation ratios are unavailable because an eligible closing price is missing.',
   single_asset_trust: 'the fund holds one asset; there is no holdings list',
   source_stale: 'the issuer file is more than 5 trading days old',
   issuer_source_unavailable: 'the issuer file is unavailable; answered from the fund\'s N-PORT report',
