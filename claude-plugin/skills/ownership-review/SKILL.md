@@ -11,11 +11,13 @@ description: Use when the user asks who owns a company or a fund, which institut
    quarter), then `get_holders symbol=AAPL changes=true` (Pro) for the biggest adds and cuts quarter over quarter
    (`type=new,sold_out` for new and exited positions).
 3. **Funds holding it**: `get_holders symbol=AAPL source=nport`.
-4. **Insiders** (stocks only): `get_insider_trades company=AAPL from=<six months ago>` for trades (`side=buy` /
-   `sell`; `is_derivative=false` for share trades only), and `call_api path=/v1/insider-holdings
-   query={company: "AAPL"}` for what the insiders hold (direct / indirect, options and RSUs).
+4. **Insiders** (stocks only): `get_insider_trades company=AAPL from=<six months ago>` for historical trades
+   (`side=buy` / `sell`; `is_derivative=false` for share trades only). For latest reported positions, use
+   `call_api path=/v1/insider-positions query={company: "AAPL"}`. For historical holding-only lines, use
+   `call_api path=/v1/insider-holdings query={company: "AAPL"}`.
 5. **One insider across issuers**: take the `owner_cik` of a trade row, then `get_insider_trades owner=<cik>` and
-   `call_api path=/v1/insider-holdings query={owner: "<cik>"}`.
+   `call_api path=/v1/insider-positions query={owner: "<cik>"}` for latest reported positions; use
+   `/v1/insider-holdings` for historical holding-only lines. Both company and owner filters together intersect.
 6. **One manager's portfolio**: find the CIK with `search_instruments scope=filers phase=manager q=<name>`, then
    `get_holders filer=<cik>` (and `changes=true`).
    **History**: `period_end_gte` / `period_end_lte` (quarter ends) return every quarter of the range: `get_holders
@@ -53,7 +55,19 @@ description: Use when the user asks who owns a company or a fund, which institut
 - Keep the sources apart and never add them up: a manager's 13F contains its funds' N-PORT positions.
 - 13F positions are as of the quarter end and filed up to 45 days later; N-PORT reports about 60 days after their
   quarter end. State both dates (position date and filing date) and the lag.
-- Keep value apart from share count, and trades apart from holdings.
+- Keep value apart from share count. Trades are historical movements (including separately reported closing
+  balances); Holdings are historical holding-only lines. Positions reconstruct the latest publicly reported state
+  from both, not guaranteed present-day ownership. Never derive a current portfolio from raw holdings pages or sum
+  repeated post-transaction closing balances.
+- Positions default to open resolved records; `include_unresolved: true` opts into issue records, not additional
+  confirmed holdings. Report unresolved counts and coverage even when records are omitted; partial or pending
+  coverage, missing history and older report dates limit the answer. Unknown is not zero.
+- Use the list response's full-filter summary, grouped by compatible issuer, share class and basis, and aggregate
+  eligible positions by owner. Report stock, non-target potential stock and performance targets separately; a
+  target counts once and does not guarantee vesting. Do not combine incompatible classes or issuers, or claim
+  overlapping beneficial interests represent unique shares. Explain exclusions and overlap counts.
+- Keep the list `snapshot` and filters for continuation and pass that snapshot to position detail and observations.
+  If the pin expires (`restart_required`), restart the list rather than append fresh rows to the old result.
 - A 13G is one holder's cover filing above 5 % of one class, not a portfolio position, and is filed late (up to 45
   days after the quarter for most passive holders): for a manager's positions use the 13F holders. Never add a 13D /
   13G holder's shares to its 13F position. Structured 13D / 13G filings start on 2024-12-18, Form 144 notices on

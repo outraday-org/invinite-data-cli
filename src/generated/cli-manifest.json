@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-11-30",
-  "specSha256": "692f08042f796810ebfbc504263be1c557874f8bd9b1d1e66ca0575ba920edc1",
+  "specSha256": "8685b668e77fb23b6647290c8b31ad2e403c8fac760d064b6a63b2815a67ef85",
   "groups": [
     {
       "name": "alert-events",
@@ -59353,6 +59353,1418 @@
           "39": {}
         }
       }
+    },
+    {
+      "operationId": "getInsiderPosition",
+      "group": "insider-trades",
+      "action": "position",
+      "method": "get",
+      "path": "/v1/insider-positions/{id}",
+      "auth": true,
+      "summary": "Get a reported position or unresolved issue",
+      "credits": 1,
+      "tier": "standard",
+      "params": [
+        {
+          "name": "snapshot",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "opaque-signed-snapshot",
+          "description": "Same pin as originating list.",
+          "flag": "snapshot"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+          "example": "opaque-position-id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "id",
+        "resolution_status"
+      ],
+      "fields": [
+        "data",
+        "lineage",
+        "meta"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "data": "1",
+              "lineage": "115",
+              "meta": "124"
+            }
+          },
+          "1": {
+            "variants": [
+              "2"
+            ]
+          },
+          "2": {
+            "variants": [
+              "3",
+              "97"
+            ]
+          },
+          "3": {
+            "variants": [
+              "4"
+            ]
+          },
+          "4": {
+            "properties": {
+              "id": "5",
+              "position_id": "6",
+              "resolution_status": "7",
+              "issuer": "8",
+              "owner": "13",
+              "security_class": "14",
+              "account": "20",
+              "is_derivative": "26",
+              "terms": "27",
+              "state": "55",
+              "quantity": "56",
+              "unit": "58",
+              "quantity_basis": "59",
+              "effective_date": "60",
+              "report_date": "61",
+              "filed_at": "62",
+              "accepted_at": "63",
+              "stock_equivalent": "64",
+              "sources": "95"
+            }
+          },
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {
+            "variants": [
+              "9"
+            ]
+          },
+          "9": {
+            "properties": {
+              "cik": "10",
+              "name": "11",
+              "symbol": "12"
+            }
+          },
+          "10": {},
+          "11": {},
+          "12": {},
+          "13": {
+            "variants": [
+              "9"
+            ]
+          },
+          "14": {
+            "variants": [
+              "15"
+            ]
+          },
+          "15": {
+            "properties": {
+              "id": "16",
+              "title": "17",
+              "underlying_class_id": "18",
+              "share_basis": "19"
+            }
+          },
+          "16": {},
+          "17": {},
+          "18": {},
+          "19": {},
+          "20": {
+            "variants": [
+              "21"
+            ]
+          },
+          "21": {
+            "properties": {
+              "id": "22",
+              "direct_indirect": "23",
+              "description": "24",
+              "status": "25"
+            }
+          },
+          "22": {},
+          "23": {},
+          "24": {},
+          "25": {},
+          "26": {},
+          "27": {
+            "variants": [
+              "28"
+            ]
+          },
+          "28": {
+            "variants": [
+              "29"
+            ]
+          },
+          "29": {
+            "properties": {
+              "grant_date": "30",
+              "exercise_date": "31",
+              "expiration_date": "32",
+              "exercise_price": "33",
+              "vesting": "36",
+              "performance_start": "44",
+              "performance_end": "45",
+              "performance_condition": "46",
+              "minimum_multiplier": "47",
+              "maximum_multiplier": "49",
+              "conversion_ratio": "51",
+              "exposure": "53",
+              "settlement": "54"
+            }
+          },
+          "30": {},
+          "31": {},
+          "32": {},
+          "33": {
+            "variants": [
+              "34"
+            ]
+          },
+          "34": {
+            "variants": [
+              "35"
+            ]
+          },
+          "35": {},
+          "36": {
+            "items": "37"
+          },
+          "37": {
+            "variants": [
+              "38"
+            ]
+          },
+          "38": {
+            "properties": {
+              "date": "39",
+              "fraction": "40",
+              "quantity": "42"
+            }
+          },
+          "39": {},
+          "40": {
+            "variants": [
+              "41"
+            ]
+          },
+          "41": {
+            "variants": [
+              "35"
+            ]
+          },
+          "42": {
+            "variants": [
+              "43"
+            ]
+          },
+          "43": {
+            "variants": [
+              "35"
+            ]
+          },
+          "44": {},
+          "45": {},
+          "46": {},
+          "47": {
+            "variants": [
+              "48"
+            ]
+          },
+          "48": {
+            "variants": [
+              "35"
+            ]
+          },
+          "49": {
+            "variants": [
+              "50"
+            ]
+          },
+          "50": {
+            "variants": [
+              "35"
+            ]
+          },
+          "51": {
+            "variants": [
+              "52"
+            ]
+          },
+          "52": {
+            "variants": [
+              "35"
+            ]
+          },
+          "53": {},
+          "54": {},
+          "55": {},
+          "56": {
+            "variants": [
+              "57"
+            ]
+          },
+          "57": {
+            "variants": [
+              "35"
+            ]
+          },
+          "58": {},
+          "59": {},
+          "60": {},
+          "61": {},
+          "62": {},
+          "63": {},
+          "64": {
+            "variants": [
+              "65"
+            ]
+          },
+          "65": {
+            "properties": {
+              "status": "66",
+              "quantity": "67",
+              "security_class": "69",
+              "quantity_basis": "71",
+              "reporting_basis_date": "72",
+              "reasons": "73",
+              "sources": "76"
+            }
+          },
+          "66": {},
+          "67": {
+            "variants": [
+              "68"
+            ]
+          },
+          "68": {
+            "variants": [
+              "35"
+            ]
+          },
+          "69": {
+            "variants": [
+              "70"
+            ]
+          },
+          "70": {
+            "variants": [
+              "15"
+            ]
+          },
+          "71": {},
+          "72": {},
+          "73": {
+            "items": "74"
+          },
+          "74": {
+            "variants": [
+              "75"
+            ]
+          },
+          "75": {},
+          "76": {
+            "items": "77"
+          },
+          "77": {
+            "variants": [
+              "78"
+            ]
+          },
+          "78": {
+            "properties": {
+              "accession": "79",
+              "checksum": "80",
+              "document_url": "81",
+              "locator": "82",
+              "report_date": "83",
+              "filed_at": "84",
+              "accepted_at": "85",
+              "evidence": "86"
+            }
+          },
+          "79": {},
+          "80": {},
+          "81": {},
+          "82": {},
+          "83": {},
+          "84": {},
+          "85": {},
+          "86": {
+            "items": "87"
+          },
+          "87": {
+            "variants": [
+              "88"
+            ]
+          },
+          "88": {
+            "properties": {
+              "attachment": "89",
+              "field_path": "90",
+              "footnote_id": "91",
+              "text": "92",
+              "source_row_key": "93",
+              "document_ordinal": "94"
+            }
+          },
+          "89": {},
+          "90": {},
+          "91": {},
+          "92": {},
+          "93": {},
+          "94": {},
+          "95": {
+            "items": "96"
+          },
+          "96": {
+            "variants": [
+              "78"
+            ]
+          },
+          "97": {
+            "variants": [
+              "98"
+            ]
+          },
+          "98": {
+            "properties": {
+              "id": "99",
+              "position_id": "100",
+              "resolution_status": "101",
+              "issuer": "102",
+              "owner": "103",
+              "security_class": "104",
+              "reason_codes": "106",
+              "message": "108",
+              "candidate_position_ids": "109",
+              "observation_ids": "111",
+              "sources": "113"
+            }
+          },
+          "99": {},
+          "100": {},
+          "101": {},
+          "102": {
+            "variants": [
+              "9"
+            ]
+          },
+          "103": {
+            "variants": [
+              "9"
+            ]
+          },
+          "104": {
+            "variants": [
+              "105"
+            ]
+          },
+          "105": {
+            "variants": [
+              "15"
+            ]
+          },
+          "106": {
+            "items": "107"
+          },
+          "107": {
+            "variants": [
+              "75"
+            ]
+          },
+          "108": {},
+          "109": {
+            "items": "110"
+          },
+          "110": {},
+          "111": {
+            "items": "112"
+          },
+          "112": {},
+          "113": {
+            "items": "114"
+          },
+          "114": {
+            "variants": [
+              "78"
+            ]
+          },
+          "115": {
+            "items": "116"
+          },
+          "116": {
+            "variants": [
+              "117"
+            ]
+          },
+          "117": {
+            "properties": {
+              "from_id": "118",
+              "to_ids": "119",
+              "relationship": "121",
+              "sources": "122"
+            }
+          },
+          "118": {},
+          "119": {
+            "items": "120"
+          },
+          "120": {},
+          "121": {},
+          "122": {
+            "items": "123"
+          },
+          "123": {
+            "variants": [
+              "78"
+            ]
+          },
+          "124": {
+            "variants": [
+              "125"
+            ]
+          },
+          "125": {
+            "properties": {
+              "snapshot": "126",
+              "snapshot_expires_at": "127",
+              "readiness": "128",
+              "resolved_count": "137",
+              "unresolved_count": "138",
+              "summaries": "139",
+              "exclusions": "163"
+            }
+          },
+          "126": {},
+          "127": {},
+          "128": {
+            "variants": [
+              "129"
+            ]
+          },
+          "129": {
+            "properties": {
+              "status": "130",
+              "coverage_start": "131",
+              "coverage_end": "132",
+              "missing_history": "133",
+              "pending_rebuild": "134",
+              "last_report_date": "135",
+              "published_at": "136"
+            }
+          },
+          "130": {},
+          "131": {},
+          "132": {},
+          "133": {},
+          "134": {},
+          "135": {},
+          "136": {},
+          "137": {},
+          "138": {},
+          "139": {
+            "items": "140"
+          },
+          "140": {
+            "variants": [
+              "141"
+            ]
+          },
+          "141": {
+            "properties": {
+              "issuer": "142",
+              "security_class": "143",
+              "totals": "144",
+              "owners": "152",
+              "other_owners": "157",
+              "exclusions": "158"
+            }
+          },
+          "142": {
+            "variants": [
+              "9"
+            ]
+          },
+          "143": {
+            "variants": [
+              "15"
+            ]
+          },
+          "144": {
+            "variants": [
+              "145"
+            ]
+          },
+          "145": {
+            "properties": {
+              "stock": "146",
+              "potential_stock": "147",
+              "performance_target": "148",
+              "combined": "149",
+              "person_count": "150",
+              "position_count": "151"
+            }
+          },
+          "146": {
+            "variants": [
+              "35"
+            ]
+          },
+          "147": {
+            "variants": [
+              "35"
+            ]
+          },
+          "148": {
+            "variants": [
+              "35"
+            ]
+          },
+          "149": {
+            "variants": [
+              "35"
+            ]
+          },
+          "150": {},
+          "151": {},
+          "152": {
+            "items": "153"
+          },
+          "153": {
+            "variants": [
+              "154"
+            ]
+          },
+          "154": {
+            "properties": {
+              "owner": "155",
+              "totals": "156"
+            }
+          },
+          "155": {
+            "variants": [
+              "9"
+            ]
+          },
+          "156": {
+            "variants": [
+              "145"
+            ]
+          },
+          "157": {
+            "variants": [
+              "145"
+            ]
+          },
+          "158": {
+            "items": "159"
+          },
+          "159": {
+            "variants": [
+              "160"
+            ]
+          },
+          "160": {
+            "properties": {
+              "reason": "161",
+              "position_count": "162"
+            }
+          },
+          "161": {
+            "variants": [
+              "75"
+            ]
+          },
+          "162": {},
+          "163": {
+            "items": "164"
+          },
+          "164": {
+            "variants": [
+              "160"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listInsiderPositionObservations",
+      "group": "insider-trades",
+      "action": "position-observations",
+      "method": "get",
+      "path": "/v1/insider-positions/{id}/observations",
+      "auth": true,
+      "summary": "List retained position observations",
+      "credits": 1,
+      "tier": "standard",
+      "params": [
+        {
+          "name": "snapshot",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "opaque-signed-snapshot",
+          "description": "Same pin as originating list.",
+          "flag": "snapshot"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": 25,
+          "example": 25,
+          "description": "Rows per page (default 25, max 200)",
+          "alias": "l",
+          "flag": "limit"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "opaque-signed-cursor",
+          "description": "Route/resource-bound authenticated continuation.",
+          "flag": "cursor"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+          "example": "opaque-position-id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "list": true,
+      "view": "table",
+      "columns": [
+        "id",
+        "kind"
+      ],
+      "fields": [
+        "id",
+        "position_id",
+        "unresolved_group_id",
+        "kind",
+        "issuer",
+        "owner",
+        "quantity",
+        "underlying_quantity",
+        "quantity_basis",
+        "unit",
+        "effective_date",
+        "report_date",
+        "filed_at",
+        "accepted_at",
+        "supersedes_observation_ids",
+        "source"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "id": "1",
+              "position_id": "2",
+              "unresolved_group_id": "3",
+              "kind": "4",
+              "issuer": "5",
+              "owner": "10",
+              "quantity": "11",
+              "underlying_quantity": "14",
+              "quantity_basis": "16",
+              "unit": "17",
+              "effective_date": "18",
+              "report_date": "19",
+              "filed_at": "20",
+              "accepted_at": "21",
+              "supersedes_observation_ids": "22",
+              "source": "24"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {
+            "variants": [
+              "6"
+            ]
+          },
+          "6": {
+            "properties": {
+              "cik": "7",
+              "name": "8",
+              "symbol": "9"
+            }
+          },
+          "7": {},
+          "8": {},
+          "9": {},
+          "10": {
+            "variants": [
+              "6"
+            ]
+          },
+          "11": {
+            "variants": [
+              "12"
+            ]
+          },
+          "12": {
+            "variants": [
+              "13"
+            ]
+          },
+          "13": {},
+          "14": {
+            "variants": [
+              "15"
+            ]
+          },
+          "15": {
+            "variants": [
+              "13"
+            ]
+          },
+          "16": {},
+          "17": {},
+          "18": {},
+          "19": {},
+          "20": {},
+          "21": {},
+          "22": {
+            "items": "23"
+          },
+          "23": {},
+          "24": {
+            "variants": [
+              "25"
+            ]
+          },
+          "25": {
+            "properties": {
+              "accession": "26",
+              "checksum": "27",
+              "document_url": "28",
+              "locator": "29",
+              "report_date": "30",
+              "filed_at": "31",
+              "accepted_at": "32",
+              "evidence": "33"
+            }
+          },
+          "26": {},
+          "27": {},
+          "28": {},
+          "29": {},
+          "30": {},
+          "31": {},
+          "32": {},
+          "33": {
+            "items": "34"
+          },
+          "34": {
+            "variants": [
+              "35"
+            ]
+          },
+          "35": {
+            "properties": {
+              "attachment": "36",
+              "field_path": "37",
+              "footnote_id": "38",
+              "text": "39",
+              "source_row_key": "40",
+              "document_ordinal": "41"
+            }
+          },
+          "36": {},
+          "37": {},
+          "38": {},
+          "39": {},
+          "40": {},
+          "41": {}
+        }
+      }
+    },
+    {
+      "operationId": "listInsiderPositions",
+      "group": "insider-trades",
+      "action": "positions",
+      "method": "get",
+      "path": "/v1/insider-positions",
+      "auth": true,
+      "summary": "List latest reported insider positions",
+      "credits": 1,
+      "tier": "standard",
+      "params": [
+        {
+          "name": "company",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "AAPL",
+          "description": "Ticker or CIK of an eligible listed company. Separate up to 50 identifiers with commas. The API checks every supplied company and returns 404 if any is ineligible. Supply company, owner, or both.",
+          "flag": "company"
+        },
+        {
+          "name": "owner",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^[0-9]{1,10}(,[0-9]{1,10}){0,49}$",
+          "example": "0001214156",
+          "description": "Reporting owner's CIK. Separate up to 50 reporting owners with commas. When company is omitted, the API checks every issuer in the selected snapshot. It returns 403 if any is ineligible. Supply company, owner, or both.",
+          "alias": "o",
+          "flag": "owner"
+        },
+        {
+          "name": "is_derivative",
+          "in": "query",
+          "required": false,
+          "type": "boolean",
+          "example": false,
+          "description": "Filter derivative status; omission means both.",
+          "flag": "is-derivative"
+        },
+        {
+          "name": "security_class",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+          "example": "common",
+          "description": "Compatible underlying summary class identifier: includes stock and derivative grants backed by that class.",
+          "flag": "security-class"
+        },
+        {
+          "name": "state",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "open",
+            "closed",
+            "all"
+          ],
+          "default": "open",
+          "example": "open",
+          "description": "Reported state; scheduled vesting alone does not close.",
+          "flag": "state"
+        },
+        {
+          "name": "include_unresolved",
+          "in": "query",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "example": false,
+          "description": "Opt in to issue records; never alters totals or unresolved count.",
+          "flag": "include-unresolved"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": 25,
+          "example": 25,
+          "description": "Rows per page (default 25, max 200)",
+          "alias": "l",
+          "flag": "limit"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "opaque-signed-cursor",
+          "description": "Authenticated Positions continuation, bound to filters and snapshot.",
+          "flag": "cursor"
+        },
+        {
+          "name": "snapshot",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "opaque-signed-snapshot",
+          "description": "Retained snapshot; expired pins require restarting.",
+          "flag": "snapshot"
+        }
+      ],
+      "positional": {
+        "name": "company",
+        "required": false,
+        "variadic": "comma"
+      },
+      "exampleParams": [
+        "company",
+        "include_unresolved"
+      ],
+      "list": true,
+      "view": "table",
+      "columns": [
+        "id",
+        "resolution_status"
+      ],
+      "fields": [
+        "id",
+        "position_id",
+        "resolution_status",
+        "issuer",
+        "owner",
+        "security_class",
+        "account",
+        "is_derivative",
+        "terms",
+        "state",
+        "quantity",
+        "unit",
+        "quantity_basis",
+        "effective_date",
+        "report_date",
+        "filed_at",
+        "accepted_at",
+        "stock_equivalent",
+        "sources",
+        "reason_codes",
+        "message",
+        "candidate_position_ids",
+        "observation_ids"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "variants": [
+              "1",
+              "95"
+            ]
+          },
+          "1": {
+            "variants": [
+              "2"
+            ]
+          },
+          "2": {
+            "properties": {
+              "id": "3",
+              "position_id": "4",
+              "resolution_status": "5",
+              "issuer": "6",
+              "owner": "11",
+              "security_class": "12",
+              "account": "18",
+              "is_derivative": "24",
+              "terms": "25",
+              "state": "53",
+              "quantity": "54",
+              "unit": "56",
+              "quantity_basis": "57",
+              "effective_date": "58",
+              "report_date": "59",
+              "filed_at": "60",
+              "accepted_at": "61",
+              "stock_equivalent": "62",
+              "sources": "93"
+            }
+          },
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {
+            "variants": [
+              "7"
+            ]
+          },
+          "7": {
+            "properties": {
+              "cik": "8",
+              "name": "9",
+              "symbol": "10"
+            }
+          },
+          "8": {},
+          "9": {},
+          "10": {},
+          "11": {
+            "variants": [
+              "7"
+            ]
+          },
+          "12": {
+            "variants": [
+              "13"
+            ]
+          },
+          "13": {
+            "properties": {
+              "id": "14",
+              "title": "15",
+              "underlying_class_id": "16",
+              "share_basis": "17"
+            }
+          },
+          "14": {},
+          "15": {},
+          "16": {},
+          "17": {},
+          "18": {
+            "variants": [
+              "19"
+            ]
+          },
+          "19": {
+            "properties": {
+              "id": "20",
+              "direct_indirect": "21",
+              "description": "22",
+              "status": "23"
+            }
+          },
+          "20": {},
+          "21": {},
+          "22": {},
+          "23": {},
+          "24": {},
+          "25": {
+            "variants": [
+              "26"
+            ]
+          },
+          "26": {
+            "variants": [
+              "27"
+            ]
+          },
+          "27": {
+            "properties": {
+              "grant_date": "28",
+              "exercise_date": "29",
+              "expiration_date": "30",
+              "exercise_price": "31",
+              "vesting": "34",
+              "performance_start": "42",
+              "performance_end": "43",
+              "performance_condition": "44",
+              "minimum_multiplier": "45",
+              "maximum_multiplier": "47",
+              "conversion_ratio": "49",
+              "exposure": "51",
+              "settlement": "52"
+            }
+          },
+          "28": {},
+          "29": {},
+          "30": {},
+          "31": {
+            "variants": [
+              "32"
+            ]
+          },
+          "32": {
+            "variants": [
+              "33"
+            ]
+          },
+          "33": {},
+          "34": {
+            "items": "35"
+          },
+          "35": {
+            "variants": [
+              "36"
+            ]
+          },
+          "36": {
+            "properties": {
+              "date": "37",
+              "fraction": "38",
+              "quantity": "40"
+            }
+          },
+          "37": {},
+          "38": {
+            "variants": [
+              "39"
+            ]
+          },
+          "39": {
+            "variants": [
+              "33"
+            ]
+          },
+          "40": {
+            "variants": [
+              "41"
+            ]
+          },
+          "41": {
+            "variants": [
+              "33"
+            ]
+          },
+          "42": {},
+          "43": {},
+          "44": {},
+          "45": {
+            "variants": [
+              "46"
+            ]
+          },
+          "46": {
+            "variants": [
+              "33"
+            ]
+          },
+          "47": {
+            "variants": [
+              "48"
+            ]
+          },
+          "48": {
+            "variants": [
+              "33"
+            ]
+          },
+          "49": {
+            "variants": [
+              "50"
+            ]
+          },
+          "50": {
+            "variants": [
+              "33"
+            ]
+          },
+          "51": {},
+          "52": {},
+          "53": {},
+          "54": {
+            "variants": [
+              "55"
+            ]
+          },
+          "55": {
+            "variants": [
+              "33"
+            ]
+          },
+          "56": {},
+          "57": {},
+          "58": {},
+          "59": {},
+          "60": {},
+          "61": {},
+          "62": {
+            "variants": [
+              "63"
+            ]
+          },
+          "63": {
+            "properties": {
+              "status": "64",
+              "quantity": "65",
+              "security_class": "67",
+              "quantity_basis": "69",
+              "reporting_basis_date": "70",
+              "reasons": "71",
+              "sources": "74"
+            }
+          },
+          "64": {},
+          "65": {
+            "variants": [
+              "66"
+            ]
+          },
+          "66": {
+            "variants": [
+              "33"
+            ]
+          },
+          "67": {
+            "variants": [
+              "68"
+            ]
+          },
+          "68": {
+            "variants": [
+              "13"
+            ]
+          },
+          "69": {},
+          "70": {},
+          "71": {
+            "items": "72"
+          },
+          "72": {
+            "variants": [
+              "73"
+            ]
+          },
+          "73": {},
+          "74": {
+            "items": "75"
+          },
+          "75": {
+            "variants": [
+              "76"
+            ]
+          },
+          "76": {
+            "properties": {
+              "accession": "77",
+              "checksum": "78",
+              "document_url": "79",
+              "locator": "80",
+              "report_date": "81",
+              "filed_at": "82",
+              "accepted_at": "83",
+              "evidence": "84"
+            }
+          },
+          "77": {},
+          "78": {},
+          "79": {},
+          "80": {},
+          "81": {},
+          "82": {},
+          "83": {},
+          "84": {
+            "items": "85"
+          },
+          "85": {
+            "variants": [
+              "86"
+            ]
+          },
+          "86": {
+            "properties": {
+              "attachment": "87",
+              "field_path": "88",
+              "footnote_id": "89",
+              "text": "90",
+              "source_row_key": "91",
+              "document_ordinal": "92"
+            }
+          },
+          "87": {},
+          "88": {},
+          "89": {},
+          "90": {},
+          "91": {},
+          "92": {},
+          "93": {
+            "items": "94"
+          },
+          "94": {
+            "variants": [
+              "76"
+            ]
+          },
+          "95": {
+            "variants": [
+              "96"
+            ]
+          },
+          "96": {
+            "properties": {
+              "id": "97",
+              "position_id": "98",
+              "resolution_status": "99",
+              "issuer": "100",
+              "owner": "101",
+              "security_class": "102",
+              "reason_codes": "104",
+              "message": "106",
+              "candidate_position_ids": "107",
+              "observation_ids": "109",
+              "sources": "111"
+            }
+          },
+          "97": {},
+          "98": {},
+          "99": {},
+          "100": {
+            "variants": [
+              "7"
+            ]
+          },
+          "101": {
+            "variants": [
+              "7"
+            ]
+          },
+          "102": {
+            "variants": [
+              "103"
+            ]
+          },
+          "103": {
+            "variants": [
+              "13"
+            ]
+          },
+          "104": {
+            "items": "105"
+          },
+          "105": {
+            "variants": [
+              "73"
+            ]
+          },
+          "106": {},
+          "107": {
+            "items": "108"
+          },
+          "108": {},
+          "109": {
+            "items": "110"
+          },
+          "110": {},
+          "111": {
+            "items": "112"
+          },
+          "112": {
+            "variants": [
+              "76"
+            ]
+          }
+        }
+      },
+      "discriminatorValues": [
+        "resolved",
+        "unresolved"
+      ]
     },
     {
       "operationId": "getInstrument",

@@ -446,6 +446,15 @@ invd insider-trades holdings AAPL --json
 
 # List insider trades (optional: --owner, --side, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --transaction-date-gte, --transaction-date-lte, --is-derivative, --sort, --fields, --limit, --cursor, --all)
 invd insider-trades list AAPL --json
+
+# Get a reported position or unresolved issue (optional: --snapshot)
+invd insider-trades position opaque-position-id --snapshot opaque-signed-snapshot --json
+
+# List retained position observations (optional: --snapshot, --limit, --cursor, --all)
+invd insider-trades position-observations opaque-position-id --snapshot opaque-signed-snapshot --json
+
+# List latest reported insider positions (optional: --owner, --is-derivative, --security-class, --state, --include-unresolved, --limit, --cursor, --snapshot, --all)
+invd insider-trades positions AAPL --include-unresolved --json
 ```
 
 ### instruments

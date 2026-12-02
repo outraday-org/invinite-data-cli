@@ -1,9 +1,9 @@
 # invinite-data-cli (`invd`)
 
-CLI 15.3.0 / plugin 0.39.0 (REHEARSAL, not published; backend `tasks/13f-history-and-ranges/` task 4) adopt the 13F
-period ranges of the Data API 15.3.0 candidate (PR #120, `feat/13f-period-ranges` at
-`43d2de4a5b6a666225dd042c21483b15f4b69a4b`, on top of the published 15.2.0), spec SHA-256
-`692f08042f796810ebfbc504263be1c557874f8bd9b1d1e66ca0575ba920edc1`; the skills pin uses the same revision. `--period-end-gte` /
+CLI 15.4.0 / plugin 0.40.0 (REHEARSAL, not published; backend `tasks/13f-history-and-ranges/` task 4) adopt the 13F
+period ranges of the Data API 15.4.0 candidate (PR #120, `feat/13f-period-ranges` at
+`d5575c61efe0bb6091d55ac6bf4ef9607fe2b9cd`, on top of the published 15.2.0), spec SHA-256
+`8685b668e77fb23b6647290c8b31ad2e403c8fac760d064b6a63b2815a67ef85`; the skills pin uses the same revision. `--period-end-gte` /
 `--period-end-lte` (generated from `period_end.gte` / `.lte`) on `holders` (with `--source 13f`), `holders changes`
 (at most one `--filer`), `filers holdings` and `filers holding-changes`: every quarter of the range, newest first, a
 row's quarter in `as_of` (changes `as_of` / `prior_as_of`). `periodsNote` (`src/spec-commands.ts`) prints the stderr
@@ -11,7 +11,9 @@ row's quarter in `as_of` (changes `as_of` / `prior_as_of`). `periodsNote` (`src/
 complete (`PERIOD_AVAILABILITY_LABELS`, a test reads the `MetaPeriod` / `MetaPeriodPair` enum from `openapi.json`); a
 pair with a missing side reads `comparison unavailable`. The API refuses range misuse as 400 `invalid_parameter`
 (exit 2). Before publishing (task 6), repin `openapi.json`, `api-contract.json` and the skills import to the tagged
-`data-sdk-v15.3.0` commit and rewrite this paragraph with its tag, commit and spec SHA-256.
+`data-sdk-v15.4.0` commit and rewrite this paragraph with its tag, commit and spec SHA-256.
+
+CLI 15.3.0 / plugin 0.39.0 adopt the Insider Positions API: position list, detail and observation reads, snapshot-pinned pagination, summaries and unresolved issue records.
 
 CLI 15.2.0 / plugin 0.38.0 adopt published API/SDK 15.2.0 (the Screener), tag `data-sdk-v15.2.0` at
 `4520d90f196463da38ec7285d02018ab0623f39d` (API Fly v229), spec SHA-256

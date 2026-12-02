@@ -31,6 +31,8 @@ export interface ShapeInfo {
   list: boolean;
   view: 'table' | 'keyValue' | 'json';
   columns?: string[];
+  /** Stable row columns for streamed and single-page CSV over a heterogeneous union. */
+  csvFields?: string[];
   /** Explicit listCagr expansion; only the unprojected terminal table uses its display adapter. */
   cagrCalculations?: boolean;
 }
@@ -158,7 +160,7 @@ export function renderBody(body: unknown, shape: ShapeInfo, settings: OutputSett
       return bodyRows(shaped, shape).map(row => JSON.stringify(row)).join('\n');
     case 'csv': {
       const rows = bodyRows(shaped, shape);
-      const columns = settings.select ?? settings.prune ?? settings.order ?? csvColumns(rows);
+      const columns = settings.select ?? settings.prune ?? settings.order ?? shape.csvFields ?? csvColumns(rows);
       return [csvHeader(columns), ...rows.map(row => csvRow(row, columns))].join('\n');
     }
     default:

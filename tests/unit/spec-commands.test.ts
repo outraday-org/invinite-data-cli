@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createProgram, loadManifest } from '../../src/cli.js';
 import { coverageNote, parseFiscalPeriod, PERIOD_AVAILABILITY_LABELS, periodsNote, REASON_LABELS, sourceNote, wireValue } from '../../src/spec-commands.js';
+import { POSITION_REASON_LABELS } from '../../src/output/insider-positions.js';
 import { exitCodeOfCommanderError, UsageError } from '../../src/shared/errors.js';
 import { setJsonMode } from '../../src/shared/spinner.js';
 import type { ManifestParam } from '../../src/spec-manifest.js';
@@ -76,6 +77,195 @@ describe('flag values', () => {
     expect(parseFiscalPeriod('2026Q3')).toEqual({ fiscalYear: '2026', fiscalQuarter: '3' });
     expect(parseFiscalPeriod('FY2025 q4')).toEqual({ fiscalYear: '2025', fiscalQuarter: '4' });
     expect(parseFiscalPeriod('2026H1')).toBeUndefined();
+  });
+});
+
+describe('generated insider positions', () => {
+  const expiry = '2026-12-02T12:00:00.000Z';
+  const positionMeta = {
+    snapshot: 'pin-A',
+    snapshot_expires_at: expiry,
+    readiness: { status: 'partial', last_report_date: '2026-11-25', missing_history: true, pending_rebuild: false },
+    resolved_count: 2,
+    unresolved_count: 1,
+    exclusions: [{ reason: 'unproven_security_class', position_count: 1 }],
+    summaries: [{
+      issuer: { symbol: 'AAPL' },
+      security_class: { title: 'Common stock', share_basis: 'as reported' },
+      totals: { stock: '34155', potential_stock: '43901', performance_target: '43901', combined: '121957' },
+      exclusions: [{ reason: 'ownership_overlap', position_count: 1 }],
+    }],
+  };
+  const equivalent = { status: 'eligible', quantity: '43901', quantity_basis: 'target' };
+  const resolved = {
+    id: 'position-A', position_id: 'position-A', resolution_status: 'resolved',
+    report_date: '2026-11-25', quantity: null, quantity_basis: null, stock_equivalent: equivalent,
+    sources: [{ accession: '0000000000-26-000001', document_url: 'https://www.sec.gov/edgar/filing' }],
+  };
+  const unresolved = {
+    id: 'issue-A', position_id: null, resolution_status: 'unresolved',
+    reason_codes: ['ambiguous_grant'], message: 'Two awards may match.', sources: resolved.sources,
+  };
+  const query = () => calls().map(call => new URL(call.url).searchParams);
+  const stderr = () => err.join('\n');
+
+  it('sends company and/or owner scopes and omits include_unresolved by default', async () => {
+    vi.mocked(fetch).mockImplementation(async () => page([], null, positionMeta));
+    await run('insider-trades', 'positions', 'AAPL', 'MSFT', '--json');
+    await run('insider-trades', 'positions', '--owner', '0001214156', '--include-unresolved', '--json');
+    await run('insider-trades', 'positions', 'AAPL', '-o', '0001214156', '--no-include-unresolved', '--json');
+    expect(query().map(params => Object.fromEntries(params))).toEqual([
+      { company: 'AAPL,MSFT' },
+      { owner: '0001214156', include_unresolved: 'true' },
+      { company: 'AAPL', owner: '0001214156', include_unresolved: 'false' },
+    ]);
+    expect(await exitOf('insider-trades', 'positions', '--dry-run')).toBe(2);
+    expect(calls()).toHaveLength(3);
+  });
+
+  it('keeps historical trade and holdings requests on their own routes', async () => {
+    vi.mocked(fetch).mockImplementation(async () => page([]));
+    await run('insider-trades', 'AAPL', '--json');
+    await run('insider-trades', 'holdings', 'AAPL', '--as-of-gte', '2026-01-01', '--json');
+    expect(calls().map(call => new URL(call.url).pathname)).toEqual(['/v1/insider-trades', '/v1/insider-holdings']);
+    expect(query()[1]?.get('as_of.gte')).toBe('2026-01-01');
+  });
+
+  it('keeps the single-page envelope and extracts the full-filter summary from an empty row page', async () => {
+    vi.mocked(fetch).mockImplementation(async () => page([], 'c2', positionMeta));
+    await run('insider-trades', 'positions', 'AAPL', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ data: [], has_more: true, next_cursor: 'c2', meta: positionMeta });
+    expect(stderr()).toContain('Unresolved matches across the filter: 1');
+    expect(stderr()).toContain('Unproven security class (1)');
+    expect(stderr()).toContain('Positions coverage: partial · latest report date 2026-11-25 · missing source history');
+    expect(stderr()).toContain('--snapshot pin-A');
+    expect(stderr()).not.toContain('Full-filter summary');
+
+    out.length = 0;
+    await run('insider-trades', 'positions', 'AAPL', '--jq', '.meta.summaries[].totals');
+    expect(JSON.parse(out.join('\n'))).toEqual(positionMeta.summaries[0]?.totals);
+  });
+
+  it('drills into the envelope and keeps issue IDs, target amounts, dates and sources distinct', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(json({ data: resolved, lineage: [], meta: positionMeta }))
+      .mockResolvedValueOnce(json({ data: unresolved, lineage: [], meta: positionMeta }))
+      .mockResolvedValueOnce(page([{ id: 'observation-A', position_id: null, unresolved_group_id: 'issue-A' }], 'c2', positionMeta))
+      .mockResolvedValueOnce(page([{ id: 'observation-B', position_id: null, unresolved_group_id: 'issue-A' }], null, positionMeta));
+    await run('insider-trades', 'position', 'position-A', '--snapshot', 'pin-A', '--output', 'table');
+    expect(out.join('\n')).toMatch(/data\.quantity\s+—/);
+    expect(out.join('\n')).toMatch(/data\.stock_equivalent\.quantity\s+43901/);
+    expect(out.join('\n')).toMatch(/data\.stock_equivalent\.quantity_basis\s+target/);
+    expect(out.join('\n')).toMatch(/data\.report_date\s+2026-11-25/);
+    expect(out.join('\n')).toContain('https://www.sec.gov/edgar/filing');
+    await run('insider-trades', 'position', 'issue-A', '--snapshot', 'pin-A', '--json');
+    expect(JSON.parse(out.at(-1)!)).toEqual({ data: unresolved, lineage: [], meta: positionMeta });
+    await run('insider-trades', 'position-observations', 'issue-A', '--snapshot', 'pin-A', '--all');
+    expect(calls().map(call => new URL(call.url).pathname)).toEqual([
+      '/v1/insider-positions/position-A',
+      '/v1/insider-positions/issue-A',
+      '/v1/insider-positions/issue-A/observations',
+      '/v1/insider-positions/issue-A/observations',
+    ]);
+    expect(query().map(params => params.get('snapshot'))).toEqual(['pin-A', 'pin-A', 'pin-A', 'pin-A']);
+    expect(query()[3]?.get('cursor')).toBe('c2');
+    expect(JSON.parse(out.at(-1)!)).toMatchObject({ id: 'observation-B', position_id: null, unresolved_group_id: 'issue-A' });
+  });
+
+  it.each([
+    ['JSONL', []],
+    ['jq', ['--jq', '.data[]']],
+    ['CSV', ['--output', 'csv']],
+    ['table', ['--output', 'table']],
+  ])('walks an empty first page and keeps %s rows bound to the first pin', async (format, flags) => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([], 'c2', positionMeta))
+      // Key rotation can re-sign the token while preserving the original expiry,
+      // and the API verifies the submitted cursor and original snapshot together.
+      .mockResolvedValueOnce(page([unresolved, resolved], null, { ...positionMeta, snapshot: 'pin-A-rotated' }));
+    await run('insider-trades', 'positions', 'AAPL', '--include-unresolved', '--all', ...flags);
+    expect(Object.fromEntries(query()[1]!)).toEqual({ company: 'AAPL', include_unresolved: 'true', cursor: 'c2', snapshot: 'pin-A' });
+    expect(err.filter(line => line.includes('Unresolved matches across the filter: 1'))).toHaveLength(1);
+    expect(err.filter(line => line.includes('Snapshot expires'))).toHaveLength(1);
+    if (format === 'table') {
+      expect(err.filter(line => line.includes('Full-filter summary'))).toHaveLength(1);
+      expect(stderr()).toContain('stock 34155, potential stock 43901, performance target 43901, combined 121957');
+      expect(stderr()).toContain('class exclusions: Overlapping ownership (1)');
+      expect(out.join('\n')).toContain('Two awards may match.');
+    } else {
+      expect(stderr()).not.toContain('Full-filter summary');
+      if (format === 'CSV') {
+        expect(out.join('\n').split('\n')).toHaveLength(3);
+        expect(out[0]).toContain('quantity_basis');
+        expect(out[0]).toContain('reason_codes');
+        expect(out[1]).toContain('issue-A,,unresolved');
+        expect(out[1]).toContain('position-A,position-A,resolved');
+      } else {
+        expect(out.join('\n').split('\n').map(line => JSON.parse(line))).toEqual([unresolved, resolved]);
+      }
+    }
+  });
+
+  it.each([
+    ['JSONL', []],
+    ['table', ['--output', 'table']],
+  ])('keeps %s rows and same-pin resume context after an ordinary failure', async (_format, flags) => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([resolved], 'c2', positionMeta))
+      .mockRejectedValueOnce(new Error('Network failed'));
+    expect(await exitOf('insider-trades', 'positions', 'AAPL', '--all', ...flags)).toBe(7);
+    expect(out.join('\n')).toContain('position-A');
+    expect(stderr()).toContain('Stopped after 1 row(s) — resume with --cursor c2 --snapshot pin-A (same filters)');
+  });
+
+  it('preserves partial output on expiry and tells the caller to replace it from a new walk', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([resolved], 'c2', positionMeta))
+      .mockResolvedValueOnce(json({ code: 'restart_required', title: 'Snapshot expired', detail: 'Start a fresh list.' }, 409));
+    expect(await exitOf('insider-trades', 'positions', 'AAPL', '--all')).toBe(7);
+    expect(out.map(line => JSON.parse(line))).toEqual([resolved]);
+    expect(calls()).toHaveLength(2);
+    expect(stderr()).toContain('restart_required');
+    expect(stderr()).toContain('replace any partial output');
+    expect(stderr()).not.toContain('resume with --cursor');
+  });
+
+  it('shows a live cursor on failure after an empty page without reporting partial rows', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(page([], 'c2', positionMeta)).mockRejectedValueOnce(new Error('Network failed'));
+    expect(await exitOf('insider-trades', 'positions', 'AAPL', '--all', '--jq', '.data[]')).toBe(1);
+    expect(out).toEqual([]);
+    expect(stderr()).toContain('--cursor c2 --snapshot pin-A');
+  });
+
+  it('rejects a continuation that reports a changed expiry before emitting its rows', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([resolved], 'c2', positionMeta))
+      .mockResolvedValueOnce(page([unresolved], null, { ...positionMeta, snapshot: 'pin-B', snapshot_expires_at: '2026-12-03T12:00:00.000Z' }));
+    expect(await exitOf('insider-trades', 'positions', 'AAPL', '--all')).toBe(7);
+    expect(out.map(line => JSON.parse(line))).toEqual([resolved]);
+    expect(stderr()).toContain('changed or omitted the snapshot expiry');
+  });
+
+  it('refuses a Link-only continuation instead of allowing an unpinned request', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(json({ data: [resolved], has_more: true, next_cursor: null, meta: positionMeta }, 200, {
+      Link: '</v1/insider-positions?company=AAPL>; rel="next"',
+    }));
+    expect(await exitOf('insider-trades', 'positions', 'AAPL', '--all')).toBe(7);
+    expect(query()).toHaveLength(1);
+    expect(stderr()).toContain('missing its pinned continuation cursor');
+  });
+
+  it('labels every Positions exclusion reason in the API contract', () => {
+    const spec = JSON.parse(readFileSync(new URL('../../openapi.json', import.meta.url), 'utf8'));
+    expect(Object.keys(POSITION_REASON_LABELS).sort()).toEqual(spec.components.schemas.InsiderPositionReason.enum.sort());
+  });
+
+  it('avoids a conclusively empty table when coverage is incomplete', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(page([], null, positionMeta));
+    await run('insider-trades', 'positions', 'AAPL', '--output', 'table');
+    expect(out).toEqual([]);
+    expect(stderr()).toContain('Position coverage is incomplete.');
+    expect(stderr()).toContain('Unresolved matches across the filter: 1');
   });
 });
 

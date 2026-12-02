@@ -48,6 +48,9 @@ export class AuthRequiredError extends Error {
   }
 }
 
+export const resumeSuffix = (cursor?: string, snapshot?: string): string =>
+  cursor ? ` — resume with --cursor ${cursor}${snapshot ? ` --snapshot ${snapshot} (same filters)` : ''}` : '';
+
 /**
  * Part of the answer was written, the rest failed: `--all` stopped on a page after earlier pages were printed
  * (`cursor` resumes it). Exit 7, so a script can resume exactly these (a walk the person stopped exits 130).
@@ -55,9 +58,9 @@ export class AuthRequiredError extends Error {
 export class PartialResultError extends Error {
   readonly exitCode = EXIT.partial;
 
-  constructor(public cause: unknown, public written: number, public cursor?: string) {
+  constructor(public cause: unknown, public written: number, public cursor?: string, public snapshot?: string) {
     const reason = cause instanceof Error ? cause.message : String(cause);
-    super(`Stopped after ${written} row(s): ${reason}${cursor ? ` — resume with --cursor ${cursor}` : ''}`);
+    super(`Stopped after ${written} row(s): ${reason}${resumeSuffix(cursor, snapshot)}`);
     this.name = 'PartialResultError';
   }
 }
@@ -105,6 +108,7 @@ const CODE_EXIT: Readonly<Record<string, number>> = {
   invalid_parameter: EXIT.usage,
   unknown_parameter: EXIT.usage,
   cursor_mismatch: EXIT.usage,
+  restart_required: EXIT.failure,
   not_found: EXIT.notFound,
   not_covered: EXIT.notFound,
   unauthorized: EXIT.auth,
@@ -158,6 +162,7 @@ export function apiErrorHint(error: ApiError): string | undefined {
   if (error.code === 'unauthorized' || error.statusCode === 401) return 'Run: invd auth login';
   if (error.code === 'plan_required') return 'This operation needs a higher plan: invd me show';
   if (error.code === 'insufficient_credits') return 'Credits exhausted for this period: invd me show';
+  if (error.code === 'restart_required') return 'Start the Positions list again without --cursor or --snapshot and replace any partial output.';
   if (error.code === 'not_covered') return field(error.body, 'remedy') ?? 'Find the company: invd companies list --q <name>';
   return undefined;
 }
@@ -210,7 +215,7 @@ function printJsonBody(error: ApiError): void {
 export function printError(error: unknown): void {
   if (error instanceof PartialResultError) {
     printError(error.cause);
-    console.error(chalk.yellow(`Stopped after ${error.written} row(s)${error.cursor ? ` — resume with --cursor ${error.cursor}` : ''}`));
+    console.error(chalk.yellow(`Stopped after ${error.written} row(s)${resumeSuffix(error.cursor, error.snapshot)}`));
   } else if (error instanceof ApiError) {
     for (const line of apiErrorLines(error)) console.error(line);
     printJsonBody(error);

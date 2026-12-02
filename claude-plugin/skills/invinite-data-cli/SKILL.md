@@ -43,6 +43,7 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | Who holds a stock or a fund (13F, N-PORT, issuer files), 13F changes, a manager's portfolio | `get_holders` | `invd holders list\|changes`, `invd filers holdings\|holding-changes`, `invd filings holdings` |
 | Form 4 insider trades, one insider across issuers | `get_insider_trades` (`company` or `owner`) | `invd insider-trades list\|get`, `--owner <cik>` |
 | Form 3/4/5 insider holdings (by company or by insider) | `search_endpoints` + `call_api` (`/v1/insider-holdings`) | `invd insider-trades holdings`, `--owner <cik>` |
+| Latest reported insider positions and observations | `search_endpoints` + `call_api` (`/v1/insider-positions`) | `invd insider-trades positions AAPL` |
 | Holders above 5 % (Schedule 13D activist / 13G passive), the amendment chain | `search_endpoints` + `call_api` (`/v1/beneficial-ownership`) | `invd ownership beneficial`, `--filer <cik>`, `--type`, `--no-current` |
 | Planned insider sales (Form 144) | `search_endpoints` + `call_api` (`/v1/insider-sale-notices`) | `invd ownership sale-notices`, `--owner <cik>` |
 | Earnings-call calendar and history | `list_events` | `invd events list` |
@@ -139,6 +140,19 @@ The stderr `range:` note names each quarter that is not complete; a pair marked 
 change rows, so never read it as a sale. The note goes to stderr in every format; with `--json` read `meta.periods`.
 Each page is one call; 13F history is still being loaded (to 8 quarters) and a quarter not loaded yet reads
 `quarter_unavailable`: keep ranges to the quarters you need.
+
+For insider positions, use one page for the full-filter summary and pin, and a walk
+for rows. The unresolved count is available even when the page is empty.
+`--include-unresolved` adds issue records separately. Use the list record's `id`
+and `meta.snapshot` for detail and source observations. On `restart_required`,
+start the list without either token and replace any partial output.
+
+```bash
+invd insider-trades positions AAPL --jq '.meta.summaries[].totals'
+invd insider-trades positions AAPL --all --jq '.data[]'
+invd insider-trades position opaque-position-id --snapshot opaque-signed-snapshot --json
+invd insider-trades position-observations opaque-position-id --snapshot opaque-signed-snapshot --all
+```
 
 Before a large pull (`--all`, many companies, `search filings` at 100 credits a page) check what is left with
 `invd me usage --json` (free) and estimate with `--dry-run`. If the pull would not fit, say so before starting it.
