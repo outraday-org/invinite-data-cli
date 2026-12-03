@@ -12,7 +12,7 @@ Read this before you read or change the user's alerts. To set one up end to end,
 - A **webhook** (`whk_…`) is a webhook endpoint that receives each event as a signed POST (Standard Webhooks).
   Its signing secret is shown exactly once, on create or `rotate_secret`.
 - An **end user** is one of the user's own customers, the `external_user_id` on their alerts, with optional limits.
-- Management calls cost 1 credit each (the end-user defaults 0); fires and deliveries are included in the plan. The
+- Managing alerts, webhooks, end users and scripts costs no credits; fires and deliveries are included in the plan. The
   plan bounds the number of alerts (`meta.quota` of `manage_alerts action=list`) and some types (news and news
   keywords, halts, macro, some earnings-call events, short chart intervals); a refusal names the plan.
 
