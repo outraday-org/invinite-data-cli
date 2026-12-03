@@ -16233,7 +16233,7 @@
       },
       "FilingAlertCondition": {
         "title": "FilingAlertCondition",
-        "description": "At most 100 of symbols + ciks in all. Name at least one of ciks, symbols, form_types or form_categories.",
+        "description": "At most 100 of symbols + ciks in all. Name at least one of ciks, symbols, form_types, form_categories or items. items alone implies the 8-K family (8-K, 8-K12B, 8-K12G3, 8-K15D5, each with its /A). items with form_types or form_categories that exclude every 8-K family form is refused.",
         "type": "object",
         "properties": {
           "ciks": {
@@ -16288,6 +16288,15 @@
           "include_amendments": {
             "description": "Also amendments (`/A`).",
             "type": "boolean"
+          },
+          "items": {
+            "description": "8-K items (codes of GET /v1/catalog/form-8k-items): an 8-K family filing stating at least one of them. Implies the 8-K family (8-K, 8-K12B, 8-K12G3, 8-K15D5); a filing whose items are not known yet never matches.",
+            "minItems": 1,
+            "maxItems": 33,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "stage": {
             "description": "`detected` = the moment the SEC publishes it (every filer); `processed` = after our processing.",
@@ -22583,12 +22592,12 @@
             }
           },
           "codes": {
+            "description": "Form 4 transaction codes (codes of GET /v1/catalog/form4-transaction-codes).",
             "minItems": 1,
             "maxItems": 50,
             "type": "array",
             "items": {
-              "type": "string",
-              "pattern": "^[A-Z]$"
+              "type": "string"
             }
           },
           "roles": {
@@ -23991,16 +24000,16 @@
             "symbols": [
               "AAPL"
             ],
-            "form_types": [
-              "8-K"
+            "items": [
+              "2.02"
             ],
-            "stage": "detected"
+            "stage": "processed"
           }
         }
       },
       "FilingAlertConditionInput": {
         "title": "FilingAlertConditionInput",
-        "description": "At most 100 of symbols + ciks in all. Name at least one of ciks, symbols, form_types or form_categories.",
+        "description": "At most 100 of symbols + ciks in all. Name at least one of ciks, symbols, form_types, form_categories or items. items alone implies the 8-K family (8-K, 8-K12B, 8-K12G3, 8-K15D5, each with its /A). items with form_types or form_categories that exclude every 8-K family form is refused.",
         "type": "object",
         "properties": {
           "ciks": {
@@ -24055,6 +24064,50 @@
           "include_amendments": {
             "description": "Also amendments (`/A`).",
             "type": "boolean"
+          },
+          "items": {
+            "description": "8-K items (codes of GET /v1/catalog/form-8k-items): an 8-K family filing stating at least one of them. Implies the 8-K family (8-K, 8-K12B, 8-K12G3, 8-K15D5); a filing whose items are not known yet never matches.",
+            "minItems": 1,
+            "maxItems": 33,
+            "type": "array",
+            "items": {
+              "enum": [
+                "1.01",
+                "1.02",
+                "1.03",
+                "1.04",
+                "1.05",
+                "2.01",
+                "2.02",
+                "2.03",
+                "2.04",
+                "2.05",
+                "2.06",
+                "3.01",
+                "3.02",
+                "3.03",
+                "4.01",
+                "4.02",
+                "5.01",
+                "5.02",
+                "5.03",
+                "5.04",
+                "5.05",
+                "5.06",
+                "5.07",
+                "5.08",
+                "6.01",
+                "6.02",
+                "6.03",
+                "6.04",
+                "6.05",
+                "6.06",
+                "7.01",
+                "8.01",
+                "9.01"
+              ],
+              "type": "string"
+            }
           },
           "stage": {
             "description": "`detected` = the moment the SEC publishes it (every filer); `processed` = after our processing.",
@@ -29151,12 +29204,34 @@
             }
           },
           "codes": {
+            "description": "Form 4 transaction codes (codes of GET /v1/catalog/form4-transaction-codes).",
             "minItems": 1,
             "maxItems": 50,
             "type": "array",
             "items": {
-              "type": "string",
-              "pattern": "^[A-Z]$"
+              "enum": [
+                "P",
+                "S",
+                "V",
+                "A",
+                "D",
+                "F",
+                "I",
+                "M",
+                "C",
+                "E",
+                "H",
+                "O",
+                "X",
+                "G",
+                "L",
+                "W",
+                "Z",
+                "J",
+                "K",
+                "U"
+              ],
+              "type": "string"
             }
           },
           "roles": {
@@ -33127,26 +33202,33 @@
           "reason": {
             "details": {
               "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000123/report.htm",
-              "stage": "detected",
-              "filed_at": "2026-11-13T23:09:36Z",
-              "form_type": "13F-HR",
-              "detected_by": "socket",
-              "company_name": "Example filer",
+              "stage": "processed",
+              "filed_at": "2026-10-30T00:00:00Z",
+              "form_type": "8-K",
               "accession_number": "0000320193-26-000123",
-              "period_of_report": "2026-09-30"
+              "period_end": "2026-09-27",
+              "fiscal_year": 2026,
+              "fiscal_quarter": 4,
+              "symbols": [
+                "AAPL"
+              ],
+              "items": [
+                "2.02",
+                "9.01"
+              ]
             },
-            "summary": "Sanitized example filing fire."
+            "summary": "AAPL filed a 8-K"
           },
           "source": {
-            "key": "example-filing",
-            "kind": "filing.detected"
+            "key": "filing:0000320193-26-000123",
+            "kind": "filings.new"
           },
           "subject": {
-            "cik": "0001772715",
-            "symbol": null
+            "cik": "0000320193",
+            "symbol": "AAPL"
           },
           "event_id": "evt_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
-          "fired_at": "2026-11-16T11:06:04.918Z",
+          "fired_at": "2026-10-30T20:31:07.000Z",
           "alert_type": "filing"
         }
       },
@@ -33274,6 +33356,13 @@
           },
           "symbols": {
             "description": "All symbols named by a processed filing.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "items": {
+            "description": "The 8-K items the filing states (codes of GET /v1/catalog/form-8k-items; [] = none). Absent when the form states no items or they are not known yet.",
             "type": "array",
             "items": {
               "type": "string"
@@ -40560,6 +40649,71 @@
           }
         },
         "title": "DividendTypeCatalogEntry"
+      },
+      "FilingItemCatalogEntry": {
+        "type": "object",
+        "description": "One SEC Form 8-K item.",
+        "required": [
+          "code",
+          "section",
+          "name",
+          "description"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Item number, e.g. `2.02`."
+          },
+          "section": {
+            "type": "string",
+            "description": "The Form 8-K section the item belongs to."
+          },
+          "name": {
+            "type": "string",
+            "description": "The item's title in Form 8-K."
+          },
+          "description": {
+            "type": "string",
+            "description": "What a filing stating the item reports."
+          }
+        },
+        "title": "FilingItemCatalogEntry"
+      },
+      "InsiderTransactionCodeCatalogEntry": {
+        "type": "object",
+        "description": "One SEC Form 4 transaction code.",
+        "required": [
+          "code",
+          "name",
+          "description",
+          "group"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Transaction code letter."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "description": {
+            "type": "string",
+            "description": "Meaning of the code in the Form 4 General Instructions."
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "general",
+              "rule_16b3",
+              "derivative",
+              "exempt",
+              "other"
+            ],
+            "description": "The instructions' code group."
+          }
+        },
+        "title": "InsiderTransactionCodeCatalogEntry"
       },
       "FinancialFiling": {
         "type": "object",
@@ -50395,6 +50549,368 @@
             "code",
             "name",
             "description"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/catalog/form-8k-items": {
+      "get": {
+        "operationId": "listFilingItemCatalog",
+        "summary": "List 8-K items",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "List the SEC Form 8-K item codes accepted by the items filter of filing alerts, with their section and meaning.\n\nFilings before August 2004 used the old one- or two-digit items; fired details deliver them unchanged, and they are not filter values.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Rows per page (default 25, max 200)",
+            "example": 25
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "example": "eyJ2IjoyfQ"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of rows",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "A page of FilingItemCatalogEntry rows (the list envelope, R3)",
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "has_more",
+                    "next_cursor",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "description": "The rows of this page",
+                      "items": {
+                        "$ref": "#/components/schemas/FilingItemCatalogEntry"
+                      }
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "true when a next page exists"
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "description": "Opaque cursor of the next page; null on the last page",
+                      "nullable": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Page metadata",
+                      "properties": {
+                        "coverage": {
+                          "$ref": "#/components/schemas/MetaCoverage"
+                        },
+                        "source": {
+                          "$ref": "#/components/schemas/MetaSource"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "free",
+        "x-credits": 1,
+        "x-license": "display",
+        "x-cache-control": "public, max-age=86400",
+        "x-cli": {
+          "group": "catalog",
+          "action": "form-8k-items",
+          "flags": {
+            "limit": "l"
+          },
+          "columns": [
+            "code",
+            "section",
+            "name"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/catalog/form4-transaction-codes": {
+      "get": {
+        "operationId": "listInsiderTransactionCodeCatalog",
+        "summary": "List Form 4 transaction codes",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "List the SEC Form 4 transaction codes accepted by the codes filter of insider trade alerts, with group and meaning.\n\nRows follow the order of the Form 4 General Instructions. Fired details deliver each transaction with the code its filing states.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Rows per page (default 25, max 200)",
+            "example": 25
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "example": "eyJ2IjoyfQ"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of rows",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "A page of InsiderTransactionCodeCatalogEntry rows (the list envelope, R3)",
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "has_more",
+                    "next_cursor",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "description": "The rows of this page",
+                      "items": {
+                        "$ref": "#/components/schemas/InsiderTransactionCodeCatalogEntry"
+                      }
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "true when a next page exists"
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "description": "Opaque cursor of the next page; null on the last page",
+                      "nullable": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Page metadata",
+                      "properties": {
+                        "coverage": {
+                          "$ref": "#/components/schemas/MetaCoverage"
+                        },
+                        "source": {
+                          "$ref": "#/components/schemas/MetaSource"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "free",
+        "x-credits": 1,
+        "x-license": "display",
+        "x-cache-control": "public, max-age=86400",
+        "x-cli": {
+          "group": "catalog",
+          "action": "form4-transaction-codes",
+          "flags": {
+            "limit": "l"
+          },
+          "columns": [
+            "code",
+            "group",
+            "name"
           ]
         },
         "x-example-params": []
@@ -79208,10 +79724,10 @@
                   "symbols": [
                     "AAPL"
                   ],
-                  "form_types": [
-                    "8-K"
+                  "items": [
+                    "2.02"
                   ],
-                  "stage": "detected"
+                  "stage": "processed"
                 },
                 "client_reference_id": "watchlist-aapl-8k"
               }
@@ -79639,10 +80155,10 @@
                   "symbols": [
                     "AAPL"
                   ],
-                  "form_types": [
-                    "8-K"
+                  "items": [
+                    "2.02"
                   ],
-                  "stage": "detected"
+                  "stage": "processed"
                 },
                 "version": 1
               }
