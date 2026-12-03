@@ -11,8 +11,11 @@ which filings discuss a topic.
 - Without `symbol`: the newest filings of every filer, listed or not, in a filed window of at most 7 days (the last 7
   days by default; `filed_from` / `filed_to` move it). Use it for "what was filed today" or every new S-1 / 8-K of the
   week (`form`, `items`); a filer without an instrument has `symbol: null`.
-- `form` (`10-K,10-Q`), `items` for 8-K items (`2.02` results, `5.02` officers, `1.01` agreements, `8.01` other),
-  `filed_from` / `filed_to` (YYYY-MM-DD, inclusive). Newest first, Lite, 1 credit.
+- `form` (`10-K,10-Q`), `items` for 8-K items (`2.02` results, `5.02` officers, `1.01` agreements, `8.01` other; every
+  code with its meaning: resource `invinite://catalog/form-8k-items`), `filed_from` / `filed_to` (YYYY-MM-DD,
+  inclusive). Newest first, Lite, 1 credit.
+- To be told of the next such 8-K instead of listing past ones, a `filing` alert takes the same codes as `items`
+  (`{"type":"filing","condition":{"symbols":["AAPL"],"items":["2.02"]}}`; see the alerts reference).
 - Each row: accession, form, filing date, period of report, 8-K items, EDGAR index URL and `filer` (`cik`, `name`,
   `role`: the filer the row is listed under). `meta.form_facet` counts the forms of a symbol-scoped list.
 - The resource `invinite://catalog/forms` describes every form the API serves.

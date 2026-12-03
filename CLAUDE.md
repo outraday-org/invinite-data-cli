@@ -1,5 +1,13 @@
 # invinite-data-cli (`invd`)
 
+CLI 15.5.0 / plugin 0.41.0 (CANDIDATE, not published; invinite `tasks-julian/todo-0/market-alerts-and-automation-triggers/`
+task 2) adopt the 8-K items and Form 4 codes of the Data API 15.5.0 candidate (API PR #141, merged as
+`9405d57271bc44e70633b72e1d425dbcf5409073`, deployed as Fly invinite-data-api v248 + invinite-alerts v37; SDK not yet
+published), spec SHA-256 `d024471b761fe5e6773ace4a9245ba15e47b9f6cb319affae5e0af5879047486`; the skills pin uses the
+merge commit. Generated: `invd catalog form-8k-items` / `invd catalog form4-transaction-codes` (FREE catalogs) and
+`--items` on `alerts create` / `update` (a `filing` rule naming 8-K items). Before publishing, repin `openapi.json`,
+`api-contract.json` and the skills import to the tagged `data-sdk-v15.5.0` commit and rewrite this paragraph.
+
 CLI 15.4.0 / plugin 0.40.0 (backend `tasks/13f-history-and-ranges/` task 4) adopt the 13F period ranges of published
 API/SDK 15.4.0, tag `data-sdk-v15.4.0` at `48e0745849f78f05fb026a77e6e0497fec51503b` (API Fly v247; PR #120), spec
 SHA-256 `8685b668e77fb23b6647290c8b31ad2e403c8fac760d064b6a63b2815a67ef85` (bundle producer revision

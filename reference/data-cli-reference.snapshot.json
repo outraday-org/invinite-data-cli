@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "15.4.0",
+    "version": "15.5.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -9,11 +9,11 @@
     "engines": {
       "node": ">=20"
     },
-    "verifiedOn": "2026-12-02",
+    "verifiedOn": "2026-12-03",
     "sourceHashes": {
-      "api-contract.json": "2b464ccd5844082eacaf60ccd8f13c4c3a63190748c5f55ef0e8a85832331e22",
-      "openapi.json": "8685b668e77fb23b6647290c8b31ad2e403c8fac760d064b6a63b2815a67ef85",
-      "package.json": "7b5308f62381577d8bde859396e7558ce08afe67a7c883cd3580c351549cbfc5",
+      "api-contract.json": "12ed8beb8c20bdee0753d39f0caf7f3d2aeb4ae6876c70a5e58edec17b020038",
+      "openapi.json": "d024471b761fe5e6773ace4a9245ba15e47b9f6cb319affae5e0af5879047486",
+      "package.json": "6d5b51356aebbef812e2dbb319f5db7484289f7aebcca2d6bbae31015319ef1d",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "ed216f689f39e3dbf72c7d6a1c74ee6cb9c22fbaf9982a9b4ddee2873f2d5536",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "18e87d336241dfbfa1bf6174fc64e3c43f35be4e0e1b46a003042ed088ae4fc5",
+      "src/generated/cli-manifest.json": "4198e95dad4f38a73ef058d82cc7ca3c1a3037550b51a90574b65c065610c6f3",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "296be47b6b13ebf2d2639fc6ae36ca4dc8409709905bb7cb85a04619c7d81821",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -56,9 +56,9 @@
       "src/spec-manifest.ts": "13db9f40c88c65b8da7fd90f93258d7246bee2fbc3839944f55f82c1e7be564e",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "8685b668e77fb23b6647290c8b31ad2e403c8fac760d064b6a63b2815a67ef85",
-    "revision": "6d3887a760bdb4eb16c4fcaf3ecd9b228319a65a",
-    "fingerprint": "f13928844306d8340d5fd76820cc4bb3e5dfc43136d66de21df5fbec6e414b28"
+    "specSha256": "d024471b761fe5e6773ace4a9245ba15e47b9f6cb319affae5e0af5879047486",
+    "revision": "7b431b968500b922ce636f5bd4e0021f50fa108c",
+    "fingerprint": "5ee8a2aedafe7636a9cd77bb8d174fb83a45e710b43ddfd869f0724d6ee43fa7"
   },
   "globalOptions": [
     {
@@ -1313,6 +1313,11 @@
           "required": false
         },
         {
+          "flags": "--items <list>",
+          "description": "8-K items (codes of GET /v1/catalog/form-8k-items): an 8-K family filing stating at least one of them. Implies the 8-K family (8-K, 8-K12B, 8-K12G3, 8-K15D5); a filing whose items are not known yet never matches. (body condition.items)",
+          "required": false
+        },
+        {
           "flags": "--stage <value>",
           "description": "`detected` = the moment the SEC publishes it (every filer); `processed` = after our processing. (body condition.stage)",
           "required": false
@@ -1704,7 +1709,7 @@
         },
         {
           "flags": "--codes <list>",
-          "description": "(body condition.codes)",
+          "description": "Form 4 transaction codes (codes of GET /v1/catalog/form4-transaction-codes). (body condition.codes)",
           "required": false
         },
         {
@@ -2623,6 +2628,11 @@
           "required": false
         },
         {
+          "flags": "--items <list>",
+          "description": "8-K items (codes of GET /v1/catalog/form-8k-items): an 8-K family filing stating at least one of them. Implies the 8-K family (8-K, 8-K12B, 8-K12G3, 8-K15D5); a filing whose items are not known yet never matches. (body condition.items)",
+          "required": false
+        },
+        {
           "flags": "--stage <value>",
           "description": "`detected` = the moment the SEC publishes it (every filer); `processed` = after our processing. (body condition.stage)",
           "required": false
@@ -3019,7 +3029,7 @@
         },
         {
           "flags": "--codes <list>",
-          "description": "(body condition.codes)",
+          "description": "Form 4 transaction codes (codes of GET /v1/catalog/form4-transaction-codes). (body condition.codes)",
           "required": false
         },
         {
@@ -4261,6 +4271,172 @@
         {
           "method": "GET",
           "path": "/v1/catalog/exchanges"
+        }
+      ],
+      "arguments": [],
+      "options": [
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "catalog form-8k-items",
+      "group": "catalog",
+      "origin": "spec",
+      "description": "List 8-K items",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/catalog/form-8k-items"
+        }
+      ],
+      "arguments": [],
+      "options": [
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "catalog form4-transaction-codes",
+      "group": "catalog",
+      "origin": "spec",
+      "description": "List Form 4 transaction codes",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/catalog/form4-transaction-codes"
         }
       ],
       "arguments": [],
