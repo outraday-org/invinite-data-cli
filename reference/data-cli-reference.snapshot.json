@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "15.5.0",
+    "version": "16.0.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -9,11 +9,11 @@
     "engines": {
       "node": ">=20"
     },
-    "verifiedOn": "2026-12-03",
+    "verifiedOn": "2026-12-04",
     "sourceHashes": {
-      "api-contract.json": "945456701698e86f1abe9094ee13b8ec07011bbfe0c8622452ebdfeae8b6df93",
-      "openapi.json": "69993090d4e29dee421cc24291270687ea4639ac35a41a1a890ff2461c358428",
-      "package.json": "6d5b51356aebbef812e2dbb319f5db7484289f7aebcca2d6bbae31015319ef1d",
+      "api-contract.json": "6a2dfc0ad8057a6872749691c1ee60d5d2c4a211006a0b86751613e4b23f0f6b",
+      "openapi.json": "319df4c3dec01fa70bbca68b385e56ab8e16d562c21addde2594f203d2caa605",
+      "package.json": "1a1e376bdabcf2bf44ef94ec8ee896630b27324cfee1c6686ec663bf5e2450b1",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "ed216f689f39e3dbf72c7d6a1c74ee6cb9c22fbaf9982a9b4ddee2873f2d5536",
@@ -34,15 +34,16 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "3fdf64b5c9105217d085fa9c8fc85acf46a6008aeb6038a8e0f14667a10a4dc0",
+      "src/generated/cli-manifest.json": "b75177455ec02594b71bb89770a60bafa44a90de91287da0ee8ceac532bea69d",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "296be47b6b13ebf2d2639fc6ae36ca4dc8409709905bb7cb85a04619c7d81821",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
       "src/output/field-selection.ts": "c422c9a08579810ac0bf3dcb634d6112c90cd962094f70394b32eeca6f5b0513",
+      "src/output/guidance.ts": "fbb78fedff16535940c2433379fafdde72019e9da0bc5d5777fc3d46b081e95c",
       "src/output/insider-positions.ts": "9f00882fb9c348ed23ad5f361335f566a99ad8879a3e2b28e531bb4fec0db169",
       "src/output/jq.ts": "632f1daef36cd74ab35938bf7d816fcd53062f8cf622c4240e8520152d02665b",
       "src/output/options.ts": "7c3ebeabb7415dbe28c3841c4fc5a9d669d119acb45b3043b59a145e24d451a3",
-      "src/output/render.ts": "b8694b56d3802463c9c3cf452f92ec0e272a272d64f435abcf85aebd17276f66",
+      "src/output/render.ts": "30504b5a41529060aa088e6df8cd7bf23706d25faa441d82c74c439a576b3d3e",
       "src/screen-filter.ts": "5cb4c9483138436d2cc474a8230642c2714221db84309e6f19ee3c2aaca0daf6",
       "src/shared/errors.ts": "eb5f5e0256435b8f285f4f7c8f7303f73d7f2d232289e856d4e11cc0be304de8",
       "src/shared/json-mode.ts": "24d4b4a71475ba6301d0c8fe79d70d9304b058d9bb145203bdc545a51e84a85a",
@@ -51,14 +52,14 @@
       "src/shared/signals.ts": "7b4db91d55781e926ded99dfe46c84b2cbd56adf8489b8091f6475333a39ceb6",
       "src/shared/spinner.ts": "62e25b34f62faaaa298fbe4664cb0b1eb52fd62b4c82f498718bd14e608d0d87",
       "src/spec-body.ts": "3da1520a38b582bcdbd20221f727ea4e952b48e5d2455ad176a4a3a57d7ff7db",
-      "src/spec-commands.ts": "7986cd3d2c8c3fd7c131b4024ff2a5c9225977587a18f999256af9b3bd45173c",
+      "src/spec-commands.ts": "64e16aae2580a02418372d52049afcbf729871831795d4ad7981a809243f1da2",
       "src/spec-flags.ts": "0fa10d6d64534de9c10ba418ad8622edd7a4b504f1a7218b96016ebc3366e9cb",
-      "src/spec-manifest.ts": "13db9f40c88c65b8da7fd90f93258d7246bee2fbc3839944f55f82c1e7be564e",
+      "src/spec-manifest.ts": "c40f10e8cf438f545cf40461839fe698408bca4064fce1d20b94de48ad8ac384",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "69993090d4e29dee421cc24291270687ea4639ac35a41a1a890ff2461c358428",
-    "revision": "fc71e587112090a0856c25f138e5da9188c242f0",
-    "fingerprint": "93cd947bd331277760673c12a4c0fc5832d0c59bd3d988afb6094a99bdf4f565"
+    "specSha256": "319df4c3dec01fa70bbca68b385e56ab8e16d562c21addde2594f203d2caa605",
+    "revision": "8a1630296081451980da359aa63d7c2d262f9e64",
+    "fingerprint": "e800e52338d914959df58191ed6d5d8027dea6461571abdd9e2b302d2420b709"
   },
   "globalOptions": [
     {
@@ -4603,6 +4604,89 @@
         {
           "method": "GET",
           "path": "/v1/catalog/halt-reasons"
+        }
+      ],
+      "arguments": [],
+      "options": [
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "catalog indicators",
+      "group": "catalog",
+      "origin": "spec",
+      "description": "List indicators for alert conditions",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/catalog/indicators"
         }
       ],
       "arguments": [],
@@ -9677,7 +9761,7 @@
         },
         {
           "flags": "-m, --metric <value>",
-          "description": "Normalized metric, comma list (e.g. revenue)",
+          "description": "Canonical metric keys, comma list: a named key (`revenue`, `eps_gaap`, `dividend_per_share`, `other_income_expense_net`, …; `x-guidance-metrics` lists them), `segment:<slug>`, `segment_growth:<slug>` or `other:<slug>`. The generic `other` is retired: it and any malformed key answer 400 `invalid_parameter` (e.g. revenue)",
           "required": false
         },
         {
@@ -9692,12 +9776,17 @@
         },
         {
           "flags": "--qualitative",
-          "description": "`true` = only guidance without a number (a statement), `false` = only numeric guidance; default both (e.g. false) (sends true)",
+          "description": "`false` = only items with at least one finite low, high or midpoint (zero and negative values count); `true` = only items without a number: statements and explicit withdrawals; default both (e.g. false) (sends true)",
           "required": false
         },
         {
           "flags": "--no-qualitative",
           "description": "Sends qualitative=false",
+          "required": false
+        },
+        {
+          "flags": "-k, --statement-kind <value>",
+          "description": "Statement kinds, comma list: `outlook`, `capital_allocation_intent`, `dividend_declared`, `repurchase_authorized`, or `unclassified` for items whose kind is not resolved (`statement_kind` null); default all kinds. Any other value answers 400 `invalid_parameter` (e.g. outlook,unclassified)",
           "required": false
         },
         {
