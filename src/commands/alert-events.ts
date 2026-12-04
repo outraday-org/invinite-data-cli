@@ -1,8 +1,8 @@
 import { type Manifest } from '../spec-manifest.js';
 import { Command } from 'commander';
 import { apiCall, type RequestOptions } from '../client/api-client.js';
-import { PAGE_RETRY, pageRetryDelayMs, rowsOf } from '../client/pagination.js';
-import { ApiError, UsageError, withErrorHandling } from '../shared/errors.js';
+import { isRetryable, PAGE_RETRY, pageRetryDelayMs, rowsOf } from '../client/pagination.js';
+import { UsageError, withErrorHandling } from '../shared/errors.js';
 import { onInterrupt } from '../shared/signals.js';
 
 /** The largest page the feed serves: a backlog is read in as few requests as possible. */
@@ -34,10 +34,6 @@ export interface TailDeps {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
-
-// A `free_ip_credits_exhausted` 429 waits for the month's end: retrying it only delays the error.
-const isRetryable = (error: unknown): error is ApiError =>
-  error instanceof ApiError && (error.statusCode === 429 || error.statusCode === 503) && error.code !== 'free_ip_credits_exhausted';
 
 interface TailFlags {
   after?: string;

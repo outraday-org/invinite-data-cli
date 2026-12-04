@@ -37,8 +37,8 @@ reaches did:
   `--help` names is still the lowest PAID plan that includes the command (what you need beyond the trial).
 - **Pay as you go reaches Lite's commands** (internal use, like Lite); Standard and Pro commands need a plan.
 - Free keys share two limits per network (client IP address): a request bucket across all Free keys (`free_ip_rate_limited`,
-  429, exit 1) and the Free credits of one account per month across all Free accounts (`free_ip_credits_exhausted`,
-  429, exit 6). Both say what the limit is and print an `invd me show` hint; `--all` does not wait out the month.
+  429, exit 1) and 500 credits per IP address per month, shared by every Free account behind that address
+  (`free_ip_credits_exhausted`, 429, exit 6). Both say what the limit is and print an `invd me show` hint; `--all` does not wait out the month.
 - A refused plan's hint names the plan the API names (`This operation needs the Pro plan: invd me show`).
 
 ## Plugin 0.22.0: skills from the Data API

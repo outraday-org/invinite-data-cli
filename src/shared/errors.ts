@@ -158,8 +158,9 @@ const field = (body: unknown, key: string): string | undefined => {
 };
 
 /**
- * The paid plan a `plan_required` detail names — "… it needs the Pro plan." (a Free-trial or pay-as-you-go refusal) or
- * "This endpoint requires standard plan. …" — capitalised; `undefined` when the detail names none (an alert quota).
+ * The paid plan a `plan_required` detail names, capitalised: "… is not part of the Free trial; it needs the Pro plan.",
+ * "This endpoint requires standard plan. Your current plan is pay-as-you-go." and an alert type gate's "This price alert
+ * needs the LITE plan; …". `undefined` when the detail names none (an alert quota or a script interval refusal).
  */
 export function planNamedIn(detail: string): string | undefined {
   const name = /\bneeds the (\w+) plan\b/i.exec(detail)?.[1] ?? /\brequires (\w+) plan\b/i.exec(detail)?.[1];
