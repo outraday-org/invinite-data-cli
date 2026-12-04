@@ -25,6 +25,22 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 17.0.0 (Data API 17.0: Free trial, pay as you go = Lite)
+
+CLI 17.0.0 and plugin 0.42.0 adopt Data API 17.0.0, tag `data-sdk-v17.0.0` at
+`771ccd5c0f33c7975228a66957a1ae52dfbca093`, spec SHA-256
+`daa8416310fa74310d366d9d98f3e26a8952ea4538f6dac4645e9013d88e4c41`. No command or flag changed; what an account
+reaches did:
+
+- **Free is a trial of every operation** except live audio (`invd events live-audio`), webhooks (`invd webhooks`), the
+  WebSocket stream and the Enterprise commands (`filings datasets`, `bulk`), within its 500 monthly credits. The plan
+  `--help` names is still the lowest PAID plan that includes the command (what you need beyond the trial).
+- **Pay as you go reaches Lite's commands** (internal use, like Lite); Standard and Pro commands need a plan.
+- Free keys share two limits per network (client IP address): a request bucket across all Free keys (`free_ip_rate_limited`,
+  429, exit 1) and the Free credits of one account per month across all Free accounts (`free_ip_credits_exhausted`,
+  429, exit 6). Both say what the limit is and print an `invd me show` hint; `--all` does not wait out the month.
+- A refused plan's hint names the plan the API names (`This operation needs the Pro plan: invd me show`).
+
 ## Plugin 0.22.0: skills from the Data API
 
 Plugin 0.22.0 (published with the next CLI patch, 11.4.1; no command changed) ships the ten Agent Skills the Data
@@ -46,7 +62,7 @@ CLI 15.2.0 and plugin 0.38.0 adopt Data API 15.2.0 (154 operations, additive). T
   `--include-delisted` and `--max-period-age-months` complete the body; `--body` / `--body-file` take the whole JSON
   body (needed for a value holding `:` or `,`). `--all` resends the same body with each `next_cursor` in the query.
 - `invd metrics matrix <company…> --metrics a,b` (Pro, 1 credit a page): the same latest values for named companies.
-- `invd catalog screen-fields` (Free): every screen field with its operators, bases and unit.
+- `invd catalog screen-fields` (every plan): every screen field with its operators, bases and unit.
 
 Screen and Matrix report growth in percentage points (10 = 10 %); `invd metrics growth` keeps fractions (0.10).
 
@@ -265,7 +281,7 @@ CLI 11.4.0 and plugin 0.21.0 adopt Data API 11.2 (additive, no command removed o
 - `invd insider-trades list --owner <cik>`: the company is now optional; one of the company / `--owner` is required
   (the API answers 400 without either). Use the `owner_cik` of a trade row to follow one insider across issuers.
 - `invd metrics vintages <company> -c <concept> -e <period_end>` (Pro): every value filed for one fact, by filing.
-- `invd catalog exchanges` and `invd catalog sectors` (Free): the exchanges and sectors with their counts.
+- `invd catalog exchanges` and `invd catalog sectors` (every plan): the exchanges and sectors with their counts.
 - `invd financials --metrics <list>`: keep only the listed metric ids (standardized) or XBRL concepts (as-reported)
   inside `facts`, on all six statement operations.
 - The turnover ratios (asset, inventory, receivables) are in the `efficiency` category of `metrics ratios`.
@@ -273,7 +289,7 @@ CLI 11.4.0 and plugin 0.21.0 adopt Data API 11.2 (additive, no command removed o
 
 ## US macro data
 
-CLI 11.3.0 and plugin 0.20.0 adopt the Data API's Macro group. The catalog is available on Free. Histories and snapshots require Lite or corresponding read entitlement. Each successful read costs one credit.
+CLI 11.3.0 and plugin 0.20.0 adopt the Data API's Macro group. The catalog is available on every plan. Histories and snapshots need Lite (the Free trial and pay as you go read them too). Each successful read costs one credit.
 
 ```sh
 invd macro --help
@@ -321,7 +337,9 @@ invd auth logout                   # revoke the login and clear the stored key
 ```
 
 The key belongs to the Invinite Data account you sign in with, and every call made with it is billed to that account.
-Create or revoke keys at https://data.invinite.com/keys.
+Create or revoke keys at https://data.invinite.com/keys. A Free sign-in creates a key only while fewer than three Free
+accounts created one from the same network that day; past that limit the browser page says so (try again tomorrow, or
+use a paid account).
 
 The active key is resolved in this order:
 
@@ -405,7 +423,7 @@ invd events press-release MSFT 2026Q1
 `invd <group> --help` lists a group's actions; `invd <group> <action> --help` lists every flag with the API's own
 description, the credit cost and plan, and the fields of each row.
 
-Plans (Data API 10.0): `companies` (with `companies fiscal-periods`), `instruments`, `catalog`, `market holidays`,
+Plans (Data API 17.0; each command's plan is the lowest paid plan that includes it): `companies` (with `companies fiscal-periods`), `instruments`, `catalog`, `market holidays`,
 `events list` / `get` and `me` reach every plan. Lite adds filings, filers, `documents`, `financials` (summary
 view), `metrics`, `guidance list`, `holders list`, `dividends`, `splits`, `news`, `funds`, `ipos`, `offerings`,
 `people`, `events press-release` and the alerts commands (`alerts`, `alert-events`, `alert-templates`, `alert-users`,
@@ -413,9 +431,11 @@ view), `metrics`, `guidance list`, `holders list`, `dividends`, `splits`, `news`
 `search news`. Pro adds the earnings-call content (transcripts, Q&A, stats, audio, slides, comparison, prosody, price
 attribution, transcript diff and versions), `investor-documents`, `search transcripts`, `search investor-documents`,
 the detailed and presentation `financials` views, `segments list-detailed`, `guidance kpis`, `guidance kpi-series`, `guidance non-gaap`, holder changes and fact
-places, `metrics vintages`, `screen` and `metrics matrix` (and the WebSocket stream); `filings datasets` and `bulk` need Enterprise. Pay as you go (credits without a plan;
-`invd me show` says `payg`) reaches what Pro reaches except live data; the API's refusal says so. `--help` names each
-command's plan; a refused plan exits 6 and the error names the plan.
+places, `metrics vintages`, `screen` and `metrics matrix` (and the WebSocket stream); `filings datasets` and `bulk` need Enterprise. Free is a
+trial of every command except live audio, `webhooks`, the stream and the Enterprise commands, within its 500 monthly
+credits (evaluation only, no alerts). Pay as you go (credits without a plan; `invd me show` says `payg`) reaches what
+Lite reaches, for internal use like Lite. `--help` names each command's plan; a refused plan exits 6 and the error
+names the plan.
 
 ## Examples
 
@@ -499,7 +519,7 @@ invd metrics cagr AAPL MSFT -p annual --horizon 5
 invd metrics ratios AAPL -p annual --category efficiency     # turnover ratios
 invd metrics explain "0000320193|is_total_revenue|annual|2026|4"
 invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28           # every value filed for one fact (PRO)
-invd catalog screen-fields                                                                                  # the screen fields (FREE)
+invd catalog screen-fields                                                                                  # the screen fields (every plan)
 invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm               # screen (PRO)
 invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual             # named companies (PRO)
 invd segments list AAPL -p annual --metric is_total_revenue
@@ -757,7 +777,7 @@ one `file:line:column severity message` line per diagnostic. A compile error is 
 `script` alert takes the script's `inputs` and a `frequency` (`once_per_bar_close` default); an `indicator` alert
 takes a `template` (`key` + `inputs` from `invd alert-templates list`) or a structured `condition` (`lhs`,
 `comparator`, `rhs`) with optional `filters`. Both watch `symbol` (+ `asset_class` for crypto) at `interval` (the
-plan's shortest: LITE 1h, STANDARD 5m, PRO 1m; FREE has no alerts).
+plan's shortest: LITE and pay as you go 1h, STANDARD 5m, PRO 1m; FREE has no alerts).
 
 ## Output
 
@@ -980,7 +1000,7 @@ The exit codes are the same in `invd` and the Web CLI `inv`:
 | 3 | not found: `not_found`, `not_covered`, a 404 |
 | 4 | auth required: no key, 401, `unauthorized` / `forbidden` |
 | 5 | integrity: a download's checksum or size does not match |
-| 6 | credits exhausted or plan required: 402, `plan_required`, `insufficient_credits` |
+| 6 | credits exhausted or plan required: 402, `plan_required`, `insufficient_credits`, `free_ip_credits_exhausted` |
 | 7 | partial: an `--all` cut short by a failure (resume with the printed `--cursor`) or a short download |
 | 130 / 143 | interrupted (Ctrl-C / SIGTERM); an `--all` walk prints its resume cursor first |
 

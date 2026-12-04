@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, parseRetryAfter, printError } from '../../../src/shared/errors.js';
+import { ApiError, EXIT, parseRetryAfter, printError } from '../../../src/shared/errors.js';
 
 describe('parseRetryAfter', () => {
   it('reads delay-seconds', () => {
@@ -61,6 +61,7 @@ describe('exit codes', () => {
       restart_required: EXIT.failure, idempotency_in_flight: EXIT.failure, conflict: EXIT.failure,
       internal: EXIT.failure, unavailable: EXIT.failure,
       alert_user_limit_reached: EXIT.failure, alert_user_paused: EXIT.failure,
+      free_ip_rate_limited: EXIT.failure, free_ip_credits_exhausted: EXIT.credits,
     };
     const codes = contract.problem_codes.map(entry => entry.code);
     expect([...codes].sort()).toEqual(Object.keys(expected).sort());
@@ -75,8 +76,8 @@ describe('exit codes', () => {
 });
 
 describe('a plan refusal prints the API sentence before the invd hint', () => {
-  it('a pay-as-you-go 403 on live audio shows the server detail, then "invd me show"', () => {
-    const detail = 'This endpoint is not available on pay-as-you-go credits; it needs the Pro plan.';
+  it('a Free-trial 403 on live audio shows the server detail, then "invd me show"', () => {
+    const detail = 'This endpoint is not part of the Free trial; it needs the Pro plan.';
     const lines: string[] = [];
     const spy = vi.spyOn(console, 'error').mockImplementation((line: unknown) => { lines.push(String(line)); });
     try {
@@ -85,6 +86,48 @@ describe('a plan refusal prints the API sentence before the invd hint', () => {
       spy.mockRestore();
     }
     expect(lines[0]).toContain(detail);
-    expect(lines[1]).toContain('This operation needs a higher plan: invd me show');
+    expect(lines[1]).toContain('This operation needs the Pro plan: invd me show');
+  });
+});
+
+describe('Free trial and network refusals (Data API 17.0)', () => {
+  const linesOf = (error: ApiError): string[] => {
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, 'error').mockImplementation((line: unknown) => { lines.push(String(line)); });
+    try {
+      printError(error);
+    } finally {
+      spy.mockRestore();
+    }
+    return lines;
+  };
+  const problem = (status: number, code: string, detail: string) =>
+    new ApiError(status, 'T', detail, undefined, code, { code, detail });
+
+  it('a plan refusal names the paid plan its detail names, else keeps "a higher plan"', () => {
+    expect(linesOf(problem(403, 'plan_required', 'This endpoint is not part of the Free trial; it needs the Pro plan.'))[1])
+      .toContain('This operation needs the Pro plan: invd me show');
+    expect(linesOf(problem(403, 'plan_required', 'This endpoint is not part of the Free trial; it needs the Lite plan.'))[1])
+      .toContain('This operation needs the Lite plan: invd me show');
+    expect(linesOf(problem(403, 'plan_required', 'This endpoint requires standard plan. Your current plan is pay-as-you-go.'))[1])
+      .toContain('This operation needs the Standard plan: invd me show');
+    expect(linesOf(problem(403, 'plan_required', 'The FREE plan allows 0 active alerts and 0 exist.'))[1])
+      .toContain('This operation needs a higher plan: invd me show');
+  });
+
+  it('the per-IP request bucket: the API sentence, the worded hint, exit 1', async () => {
+    const { exitCodeFor } = await import('../../../src/shared/errors.js');
+    const error = problem(429, 'free_ip_rate_limited', 'Free keys from this IP address are limited to 30 requests per minute in total. Retry after 42 seconds or upgrade.');
+    const lines = linesOf(error);
+    expect(lines[0]).toContain('limited to 30 requests per minute');
+    expect(lines[1]).toContain('Free keys share a per-IP limit; wait or upgrade: invd me show');
+    expect(exitCodeFor(error)).toBe(EXIT.failure);
+  });
+
+  it('the per-IP month budget: the worded hint, exit 6', async () => {
+    const { exitCodeFor } = await import('../../../src/shared/errors.js');
+    const error = problem(429, 'free_ip_credits_exhausted', 'The Free plan allows 500 credits per month per IP address across all Free accounts; this address has used them.');
+    expect(linesOf(error)[1]).toContain('This network used the Free credits for this month; upgrade or buy credits: invd me show');
+    expect(exitCodeFor(error)).toBe(EXIT.credits);
   });
 });

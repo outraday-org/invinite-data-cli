@@ -35,8 +35,9 @@ export interface TailDeps {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+// A `free_ip_credits_exhausted` 429 waits for the month's end: retrying it only delays the error.
 const isRetryable = (error: unknown): error is ApiError =>
-  error instanceof ApiError && (error.statusCode === 429 || error.statusCode === 503);
+  error instanceof ApiError && (error.statusCode === 429 || error.statusCode === 503) && error.code !== 'free_ip_credits_exhausted';
 
 interface TailFlags {
   after?: string;

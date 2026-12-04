@@ -42,7 +42,7 @@ Pick the alert `type` from the request:
 ### Filing-event details
 
 - Insider trades, beneficial ownership and proposed-sale notices need STANDARD; holder changes need PRO; IPO
-  stages need LITE. PAYG follows the corresponding data route's eligibility. All types cap combined `ciks` and
+  stages need LITE. Pay-as-you-go follows LITE's gates. All types cap combined `ciks` and
   `symbols` at 100; holder changes require at least one issuer subject. Never put manager CIKs in that subject list:
   use `managers` instead. An ETF series is matched by its own ticker, not its trust's CIK.
 - Insider side follows acquired A = buy and disposed D = sell. All row filters must match the same transaction.
