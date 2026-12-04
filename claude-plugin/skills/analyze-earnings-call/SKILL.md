@@ -17,7 +17,8 @@ One `get_event event_id=<…>` call with the parts the question needs (each is b
 stats and KPIs need Pro):
 
 - `press_release` — the reported figures.
-- `guidance` — each item with `direction` (`raised`, `lowered`, `maintained`, `withdrawn`, `new`), period and basis.
+- `guidance` — each item's metric, target period, value (a range, a point target served as `midpoint`, a one-sided
+  bound, a statement or a withdrawal), `statement_kind`, basis and `direction` against the prior call.
 - `qa` — the analyst questions and the answers; `participants` for names and firms.
 - `comparison` — this call against the company's previous call: tone shift, hedging and uncertainty, new and
   dropped topics.
@@ -42,9 +43,17 @@ Adjusted figures and operating KPIs come from the results release itself (Pro, 1
 
 - **Results vs guidance**: the reported figures against the guidance given on the prior call (one metric's guidance
   across calls: `call_api path=/v1/guidance query={company: "AAPL", metric: "revenue"}`).
-- **Guidance changes**: each item raised, lowered, maintained, new or withdrawn, with its period and GAAP / non-GAAP
-  basis. Guidance without a number (a statement such as "we expect margins to expand") carries `statement_text` and
-  its `qualifier`; quote it, and do not compute a change for it (`change_vs_prior` is null).
+- **Guidance**: each item with its value and unit, period and GAAP / non-GAAP basis. A point target (a 17 % tax rate,
+  a $0.27 dividend per share: `midpoint` with `low` and `high` null) is a value, as are zero and negative targets.
+  Guidance without a number (a statement such as "we expect margins to expand") carries `statement_text` and its
+  `qualifier`; quote it. A withdrawal is reported as withdrawn even when it has no statement (only `prior_item_id`).
+- **Kinds**: say what each statement is (`statement_kind`): an outlook, a capital-allocation intention (not a
+  declaration), a declared dividend (not a payment) or an authorized buyback (not its execution); null is
+  unclassified, never a guessed kind. A dividend from the call stays a Guidance item: it is no dividend-calendar
+  entry, and paid dividends come from `get_company include=["dividends"]`.
+- **Guidance changes**: raised, lowered or maintained only where the API compared the item (`change_vs_prior` set:
+  same metric key, period, basis, kind, unit and currency, numbers on both sides); quote those deltas. `new` means no
+  comparable prior item was matched, not a first-ever forecast; do not compute a change the API did not.
 - **Adjusted results** (if fetched): the non-GAAP figures with their reconciliation, and the KPI series against the
   same quarter a year earlier.
 - **Analyst focus**: the three main themes of the Q&A, who asked (name and firm), and where management did not

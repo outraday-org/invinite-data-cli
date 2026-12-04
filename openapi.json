@@ -3,7 +3,7 @@
   "info": {
     "title": "Invinite API",
     "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to your webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md): `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits; no daily fire cap; at most 60 fires per alert per rolling hour (beyond: suppressed and counted in the next fire's `suppressed_since_last`); an Enterprise contract may set a daily cap (beyond it: written to the feed with `delivery_skipped: fire_cap`, not delivered; one `account.fire_cap_reached` per day). An end user's `max_fires_per_day` (or the account default) caps that user first: beyond it `delivery_skipped: alert_user_fire_cap`, not counted against the account's cap, one `alert_user.fire_cap_reached` per user and day.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Every paid plan may use the data inside the licensee's own organisation: analysis, internal tools and dashboards for the licensee's own staff. Nothing is shown or passed to third parties below STANDARD.\n\nPolicy version: 2026-11-draft-2.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: Branded PDFs of transcripts and news items are permanent URLs to one shared file per version. They may be shown, downloaded and forwarded unmodified with the notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary of the issuer's or the SEC's publication under the attribution stated on their notice page; a PDF disappears when the item is taken down or its source's reuse is denied.\n\nEvery `/v1/*` data operation carries `x-license`, the minimum use right its data ships with; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk Data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
-    "version": "2026-11-30"
+    "version": "2026-12-04"
   },
   "components": {
     "securitySchemes": {
@@ -13493,7 +13493,8 @@
           "conference_date",
           "fiscal_year",
           "fiscal_quarter",
-          "change_vs_prior"
+          "change_vs_prior",
+          "statement_kind"
         ],
         "properties": {
           "company": {
@@ -13512,7 +13513,7 @@
           },
           "metric_normalized": {
             "type": "string",
-            "description": "Normalized metric (guidance/history vocabulary)",
+            "description": "Canonical metric key (`x-guidance-metrics` of `listGuidance`)",
             "nullable": true
           },
           "period_label": {
@@ -13678,7 +13679,7 @@
               "high_delta",
               "midpoint_delta"
             ],
-            "description": "Difference to the prior call's item for the same metric / period / basis; null = none, or either item has no number",
+            "description": "Difference to the prior call's item for the same company, metric, period, basis, statement kind, unit and currency; null = no visible comparable prior, or either item has no number",
             "properties": {
               "low_delta": {
                 "type": "number",
@@ -13712,6 +13713,17 @@
               "range_unspecified"
             ],
             "description": "Why the item has no number: `directional` (higher / lower), `withdrawn`, `reaffirmed`, `range_unspecified`; null for a numeric item"
+          },
+          "statement_kind": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "outlook",
+              "capital_allocation_intent",
+              "dividend_declared",
+              "repurchase_authorized"
+            ],
+            "description": "What the statement is: `outlook` (a forecast), `capital_allocation_intent` (an intention, not a declaration), `dividend_declared` (a declared dividend, not a payment), `repurchase_authorized` (an authorized buyback, not its execution); null = not resolved"
           },
           "source_url": {
             "type": "string",
@@ -21034,7 +21046,7 @@
         "type": "object",
         "properties": {
           "key": {
-            "description": "The template key (`rsi-cross`, `macd-signal-cross`, `price-sma-cross`, `ema-cross`)",
+            "description": "The template key (`rsi-cross`, `macd-signal-cross`, `price-sma-cross`, `ema-cross`, `range-high-low`, `bb-squeeze`, `atr-move`; `GET /v1/alert-templates`)",
             "type": "string",
             "minLength": 1,
             "maxLength": 100
@@ -21112,19 +21124,19 @@
             ]
           },
           "indicator_id": {
-            "description": "indicator: the built-in indicator (`rsi`, `sma`, `ema`, `macd`, `bb`, …; the chart's indicator ids)",
+            "description": "indicator: the built-in indicator's id; `GET /v1/catalog/indicators` lists every id with its series keys and parameters",
             "type": "string",
             "minLength": 1,
             "maxLength": 100
           },
           "series_key": {
-            "description": "indicator: which output series (`rsi`, `macd` / `signal` / `histogram`, `upper` / `basis` / `lower`, …)",
+            "description": "indicator: which output series of the indicator; `GET /v1/catalog/indicators` lists each indicator's series keys",
             "type": "string",
             "minLength": 1,
             "maxLength": 100
           },
           "params": {
-            "description": "indicator: the indicator's parameters (`length`, `source`, …; absent = its defaults) At most 50 parameters; parameter names are 1–100 characters.",
+            "description": "indicator: the indicator's parameters (absent = its defaults); `GET /v1/catalog/indicators` lists each one with its type, bounds and default At most 50 parameters; parameter names are 1–100 characters.",
             "type": "object",
             "additionalProperties": true
           },
@@ -21768,19 +21780,19 @@
             ]
           },
           "indicator_id": {
-            "description": "indicator: the built-in indicator (`rsi`, `sma`, `ema`, `macd`, `bb`, …; the chart's indicator ids)",
+            "description": "indicator: the built-in indicator's id; `GET /v1/catalog/indicators` lists every id with its series keys and parameters",
             "type": "string",
             "minLength": 1,
             "maxLength": 100
           },
           "series_key": {
-            "description": "indicator: which output series (`rsi`, `macd` / `signal` / `histogram`, `upper` / `basis` / `lower`, …)",
+            "description": "indicator: which output series of the indicator; `GET /v1/catalog/indicators` lists each indicator's series keys",
             "type": "string",
             "minLength": 1,
             "maxLength": 100
           },
           "params": {
-            "description": "indicator: the indicator's parameters (`length`, `source`, …; absent = its defaults) At most 50 parameters; parameter names are 1–100 characters.",
+            "description": "indicator: the indicator's parameters (absent = its defaults); `GET /v1/catalog/indicators` lists each one with its type, bounds and default At most 50 parameters; parameter names are 1–100 characters.",
             "type": "object",
             "additionalProperties": true
           },
@@ -27978,19 +27990,19 @@
             ]
           },
           "indicator_id": {
-            "description": "indicator: the built-in indicator (`rsi`, `sma`, `ema`, `macd`, `bb`, …; the chart's indicator ids)",
+            "description": "indicator: the built-in indicator's id; `GET /v1/catalog/indicators` lists every id with its series keys and parameters",
             "type": "string",
             "minLength": 1,
             "maxLength": 100
           },
           "series_key": {
-            "description": "indicator: which output series (`rsi`, `macd` / `signal` / `histogram`, `upper` / `basis` / `lower`, …)",
+            "description": "indicator: which output series of the indicator; `GET /v1/catalog/indicators` lists each indicator's series keys",
             "type": "string",
             "minLength": 1,
             "maxLength": 100
           },
           "params": {
-            "description": "indicator: the indicator's parameters (`length`, `source`, …; absent = its defaults) At most 50 parameters; parameter names are 1–100 characters.",
+            "description": "indicator: the indicator's parameters (absent = its defaults); `GET /v1/catalog/indicators` lists each one with its type, bounds and default At most 50 parameters; parameter names are 1–100 characters.",
             "type": "object",
             "additionalProperties": true
           },
@@ -28510,19 +28522,19 @@
             ]
           },
           "indicator_id": {
-            "description": "indicator: the built-in indicator (`rsi`, `sma`, `ema`, `macd`, `bb`, …; the chart's indicator ids)",
+            "description": "indicator: the built-in indicator's id; `GET /v1/catalog/indicators` lists every id with its series keys and parameters",
             "type": "string",
             "minLength": 1,
             "maxLength": 100
           },
           "series_key": {
-            "description": "indicator: which output series (`rsi`, `macd` / `signal` / `histogram`, `upper` / `basis` / `lower`, …)",
+            "description": "indicator: which output series of the indicator; `GET /v1/catalog/indicators` lists each indicator's series keys",
             "type": "string",
             "minLength": 1,
             "maxLength": 100
           },
           "params": {
-            "description": "indicator: the indicator's parameters (`length`, `source`, …; absent = its defaults) At most 50 parameters; parameter names are 1–100 characters.",
+            "description": "indicator: the indicator's parameters (absent = its defaults); `GET /v1/catalog/indicators` lists each one with its type, bounds and default At most 50 parameters; parameter names are 1–100 characters.",
             "type": "object",
             "additionalProperties": true
           },
@@ -38913,7 +38925,8 @@
           "description",
           "fidelity",
           "inputs",
-          "source"
+          "source",
+          "equivalent_condition"
         ],
         "properties": {
           "key": {
@@ -38954,6 +38967,34 @@
           "source": {
             "type": "string",
             "description": "The chartlang source"
+          },
+          "equivalent_condition": {
+            "type": "object",
+            "description": "The `interval` and `condition` of an `indicator` alert that fires on the same bars as this template with its default inputs",
+            "required": [
+              "interval",
+              "condition"
+            ],
+            "properties": {
+              "interval": {
+                "type": "string",
+                "enum": [
+                  "1m",
+                  "5m",
+                  "15m",
+                  "30m",
+                  "1h",
+                  "4h",
+                  "1d",
+                  "1w",
+                  "1mo"
+                ],
+                "description": "The bar interval the condition means the template on"
+              },
+              "condition": {
+                "$ref": "#/components/schemas/IndicatorCondition"
+              }
+            }
           }
         }
       },
@@ -40714,6 +40755,110 @@
           }
         },
         "title": "InsiderTransactionCodeCatalogEntry"
+      },
+      "IndicatorCatalogEntry": {
+        "type": "object",
+        "description": "One chart indicator an indicator alert condition operand can name, or one it cannot use.",
+        "required": [
+          "id",
+          "name",
+          "group",
+          "series_keys",
+          "params",
+          "eligible",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The indicator_id of an indicator operand."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "group": {
+            "type": "string",
+            "description": "The indicator family (not_supported for a row a condition cannot use)."
+          },
+          "series_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The series_key values of the indicator's output series."
+          },
+          "params": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IndicatorCatalogParam"
+            },
+            "description": "Every parameter a condition accepts in params."
+          },
+          "eligible": {
+            "type": "boolean",
+            "description": "false when a condition cannot use the indicator."
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why a condition cannot use the indicator; null when eligible."
+          }
+        },
+        "title": "IndicatorCatalogEntry"
+      },
+      "IndicatorCatalogParam": {
+        "type": "object",
+        "description": "One parameter an indicator operand accepts in params.",
+        "required": [
+          "name",
+          "type",
+          "default",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The parameter name, as written in params."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "boolean",
+              "integer",
+              "number",
+              "number[]",
+              "source",
+              "source[]",
+              "string"
+            ],
+            "description": "The value type."
+          },
+          "default": {
+            "description": "The value used when the parameter is absent: a number, a boolean or a source token; null when absence means off or the value is required.",
+            "nullable": true
+          },
+          "minimum": {
+            "type": "number",
+            "description": "The smallest accepted value."
+          },
+          "maximum": {
+            "type": "number",
+            "description": "The largest accepted value."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The accepted values of a source or string parameter."
+          },
+          "description": {
+            "type": "string",
+            "description": "What the parameter does."
+          }
+        },
+        "title": "IndicatorCatalogParam"
       },
       "FinancialFiling": {
         "type": "object",
@@ -50911,6 +51056,188 @@
             "code",
             "group",
             "name"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/catalog/indicators": {
+      "get": {
+        "operationId": "listIndicatorCatalog",
+        "summary": "List indicators for alert conditions",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "List the chart indicators an indicator alert condition can name, with their series keys and parameters.\n\nEach row lists every parameter a condition accepts (type, bounds, default and meaning), including ones a chart does not show: offset on donchian and rollingLowest / rollingHighest / rollingOffset on the generic series.\n\nRows with eligible false name what a condition cannot use and why: a second symbol, automatic support / resistance, or a custom script (the script alert type).\n\nA condition compares one series with another series or a number and has no arithmetic between operands; use an indicator that computes the quantity instead.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Rows per page (default 25, max 200)",
+            "example": 25
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "example": "eyJ2IjoyfQ"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of rows",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "A page of IndicatorCatalogEntry rows (the list envelope, R3)",
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "has_more",
+                    "next_cursor",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "description": "The rows of this page",
+                      "items": {
+                        "$ref": "#/components/schemas/IndicatorCatalogEntry"
+                      }
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "true when a next page exists"
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "description": "Opaque cursor of the next page; null on the last page",
+                      "nullable": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Page metadata",
+                      "properties": {
+                        "coverage": {
+                          "$ref": "#/components/schemas/MetaCoverage"
+                        },
+                        "source": {
+                          "$ref": "#/components/schemas/MetaSource"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "free",
+        "x-credits": 1,
+        "x-license": "display",
+        "x-cache-control": "public, max-age=86400",
+        "x-cli": {
+          "group": "catalog",
+          "action": "indicators",
+          "flags": {
+            "limit": "l"
+          },
+          "columns": [
+            "id",
+            "name",
+            "group",
+            "eligible"
           ]
         },
         "x-example-params": []
@@ -75888,7 +76215,7 @@
         "tags": [
           "Guidance"
         ],
-        "description": "List forecasts a company gave for its future performance.\n\nSelect a `company` or `event`. Guidance comes from call transcripts and results releases. Where available, citations point to the source and `change_vs_prior` compares the figures with the earlier forecast.\n\nThe newest calls appear first. Guidance without a number keeps its statement (`statement_text`, `qualifier`); `qualitative` selects it.",
+        "description": "List forecasts a company gave for its future performance.\n\nSelect a `company` or `event`. Guidance comes from call transcripts and results releases. Where available, citations point to the source and `change_vs_prior` compares the figures with the earlier forecast for the same metric, period, basis, kind, unit and currency.\n\nThe newest calls appear first. A point target is served as `midpoint` with `low` and `high` null. Guidance without a number keeps its statement (`statement_text`, `qualifier`); `qualitative` selects numeric or numberless items and `statement_kind` selects outlook, capital-allocation, dividend-declaration or repurchase-authorization statements.\n\n`metric` takes canonical keys only; the retired generic `other` answers 400. A cursor from before this major's cutover answers 400 `cursor_mismatch`: start again from the first page.",
         "parameters": [
           {
             "schema": {
@@ -75918,7 +76245,7 @@
             "in": "query",
             "name": "metric",
             "required": false,
-            "description": "Normalized metric, comma list",
+            "description": "Canonical metric keys, comma list: a named key (`revenue`, `eps_gaap`, `dividend_per_share`, `other_income_expense_net`, …; `x-guidance-metrics` lists them), `segment:<slug>`, `segment_growth:<slug>` or `other:<slug>`. The generic `other` is retired: it and any malformed key answer 400 `invalid_parameter`",
             "example": "revenue"
           },
           {
@@ -75948,8 +76275,18 @@
             "in": "query",
             "name": "qualitative",
             "required": false,
-            "description": "`true` = only guidance without a number (a statement), `false` = only numeric guidance; default both",
+            "description": "`false` = only items with at least one finite low, high or midpoint (zero and negative values count); `true` = only items without a number: statements and explicit withdrawals; default both",
             "example": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "statement_kind",
+            "required": false,
+            "description": "Statement kinds, comma list: `outlook`, `capital_allocation_intent`, `dividend_declared`, `repurchase_authorized`, or `unclassified` for items whose kind is not resolved (`statement_kind` null); default all kinds. Any other value answers 400 `invalid_parameter`",
+            "example": "outlook,unclassified"
           },
           {
             "schema": {
@@ -76127,6 +76464,7 @@
                       ],
                       "statement_text": null,
                       "qualifier": null,
+                      "statement_kind": null,
                       "source_url": null,
                       "source_accession": null,
                       "event_id": "2463cda2-9968-411d-886c-e638d71f34b3",
@@ -76140,10 +76478,7 @@
                   "next_cursor": null,
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null,
-                      "reason": "period_not_computed"
+                      "state": "complete"
                     },
                     "source": {
                       "dataset_release": null,
@@ -76195,19 +76530,233 @@
           "flags": {
             "event": "e",
             "metric": "m",
-            "limit": "l"
+            "limit": "l",
+            "statement_kind": "k"
           },
           "columns": [
             "conference_date",
             "metric",
             "period_label",
             "low",
-            "high"
+            "high",
+            "midpoint",
+            "unit",
+            "currency",
+            "statement_kind",
+            "qualifier",
+            "statement_text"
           ]
         },
         "x-example-params": [
           "company"
-        ]
+        ],
+        "x-guidance-metrics": {
+          "version": 1,
+          "semantic_fingerprint": "483e1d7bf4abd221a128b7176870b66dad4c7e2e1c4ee9b6a8ac2251067e99a4",
+          "metric_key": {
+            "max_length": 64,
+            "patterns": {
+              "segment": "^segment(?:_growth)?:[a-z0-9-]{1,40}$",
+              "custom": "^other:[a-z0-9]+(?:-[a-z0-9]+)*(?:--[a-f0-9]{24})?$",
+              "unresolved": "^other:unresolved:[a-f0-9]{32}$"
+            }
+          },
+          "metrics": [
+            {
+              "key": "revenue",
+              "label": "Revenue",
+              "unit": "usd",
+              "per_share": false
+            },
+            {
+              "key": "eps_gaap",
+              "label": "GAAP earnings per share",
+              "unit": "usd",
+              "per_share": true
+            },
+            {
+              "key": "eps_non_gaap",
+              "label": "Non-GAAP earnings per share",
+              "unit": "usd",
+              "per_share": true
+            },
+            {
+              "key": "operating_margin",
+              "label": "Operating margin",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "operating_income",
+              "label": "Operating income",
+              "unit": "usd",
+              "per_share": false
+            },
+            {
+              "key": "gross_margin",
+              "label": "Gross margin",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "opex",
+              "label": "Operating expenses",
+              "unit": "usd",
+              "per_share": false
+            },
+            {
+              "key": "capex",
+              "label": "Capital expenditures",
+              "unit": "usd",
+              "per_share": false
+            },
+            {
+              "key": "fcf",
+              "label": "Free cash flow",
+              "unit": "usd",
+              "per_share": false
+            },
+            {
+              "key": "tax_rate",
+              "label": "Tax rate",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "share_count",
+              "label": "Share count",
+              "unit": "shares",
+              "per_share": false
+            },
+            {
+              "key": "ebitda",
+              "label": "EBITDA",
+              "unit": "usd",
+              "per_share": false
+            },
+            {
+              "key": "net_income",
+              "label": "Net income",
+              "unit": "usd",
+              "per_share": false
+            },
+            {
+              "key": "revenue_growth",
+              "label": "Revenue growth",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "eps_gaap_growth",
+              "label": "GAAP earnings per share growth",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "eps_non_gaap_growth",
+              "label": "Non-GAAP earnings per share growth",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "operating_income_growth",
+              "label": "Operating income growth",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "ebitda_growth",
+              "label": "EBITDA growth",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "net_income_growth",
+              "label": "Net income growth",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "fcf_growth",
+              "label": "Free cash flow growth",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "opex_growth",
+              "label": "Operating expense growth",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "capex_growth",
+              "label": "Capital expenditure growth",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "ebitda_margin",
+              "label": "EBITDA margin",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "fcf_margin",
+              "label": "Free cash flow margin",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "fcf_conversion",
+              "label": "Free cash flow conversion",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "opex_pct_revenue",
+              "label": "Operating expenses as a percentage of revenue",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "capex_pct_revenue",
+              "label": "Capital expenditures as a percentage of revenue",
+              "unit": "pct",
+              "per_share": false
+            },
+            {
+              "key": "dividend_per_share",
+              "label": "Dividend per share",
+              "unit": "usd",
+              "per_share": true
+            },
+            {
+              "key": "other_income_expense_net",
+              "label": "Other income and expense, net",
+              "unit": "usd",
+              "per_share": false
+            }
+          ],
+          "units": [
+            "usd",
+            "pct",
+            "shares",
+            "ratio",
+            "other"
+          ],
+          "statement_kind": {
+            "values": [
+              "outlook",
+              "capital_allocation_intent",
+              "dividend_declared",
+              "repurchase_authorized"
+            ],
+            "nullable": true,
+            "query_only": [
+              "unclassified"
+            ]
+          }
+        }
       }
     },
     "/v1/kpis": {

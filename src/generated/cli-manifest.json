@@ -1,6 +1,6 @@
 {
-  "specVersion": "2026-11-30",
-  "specSha256": "69993090d4e29dee421cc24291270687ea4639ac35a41a1a890ff2461c358428",
+  "specVersion": "2026-12-04",
+  "specSha256": "319df4c3dec01fa70bbca68b385e56ab8e16d562c21addde2594f203d2caa605",
   "groups": [
     {
       "name": "alert-events",
@@ -5032,7 +5032,8 @@
         "description",
         "fidelity",
         "inputs",
-        "source"
+        "source",
+        "equivalent_condition"
       ],
       "fieldSelection": {
         "root": "0",
@@ -5046,7 +5047,8 @@
               "description": "5",
               "fidelity": "6",
               "inputs": "7",
-              "source": "18"
+              "source": "18",
+              "equivalent_condition": "19"
             }
           },
           "1": {},
@@ -5086,7 +5088,67 @@
             "items": "17"
           },
           "17": {},
-          "18": {}
+          "18": {},
+          "19": {
+            "properties": {
+              "interval": "20",
+              "condition": "21"
+            }
+          },
+          "20": {},
+          "21": {
+            "variants": [
+              "22"
+            ]
+          },
+          "22": {
+            "properties": {
+              "lhs": "23",
+              "comparator": "33",
+              "rhs": "34"
+            }
+          },
+          "23": {
+            "variants": [
+              "24"
+            ]
+          },
+          "24": {
+            "variants": [
+              "25"
+            ]
+          },
+          "25": {
+            "properties": {
+              "kind": "26",
+              "indicator_id": "27",
+              "series_key": "28",
+              "params": "29",
+              "label": "30",
+              "source": "31",
+              "value": "32"
+            }
+          },
+          "26": {},
+          "27": {},
+          "28": {},
+          "29": {
+            "additional": true
+          },
+          "30": {},
+          "31": {},
+          "32": {},
+          "33": {},
+          "34": {
+            "variants": [
+              "35"
+            ]
+          },
+          "35": {
+            "variants": [
+              "25"
+            ]
+          }
         }
       }
     },
@@ -48557,6 +48619,121 @@
       }
     },
     {
+      "operationId": "listIndicatorCatalog",
+      "group": "catalog",
+      "action": "indicators",
+      "method": "get",
+      "path": "/v1/catalog/indicators",
+      "auth": true,
+      "summary": "List indicators for alert conditions",
+      "credits": 1,
+      "tier": "free",
+      "params": [
+        {
+          "name": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "fiscal_year,period_end",
+          "description": "Comma list of root-level fields to keep (R7)",
+          "flag": "fields"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": 25,
+          "example": 25,
+          "description": "Rows per page (default 25, max 200)",
+          "alias": "l",
+          "flag": "limit"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "eyJ2IjoyfQ",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+          "flag": "cursor"
+        }
+      ],
+      "list": true,
+      "view": "table",
+      "columns": [
+        "id",
+        "name",
+        "group",
+        "eligible"
+      ],
+      "fields": [
+        "id",
+        "name",
+        "group",
+        "series_keys",
+        "params",
+        "eligible",
+        "reason"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "id": "1",
+              "name": "2",
+              "group": "3",
+              "series_keys": "4",
+              "params": "6",
+              "eligible": "17",
+              "reason": "18"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {
+            "items": "5"
+          },
+          "5": {},
+          "6": {
+            "items": "7"
+          },
+          "7": {
+            "variants": [
+              "8"
+            ]
+          },
+          "8": {
+            "properties": {
+              "name": "9",
+              "type": "10",
+              "default": "11",
+              "minimum": "12",
+              "maximum": "13",
+              "options": "14",
+              "description": "16"
+            }
+          },
+          "9": {},
+          "10": {},
+          "11": {
+            "additional": true
+          },
+          "12": {},
+          "13": {},
+          "14": {
+            "items": "15"
+          },
+          "15": {},
+          "16": {},
+          "17": {},
+          "18": {}
+        }
+      }
+    },
+    {
       "operationId": "listKpiCatalog",
       "group": "catalog",
       "action": "kpis",
@@ -58150,7 +58327,7 @@
           "required": false,
           "type": "string",
           "example": "revenue",
-          "description": "Normalized metric, comma list",
+          "description": "Canonical metric keys, comma list: a named key (`revenue`, `eps_gaap`, `dividend_per_share`, `other_income_expense_net`, …; `x-guidance-metrics` lists them), `segment:<slug>`, `segment_growth:<slug>` or `other:<slug>`. The generic `other` is retired: it and any malformed key answer 400 `invalid_parameter`",
           "alias": "m",
           "flag": "metric"
         },
@@ -58178,8 +58355,18 @@
           "required": false,
           "type": "boolean",
           "example": false,
-          "description": "`true` = only guidance without a number (a statement), `false` = only numeric guidance; default both",
+          "description": "`false` = only items with at least one finite low, high or midpoint (zero and negative values count); `true` = only items without a number: statements and explicit withdrawals; default both",
           "flag": "qualitative"
+        },
+        {
+          "name": "statement_kind",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "outlook,unclassified",
+          "description": "Statement kinds, comma list: `outlook`, `capital_allocation_intent`, `dividend_declared`, `repurchase_authorized`, or `unclassified` for items whose kind is not resolved (`statement_kind` null); default all kinds. Any other value answers 400 `invalid_parameter`",
+          "alias": "k",
+          "flag": "statement-kind"
         },
         {
           "name": "sort",
@@ -58240,7 +58427,13 @@
         "metric",
         "period_label",
         "low",
-        "high"
+        "high",
+        "midpoint",
+        "unit",
+        "currency",
+        "statement_kind",
+        "qualifier",
+        "statement_text"
       ],
       "fields": [
         "company",
@@ -58267,6 +58460,7 @@
         "change_vs_prior",
         "statement_text",
         "qualifier",
+        "statement_kind",
         "source_url",
         "source_accession"
       ],
@@ -58299,8 +58493,9 @@
               "change_vs_prior": "33",
               "statement_text": "37",
               "qualifier": "38",
-              "source_url": "39",
-              "source_accession": "40"
+              "statement_kind": "39",
+              "source_url": "40",
+              "source_accession": "41"
             }
           },
           "1": {
@@ -58372,7 +58567,215 @@
           "37": {},
           "38": {},
           "39": {},
-          "40": {}
+          "40": {},
+          "41": {}
+        }
+      },
+      "guidanceMetrics": {
+        "version": 1,
+        "semantic_fingerprint": "483e1d7bf4abd221a128b7176870b66dad4c7e2e1c4ee9b6a8ac2251067e99a4",
+        "metric_key": {
+          "max_length": 64,
+          "patterns": {
+            "segment": "^segment(?:_growth)?:[a-z0-9-]{1,40}$",
+            "custom": "^other:[a-z0-9]+(?:-[a-z0-9]+)*(?:--[a-f0-9]{24})?$",
+            "unresolved": "^other:unresolved:[a-f0-9]{32}$"
+          }
+        },
+        "metrics": [
+          {
+            "key": "revenue",
+            "label": "Revenue",
+            "unit": "usd",
+            "per_share": false
+          },
+          {
+            "key": "eps_gaap",
+            "label": "GAAP earnings per share",
+            "unit": "usd",
+            "per_share": true
+          },
+          {
+            "key": "eps_non_gaap",
+            "label": "Non-GAAP earnings per share",
+            "unit": "usd",
+            "per_share": true
+          },
+          {
+            "key": "operating_margin",
+            "label": "Operating margin",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "operating_income",
+            "label": "Operating income",
+            "unit": "usd",
+            "per_share": false
+          },
+          {
+            "key": "gross_margin",
+            "label": "Gross margin",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "opex",
+            "label": "Operating expenses",
+            "unit": "usd",
+            "per_share": false
+          },
+          {
+            "key": "capex",
+            "label": "Capital expenditures",
+            "unit": "usd",
+            "per_share": false
+          },
+          {
+            "key": "fcf",
+            "label": "Free cash flow",
+            "unit": "usd",
+            "per_share": false
+          },
+          {
+            "key": "tax_rate",
+            "label": "Tax rate",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "share_count",
+            "label": "Share count",
+            "unit": "shares",
+            "per_share": false
+          },
+          {
+            "key": "ebitda",
+            "label": "EBITDA",
+            "unit": "usd",
+            "per_share": false
+          },
+          {
+            "key": "net_income",
+            "label": "Net income",
+            "unit": "usd",
+            "per_share": false
+          },
+          {
+            "key": "revenue_growth",
+            "label": "Revenue growth",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "eps_gaap_growth",
+            "label": "GAAP earnings per share growth",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "eps_non_gaap_growth",
+            "label": "Non-GAAP earnings per share growth",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "operating_income_growth",
+            "label": "Operating income growth",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "ebitda_growth",
+            "label": "EBITDA growth",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "net_income_growth",
+            "label": "Net income growth",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "fcf_growth",
+            "label": "Free cash flow growth",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "opex_growth",
+            "label": "Operating expense growth",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "capex_growth",
+            "label": "Capital expenditure growth",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "ebitda_margin",
+            "label": "EBITDA margin",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "fcf_margin",
+            "label": "Free cash flow margin",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "fcf_conversion",
+            "label": "Free cash flow conversion",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "opex_pct_revenue",
+            "label": "Operating expenses as a percentage of revenue",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "capex_pct_revenue",
+            "label": "Capital expenditures as a percentage of revenue",
+            "unit": "pct",
+            "per_share": false
+          },
+          {
+            "key": "dividend_per_share",
+            "label": "Dividend per share",
+            "unit": "usd",
+            "per_share": true
+          },
+          {
+            "key": "other_income_expense_net",
+            "label": "Other income and expense, net",
+            "unit": "usd",
+            "per_share": false
+          }
+        ],
+        "units": [
+          "usd",
+          "pct",
+          "shares",
+          "ratio",
+          "other"
+        ],
+        "statement_kind": {
+          "values": [
+            "outlook",
+            "capital_allocation_intent",
+            "dividend_declared",
+            "repurchase_authorized"
+          ],
+          "nullable": true,
+          "query_only": [
+            "unclassified"
+          ]
         }
       }
     },

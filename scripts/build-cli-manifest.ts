@@ -21,6 +21,7 @@ import {
   MANIFEST_METHODS,
   MANIFEST_PARAM_TYPES,
   commandName,
+  guidanceMetricsSchema,
   parseManifest,
   type Manifest,
   type ManifestBodyField,
@@ -136,6 +137,7 @@ const operationSchema = z.object({
   'x-credits': z.number().optional(),
   'x-tier': z.string().optional(),
   'x-example-params': z.array(z.string()).optional(),
+  'x-guidance-metrics': guidanceMetricsSchema.optional(),
 }).passthrough();
 
 const specSchema = z.object({
@@ -505,6 +507,7 @@ export function buildManifest(rawSpec: unknown, specText: string): Manifest {
         if (isRecord(media) && 'example' in media) out.body.example = media.example;
       }
       if (cli.columns) out.columns = cli.columns;
+      if (operation['x-guidance-metrics']) out.guidanceMetrics = operation['x-guidance-metrics'];
       const download = success && method === 'get' && !list ? downloadPath(spec, success) : undefined;
       if (download !== undefined) out.download = download;
       if (download !== undefined && success) {

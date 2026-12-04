@@ -108,9 +108,11 @@ macro_threshold: {series_id: "treasury_par_y10", field: "value", operator: "gt",
 - Both types run at each bar close of `interval` on ONE instrument (`symbol`, `asset_class`; `commodity` for
   `XAUUSD` / `XAGUSD`). The shortest interval depends on the plan: Lite 1h, Standard 5m, Pro 1m; `1w` and `1mo` work
   too.
-- `indicator`: a built-in template (`call_api path=/v1/alert-templates` lists them: RSI, MACD signal, price vs SMA,
-  EMA cross) as `condition.template: {key: "rsi-cross", inputs: {level: 30, direction: "below"}}`, or a structured
-  condition (`lhs`, `comparator`, `rhs`, optional `filters`).
+- `indicator`: a built-in template (`call_api path=/v1/alert-templates` lists them: RSI, MACD signal, price vs a
+  moving average, moving-average cross, new N-week high / low, Bollinger squeeze, ATR move; each with its
+  `equivalent_condition`) as `condition.template: {key: "rsi-cross", inputs: {level: 30, direction: "below"}}`, or a
+  structured condition (`lhs`, `comparator`, `rhs`, optional `filters`; `call_api path=/v1/catalog/indicators` lists
+  every indicator with its series keys and parameters).
 - `script`: the user's own chartlang script, by `condition.script_version_id` (`scv_…`). Uploading and compiling a
   script is a REST call (`POST /v1/scripts`), not a tool: send the user there or to the dashboard. Read their scripts
   and versions with `call_api path=/v1/scripts` and `path=/v1/scripts/<id>/versions`; a version with compile errors

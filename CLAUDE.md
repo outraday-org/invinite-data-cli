@@ -1,12 +1,16 @@
 # invinite-data-cli (`invd`)
 
-CLI 15.5.0 / plugin 0.41.0 (CANDIDATE, not published; invinite `tasks-julian/todo-0/market-alerts-and-automation-triggers/`
-task 2) adopt the 8-K items and Form 4 codes of the Data API 15.5.0 candidate (API PR #141, merged as
-`9405d57271bc44e70633b72e1d425dbcf5409073`, deployed as Fly invinite-data-api v248 + invinite-alerts v37; SDK not yet
-published), spec SHA-256 `d024471b761fe5e6773ace4a9245ba15e47b9f6cb319affae5e0af5879047486`; the skills pin uses the
-merge commit. Generated: `invd catalog form-8k-items` / `invd catalog form4-transaction-codes` (FREE catalogs) and
-`--items` on `alerts create` / `update` (a `filing` rule naming 8-K items). Before publishing, repin `openapi.json`,
-`api-contract.json` and the skills import to the tagged `data-sdk-v15.5.0` commit and rewrite this paragraph.
+CLI 16.0.0 / plugin 0.41.0 (not yet published; backend `tasks/guidance-product-quality/` task 8) adopt the published Data API/SDK 16.0.0,
+tag `data-sdk-v16.0.0` at `825e56413a9f0dbd534d26df30557d781ada32c6` (API Fly v253), spec SHA-256
+`319df4c3dec01fa70bbca68b385e56ab8e16d562c21addde2594f203d2caa605` (bundle producer revision
+`91aa18b40ee3ae7d4d992e584c8ab88cc45eac32`). The skills pin uses the tag commit. 160 operations (adds `catalog indicators`;
+the 15.5 8-K item / Form 4 code catalogs and `--items` on alerts are part of it). BREAKING: the Guidance metric vocabulary
+is a clean major: the bare `other` metric is retired (no alias; the error names `other:<slug>` and the current keys) and
+`listGuidance` carries `statement_kind`, `qualifier` and producer metadata (`guidanceMetrics`, kept by
+`src/spec-manifest.ts`, used by `src/output/guidance.ts` and the `--metric` / `--statement-kind` validation). Human
+`invd guidance list` (table and `--plain`) shows an operation-specific Outlook column (point / range / one-sided / numberless
+statement / withdrawal, unit, currency, per-share meaning, comparison only when a prior is matched; `new` = no matched
+prior); JSON, JSONL, CSV, `--jq` and explicit `--fields` / `--json <fields>` stay the raw contract view.
 
 CLI 15.4.0 / plugin 0.40.0 (backend `tasks/13f-history-and-ranges/` task 4) adopt the 13F period ranges of published
 API/SDK 15.4.0, tag `data-sdk-v15.4.0` at `48e0745849f78f05fb026a77e6e0497fec51503b` (API Fly v247; PR #120), spec
