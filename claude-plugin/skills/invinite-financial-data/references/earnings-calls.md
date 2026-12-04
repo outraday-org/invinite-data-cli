@@ -47,13 +47,7 @@ transcript only when a claim needs the exact wording.
 
 - Every `*_ms` field is milliseconds from the call's start: cite it as `[m:ss]` with the speaker. `qa_start_ms` is
   where the Q&A begins.
-- Guidance items carry `direction` versus the prior call's guidance (`raised`, `lowered`, `maintained`, `withdrawn`,
-  `new`), the period and the `basis` (`gaap`, `non_gaap`). Use
-  `call_api path=/v1/guidance query={company: "NVDA", metric: "revenue"}` for one metric's guidance across calls.
-  Interpret the confidence score alongside citations; it is not a probability. Guidance without a number
-  keeps its statement (`statement_text`, `qualifier`: `directional`, `withdrawn`, `reaffirmed`, `range_unspecified`;
-  `change_vs_prior` null); `qualitative: true` lists only those. `source_url` links the results release an item was
-  read from (null for an item from the call only).
+- Guidance: read [Guidance items](#guidance-items) below before quoting or comparing one.
 - Reported non-GAAP figures (Pro): `call_api path=/v1/non-gaap query={company: "NVDA", metric: "eps_adjusted_diluted"}`
   — each figure as printed in the results release with the GAAP figure it starts from, the adjustment lines and
   `reconciled` (the arithmetic check; `false` = served as printed although it does not add up). `source` names the
@@ -75,6 +69,46 @@ transcript only when a claim needs the exact wording.
   `call_api path=/v1/people query={company: "NVDA", role: "analyst"}`. Call operators are left out of `/v1/people`
   unless `include_operators: true` (or `role: "operator"`); `/v1/participants?event=` still lists them as a call's
   speakers.
+
+## Guidance items
+
+Each item names the metric as stated (`metric`), its canonical key (`metric_normalized`) and the target period
+(`period_label`, `period_kind`), with `unit`, `currency` and the `basis` (`gaap`, `non_gaap`, `unknown`). The concise
+table already shows the useful value per item; quote it with its unit and period.
+
+- **The value.** A range is `low` to `high` (with its `midpoint`). A point target is served as `midpoint` with `low` and
+  `high` null: a 17 % tax rate or a $0.27 dividend per share is a value, not a missing number. Only `low` is a floor
+  (at least), only `high` a ceiling (at most). Zero and negative targets (a net expense) are values too. Amounts are
+  in base units (USD, not millions); per-share keys (`eps_gaap`, `dividend_per_share`) are per share.
+- **No number.** A statement keeps its wording in `statement_text` with a `qualifier`: `directional` (higher /
+  lower), `reaffirmed`, `range_unspecified`. A withdrawal has `qualifier` `withdrawn` or `direction` `withdrawn`; one
+  carried over from the prior call can have no statement at all, only `prior_item_id`: report it as withdrawn, not as
+  an empty row. `qualitative: false` lists the items with at least one number, `qualitative: true` the statements and
+  withdrawals.
+- **The kind** (`statement_kind`): `outlook` (a forecast), `capital_allocation_intent` (an intention, not a
+  declaration), `dividend_declared` (a declared dividend: not a payment), `repurchase_authorized` (an authorized
+  buyback: not its execution). Null means the kind is not resolved: call it unclassified, never infer one. Filter with
+  `call_api path=/v1/guidance query={company: "AAPL", statement_kind: "dividend_declared"}` (a comma list;
+  `unclassified` selects the unresolved items).
+- **Dividends stay in Guidance.** A dividend a company declared or intends on a call is a Guidance item, not a
+  dividend-calendar entry and not a payment: give the ex-date, pay date or amount paid only from
+  `get_company include=["dividends"]`, and never present a Guidance dividend as paid or scheduled there.
+- **Against the prior call.** `direction` is `raised`, `lowered`, `maintained`, `withdrawn`, `new` or `unknown`; `new`
+  means no comparable prior item was matched, not the company's first forecast ever. `change_vs_prior` (the deltas)
+  is set only where the API found a visible prior item of the same company, metric key, period, basis, kind, unit and
+  currency with numbers on both sides; null otherwise. Quote the deltas it gives; do not compute a change yourself
+  across items it did not match.
+- **One metric across calls**: `call_api path=/v1/guidance query={company: "NVDA", metric: "revenue"}`. `metric`
+  takes canonical keys only: a named key (`revenue`, `eps_gaap`, `dividend_per_share`, `other_income_expense_net`,
+  …), `segment:<slug>`, `segment_growth:<slug>` (a segment's growth, such as Apple's Services) or `other:<slug>` (a
+  company-specific metric, the key the rows show). The generic `other` bucket is retired and answers 400: take the key
+  from a row instead. `revenue_growth` is total revenue growth.
+- **Paging.** A cursor from before the current Guidance contract answers 400 `cursor_mismatch`: start again from the
+  first page without `cursor`. A cursor also belongs to its filters: change `statement_kind` or `metric` and start
+  again too.
+- Citations: `response_format=detailed` shows each item's cited sentences (`sources`) and `source_url`, the results
+  release it was read from (null for an item from the call only). Interpret the `confidence` score alongside the
+  citations; it is not a probability.
 
 ## Where something was said: `search_transcripts`
 

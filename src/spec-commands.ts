@@ -32,6 +32,7 @@ import { attributeName, GLOBAL_PARAM_FLAGS } from './spec-flags.js';
 import {
   commandName,
   exampleValue,
+  type GuidanceMetrics,
   type Manifest,
   type ManifestBodyField,
   type ManifestOperation,
@@ -165,6 +166,21 @@ export function wireValue(param: ManifestParam, raw: unknown): QueryValue {
   if (param.enum && !param.enum.includes(text)) throw fail();
   if (param.pattern && !new RegExp(param.pattern, 'u').test(text)) throw fail();
   return param.type === 'integer' || param.type === 'number' ? String(Number(text)) : text;
+}
+
+/** Validate the supplied comma-list entries using the pinned producer grammar, preserving the original wire value. */
+function validateGuidanceFilter(contract: GuidanceMetrics, param: ManifestParam, value: string): void {
+  if (param.name === 'metric') {
+    const patterns = Object.values(contract.metric_key.patterns).map(pattern => new RegExp(pattern, 'u'));
+    const invalid = splitList(value).find(key => key.length > contract.metric_key.max_length
+      || !(contract.metrics.some(metric => metric.key === key) || patterns.some(pattern => pattern.test(key))));
+    if (invalid !== undefined) throw new UsageError(`--${param.flag}: ${JSON.stringify(invalid)} is not a canonical Guidance metric key. ${param.description ?? ''}`);
+  }
+  if (param.name === 'statement_kind') {
+    const allowed = [...contract.statement_kind.values, ...contract.statement_kind.query_only];
+    const invalid = splitList(value).find(kind => !allowed.includes(kind));
+    if (invalid !== undefined) throw new UsageError(`--${param.flag}: ${JSON.stringify(invalid)} is invalid. Use ${allowed.join(', ')}.`);
+  }
 }
 
 /** `2026Q3`, `2026 Q3`, `FY2026Q3` → fiscal year and quarter. */
@@ -363,7 +379,11 @@ async function planRequest(operation: ManifestOperation, positionals: unknown[],
     if (param.name === positional?.name) continue;
     const raw = GLOBAL_PARAM_FLAGS.includes(param.flag) ? opts[param.flag] : opts[attributeName(param.flag)];
     if (raw === undefined) continue;
-    values.set(param.name, wireValue(param, raw));
+    const value = wireValue(param, raw);
+    if (operation.guidanceMetrics && typeof value === 'string') {
+      validateGuidanceFilter(operation.guidanceMetrics, param, value);
+    }
+    values.set(param.name, value);
   }
   for (const name of impliedFor(operation)) {
     if (values.has(name)) continue;
@@ -840,6 +860,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   const shape: ShapeInfo = {
     list: operation.list, view: operation.view, ...(columns ? { columns } : {}),
     ...(positionList ? { csvFields: operation.fields } : {}),
+    ...(operation.operationId === 'listGuidance' ? { guidance: { metrics: operation.guidanceMetrics } } : {}),
     ...(operation.operationId === 'listCagr' && plan.request.query?.expand === 'calculations' ? { cagrCalculations: true } : {}),
   };
   const first = await apiCall(plan.request);

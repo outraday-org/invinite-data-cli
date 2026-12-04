@@ -65,6 +65,20 @@ const fieldSelectionSchema = z.object({
 }).strict();
 export type FieldSelection = z.infer<typeof fieldSelectionSchema>;
 
+/** The producer's pinned Guidance vocabulary, present only on specs that publish x-guidance-metrics. */
+export const guidanceMetricsSchema = z.object({
+  version: z.literal(1),
+  semantic_fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
+  metric_key: z.object({
+    max_length: z.number().int().positive(),
+    patterns: z.object({ segment: z.string(), custom: z.string(), unresolved: z.string() }).strict(),
+  }).strict(),
+  metrics: z.array(z.object({ key: z.string(), label: z.string(), unit: z.string(), per_share: z.boolean() }).strict()),
+  units: z.array(z.string()),
+  statement_kind: z.object({ values: z.array(z.string()), nullable: z.boolean(), query_only: z.array(z.string()) }).strict(),
+}).strict();
+export type GuidanceMetrics = z.infer<typeof guidanceMetricsSchema>;
+
 const manifestOperationSchema = z.object({
   operationId: z.string().min(1),
   group: z.string().min(1),
@@ -109,6 +123,7 @@ const manifestOperationSchema = z.object({
   /** Contract graph for dotted local selectors, including variants, maps and recursive objects. */
   fieldSelection: fieldSelectionSchema.optional(),
   discriminatorValues: z.array(z.string()).optional(),
+  guidanceMetrics: guidanceMetricsSchema.optional(),
   /**
    * Where the response carries a downloadable file (`{url, sha256?, bytes?, content_type?}`): `""` = the response
    * root, else a dotted path (`pdf`, `deck`). Present = the command takes `--save <file>`.

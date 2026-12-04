@@ -4,8 +4,9 @@ import { getSetting } from '../config/config-manager.js';
 import { pick } from '../formatters/flatten.js';
 import { UsageError } from '../shared/errors.js';
 import { cagrTable } from './cagr.js';
+import { guidanceTable } from './guidance.js';
 import { runJq } from './jq.js';
-import type { FieldSelection } from '../spec-manifest.js';
+import type { FieldSelection, GuidanceMetrics } from '../spec-manifest.js';
 import { acceptsField } from './field-selection.js';
 
 /**
@@ -35,6 +36,8 @@ export interface ShapeInfo {
   csvFields?: string[];
   /** Explicit listCagr expansion; only the unprojected terminal table uses its display adapter. */
   cagrCalculations?: boolean;
+  /** Present on listGuidance; older producer specs do not have a vocabulary extension. */
+  guidance?: { metrics?: GuidanceMetrics };
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -139,7 +142,12 @@ export function humanText(body: unknown, shape: ShapeInfo, settings: OutputSetti
       const expanded = cagrTable(bodyRows(body, shape), shape.columns);
       return tableText(expanded.rows, expanded.columns);
     }
-    const rows = tableRows(bodyRows(body, shape), columns);
+    const list = bodyRows(body, shape);
+    if (shape.guidance && list.length > 0 && (plain || settings.format === 'table') && !fields && !settings.order && !settings.jq) {
+      const outlook = guidanceTable(list, shape.guidance.metrics);
+      return plain ? plainText(outlook.rows, outlook.columns) : tableText(outlook.rows, outlook.columns);
+    }
+    const rows = tableRows(list, columns);
     return plain ? plainText(rows, columns) : tableText(rows, columns);
   }
   if (isRecord(body) && (shape.view === 'keyValue' || fields)) {

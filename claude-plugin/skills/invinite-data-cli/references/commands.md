@@ -198,6 +198,9 @@ invd catalog forms --json
 # List halt reasons (optional: --fields, --limit, --cursor, --all)
 invd catalog halt-reasons --json
 
+# List indicators for alert conditions (optional: --fields, --limit, --cursor, --all)
+invd catalog indicators --json
+
 # List KPIs by sector (optional: --sector, --fields, --limit, --cursor, --all)
 invd catalog kpis --json
 
@@ -420,7 +423,7 @@ invd guidance kpi-series AAPL --json
 # List KPI mentions (optional: --event, --metric, --sort, --fields, --limit, --cursor, --all)
 invd guidance kpis AAPL --json
 
-# List guidance items (optional: --event, --metric, --period-kind, --basis, --qualitative, --sort, --fields, --limit, --cursor, --all)
+# List guidance items (optional: --event, --metric, --period-kind, --basis, --qualitative, --statement-kind, --sort, --fields, --limit, --cursor, --all)
 invd guidance list AAPL --json
 
 # List reported non-GAAP figures (optional: --event, --metric, --period-kind, --period-end-gte, --period-end-gt, --period-end-lte, --period-end-lt, --sort, --fields, --limit, --cursor, --all)
