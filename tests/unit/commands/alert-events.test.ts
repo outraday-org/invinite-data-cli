@@ -87,6 +87,17 @@ describe('invd alert-events tail', () => {
     await expect(tailAlertEvents({ after: 'evt_1', intervalSeconds: 2 }, deps(5).value)).rejects.toThrow('no such alert');
   });
 
+  it('never waits out a Free network credit refusal (its Retry-After is the month end)', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      json({ title: 'Too Many Requests', detail: 'used', code: 'free_ip_credits_exhausted' }, 429, { 'Retry-After': '2419200' }),
+    );
+    const d = deps(5);
+    await expect(tailAlertEvents({ after: 'evt_1', intervalSeconds: 2 }, d.value))
+      .rejects.toMatchObject({ statusCode: 429, code: 'free_ip_credits_exhausted' });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(d.sleeps).toEqual([]);
+  });
+
   it('--interval is a number of seconds of at least 1', () => {
     expect(parseInterval(undefined)).toBe(2);
     expect(parseInterval('5')).toBe(5);

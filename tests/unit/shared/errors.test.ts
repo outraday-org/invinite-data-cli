@@ -111,6 +111,10 @@ describe('Free trial and network refusals (Data API 17.0)', () => {
       .toContain('This operation needs the Lite plan: invd me show');
     expect(linesOf(problem(403, 'plan_required', 'This endpoint requires standard plan. Your current plan is pay-as-you-go.'))[1])
       .toContain('This operation needs the Standard plan: invd me show');
+    expect(linesOf(problem(403, 'plan_required', 'This insider_trade alert needs the STANDARD plan; your plan is LITE'))[1])
+      .toContain('This operation needs the Standard plan: invd me show');
+    expect(linesOf(problem(403, 'plan_required', 'The LITE plan evaluates scripts on 1h bars or longer; 5m was asked'))[1])
+      .toContain('This operation needs a higher plan: invd me show');
     expect(linesOf(problem(403, 'plan_required', 'The FREE plan allows 0 active alerts and 0 exist.'))[1])
       .toContain('This operation needs a higher plan: invd me show');
   });
