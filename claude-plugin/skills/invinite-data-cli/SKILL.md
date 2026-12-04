@@ -33,7 +33,7 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | Statements (standardized / as-reported; summary / detailed / presentation) | `get_financials` | `invd financials AAPL --basis … --view …` |
 | Selectable stored statement renderings | `search_endpoints` + `call_api` (`/v1/financials/filings`) | `invd filings financials AAPL --basis as_reported --period annual --all` |
 | Ratios, growth, CAGR, segments | `get_metrics` | `invd metrics ratios\|growth\|cagr`, `invd segments list\|list-detailed` |
-| Screen companies by latest metrics (Pro, 5 credits a page); the screen fields (free) | `screen_companies`; `call_api` (`/v1/catalog/screen-fields`) | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd catalog screen-fields --all` |
+| Screen companies by latest metrics (Pro, 5 credits a page); the screen fields (every plan) | `screen_companies`; `call_api` (`/v1/catalog/screen-fields`) | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd catalog screen-fields --all` |
 | Latest metrics of named companies side by side (Pro) | `search_endpoints` + `call_api` (`/v1/metrics/matrix`) | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
 | Where a number comes from | `explain_fact` | `invd metrics explain`, `invd documents fact-places` |
 | Every value filed for one XBRL fact (restatements, by filing) | `search_endpoints` + `call_api` (`/v1/financials/vintages`) | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
@@ -97,7 +97,7 @@ An auth failure exits 4: reconnect the MCP connector, or tell the user to run `i
   resolves the event through `GET /v1/events` (one extra credit; the resolution is noted on stderr).
 - Flags are the API parameters with dashes (`fiscal_year` → `--fiscal-year`, `filed_at[gte]` → `--filed-at-gte`).
   `invd <group> <action> --help` lists them with the API's descriptions, the credit cost and plan, and the row fields.
-- Plans (Data API 10.0): `companies` (with `companies fiscal-periods`), `instruments`, `catalog`, `market holidays`,
+- Plans (Data API 17.0; each command's plan is the lowest paid plan that includes it): `companies` (with `companies fiscal-periods`), `instruments`, `catalog`, `market holidays`,
   `events list` / `get` and `me` reach every plan. Lite adds filings, filers, `documents`, `financials` (summary
   view), `metrics`, `guidance list`, `holders list`, `dividends`, `splits`, `news`, `funds`, `ipos`, `offerings`,
   `people`, `events press-release` and the alerts commands (`alerts`, `alert-events`, `alert-templates`, `alert-users`,
@@ -105,9 +105,12 @@ An auth failure exits 4: reconnect the MCP connector, or tell the user to run `i
   `search news`. Pro adds the earnings-call content (transcripts, Q&A, stats, audio, slides, comparison, prosody, price
   attribution, transcript diff and versions), `investor-documents`, `search transcripts`, `search investor-documents`,
   the detailed and presentation `financials` views, `segments list-detailed`, `guidance kpis`, holder changes and fact
-  places, `metrics vintages`, `screen` and `metrics matrix` (and the WebSocket stream); `filings datasets` needs Enterprise. Pay as you go (credits without a plan;
-  `invd me show` says `payg`) reaches what Pro reaches except live data; the API's refusal says so. `--help` names each
-  command's plan; a refused plan exits 6 and the error names the plan.
+  places, `metrics vintages`, `screen` and `metrics matrix` (and the WebSocket stream); `filings datasets` and `bulk` need Enterprise. Free is a
+  trial of every command except live audio, `webhooks`, the stream and the Enterprise commands, within its 500 monthly
+  credits. Pay as you go (credits without a plan; `invd me show` says `payg`) reaches what Lite reaches, for internal
+  use. `--help` names each command's plan; a refused plan exits 6 and the error names the plan. Free keys also share a
+  per-network request bucket (`free_ip_rate_limited`, exit 1: wait the `Retry-After`) and month budget
+  (`free_ip_credits_exhausted`, exit 6: do not retry this month).
 - `invd api` calls any path the tree lacks: `invd api GET /v1/filings?symbol=AAPL --paginate --jq '.data[].accession'`.
 
 ## Output, pagination and cost

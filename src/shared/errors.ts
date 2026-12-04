@@ -115,6 +115,9 @@ const CODE_EXIT: Readonly<Record<string, number>> = {
   forbidden: EXIT.auth,
   plan_required: EXIT.credits,
   insufficient_credits: EXIT.credits,
+  // 429 like `free_ip_rate_limited` (which stays 1: there is no rate-limit exit code), but credits, not a rate: the
+  // network's Free credits are used up until the month ends.
+  free_ip_credits_exhausted: EXIT.credits,
 };
 
 /** The process exit code of an error (`ApiError` by its problem `code`, else its status). */
@@ -155,13 +158,27 @@ const field = (body: unknown, key: string): string | undefined => {
 };
 
 /**
- * The `invd` command that fixes an `ApiError`, for the four cases `invd` knows better than the API's surface-neutral
+ * The paid plan a `plan_required` detail names — "… it needs the Pro plan." (a Free-trial or pay-as-you-go refusal) or
+ * "This endpoint requires standard plan. …" — capitalised; `undefined` when the detail names none (an alert quota).
+ */
+export function planNamedIn(detail: string): string | undefined {
+  const name = /\bneeds the (\w+) plan\b/i.exec(detail)?.[1] ?? /\brequires (\w+) plan\b/i.exec(detail)?.[1];
+  return name ? name.charAt(0).toUpperCase() + name.slice(1).toLowerCase() : undefined;
+}
+
+/**
+ * The `invd` command that fixes an `ApiError`, for the cases `invd` knows better than the API's surface-neutral
  * `remedy` (which names HTTP paths, not commands); `undefined` otherwise.
  */
 export function apiErrorHint(error: ApiError): string | undefined {
   if (error.code === 'unauthorized' || error.statusCode === 401) return 'Run: invd auth login';
-  if (error.code === 'plan_required') return 'This operation needs a higher plan: invd me show';
+  if (error.code === 'plan_required') {
+    const plan = planNamedIn(error.message);
+    return plan ? `This operation needs the ${plan} plan: invd me show` : 'This operation needs a higher plan: invd me show';
+  }
   if (error.code === 'insufficient_credits') return 'Credits exhausted for this period: invd me show';
+  if (error.code === 'free_ip_rate_limited') return 'Free keys share a per-IP limit; wait or upgrade: invd me show';
+  if (error.code === 'free_ip_credits_exhausted') return 'This network used the Free credits for this month; upgrade or buy credits: invd me show';
   if (error.code === 'restart_required') return 'Start the Positions list again without --cursor or --snapshot and replace any partial output.';
   if (error.code === 'not_covered') return field(error.body, 'remedy') ?? 'Find the company: invd companies list --q <name>';
   return undefined;

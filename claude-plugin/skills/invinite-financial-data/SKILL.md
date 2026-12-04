@@ -52,7 +52,7 @@ names and accepted values; `call_api` sends GET requests only, with those names 
 `<field>.gte` / `<field>.lte`).
 
 **US macro data** (CPI, PCE, GDP, payrolls, unemployment, jobless claims, Treasury yields): `call_api`
-`path=/v1/macro/series` lists the series ids (every plan); then `/v1/macro/inflation`, `/v1/macro/gdp` or
+`path=/v1/macro/series` lists the series ids (every plan, the Free trial included); then `/v1/macro/inflation`, `/v1/macro/gdp` or
 `/v1/macro/labor` with `query={series: "cpi_all_sa"}` for a history, `/v1/macro/yield-curve` for daily curves, and
 the `/snapshot` path of each family for the latest values. No company resolution is needed. Keep each value's
 reference date, source and unit; a null tenor on the yield curve is no quote, not zero.
@@ -92,7 +92,9 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
 - A `Coverage: pending` or `partial` line means the store is still filling: few or no rows are then not proof that
   something does not exist. Say the data is incomplete instead of "nothing found".
 - An error carries the API's own detail and remedy. A plan refusal names the plan the operation needs: tell the user,
-  do not try other tools to get around it.
+  do not try other tools to get around it. A plan named next to an operation (Lite, Standard, Pro) is the lowest
+  paid plan; the Free trial reads every operation except live audio, webhooks, the stream and bulk data, within its
+  500 monthly credits, and pay-as-you-go credits reach the Lite operations.
 
 ## 5. Keep the cost down
 

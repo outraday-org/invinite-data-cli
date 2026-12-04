@@ -10,8 +10,9 @@ import { createSpinner } from '../shared/spinner.js';
  */
 export const PAGE_RETRY = { retries: 5, baseDelayMs: 1_000, maxDelayMs: 30_000 } as const;
 
+// A `free_ip_credits_exhausted` 429 waits for the month's end: retrying it only delays the error.
 const isRetryable = (error: unknown): error is ApiError =>
-  error instanceof ApiError && (error.statusCode === 429 || error.statusCode === 503);
+  error instanceof ApiError && (error.statusCode === 429 || error.statusCode === 503) && error.code !== 'free_ip_credits_exhausted';
 
 /** The wait before retry number `retry` (0-based) of a refused page. */
 export function pageRetryDelayMs(error: ApiError, retry: number): number {

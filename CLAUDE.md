@@ -1,6 +1,16 @@
 # invinite-data-cli (`invd`)
 
-CLI 16.0.0 / plugin 0.41.0 (not yet published; backend `tasks/guidance-product-quality/` task 8) adopt the published Data API/SDK 16.0.0,
+CLI 17.0.0 / plugin 0.42.0 (invinite `tasks-julian/todo-0/data-api-free-trial-payg-lite` task 5) adopt the published
+Data API/SDK 17.0.0, tag `data-sdk-v17.0.0` at `771ccd5c0f33c7975228a66957a1ae52dfbca093` (API Fly v256), spec SHA-256
+`daa8416310fa74310d366d9d98f3e26a8952ea4538f6dac4645e9013d88e4c41` (bundle producer revision
+`38563d7b1daddd7da30422dbf1aca132b53d539a`). The skills pin uses the tag commit. 160 operations, no command or `x-tier`
+change: FREE is a trial of every operation except live audio, webhooks, the stream and the Enterprise ones (`x-tier` keeps
+meaning the lowest PAID plan, so `--help`'s `plan:` stays), `payg` reaches LITE (internal use). Two new problem codes, both
+429 with `Retry-After`: `free_ip_rate_limited` (exit 1, no rate-limit exit code exists) and `free_ip_credits_exhausted`
+(exit 6; never retried by `--all` / `alert-events tail`, its `Retry-After` is the month end). `apiErrorHint` words both and
+names the plan a `plan_required` detail names (`planNamedIn`).
+
+CLI 16.0.0 / plugin 0.41.0 (published 2026-12-04, tag `v16.0.0`; backend `tasks/guidance-product-quality/` task 8) adopt the published Data API/SDK 16.0.0,
 tag `data-sdk-v16.0.0` at `825e56413a9f0dbd534d26df30557d781ada32c6` (API Fly v253), spec SHA-256
 `319df4c3dec01fa70bbca68b385e56ab8e16d562c21addde2594f203d2caa605` (bundle producer revision
 `91aa18b40ee3ae7d4d992e584c8ab88cc45eac32`). The skills pin uses the tag commit. 160 operations (adds `catalog indicators`;
@@ -100,7 +110,7 @@ unknown-command error, no alias). 8.1 = Data API 7.1 (backend `tasks/data-api-da
 moved plan up (standardized financials, dividends, splits, news, funds and every alerts group → `lite`; call comparison,
 transcript diff / versions, prosody, price attribution, KPIs, holder changes, the stream → `pro`; `filings datasets` →
 `enterprise`). `x-tier` now takes five values and `--help` prints it raw; the 403 hint stays tier-blind (the API's
-problem names the plan). 11.0 = Data API 10.0 (invinite `tasks-julian/todo-0/data-api-pricing-v2`): 40 operations moved plan (32 standard → `lite`: filings, filers, documents, guidance, holders, metrics, news items, people, IPOs, offerings; 8 standard → `pro`: transcript, Q&A, stats, investor documents and their two searches); `/v1/me.plan` gains `payg` (credits without a plan, reaches Pro minus live data). The CLI still compares no plan to a tier: `invd auth status` words `payg` as "Pay as you go" (`planLabel`), the 403's own sentence is the first error line. 11.1 = Data API 10.3 (pricing-v2 follow-ups, owner 2026-11-23): `invd me usage` prints a pay-as-you-go account's period tier `payg` (was `prepaid`; the enum has no `prepaid` any more), the `earnings_call` alert events `transcript_provisional` / `transcript_corrected` / `documents_updated` need PRO; no command changed. 11.2 adopts Data API 11.0. The CLI keeps its path-based commands and gives distinct help to `documents`, `filings`, `me` and `alert-users`. 4.x (`/v2`) and 3.x (old v1) call deleted routes and get no fixes.
+problem names the plan). 11.0 = Data API 10.0 (invinite `tasks-julian/todo-0/data-api-pricing-v2`): 40 operations moved plan (32 standard → `lite`: filings, filers, documents, guidance, holders, metrics, news items, people, IPOs, offerings; 8 standard → `pro`: transcript, Q&A, stats, investor documents and their two searches); `/v1/me.plan` gains `payg` (credits without a plan; reached Pro minus live data until 17.0, LITE since). The CLI still compares no plan to a tier: `invd auth status` words `payg` as "Pay as you go" (`planLabel`), the 403's own sentence is the first error line. 11.1 = Data API 10.3 (pricing-v2 follow-ups, owner 2026-11-23): `invd me usage` prints a pay-as-you-go account's period tier `payg` (was `prepaid`; the enum has no `prepaid` any more), the `earnings_call` alert events `transcript_provisional` / `transcript_corrected` / `documents_updated` need PRO; no command changed. 11.2 adopts Data API 11.0. The CLI keeps its path-based commands and gives distinct help to `documents`, `filings`, `me` and `alert-users`. 4.x (`/v2`) and 3.x (old v1) call deleted routes and get no fixes.
 
 11.3.0 adds all nine US macro reads with plugin 0.20.0. The single Macro docs tag supplies the generated group help. History accepts the public series ID as a positional or `--series`, and table output includes the appropriate change field. The CLI pins API commit `eb6efa3d3923c38bf26ec67cd88da994ef5ec0ed` for this contract.
 

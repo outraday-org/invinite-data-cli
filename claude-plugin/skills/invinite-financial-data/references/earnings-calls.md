@@ -10,7 +10,7 @@ how the tone changed, or where something was said.
 - With `company` (comma list allowed): the company's calls; `from` / `to` (scheduled date), `fiscal_year` /
   `fiscal_quarter`, `sort=-scheduled_at` for the newest first, `status` `upcoming`, `live` or `ended`.
 - `type` defaults to `earnings_call`; `all` adds investor days, conferences and AGMs
-  (`invinite://catalog/event-types`). Every plan, 1 credit.
+  (`invinite://catalog/event-types`). Every plan, the Free trial included; 1 credit.
 - Each event says `date_status` (`estimated`, `unconfirmed`, `confirmed`, `postponed`, `cancelled`): never present an
   estimated date as confirmed. A date-only event has no time of day: give its date only. `session` is `bmo` (before
   the open), `amc` (after the close) or `intraday`.
@@ -19,10 +19,11 @@ how the tone changed, or where something was said.
 ## One call: `get_event`
 
 - `company` alone = its latest held call; `company` + `fiscal_year` + `fiscal_quarter` = that quarter's call; or
-  `event_id`. No `list_events` call is needed first. The event itself is on every plan (1 credit).
+  `event_id`. No `list_events` call is needed first. The event itself is on every plan, the Free trial included (1 credit).
 - The event names its filings: `results_filing` (the earnings 8-K / 6-K) and `periodic_report` (the 10-Q / 10-K,
   null until filed). Read one with `read_filing accession=<…>`.
-- `include` adds parts; each is a separate billed operation at its own plan, so take only what the question needs:
+- `include` adds parts; each is a separate billed operation at its own plan (the lowest paid plan below; the Free
+  trial reads every part, pay-as-you-go only the Lite ones), so take only what the question needs:
 
 | Part | What it is | Plan, credits |
 |---|---|---|
