@@ -11,8 +11,8 @@
     },
     "verifiedOn": "2026-12-05",
     "sourceHashes": {
-      "api-contract.json": "ab3bfbbf3f8ab328535f99a35a42bb3963fb61d8167f4433a78bf5368b0a8d60",
-      "openapi.json": "e9b49d68bb96b16048e564146511b10880115456a8a9f3f919fab6d7cb32faad",
+      "api-contract.json": "cb5f0d15d1ac5e67ec89bf6571c2e769c4f302d3f38e71b187188d83d66a5be7",
+      "openapi.json": "407a54fd690113a217353ed0cecd91d6f89809fbd6dfb5774ee8c661d910fcef",
       "package.json": "11b4c68e02a33e0ceb997626608fc6e46165cc81b292973b11b3c91b71586266",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "a1674ebf1505efdc53828648f24cfd358f9f814768f12ede8c7b4f9a69bffc2d",
+      "src/generated/cli-manifest.json": "ad6d56c332bc642d9c6b95922aabaf5b55596f813fa3defdb5dbdd8e4fdf0573",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -57,9 +57,9 @@
       "src/spec-manifest.ts": "c40f10e8cf438f545cf40461839fe698408bca4064fce1d20b94de48ad8ac384",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "e9b49d68bb96b16048e564146511b10880115456a8a9f3f919fab6d7cb32faad",
-    "revision": "593d3ae0469386b3df3f4ed71af9b8cfc346af5b",
-    "fingerprint": "dee42f40910a8d5eb744139aab58c308c1e45b89cdd4a2b79b25ec4bd6ef1e87"
+    "specSha256": "407a54fd690113a217353ed0cecd91d6f89809fbd6dfb5774ee8c661d910fcef",
+    "revision": "e86f062e7019935dca246197d5781fd3fb3616a0",
+    "fingerprint": "e67b12387e1c4eb45b68e74e417b9d54da38e3d6afaa47db5633111db2bd18cf"
   },
   "globalOptions": [
     {
@@ -1872,6 +1872,95 @@
         }
       ],
       "options": [
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these fields of each row (pruned locally)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "alerts evaluate-news",
+      "group": "alerts",
+      "origin": "spec",
+      "description": "Evaluate a news alert condition",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/v1/alerts/{id}:evaluate-news"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "id",
+          "description": "Alert id",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-n, --news-id <value>",
+          "description": "UUID of a customer-visible news article. (body news_id)",
+          "required": false
+        },
+        {
+          "flags": "--body <json>",
+          "description": "The whole JSON request body (flags above override its fields)",
+          "required": false
+        },
+        {
+          "flags": "--body-file <path>",
+          "description": "Read the JSON request body from a file (- = stdin)",
+          "required": false
+        },
         {
           "flags": "--json [fields]",
           "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
