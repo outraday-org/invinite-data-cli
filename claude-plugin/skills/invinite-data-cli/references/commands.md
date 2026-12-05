@@ -86,6 +86,9 @@ invd alert-users update user_8812 --body '{"display_name":"Jane (premium)","max_
 Alert rules: create, change, pause, batch and test them, and read one alert's events
 
 ```bash
+# Backtest the current script condition (optional: --bar-time, --body, --body-file)
+invd alerts backtest-script alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --body '{"bar_time":"2026-11-17T16:38:00.000Z"}' --json
+
 # Change alerts in bulk (optional: --body, --body-file)
 invd alerts batch --body '{"items":[{"op":"upsert","client_reference_id":"watchlist-msft-div","type":"dividend","condition":{"symbols":["AAPL"],"kinds":["declared"]}},{"op":"pause","client_reference_id":"watchlist-aapl-8k"}]}' --json
 
@@ -95,8 +98,14 @@ invd alerts create --body '{"type":"filing","condition":{"symbols":["AAPL"],"ite
 # Delete an alert
 invd alerts delete alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 
+# Evaluate a filing alert condition (optional: --accession-number, --body, --body-file)
+invd alerts evaluate-filing alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --body '{"accession_number":"0000320193-26-000123"}' --json
+
 # Evaluate a news alert condition (optional: --news-id, --body, --body-file)
 invd alerts evaluate-news alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --body '{"news_id":"5c1e6f0a-2b3d-4c5e-8f90-1a2b3c4d5e6f"}' --json
+
+# Evaluate a historical volume condition (optional: --bar-time, --body, --body-file)
+invd alerts evaluate-volume alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --body '{"bar_time":"2026-11-17T16:38:00.000Z"}' --json
 
 # List an alert's events (optional: --limit, --cursor, --type, --all)
 invd alerts events alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json

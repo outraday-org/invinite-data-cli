@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-04",
-  "specSha256": "3147a1caa7f44bfc6721475a887491997aeddeaf35e8be896efdc2f5a302b391",
+  "specSha256": "fd4434fcdfb9e193a8bc4952625d9cbe6ede46fd4226a02ed378ac7c84fe763e",
   "groups": [
     {
       "name": "alert-events",
@@ -191,11 +191,11 @@
           "0": {
             "variants": [
               "1",
-              "716",
-              "738",
-              "753",
-              "768",
-              "781"
+              "727",
+              "749",
+              "764",
+              "779",
+              "792"
             ]
           },
           "1": {
@@ -243,11 +243,11 @@
               "471",
               "504",
               "537",
-              "574",
-              "604",
-              "636",
-              "664",
-              "691"
+              "585",
+              "615",
+              "647",
+              "675",
+              "702"
             ]
           },
           "10": {
@@ -1813,10 +1813,10 @@
               "alert": "541",
               "fired_at": "542",
               "reason": "543",
-              "source": "570",
-              "suppressed_since_last": "571",
-              "delivery_skipped": "572",
-              "test": "573"
+              "source": "581",
+              "suppressed_since_last": "582",
+              "delivery_skipped": "583",
+              "test": "584"
             }
           },
           "539": {},
@@ -1849,7 +1849,10 @@
               "observed_series_complete": "553",
               "matched_count": "554",
               "matches": "555",
-              "affected": "564"
+              "affected": "564",
+              "observed_readings": "570",
+              "observed_readings_complete": "579",
+              "observed_readings_schema": "580"
             }
           },
           "547": {},
@@ -1899,663 +1902,688 @@
           "568": {},
           "569": {},
           "570": {
+            "items": "571"
+          },
+          "571": {
+            "properties": {
+              "series_id": "572",
+              "family": "573",
+              "available": "574",
+              "affected_fields": "575",
+              "values": "577"
+            }
+          },
+          "572": {},
+          "573": {},
+          "574": {},
+          "575": {
+            "items": "576"
+          },
+          "576": {},
+          "577": {
+            "items": "578"
+          },
+          "578": {},
+          "579": {},
+          "580": {},
+          "581": {
             "variants": [
               "42"
             ]
           },
-          "571": {},
-          "572": {},
-          "573": {},
-          "574": {
-            "variants": [
-              "575"
-            ]
-          },
-          "575": {
-            "properties": {
-              "event_id": "576",
-              "alert_type": "577",
-              "alert": "578",
-              "fired_at": "579",
-              "reason": "580",
-              "source": "599",
-              "suppressed_since_last": "600",
-              "delivery_skipped": "601",
-              "test": "602",
-              "subject": "603"
-            }
-          },
-          "576": {},
-          "577": {},
-          "578": {
-            "variants": [
-              "15"
-            ]
-          },
-          "579": {},
-          "580": {
-            "properties": {
-              "summary": "581",
-              "details": "582"
-            }
-          },
-          "581": {},
-          "582": {
-            "variants": [
-              "583"
-            ]
-          },
-          "583": {
-            "properties": {
-              "accession_number": "584",
-              "form_type": "585",
-              "transaction": "586"
-            }
-          },
+          "582": {},
+          "583": {},
           "584": {},
-          "585": {},
+          "585": {
+            "variants": [
+              "586"
+            ]
+          },
           "586": {
             "properties": {
-              "id": "587",
-              "ownerCik": "588",
-              "ownerName": "589",
-              "isDirector": "590",
-              "isOfficer": "591",
-              "isTenPercentOwner": "592",
-              "code": "593",
-              "acquiredDisposed": "594",
-              "shares": "595",
-              "price": "596",
-              "value": "597",
-              "isDerivative": "598"
+              "event_id": "587",
+              "alert_type": "588",
+              "alert": "589",
+              "fired_at": "590",
+              "reason": "591",
+              "source": "610",
+              "suppressed_since_last": "611",
+              "delivery_skipped": "612",
+              "test": "613",
+              "subject": "614"
             }
           },
           "587": {},
           "588": {},
-          "589": {},
-          "590": {},
-          "591": {},
-          "592": {},
-          "593": {},
-          "594": {},
-          "595": {},
-          "596": {},
-          "597": {},
-          "598": {},
-          "599": {
-            "variants": [
-              "42"
-            ]
-          },
-          "600": {},
-          "601": {},
-          "602": {},
-          "603": {
-            "variants": [
-              "49"
-            ]
-          },
-          "604": {
-            "variants": [
-              "605"
-            ]
-          },
-          "605": {
-            "properties": {
-              "event_id": "606",
-              "alert_type": "607",
-              "alert": "608",
-              "fired_at": "609",
-              "reason": "610",
-              "source": "631",
-              "suppressed_since_last": "632",
-              "delivery_skipped": "633",
-              "test": "634",
-              "subject": "635"
-            }
-          },
-          "606": {},
-          "607": {},
-          "608": {
+          "589": {
             "variants": [
               "15"
             ]
           },
-          "609": {},
-          "610": {
+          "590": {},
+          "591": {
             "properties": {
-              "summary": "611",
-              "details": "612"
+              "summary": "592",
+              "details": "593"
             }
           },
-          "611": {},
-          "612": {
+          "592": {},
+          "593": {
             "variants": [
-              "613"
+              "594"
             ]
           },
-          "613": {
+          "594": {
             "properties": {
-              "accession_number": "614",
-              "manager_cik": "615",
-              "manager_name": "616",
-              "period_end": "617",
-              "prior_period_end": "618",
-              "current_snapshot_id": "619",
-              "prior_snapshot_id": "620",
-              "position": "621"
+              "accession_number": "595",
+              "form_type": "596",
+              "transaction": "597"
             }
           },
-          "614": {},
-          "615": {},
-          "616": {},
+          "595": {},
+          "596": {},
+          "597": {
+            "properties": {
+              "id": "598",
+              "ownerCik": "599",
+              "ownerName": "600",
+              "isDirector": "601",
+              "isOfficer": "602",
+              "isTenPercentOwner": "603",
+              "code": "604",
+              "acquiredDisposed": "605",
+              "shares": "606",
+              "price": "607",
+              "value": "608",
+              "isDerivative": "609"
+            }
+          },
+          "598": {},
+          "599": {},
+          "600": {},
+          "601": {},
+          "602": {},
+          "603": {},
+          "604": {},
+          "605": {},
+          "606": {},
+          "607": {},
+          "608": {},
+          "609": {},
+          "610": {
+            "variants": [
+              "42"
+            ]
+          },
+          "611": {},
+          "612": {},
+          "613": {},
+          "614": {
+            "variants": [
+              "49"
+            ]
+          },
+          "615": {
+            "variants": [
+              "616"
+            ]
+          },
+          "616": {
+            "properties": {
+              "event_id": "617",
+              "alert_type": "618",
+              "alert": "619",
+              "fired_at": "620",
+              "reason": "621",
+              "source": "642",
+              "suppressed_since_last": "643",
+              "delivery_skipped": "644",
+              "test": "645",
+              "subject": "646"
+            }
+          },
           "617": {},
           "618": {},
-          "619": {},
+          "619": {
+            "variants": [
+              "15"
+            ]
+          },
           "620": {},
           "621": {
             "properties": {
-              "positionKey": "622",
-              "cusip": "623",
-              "cik": "624",
-              "symbol": "625",
-              "kind": "626",
-              "currentShares": "627",
-              "priorShares": "628",
-              "currentValueUsd": "629",
-              "priorValueUsd": "630"
+              "summary": "622",
+              "details": "623"
             }
           },
           "622": {},
-          "623": {},
-          "624": {},
+          "623": {
+            "variants": [
+              "624"
+            ]
+          },
+          "624": {
+            "properties": {
+              "accession_number": "625",
+              "manager_cik": "626",
+              "manager_name": "627",
+              "period_end": "628",
+              "prior_period_end": "629",
+              "current_snapshot_id": "630",
+              "prior_snapshot_id": "631",
+              "position": "632"
+            }
+          },
           "625": {},
           "626": {},
           "627": {},
           "628": {},
           "629": {},
           "630": {},
-          "631": {
-            "variants": [
-              "42"
-            ]
+          "631": {},
+          "632": {
+            "properties": {
+              "positionKey": "633",
+              "cusip": "634",
+              "cik": "635",
+              "symbol": "636",
+              "kind": "637",
+              "currentShares": "638",
+              "priorShares": "639",
+              "currentValueUsd": "640",
+              "priorValueUsd": "641"
+            }
           },
-          "632": {},
           "633": {},
           "634": {},
-          "635": {
-            "variants": [
-              "49"
-            ]
-          },
-          "636": {
-            "variants": [
-              "637"
-            ]
-          },
-          "637": {
-            "properties": {
-              "event_id": "638",
-              "alert_type": "639",
-              "alert": "640",
-              "fired_at": "641",
-              "reason": "642",
-              "source": "659",
-              "suppressed_since_last": "660",
-              "delivery_skipped": "661",
-              "test": "662",
-              "subject": "663"
-            }
-          },
+          "635": {},
+          "636": {},
+          "637": {},
           "638": {},
           "639": {},
-          "640": {
-            "variants": [
-              "15"
-            ]
-          },
+          "640": {},
           "641": {},
           "642": {
-            "properties": {
-              "summary": "643",
-              "details": "644"
-            }
+            "variants": [
+              "42"
+            ]
           },
           "643": {},
-          "644": {
+          "644": {},
+          "645": {},
+          "646": {
             "variants": [
-              "645"
+              "49"
             ]
           },
-          "645": {
+          "647": {
+            "variants": [
+              "648"
+            ]
+          },
+          "648": {
             "properties": {
-              "track_key": "646",
-              "transition_id": "647",
-              "previous_stage": "648",
-              "stage": "649",
-              "proposed_symbols": "650",
-              "is_spac": "657",
-              "issuer_name": "658"
+              "event_id": "649",
+              "alert_type": "650",
+              "alert": "651",
+              "fired_at": "652",
+              "reason": "653",
+              "source": "670",
+              "suppressed_since_last": "671",
+              "delivery_skipped": "672",
+              "test": "673",
+              "subject": "674"
             }
           },
-          "646": {},
-          "647": {},
-          "648": {},
           "649": {},
-          "650": {
-            "items": "651"
-          },
+          "650": {},
           "651": {
-            "properties": {
-              "symbol": "652",
-              "exchange": "653",
-              "security_class": "654",
-              "source": "655",
-              "ipo_calendar_match": "656"
-            }
+            "variants": [
+              "15"
+            ]
           },
           "652": {},
-          "653": {},
+          "653": {
+            "properties": {
+              "summary": "654",
+              "details": "655"
+            }
+          },
           "654": {},
-          "655": {},
-          "656": {},
+          "655": {
+            "variants": [
+              "656"
+            ]
+          },
+          "656": {
+            "properties": {
+              "track_key": "657",
+              "transition_id": "658",
+              "previous_stage": "659",
+              "stage": "660",
+              "proposed_symbols": "661",
+              "is_spac": "668",
+              "issuer_name": "669"
+            }
+          },
           "657": {},
           "658": {},
-          "659": {
-            "variants": [
-              "42"
-            ]
-          },
+          "659": {},
           "660": {},
-          "661": {},
-          "662": {},
-          "663": {
-            "variants": [
-              "49"
-            ]
+          "661": {
+            "items": "662"
           },
-          "664": {
-            "variants": [
-              "665"
-            ]
-          },
-          "665": {
+          "662": {
             "properties": {
-              "event_id": "666",
-              "alert_type": "667",
-              "alert": "668",
-              "fired_at": "669",
-              "reason": "670",
-              "source": "686",
-              "suppressed_since_last": "687",
-              "delivery_skipped": "688",
-              "test": "689",
-              "subject": "690"
+              "symbol": "663",
+              "exchange": "664",
+              "security_class": "665",
+              "source": "666",
+              "ipo_calendar_match": "667"
             }
           },
+          "663": {},
+          "664": {},
+          "665": {},
           "666": {},
           "667": {},
-          "668": {
-            "variants": [
-              "15"
-            ]
-          },
+          "668": {},
           "669": {},
           "670": {
-            "properties": {
-              "summary": "671",
-              "details": "672"
-            }
-          },
-          "671": {},
-          "672": {
-            "variants": [
-              "673"
-            ]
-          },
-          "673": {
-            "properties": {
-              "accession_number": "674",
-              "schedule": "675",
-              "is_amendment": "676",
-              "supersedes_accession": "677",
-              "holder": "678"
-            }
-          },
-          "674": {},
-          "675": {},
-          "676": {},
-          "677": {},
-          "678": {
-            "properties": {
-              "ordinal": "679",
-              "filerCik": "680",
-              "filerName": "681",
-              "percentOfClass": "682",
-              "aggregateAmount": "683",
-              "previousPercentOfClass": "684",
-              "previousAggregateAmount": "685"
-            }
-          },
-          "679": {},
-          "680": {},
-          "681": {},
-          "682": {},
-          "683": {},
-          "684": {},
-          "685": {},
-          "686": {
             "variants": [
               "42"
             ]
           },
-          "687": {},
-          "688": {},
-          "689": {},
-          "690": {
+          "671": {},
+          "672": {},
+          "673": {},
+          "674": {
             "variants": [
               "49"
             ]
           },
-          "691": {
+          "675": {
             "variants": [
-              "692"
+              "676"
             ]
           },
-          "692": {
+          "676": {
             "properties": {
-              "event_id": "693",
-              "alert_type": "694",
-              "alert": "695",
-              "fired_at": "696",
-              "reason": "697",
-              "source": "711",
-              "suppressed_since_last": "712",
-              "delivery_skipped": "713",
-              "test": "714",
-              "subject": "715"
+              "event_id": "677",
+              "alert_type": "678",
+              "alert": "679",
+              "fired_at": "680",
+              "reason": "681",
+              "source": "697",
+              "suppressed_since_last": "698",
+              "delivery_skipped": "699",
+              "test": "700",
+              "subject": "701"
             }
           },
-          "693": {},
-          "694": {},
-          "695": {
+          "677": {},
+          "678": {},
+          "679": {
             "variants": [
               "15"
             ]
           },
-          "696": {},
-          "697": {
+          "680": {},
+          "681": {
             "properties": {
-              "summary": "698",
-              "details": "699"
+              "summary": "682",
+              "details": "683"
             }
           },
-          "698": {},
-          "699": {
+          "682": {},
+          "683": {
             "variants": [
-              "700"
+              "684"
             ]
           },
-          "700": {
+          "684": {
             "properties": {
-              "accession_number": "701",
-              "is_amendment": "702",
-              "seller_cik": "703",
-              "seller_name": "704",
-              "relationships": "705",
-              "shares_to_sell": "707",
-              "market_value_usd": "708",
-              "approximate_sale_date": "709",
-              "replaces_accession": "710"
+              "accession_number": "685",
+              "schedule": "686",
+              "is_amendment": "687",
+              "supersedes_accession": "688",
+              "holder": "689"
             }
           },
-          "701": {},
-          "702": {},
-          "703": {},
-          "704": {},
-          "705": {
-            "items": "706"
+          "685": {},
+          "686": {},
+          "687": {},
+          "688": {},
+          "689": {
+            "properties": {
+              "ordinal": "690",
+              "filerCik": "691",
+              "filerName": "692",
+              "percentOfClass": "693",
+              "aggregateAmount": "694",
+              "previousPercentOfClass": "695",
+              "previousAggregateAmount": "696"
+            }
           },
-          "706": {},
-          "707": {},
-          "708": {},
-          "709": {},
-          "710": {},
-          "711": {
+          "690": {},
+          "691": {},
+          "692": {},
+          "693": {},
+          "694": {},
+          "695": {},
+          "696": {},
+          "697": {
             "variants": [
               "42"
             ]
+          },
+          "698": {},
+          "699": {},
+          "700": {},
+          "701": {
+            "variants": [
+              "49"
+            ]
+          },
+          "702": {
+            "variants": [
+              "703"
+            ]
+          },
+          "703": {
+            "properties": {
+              "event_id": "704",
+              "alert_type": "705",
+              "alert": "706",
+              "fired_at": "707",
+              "reason": "708",
+              "source": "722",
+              "suppressed_since_last": "723",
+              "delivery_skipped": "724",
+              "test": "725",
+              "subject": "726"
+            }
+          },
+          "704": {},
+          "705": {},
+          "706": {
+            "variants": [
+              "15"
+            ]
+          },
+          "707": {},
+          "708": {
+            "properties": {
+              "summary": "709",
+              "details": "710"
+            }
+          },
+          "709": {},
+          "710": {
+            "variants": [
+              "711"
+            ]
+          },
+          "711": {
+            "properties": {
+              "accession_number": "712",
+              "is_amendment": "713",
+              "seller_cik": "714",
+              "seller_name": "715",
+              "relationships": "716",
+              "shares_to_sell": "718",
+              "market_value_usd": "719",
+              "approximate_sale_date": "720",
+              "replaces_accession": "721"
+            }
           },
           "712": {},
           "713": {},
           "714": {},
-          "715": {
-            "variants": [
-              "49"
-            ]
-          },
+          "715": {},
           "716": {
-            "variants": [
-              "717"
-            ]
+            "items": "717"
           },
-          "717": {
-            "properties": {
-              "id": "718",
-              "type": "719",
-              "alert_id": "720",
-              "external_user_id": "721",
-              "occurred_at": "722",
-              "payload": "723"
-            }
-          },
+          "717": {},
           "718": {},
           "719": {},
           "720": {},
           "721": {},
-          "722": {},
-          "723": {
+          "722": {
             "variants": [
-              "724"
+              "42"
             ]
           },
-          "724": {
-            "properties": {
-              "event_id": "725",
-              "alert": "726",
-              "status": "732",
-              "previous_status": "733",
-              "reason": "734",
-              "error_class": "735",
-              "error": "736",
-              "changed_at": "737"
-            }
-          },
+          "723": {},
+          "724": {},
           "725": {},
           "726": {
+            "variants": [
+              "49"
+            ]
+          },
+          "727": {
+            "variants": [
+              "728"
+            ]
+          },
+          "728": {
             "properties": {
-              "id": "727",
-              "type": "728",
-              "client_reference_id": "729",
-              "external_user_id": "730",
-              "metadata": "731"
+              "id": "729",
+              "type": "730",
+              "alert_id": "731",
+              "external_user_id": "732",
+              "occurred_at": "733",
+              "payload": "734"
             }
           },
-          "727": {},
-          "728": {},
           "729": {},
           "730": {},
-          "731": {
-            "additional": true
-          },
+          "731": {},
           "732": {},
           "733": {},
-          "734": {},
-          "735": {},
-          "736": {},
-          "737": {},
-          "738": {
+          "734": {
             "variants": [
-              "739"
+              "735"
             ]
           },
-          "739": {
+          "735": {
             "properties": {
-              "id": "740",
-              "type": "741",
-              "alert_id": "742",
-              "external_user_id": "743",
-              "occurred_at": "744",
-              "payload": "745"
+              "event_id": "736",
+              "alert": "737",
+              "status": "743",
+              "previous_status": "744",
+              "reason": "745",
+              "error_class": "746",
+              "error": "747",
+              "changed_at": "748"
             }
           },
+          "736": {},
+          "737": {
+            "properties": {
+              "id": "738",
+              "type": "739",
+              "client_reference_id": "740",
+              "external_user_id": "741",
+              "metadata": "742"
+            }
+          },
+          "738": {},
+          "739": {},
           "740": {},
           "741": {},
-          "742": {},
+          "742": {
+            "additional": true
+          },
           "743": {},
           "744": {},
-          "745": {
+          "745": {},
+          "746": {},
+          "747": {},
+          "748": {},
+          "749": {
             "variants": [
-              "746"
+              "750"
             ]
           },
-          "746": {
+          "750": {
             "properties": {
-              "event_id": "747",
-              "webhook": "748",
-              "reason": "751",
-              "disabled_at": "752"
+              "id": "751",
+              "type": "752",
+              "alert_id": "753",
+              "external_user_id": "754",
+              "occurred_at": "755",
+              "payload": "756"
             }
           },
-          "747": {},
-          "748": {
-            "properties": {
-              "id": "749",
-              "url": "750"
-            }
-          },
-          "749": {},
-          "750": {},
           "751": {},
           "752": {},
-          "753": {
-            "variants": [
-              "754"
-            ]
-          },
-          "754": {
-            "properties": {
-              "id": "755",
-              "type": "756",
-              "alert_id": "757",
-              "external_user_id": "758",
-              "occurred_at": "759",
-              "payload": "760"
-            }
-          },
+          "753": {},
+          "754": {},
           "755": {},
-          "756": {},
-          "757": {},
-          "758": {},
-          "759": {},
-          "760": {
+          "756": {
             "variants": [
-              "761"
+              "757"
             ]
           },
-          "761": {
+          "757": {
             "properties": {
-              "event_id": "762",
-              "webhook": "763",
-              "test": "766",
-              "sent_at": "767"
+              "event_id": "758",
+              "webhook": "759",
+              "reason": "762",
+              "disabled_at": "763"
             }
           },
+          "758": {},
+          "759": {
+            "properties": {
+              "id": "760",
+              "url": "761"
+            }
+          },
+          "760": {},
+          "761": {},
           "762": {},
-          "763": {
+          "763": {},
+          "764": {
+            "variants": [
+              "765"
+            ]
+          },
+          "765": {
             "properties": {
-              "id": "764",
-              "url": "765"
+              "id": "766",
+              "type": "767",
+              "alert_id": "768",
+              "external_user_id": "769",
+              "occurred_at": "770",
+              "payload": "771"
             }
           },
-          "764": {},
-          "765": {},
           "766": {},
           "767": {},
-          "768": {
-            "variants": [
-              "769"
-            ]
-          },
-          "769": {
-            "properties": {
-              "id": "770",
-              "type": "771",
-              "alert_id": "772",
-              "external_user_id": "773",
-              "occurred_at": "774",
-              "payload": "775"
-            }
-          },
+          "768": {},
+          "769": {},
           "770": {},
-          "771": {},
-          "772": {},
-          "773": {},
-          "774": {},
-          "775": {
+          "771": {
             "variants": [
-              "776"
+              "772"
             ]
           },
-          "776": {
+          "772": {
             "properties": {
-              "event_id": "777",
-              "day": "778",
-              "cap": "779",
-              "tier": "780"
+              "event_id": "773",
+              "webhook": "774",
+              "test": "777",
+              "sent_at": "778"
             }
           },
+          "773": {},
+          "774": {
+            "properties": {
+              "id": "775",
+              "url": "776"
+            }
+          },
+          "775": {},
+          "776": {},
           "777": {},
           "778": {},
-          "779": {},
-          "780": {},
-          "781": {
+          "779": {
             "variants": [
-              "782"
+              "780"
             ]
           },
-          "782": {
+          "780": {
             "properties": {
-              "id": "783",
-              "type": "784",
-              "alert_id": "785",
-              "external_user_id": "786",
-              "occurred_at": "787",
-              "payload": "788"
+              "id": "781",
+              "type": "782",
+              "alert_id": "783",
+              "external_user_id": "784",
+              "occurred_at": "785",
+              "payload": "786"
             }
           },
+          "781": {},
+          "782": {},
           "783": {},
           "784": {},
           "785": {},
-          "786": {},
-          "787": {},
-          "788": {
+          "786": {
             "variants": [
-              "789"
+              "787"
             ]
           },
-          "789": {
+          "787": {
             "properties": {
-              "event_id": "790",
-              "external_user_id": "791",
-              "day": "792",
-              "cap": "793"
+              "event_id": "788",
+              "day": "789",
+              "cap": "790",
+              "tier": "791"
             }
           },
+          "788": {},
+          "789": {},
           "790": {},
           "791": {},
-          "792": {},
-          "793": {}
+          "792": {
+            "variants": [
+              "793"
+            ]
+          },
+          "793": {
+            "properties": {
+              "id": "794",
+              "type": "795",
+              "alert_id": "796",
+              "external_user_id": "797",
+              "occurred_at": "798",
+              "payload": "799"
+            }
+          },
+          "794": {},
+          "795": {},
+          "796": {},
+          "797": {},
+          "798": {},
+          "799": {
+            "variants": [
+              "800"
+            ]
+          },
+          "800": {
+            "properties": {
+              "event_id": "801",
+              "external_user_id": "802",
+              "day": "803",
+              "cap": "804"
+            }
+          },
+          "801": {},
+          "802": {},
+          "803": {},
+          "804": {}
         }
       },
       "discriminatorValues": [
@@ -2665,11 +2693,11 @@
           "0": {
             "variants": [
               "1",
-              "716",
-              "738",
-              "753",
-              "768",
-              "781"
+              "727",
+              "749",
+              "764",
+              "779",
+              "792"
             ]
           },
           "1": {
@@ -2717,11 +2745,11 @@
               "471",
               "504",
               "537",
-              "574",
-              "604",
-              "636",
-              "664",
-              "691"
+              "585",
+              "615",
+              "647",
+              "675",
+              "702"
             ]
           },
           "10": {
@@ -4287,10 +4315,10 @@
               "alert": "541",
               "fired_at": "542",
               "reason": "543",
-              "source": "570",
-              "suppressed_since_last": "571",
-              "delivery_skipped": "572",
-              "test": "573"
+              "source": "581",
+              "suppressed_since_last": "582",
+              "delivery_skipped": "583",
+              "test": "584"
             }
           },
           "539": {},
@@ -4323,7 +4351,10 @@
               "observed_series_complete": "553",
               "matched_count": "554",
               "matches": "555",
-              "affected": "564"
+              "affected": "564",
+              "observed_readings": "570",
+              "observed_readings_complete": "579",
+              "observed_readings_schema": "580"
             }
           },
           "547": {},
@@ -4373,663 +4404,688 @@
           "568": {},
           "569": {},
           "570": {
+            "items": "571"
+          },
+          "571": {
+            "properties": {
+              "series_id": "572",
+              "family": "573",
+              "available": "574",
+              "affected_fields": "575",
+              "values": "577"
+            }
+          },
+          "572": {},
+          "573": {},
+          "574": {},
+          "575": {
+            "items": "576"
+          },
+          "576": {},
+          "577": {
+            "items": "578"
+          },
+          "578": {},
+          "579": {},
+          "580": {},
+          "581": {
             "variants": [
               "42"
             ]
           },
-          "571": {},
-          "572": {},
-          "573": {},
-          "574": {
-            "variants": [
-              "575"
-            ]
-          },
-          "575": {
-            "properties": {
-              "event_id": "576",
-              "alert_type": "577",
-              "alert": "578",
-              "fired_at": "579",
-              "reason": "580",
-              "source": "599",
-              "suppressed_since_last": "600",
-              "delivery_skipped": "601",
-              "test": "602",
-              "subject": "603"
-            }
-          },
-          "576": {},
-          "577": {},
-          "578": {
-            "variants": [
-              "15"
-            ]
-          },
-          "579": {},
-          "580": {
-            "properties": {
-              "summary": "581",
-              "details": "582"
-            }
-          },
-          "581": {},
-          "582": {
-            "variants": [
-              "583"
-            ]
-          },
-          "583": {
-            "properties": {
-              "accession_number": "584",
-              "form_type": "585",
-              "transaction": "586"
-            }
-          },
+          "582": {},
+          "583": {},
           "584": {},
-          "585": {},
+          "585": {
+            "variants": [
+              "586"
+            ]
+          },
           "586": {
             "properties": {
-              "id": "587",
-              "ownerCik": "588",
-              "ownerName": "589",
-              "isDirector": "590",
-              "isOfficer": "591",
-              "isTenPercentOwner": "592",
-              "code": "593",
-              "acquiredDisposed": "594",
-              "shares": "595",
-              "price": "596",
-              "value": "597",
-              "isDerivative": "598"
+              "event_id": "587",
+              "alert_type": "588",
+              "alert": "589",
+              "fired_at": "590",
+              "reason": "591",
+              "source": "610",
+              "suppressed_since_last": "611",
+              "delivery_skipped": "612",
+              "test": "613",
+              "subject": "614"
             }
           },
           "587": {},
           "588": {},
-          "589": {},
-          "590": {},
-          "591": {},
-          "592": {},
-          "593": {},
-          "594": {},
-          "595": {},
-          "596": {},
-          "597": {},
-          "598": {},
-          "599": {
-            "variants": [
-              "42"
-            ]
-          },
-          "600": {},
-          "601": {},
-          "602": {},
-          "603": {
-            "variants": [
-              "49"
-            ]
-          },
-          "604": {
-            "variants": [
-              "605"
-            ]
-          },
-          "605": {
-            "properties": {
-              "event_id": "606",
-              "alert_type": "607",
-              "alert": "608",
-              "fired_at": "609",
-              "reason": "610",
-              "source": "631",
-              "suppressed_since_last": "632",
-              "delivery_skipped": "633",
-              "test": "634",
-              "subject": "635"
-            }
-          },
-          "606": {},
-          "607": {},
-          "608": {
+          "589": {
             "variants": [
               "15"
             ]
           },
-          "609": {},
-          "610": {
+          "590": {},
+          "591": {
             "properties": {
-              "summary": "611",
-              "details": "612"
+              "summary": "592",
+              "details": "593"
             }
           },
-          "611": {},
-          "612": {
+          "592": {},
+          "593": {
             "variants": [
-              "613"
+              "594"
             ]
           },
-          "613": {
+          "594": {
             "properties": {
-              "accession_number": "614",
-              "manager_cik": "615",
-              "manager_name": "616",
-              "period_end": "617",
-              "prior_period_end": "618",
-              "current_snapshot_id": "619",
-              "prior_snapshot_id": "620",
-              "position": "621"
+              "accession_number": "595",
+              "form_type": "596",
+              "transaction": "597"
             }
           },
-          "614": {},
-          "615": {},
-          "616": {},
+          "595": {},
+          "596": {},
+          "597": {
+            "properties": {
+              "id": "598",
+              "ownerCik": "599",
+              "ownerName": "600",
+              "isDirector": "601",
+              "isOfficer": "602",
+              "isTenPercentOwner": "603",
+              "code": "604",
+              "acquiredDisposed": "605",
+              "shares": "606",
+              "price": "607",
+              "value": "608",
+              "isDerivative": "609"
+            }
+          },
+          "598": {},
+          "599": {},
+          "600": {},
+          "601": {},
+          "602": {},
+          "603": {},
+          "604": {},
+          "605": {},
+          "606": {},
+          "607": {},
+          "608": {},
+          "609": {},
+          "610": {
+            "variants": [
+              "42"
+            ]
+          },
+          "611": {},
+          "612": {},
+          "613": {},
+          "614": {
+            "variants": [
+              "49"
+            ]
+          },
+          "615": {
+            "variants": [
+              "616"
+            ]
+          },
+          "616": {
+            "properties": {
+              "event_id": "617",
+              "alert_type": "618",
+              "alert": "619",
+              "fired_at": "620",
+              "reason": "621",
+              "source": "642",
+              "suppressed_since_last": "643",
+              "delivery_skipped": "644",
+              "test": "645",
+              "subject": "646"
+            }
+          },
           "617": {},
           "618": {},
-          "619": {},
+          "619": {
+            "variants": [
+              "15"
+            ]
+          },
           "620": {},
           "621": {
             "properties": {
-              "positionKey": "622",
-              "cusip": "623",
-              "cik": "624",
-              "symbol": "625",
-              "kind": "626",
-              "currentShares": "627",
-              "priorShares": "628",
-              "currentValueUsd": "629",
-              "priorValueUsd": "630"
+              "summary": "622",
+              "details": "623"
             }
           },
           "622": {},
-          "623": {},
-          "624": {},
+          "623": {
+            "variants": [
+              "624"
+            ]
+          },
+          "624": {
+            "properties": {
+              "accession_number": "625",
+              "manager_cik": "626",
+              "manager_name": "627",
+              "period_end": "628",
+              "prior_period_end": "629",
+              "current_snapshot_id": "630",
+              "prior_snapshot_id": "631",
+              "position": "632"
+            }
+          },
           "625": {},
           "626": {},
           "627": {},
           "628": {},
           "629": {},
           "630": {},
-          "631": {
-            "variants": [
-              "42"
-            ]
+          "631": {},
+          "632": {
+            "properties": {
+              "positionKey": "633",
+              "cusip": "634",
+              "cik": "635",
+              "symbol": "636",
+              "kind": "637",
+              "currentShares": "638",
+              "priorShares": "639",
+              "currentValueUsd": "640",
+              "priorValueUsd": "641"
+            }
           },
-          "632": {},
           "633": {},
           "634": {},
-          "635": {
-            "variants": [
-              "49"
-            ]
-          },
-          "636": {
-            "variants": [
-              "637"
-            ]
-          },
-          "637": {
-            "properties": {
-              "event_id": "638",
-              "alert_type": "639",
-              "alert": "640",
-              "fired_at": "641",
-              "reason": "642",
-              "source": "659",
-              "suppressed_since_last": "660",
-              "delivery_skipped": "661",
-              "test": "662",
-              "subject": "663"
-            }
-          },
+          "635": {},
+          "636": {},
+          "637": {},
           "638": {},
           "639": {},
-          "640": {
-            "variants": [
-              "15"
-            ]
-          },
+          "640": {},
           "641": {},
           "642": {
-            "properties": {
-              "summary": "643",
-              "details": "644"
-            }
+            "variants": [
+              "42"
+            ]
           },
           "643": {},
-          "644": {
+          "644": {},
+          "645": {},
+          "646": {
             "variants": [
-              "645"
+              "49"
             ]
           },
-          "645": {
+          "647": {
+            "variants": [
+              "648"
+            ]
+          },
+          "648": {
             "properties": {
-              "track_key": "646",
-              "transition_id": "647",
-              "previous_stage": "648",
-              "stage": "649",
-              "proposed_symbols": "650",
-              "is_spac": "657",
-              "issuer_name": "658"
+              "event_id": "649",
+              "alert_type": "650",
+              "alert": "651",
+              "fired_at": "652",
+              "reason": "653",
+              "source": "670",
+              "suppressed_since_last": "671",
+              "delivery_skipped": "672",
+              "test": "673",
+              "subject": "674"
             }
           },
-          "646": {},
-          "647": {},
-          "648": {},
           "649": {},
-          "650": {
-            "items": "651"
-          },
+          "650": {},
           "651": {
-            "properties": {
-              "symbol": "652",
-              "exchange": "653",
-              "security_class": "654",
-              "source": "655",
-              "ipo_calendar_match": "656"
-            }
+            "variants": [
+              "15"
+            ]
           },
           "652": {},
-          "653": {},
+          "653": {
+            "properties": {
+              "summary": "654",
+              "details": "655"
+            }
+          },
           "654": {},
-          "655": {},
-          "656": {},
+          "655": {
+            "variants": [
+              "656"
+            ]
+          },
+          "656": {
+            "properties": {
+              "track_key": "657",
+              "transition_id": "658",
+              "previous_stage": "659",
+              "stage": "660",
+              "proposed_symbols": "661",
+              "is_spac": "668",
+              "issuer_name": "669"
+            }
+          },
           "657": {},
           "658": {},
-          "659": {
-            "variants": [
-              "42"
-            ]
-          },
+          "659": {},
           "660": {},
-          "661": {},
-          "662": {},
-          "663": {
-            "variants": [
-              "49"
-            ]
+          "661": {
+            "items": "662"
           },
-          "664": {
-            "variants": [
-              "665"
-            ]
-          },
-          "665": {
+          "662": {
             "properties": {
-              "event_id": "666",
-              "alert_type": "667",
-              "alert": "668",
-              "fired_at": "669",
-              "reason": "670",
-              "source": "686",
-              "suppressed_since_last": "687",
-              "delivery_skipped": "688",
-              "test": "689",
-              "subject": "690"
+              "symbol": "663",
+              "exchange": "664",
+              "security_class": "665",
+              "source": "666",
+              "ipo_calendar_match": "667"
             }
           },
+          "663": {},
+          "664": {},
+          "665": {},
           "666": {},
           "667": {},
-          "668": {
-            "variants": [
-              "15"
-            ]
-          },
+          "668": {},
           "669": {},
           "670": {
-            "properties": {
-              "summary": "671",
-              "details": "672"
-            }
-          },
-          "671": {},
-          "672": {
-            "variants": [
-              "673"
-            ]
-          },
-          "673": {
-            "properties": {
-              "accession_number": "674",
-              "schedule": "675",
-              "is_amendment": "676",
-              "supersedes_accession": "677",
-              "holder": "678"
-            }
-          },
-          "674": {},
-          "675": {},
-          "676": {},
-          "677": {},
-          "678": {
-            "properties": {
-              "ordinal": "679",
-              "filerCik": "680",
-              "filerName": "681",
-              "percentOfClass": "682",
-              "aggregateAmount": "683",
-              "previousPercentOfClass": "684",
-              "previousAggregateAmount": "685"
-            }
-          },
-          "679": {},
-          "680": {},
-          "681": {},
-          "682": {},
-          "683": {},
-          "684": {},
-          "685": {},
-          "686": {
             "variants": [
               "42"
             ]
           },
-          "687": {},
-          "688": {},
-          "689": {},
-          "690": {
+          "671": {},
+          "672": {},
+          "673": {},
+          "674": {
             "variants": [
               "49"
             ]
           },
-          "691": {
+          "675": {
             "variants": [
-              "692"
+              "676"
             ]
           },
-          "692": {
+          "676": {
             "properties": {
-              "event_id": "693",
-              "alert_type": "694",
-              "alert": "695",
-              "fired_at": "696",
-              "reason": "697",
-              "source": "711",
-              "suppressed_since_last": "712",
-              "delivery_skipped": "713",
-              "test": "714",
-              "subject": "715"
+              "event_id": "677",
+              "alert_type": "678",
+              "alert": "679",
+              "fired_at": "680",
+              "reason": "681",
+              "source": "697",
+              "suppressed_since_last": "698",
+              "delivery_skipped": "699",
+              "test": "700",
+              "subject": "701"
             }
           },
-          "693": {},
-          "694": {},
-          "695": {
+          "677": {},
+          "678": {},
+          "679": {
             "variants": [
               "15"
             ]
           },
-          "696": {},
-          "697": {
+          "680": {},
+          "681": {
             "properties": {
-              "summary": "698",
-              "details": "699"
+              "summary": "682",
+              "details": "683"
             }
           },
-          "698": {},
-          "699": {
+          "682": {},
+          "683": {
             "variants": [
-              "700"
+              "684"
             ]
           },
-          "700": {
+          "684": {
             "properties": {
-              "accession_number": "701",
-              "is_amendment": "702",
-              "seller_cik": "703",
-              "seller_name": "704",
-              "relationships": "705",
-              "shares_to_sell": "707",
-              "market_value_usd": "708",
-              "approximate_sale_date": "709",
-              "replaces_accession": "710"
+              "accession_number": "685",
+              "schedule": "686",
+              "is_amendment": "687",
+              "supersedes_accession": "688",
+              "holder": "689"
             }
           },
-          "701": {},
-          "702": {},
-          "703": {},
-          "704": {},
-          "705": {
-            "items": "706"
+          "685": {},
+          "686": {},
+          "687": {},
+          "688": {},
+          "689": {
+            "properties": {
+              "ordinal": "690",
+              "filerCik": "691",
+              "filerName": "692",
+              "percentOfClass": "693",
+              "aggregateAmount": "694",
+              "previousPercentOfClass": "695",
+              "previousAggregateAmount": "696"
+            }
           },
-          "706": {},
-          "707": {},
-          "708": {},
-          "709": {},
-          "710": {},
-          "711": {
+          "690": {},
+          "691": {},
+          "692": {},
+          "693": {},
+          "694": {},
+          "695": {},
+          "696": {},
+          "697": {
             "variants": [
               "42"
             ]
+          },
+          "698": {},
+          "699": {},
+          "700": {},
+          "701": {
+            "variants": [
+              "49"
+            ]
+          },
+          "702": {
+            "variants": [
+              "703"
+            ]
+          },
+          "703": {
+            "properties": {
+              "event_id": "704",
+              "alert_type": "705",
+              "alert": "706",
+              "fired_at": "707",
+              "reason": "708",
+              "source": "722",
+              "suppressed_since_last": "723",
+              "delivery_skipped": "724",
+              "test": "725",
+              "subject": "726"
+            }
+          },
+          "704": {},
+          "705": {},
+          "706": {
+            "variants": [
+              "15"
+            ]
+          },
+          "707": {},
+          "708": {
+            "properties": {
+              "summary": "709",
+              "details": "710"
+            }
+          },
+          "709": {},
+          "710": {
+            "variants": [
+              "711"
+            ]
+          },
+          "711": {
+            "properties": {
+              "accession_number": "712",
+              "is_amendment": "713",
+              "seller_cik": "714",
+              "seller_name": "715",
+              "relationships": "716",
+              "shares_to_sell": "718",
+              "market_value_usd": "719",
+              "approximate_sale_date": "720",
+              "replaces_accession": "721"
+            }
           },
           "712": {},
           "713": {},
           "714": {},
-          "715": {
-            "variants": [
-              "49"
-            ]
-          },
+          "715": {},
           "716": {
-            "variants": [
-              "717"
-            ]
+            "items": "717"
           },
-          "717": {
-            "properties": {
-              "id": "718",
-              "type": "719",
-              "alert_id": "720",
-              "external_user_id": "721",
-              "occurred_at": "722",
-              "payload": "723"
-            }
-          },
+          "717": {},
           "718": {},
           "719": {},
           "720": {},
           "721": {},
-          "722": {},
-          "723": {
+          "722": {
             "variants": [
-              "724"
+              "42"
             ]
           },
-          "724": {
-            "properties": {
-              "event_id": "725",
-              "alert": "726",
-              "status": "732",
-              "previous_status": "733",
-              "reason": "734",
-              "error_class": "735",
-              "error": "736",
-              "changed_at": "737"
-            }
-          },
+          "723": {},
+          "724": {},
           "725": {},
           "726": {
+            "variants": [
+              "49"
+            ]
+          },
+          "727": {
+            "variants": [
+              "728"
+            ]
+          },
+          "728": {
             "properties": {
-              "id": "727",
-              "type": "728",
-              "client_reference_id": "729",
-              "external_user_id": "730",
-              "metadata": "731"
+              "id": "729",
+              "type": "730",
+              "alert_id": "731",
+              "external_user_id": "732",
+              "occurred_at": "733",
+              "payload": "734"
             }
           },
-          "727": {},
-          "728": {},
           "729": {},
           "730": {},
-          "731": {
-            "additional": true
-          },
+          "731": {},
           "732": {},
           "733": {},
-          "734": {},
-          "735": {},
-          "736": {},
-          "737": {},
-          "738": {
+          "734": {
             "variants": [
-              "739"
+              "735"
             ]
           },
-          "739": {
+          "735": {
             "properties": {
-              "id": "740",
-              "type": "741",
-              "alert_id": "742",
-              "external_user_id": "743",
-              "occurred_at": "744",
-              "payload": "745"
+              "event_id": "736",
+              "alert": "737",
+              "status": "743",
+              "previous_status": "744",
+              "reason": "745",
+              "error_class": "746",
+              "error": "747",
+              "changed_at": "748"
             }
           },
+          "736": {},
+          "737": {
+            "properties": {
+              "id": "738",
+              "type": "739",
+              "client_reference_id": "740",
+              "external_user_id": "741",
+              "metadata": "742"
+            }
+          },
+          "738": {},
+          "739": {},
           "740": {},
           "741": {},
-          "742": {},
+          "742": {
+            "additional": true
+          },
           "743": {},
           "744": {},
-          "745": {
+          "745": {},
+          "746": {},
+          "747": {},
+          "748": {},
+          "749": {
             "variants": [
-              "746"
+              "750"
             ]
           },
-          "746": {
+          "750": {
             "properties": {
-              "event_id": "747",
-              "webhook": "748",
-              "reason": "751",
-              "disabled_at": "752"
+              "id": "751",
+              "type": "752",
+              "alert_id": "753",
+              "external_user_id": "754",
+              "occurred_at": "755",
+              "payload": "756"
             }
           },
-          "747": {},
-          "748": {
-            "properties": {
-              "id": "749",
-              "url": "750"
-            }
-          },
-          "749": {},
-          "750": {},
           "751": {},
           "752": {},
-          "753": {
-            "variants": [
-              "754"
-            ]
-          },
-          "754": {
-            "properties": {
-              "id": "755",
-              "type": "756",
-              "alert_id": "757",
-              "external_user_id": "758",
-              "occurred_at": "759",
-              "payload": "760"
-            }
-          },
+          "753": {},
+          "754": {},
           "755": {},
-          "756": {},
-          "757": {},
-          "758": {},
-          "759": {},
-          "760": {
+          "756": {
             "variants": [
-              "761"
+              "757"
             ]
           },
-          "761": {
+          "757": {
             "properties": {
-              "event_id": "762",
-              "webhook": "763",
-              "test": "766",
-              "sent_at": "767"
+              "event_id": "758",
+              "webhook": "759",
+              "reason": "762",
+              "disabled_at": "763"
             }
           },
+          "758": {},
+          "759": {
+            "properties": {
+              "id": "760",
+              "url": "761"
+            }
+          },
+          "760": {},
+          "761": {},
           "762": {},
-          "763": {
+          "763": {},
+          "764": {
+            "variants": [
+              "765"
+            ]
+          },
+          "765": {
             "properties": {
-              "id": "764",
-              "url": "765"
+              "id": "766",
+              "type": "767",
+              "alert_id": "768",
+              "external_user_id": "769",
+              "occurred_at": "770",
+              "payload": "771"
             }
           },
-          "764": {},
-          "765": {},
           "766": {},
           "767": {},
-          "768": {
-            "variants": [
-              "769"
-            ]
-          },
-          "769": {
-            "properties": {
-              "id": "770",
-              "type": "771",
-              "alert_id": "772",
-              "external_user_id": "773",
-              "occurred_at": "774",
-              "payload": "775"
-            }
-          },
+          "768": {},
+          "769": {},
           "770": {},
-          "771": {},
-          "772": {},
-          "773": {},
-          "774": {},
-          "775": {
+          "771": {
             "variants": [
-              "776"
+              "772"
             ]
           },
-          "776": {
+          "772": {
             "properties": {
-              "event_id": "777",
-              "day": "778",
-              "cap": "779",
-              "tier": "780"
+              "event_id": "773",
+              "webhook": "774",
+              "test": "777",
+              "sent_at": "778"
             }
           },
+          "773": {},
+          "774": {
+            "properties": {
+              "id": "775",
+              "url": "776"
+            }
+          },
+          "775": {},
+          "776": {},
           "777": {},
           "778": {},
-          "779": {},
-          "780": {},
-          "781": {
+          "779": {
             "variants": [
-              "782"
+              "780"
             ]
           },
-          "782": {
+          "780": {
             "properties": {
-              "id": "783",
-              "type": "784",
-              "alert_id": "785",
-              "external_user_id": "786",
-              "occurred_at": "787",
-              "payload": "788"
+              "id": "781",
+              "type": "782",
+              "alert_id": "783",
+              "external_user_id": "784",
+              "occurred_at": "785",
+              "payload": "786"
             }
           },
+          "781": {},
+          "782": {},
           "783": {},
           "784": {},
           "785": {},
-          "786": {},
-          "787": {},
-          "788": {
+          "786": {
             "variants": [
-              "789"
+              "787"
             ]
           },
-          "789": {
+          "787": {
             "properties": {
-              "event_id": "790",
-              "external_user_id": "791",
-              "day": "792",
-              "cap": "793"
+              "event_id": "788",
+              "day": "789",
+              "cap": "790",
+              "tier": "791"
             }
           },
+          "788": {},
+          "789": {},
           "790": {},
           "791": {},
-          "792": {},
-          "793": {}
+          "792": {
+            "variants": [
+              "793"
+            ]
+          },
+          "793": {
+            "properties": {
+              "id": "794",
+              "type": "795",
+              "alert_id": "796",
+              "external_user_id": "797",
+              "occurred_at": "798",
+              "payload": "799"
+            }
+          },
+          "794": {},
+          "795": {},
+          "796": {},
+          "797": {},
+          "798": {},
+          "799": {
+            "variants": [
+              "800"
+            ]
+          },
+          "800": {
+            "properties": {
+              "event_id": "801",
+              "external_user_id": "802",
+              "day": "803",
+              "cap": "804"
+            }
+          },
+          "801": {},
+          "802": {},
+          "803": {},
+          "804": {}
         }
       },
       "discriminatorValues": [
@@ -6053,6 +6109,111 @@
           "16": {},
           "17": {},
           "18": {}
+        }
+      }
+    },
+    {
+      "operationId": "backtestScriptAlert",
+      "group": "alerts",
+      "action": "backtest-script",
+      "method": "post",
+      "path": "/v1/alerts/{id}:backtest-script",
+      "auth": true,
+      "summary": "Backtest the current script condition",
+      "credits": 0,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X",
+          "description": "Alert id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "body": {
+        "required": true,
+        "contentType": "application/json",
+        "example": {
+          "bar_time": "2026-11-17T16:38:00.000Z"
+        },
+        "fields": [
+          {
+            "path": [
+              "bar_time"
+            ],
+            "type": "string",
+            "required": true,
+            "description": "The UTC start of one closed minute bar.",
+            "alias": "a",
+            "flag": "bar-time"
+          }
+        ]
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "status",
+        "alert_updated_at"
+      ],
+      "fields": [
+        "fires",
+        "bar_source",
+        "status",
+        "alert_updated_at",
+        "alert_sync_digest",
+        "alert_condition"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "fires": "1",
+              "bar_source": "10",
+              "status": "11",
+              "alert_updated_at": "12",
+              "alert_sync_digest": "13",
+              "alert_condition": "14"
+            }
+          },
+          "1": {
+            "items": "2"
+          },
+          "2": {
+            "properties": {
+              "summary": "3",
+              "details": "4"
+            }
+          },
+          "3": {},
+          "4": {
+            "properties": {
+              "bar_time": "5",
+              "kind": "6",
+              "id": "7",
+              "title": "8",
+              "severity": "9"
+            }
+          },
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {},
+          "10": {},
+          "11": {},
+          "12": {},
+          "13": {},
+          "14": {
+            "additional": true
+          }
         }
       }
     },
@@ -20263,6 +20424,82 @@
       }
     },
     {
+      "operationId": "evaluateFilingAlert",
+      "group": "alerts",
+      "action": "evaluate-filing",
+      "method": "post",
+      "path": "/v1/alerts/{id}:evaluate-filing",
+      "auth": true,
+      "summary": "Evaluate a filing alert condition",
+      "credits": 0,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X",
+          "description": "Alert id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "body": {
+        "required": true,
+        "contentType": "application/json",
+        "example": {
+          "accession_number": "0000320193-26-000123"
+        },
+        "fields": [
+          {
+            "path": [
+              "accession_number"
+            ],
+            "type": "string",
+            "required": true,
+            "description": "The filing accession number.",
+            "alias": "a",
+            "flag": "accession-number"
+          }
+        ]
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "status",
+        "alert_updated_at"
+      ],
+      "fields": [
+        "status",
+        "alert_updated_at",
+        "alert_sync_digest",
+        "alert_condition"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "status": "1",
+              "alert_updated_at": "2",
+              "alert_sync_digest": "3",
+              "alert_condition": "4"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {
+            "additional": true
+          }
+        }
+      }
+    },
+    {
       "operationId": "evaluateNewsAlert",
       "group": "alerts",
       "action": "evaluate-news",
@@ -20333,6 +20570,85 @@
           "2": {},
           "3": {},
           "4": {
+            "additional": true
+          }
+        }
+      }
+    },
+    {
+      "operationId": "evaluateVolumeAlert",
+      "group": "alerts",
+      "action": "evaluate-volume",
+      "method": "post",
+      "path": "/v1/alerts/{id}:evaluate-volume",
+      "auth": true,
+      "summary": "Evaluate a historical volume condition",
+      "credits": 0,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X",
+          "description": "Alert id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "body": {
+        "required": true,
+        "contentType": "application/json",
+        "example": {
+          "bar_time": "2026-11-17T16:38:00.000Z"
+        },
+        "fields": [
+          {
+            "path": [
+              "bar_time"
+            ],
+            "type": "string",
+            "required": true,
+            "description": "The UTC start of one closed minute bar.",
+            "alias": "a",
+            "flag": "bar-time"
+          }
+        ]
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "status",
+        "alert_updated_at"
+      ],
+      "fields": [
+        "bar_source",
+        "status",
+        "alert_updated_at",
+        "alert_sync_digest",
+        "alert_condition"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "bar_source": "1",
+              "status": "2",
+              "alert_updated_at": "3",
+              "alert_sync_digest": "4",
+              "alert_condition": "5"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {
             "additional": true
           }
         }
@@ -20422,11 +20738,11 @@
           "0": {
             "variants": [
               "1",
-              "716",
-              "738",
-              "753",
-              "768",
-              "781"
+              "727",
+              "749",
+              "764",
+              "779",
+              "792"
             ]
           },
           "1": {
@@ -20474,11 +20790,11 @@
               "471",
               "504",
               "537",
-              "574",
-              "604",
-              "636",
-              "664",
-              "691"
+              "585",
+              "615",
+              "647",
+              "675",
+              "702"
             ]
           },
           "10": {
@@ -22044,10 +22360,10 @@
               "alert": "541",
               "fired_at": "542",
               "reason": "543",
-              "source": "570",
-              "suppressed_since_last": "571",
-              "delivery_skipped": "572",
-              "test": "573"
+              "source": "581",
+              "suppressed_since_last": "582",
+              "delivery_skipped": "583",
+              "test": "584"
             }
           },
           "539": {},
@@ -22080,7 +22396,10 @@
               "observed_series_complete": "553",
               "matched_count": "554",
               "matches": "555",
-              "affected": "564"
+              "affected": "564",
+              "observed_readings": "570",
+              "observed_readings_complete": "579",
+              "observed_readings_schema": "580"
             }
           },
           "547": {},
@@ -22130,663 +22449,688 @@
           "568": {},
           "569": {},
           "570": {
+            "items": "571"
+          },
+          "571": {
+            "properties": {
+              "series_id": "572",
+              "family": "573",
+              "available": "574",
+              "affected_fields": "575",
+              "values": "577"
+            }
+          },
+          "572": {},
+          "573": {},
+          "574": {},
+          "575": {
+            "items": "576"
+          },
+          "576": {},
+          "577": {
+            "items": "578"
+          },
+          "578": {},
+          "579": {},
+          "580": {},
+          "581": {
             "variants": [
               "42"
             ]
           },
-          "571": {},
-          "572": {},
-          "573": {},
-          "574": {
-            "variants": [
-              "575"
-            ]
-          },
-          "575": {
-            "properties": {
-              "event_id": "576",
-              "alert_type": "577",
-              "alert": "578",
-              "fired_at": "579",
-              "reason": "580",
-              "source": "599",
-              "suppressed_since_last": "600",
-              "delivery_skipped": "601",
-              "test": "602",
-              "subject": "603"
-            }
-          },
-          "576": {},
-          "577": {},
-          "578": {
-            "variants": [
-              "15"
-            ]
-          },
-          "579": {},
-          "580": {
-            "properties": {
-              "summary": "581",
-              "details": "582"
-            }
-          },
-          "581": {},
-          "582": {
-            "variants": [
-              "583"
-            ]
-          },
-          "583": {
-            "properties": {
-              "accession_number": "584",
-              "form_type": "585",
-              "transaction": "586"
-            }
-          },
+          "582": {},
+          "583": {},
           "584": {},
-          "585": {},
+          "585": {
+            "variants": [
+              "586"
+            ]
+          },
           "586": {
             "properties": {
-              "id": "587",
-              "ownerCik": "588",
-              "ownerName": "589",
-              "isDirector": "590",
-              "isOfficer": "591",
-              "isTenPercentOwner": "592",
-              "code": "593",
-              "acquiredDisposed": "594",
-              "shares": "595",
-              "price": "596",
-              "value": "597",
-              "isDerivative": "598"
+              "event_id": "587",
+              "alert_type": "588",
+              "alert": "589",
+              "fired_at": "590",
+              "reason": "591",
+              "source": "610",
+              "suppressed_since_last": "611",
+              "delivery_skipped": "612",
+              "test": "613",
+              "subject": "614"
             }
           },
           "587": {},
           "588": {},
-          "589": {},
-          "590": {},
-          "591": {},
-          "592": {},
-          "593": {},
-          "594": {},
-          "595": {},
-          "596": {},
-          "597": {},
-          "598": {},
-          "599": {
-            "variants": [
-              "42"
-            ]
-          },
-          "600": {},
-          "601": {},
-          "602": {},
-          "603": {
-            "variants": [
-              "49"
-            ]
-          },
-          "604": {
-            "variants": [
-              "605"
-            ]
-          },
-          "605": {
-            "properties": {
-              "event_id": "606",
-              "alert_type": "607",
-              "alert": "608",
-              "fired_at": "609",
-              "reason": "610",
-              "source": "631",
-              "suppressed_since_last": "632",
-              "delivery_skipped": "633",
-              "test": "634",
-              "subject": "635"
-            }
-          },
-          "606": {},
-          "607": {},
-          "608": {
+          "589": {
             "variants": [
               "15"
             ]
           },
-          "609": {},
-          "610": {
+          "590": {},
+          "591": {
             "properties": {
-              "summary": "611",
-              "details": "612"
+              "summary": "592",
+              "details": "593"
             }
           },
-          "611": {},
-          "612": {
+          "592": {},
+          "593": {
             "variants": [
-              "613"
+              "594"
             ]
           },
-          "613": {
+          "594": {
             "properties": {
-              "accession_number": "614",
-              "manager_cik": "615",
-              "manager_name": "616",
-              "period_end": "617",
-              "prior_period_end": "618",
-              "current_snapshot_id": "619",
-              "prior_snapshot_id": "620",
-              "position": "621"
+              "accession_number": "595",
+              "form_type": "596",
+              "transaction": "597"
             }
           },
-          "614": {},
-          "615": {},
-          "616": {},
+          "595": {},
+          "596": {},
+          "597": {
+            "properties": {
+              "id": "598",
+              "ownerCik": "599",
+              "ownerName": "600",
+              "isDirector": "601",
+              "isOfficer": "602",
+              "isTenPercentOwner": "603",
+              "code": "604",
+              "acquiredDisposed": "605",
+              "shares": "606",
+              "price": "607",
+              "value": "608",
+              "isDerivative": "609"
+            }
+          },
+          "598": {},
+          "599": {},
+          "600": {},
+          "601": {},
+          "602": {},
+          "603": {},
+          "604": {},
+          "605": {},
+          "606": {},
+          "607": {},
+          "608": {},
+          "609": {},
+          "610": {
+            "variants": [
+              "42"
+            ]
+          },
+          "611": {},
+          "612": {},
+          "613": {},
+          "614": {
+            "variants": [
+              "49"
+            ]
+          },
+          "615": {
+            "variants": [
+              "616"
+            ]
+          },
+          "616": {
+            "properties": {
+              "event_id": "617",
+              "alert_type": "618",
+              "alert": "619",
+              "fired_at": "620",
+              "reason": "621",
+              "source": "642",
+              "suppressed_since_last": "643",
+              "delivery_skipped": "644",
+              "test": "645",
+              "subject": "646"
+            }
+          },
           "617": {},
           "618": {},
-          "619": {},
+          "619": {
+            "variants": [
+              "15"
+            ]
+          },
           "620": {},
           "621": {
             "properties": {
-              "positionKey": "622",
-              "cusip": "623",
-              "cik": "624",
-              "symbol": "625",
-              "kind": "626",
-              "currentShares": "627",
-              "priorShares": "628",
-              "currentValueUsd": "629",
-              "priorValueUsd": "630"
+              "summary": "622",
+              "details": "623"
             }
           },
           "622": {},
-          "623": {},
-          "624": {},
+          "623": {
+            "variants": [
+              "624"
+            ]
+          },
+          "624": {
+            "properties": {
+              "accession_number": "625",
+              "manager_cik": "626",
+              "manager_name": "627",
+              "period_end": "628",
+              "prior_period_end": "629",
+              "current_snapshot_id": "630",
+              "prior_snapshot_id": "631",
+              "position": "632"
+            }
+          },
           "625": {},
           "626": {},
           "627": {},
           "628": {},
           "629": {},
           "630": {},
-          "631": {
-            "variants": [
-              "42"
-            ]
+          "631": {},
+          "632": {
+            "properties": {
+              "positionKey": "633",
+              "cusip": "634",
+              "cik": "635",
+              "symbol": "636",
+              "kind": "637",
+              "currentShares": "638",
+              "priorShares": "639",
+              "currentValueUsd": "640",
+              "priorValueUsd": "641"
+            }
           },
-          "632": {},
           "633": {},
           "634": {},
-          "635": {
-            "variants": [
-              "49"
-            ]
-          },
-          "636": {
-            "variants": [
-              "637"
-            ]
-          },
-          "637": {
-            "properties": {
-              "event_id": "638",
-              "alert_type": "639",
-              "alert": "640",
-              "fired_at": "641",
-              "reason": "642",
-              "source": "659",
-              "suppressed_since_last": "660",
-              "delivery_skipped": "661",
-              "test": "662",
-              "subject": "663"
-            }
-          },
+          "635": {},
+          "636": {},
+          "637": {},
           "638": {},
           "639": {},
-          "640": {
-            "variants": [
-              "15"
-            ]
-          },
+          "640": {},
           "641": {},
           "642": {
-            "properties": {
-              "summary": "643",
-              "details": "644"
-            }
+            "variants": [
+              "42"
+            ]
           },
           "643": {},
-          "644": {
+          "644": {},
+          "645": {},
+          "646": {
             "variants": [
-              "645"
+              "49"
             ]
           },
-          "645": {
+          "647": {
+            "variants": [
+              "648"
+            ]
+          },
+          "648": {
             "properties": {
-              "track_key": "646",
-              "transition_id": "647",
-              "previous_stage": "648",
-              "stage": "649",
-              "proposed_symbols": "650",
-              "is_spac": "657",
-              "issuer_name": "658"
+              "event_id": "649",
+              "alert_type": "650",
+              "alert": "651",
+              "fired_at": "652",
+              "reason": "653",
+              "source": "670",
+              "suppressed_since_last": "671",
+              "delivery_skipped": "672",
+              "test": "673",
+              "subject": "674"
             }
           },
-          "646": {},
-          "647": {},
-          "648": {},
           "649": {},
-          "650": {
-            "items": "651"
-          },
+          "650": {},
           "651": {
-            "properties": {
-              "symbol": "652",
-              "exchange": "653",
-              "security_class": "654",
-              "source": "655",
-              "ipo_calendar_match": "656"
-            }
+            "variants": [
+              "15"
+            ]
           },
           "652": {},
-          "653": {},
+          "653": {
+            "properties": {
+              "summary": "654",
+              "details": "655"
+            }
+          },
           "654": {},
-          "655": {},
-          "656": {},
+          "655": {
+            "variants": [
+              "656"
+            ]
+          },
+          "656": {
+            "properties": {
+              "track_key": "657",
+              "transition_id": "658",
+              "previous_stage": "659",
+              "stage": "660",
+              "proposed_symbols": "661",
+              "is_spac": "668",
+              "issuer_name": "669"
+            }
+          },
           "657": {},
           "658": {},
-          "659": {
-            "variants": [
-              "42"
-            ]
-          },
+          "659": {},
           "660": {},
-          "661": {},
-          "662": {},
-          "663": {
-            "variants": [
-              "49"
-            ]
+          "661": {
+            "items": "662"
           },
-          "664": {
-            "variants": [
-              "665"
-            ]
-          },
-          "665": {
+          "662": {
             "properties": {
-              "event_id": "666",
-              "alert_type": "667",
-              "alert": "668",
-              "fired_at": "669",
-              "reason": "670",
-              "source": "686",
-              "suppressed_since_last": "687",
-              "delivery_skipped": "688",
-              "test": "689",
-              "subject": "690"
+              "symbol": "663",
+              "exchange": "664",
+              "security_class": "665",
+              "source": "666",
+              "ipo_calendar_match": "667"
             }
           },
+          "663": {},
+          "664": {},
+          "665": {},
           "666": {},
           "667": {},
-          "668": {
-            "variants": [
-              "15"
-            ]
-          },
+          "668": {},
           "669": {},
           "670": {
-            "properties": {
-              "summary": "671",
-              "details": "672"
-            }
-          },
-          "671": {},
-          "672": {
-            "variants": [
-              "673"
-            ]
-          },
-          "673": {
-            "properties": {
-              "accession_number": "674",
-              "schedule": "675",
-              "is_amendment": "676",
-              "supersedes_accession": "677",
-              "holder": "678"
-            }
-          },
-          "674": {},
-          "675": {},
-          "676": {},
-          "677": {},
-          "678": {
-            "properties": {
-              "ordinal": "679",
-              "filerCik": "680",
-              "filerName": "681",
-              "percentOfClass": "682",
-              "aggregateAmount": "683",
-              "previousPercentOfClass": "684",
-              "previousAggregateAmount": "685"
-            }
-          },
-          "679": {},
-          "680": {},
-          "681": {},
-          "682": {},
-          "683": {},
-          "684": {},
-          "685": {},
-          "686": {
             "variants": [
               "42"
             ]
           },
-          "687": {},
-          "688": {},
-          "689": {},
-          "690": {
+          "671": {},
+          "672": {},
+          "673": {},
+          "674": {
             "variants": [
               "49"
             ]
           },
-          "691": {
+          "675": {
             "variants": [
-              "692"
+              "676"
             ]
           },
-          "692": {
+          "676": {
             "properties": {
-              "event_id": "693",
-              "alert_type": "694",
-              "alert": "695",
-              "fired_at": "696",
-              "reason": "697",
-              "source": "711",
-              "suppressed_since_last": "712",
-              "delivery_skipped": "713",
-              "test": "714",
-              "subject": "715"
+              "event_id": "677",
+              "alert_type": "678",
+              "alert": "679",
+              "fired_at": "680",
+              "reason": "681",
+              "source": "697",
+              "suppressed_since_last": "698",
+              "delivery_skipped": "699",
+              "test": "700",
+              "subject": "701"
             }
           },
-          "693": {},
-          "694": {},
-          "695": {
+          "677": {},
+          "678": {},
+          "679": {
             "variants": [
               "15"
             ]
           },
-          "696": {},
-          "697": {
+          "680": {},
+          "681": {
             "properties": {
-              "summary": "698",
-              "details": "699"
+              "summary": "682",
+              "details": "683"
             }
           },
-          "698": {},
-          "699": {
+          "682": {},
+          "683": {
             "variants": [
-              "700"
+              "684"
             ]
           },
-          "700": {
+          "684": {
             "properties": {
-              "accession_number": "701",
-              "is_amendment": "702",
-              "seller_cik": "703",
-              "seller_name": "704",
-              "relationships": "705",
-              "shares_to_sell": "707",
-              "market_value_usd": "708",
-              "approximate_sale_date": "709",
-              "replaces_accession": "710"
+              "accession_number": "685",
+              "schedule": "686",
+              "is_amendment": "687",
+              "supersedes_accession": "688",
+              "holder": "689"
             }
           },
-          "701": {},
-          "702": {},
-          "703": {},
-          "704": {},
-          "705": {
-            "items": "706"
+          "685": {},
+          "686": {},
+          "687": {},
+          "688": {},
+          "689": {
+            "properties": {
+              "ordinal": "690",
+              "filerCik": "691",
+              "filerName": "692",
+              "percentOfClass": "693",
+              "aggregateAmount": "694",
+              "previousPercentOfClass": "695",
+              "previousAggregateAmount": "696"
+            }
           },
-          "706": {},
-          "707": {},
-          "708": {},
-          "709": {},
-          "710": {},
-          "711": {
+          "690": {},
+          "691": {},
+          "692": {},
+          "693": {},
+          "694": {},
+          "695": {},
+          "696": {},
+          "697": {
             "variants": [
               "42"
             ]
+          },
+          "698": {},
+          "699": {},
+          "700": {},
+          "701": {
+            "variants": [
+              "49"
+            ]
+          },
+          "702": {
+            "variants": [
+              "703"
+            ]
+          },
+          "703": {
+            "properties": {
+              "event_id": "704",
+              "alert_type": "705",
+              "alert": "706",
+              "fired_at": "707",
+              "reason": "708",
+              "source": "722",
+              "suppressed_since_last": "723",
+              "delivery_skipped": "724",
+              "test": "725",
+              "subject": "726"
+            }
+          },
+          "704": {},
+          "705": {},
+          "706": {
+            "variants": [
+              "15"
+            ]
+          },
+          "707": {},
+          "708": {
+            "properties": {
+              "summary": "709",
+              "details": "710"
+            }
+          },
+          "709": {},
+          "710": {
+            "variants": [
+              "711"
+            ]
+          },
+          "711": {
+            "properties": {
+              "accession_number": "712",
+              "is_amendment": "713",
+              "seller_cik": "714",
+              "seller_name": "715",
+              "relationships": "716",
+              "shares_to_sell": "718",
+              "market_value_usd": "719",
+              "approximate_sale_date": "720",
+              "replaces_accession": "721"
+            }
           },
           "712": {},
           "713": {},
           "714": {},
-          "715": {
-            "variants": [
-              "49"
-            ]
-          },
+          "715": {},
           "716": {
-            "variants": [
-              "717"
-            ]
+            "items": "717"
           },
-          "717": {
-            "properties": {
-              "id": "718",
-              "type": "719",
-              "alert_id": "720",
-              "external_user_id": "721",
-              "occurred_at": "722",
-              "payload": "723"
-            }
-          },
+          "717": {},
           "718": {},
           "719": {},
           "720": {},
           "721": {},
-          "722": {},
-          "723": {
+          "722": {
             "variants": [
-              "724"
+              "42"
             ]
           },
-          "724": {
-            "properties": {
-              "event_id": "725",
-              "alert": "726",
-              "status": "732",
-              "previous_status": "733",
-              "reason": "734",
-              "error_class": "735",
-              "error": "736",
-              "changed_at": "737"
-            }
-          },
+          "723": {},
+          "724": {},
           "725": {},
           "726": {
+            "variants": [
+              "49"
+            ]
+          },
+          "727": {
+            "variants": [
+              "728"
+            ]
+          },
+          "728": {
             "properties": {
-              "id": "727",
-              "type": "728",
-              "client_reference_id": "729",
-              "external_user_id": "730",
-              "metadata": "731"
+              "id": "729",
+              "type": "730",
+              "alert_id": "731",
+              "external_user_id": "732",
+              "occurred_at": "733",
+              "payload": "734"
             }
           },
-          "727": {},
-          "728": {},
           "729": {},
           "730": {},
-          "731": {
-            "additional": true
-          },
+          "731": {},
           "732": {},
           "733": {},
-          "734": {},
-          "735": {},
-          "736": {},
-          "737": {},
-          "738": {
+          "734": {
             "variants": [
-              "739"
+              "735"
             ]
           },
-          "739": {
+          "735": {
             "properties": {
-              "id": "740",
-              "type": "741",
-              "alert_id": "742",
-              "external_user_id": "743",
-              "occurred_at": "744",
-              "payload": "745"
+              "event_id": "736",
+              "alert": "737",
+              "status": "743",
+              "previous_status": "744",
+              "reason": "745",
+              "error_class": "746",
+              "error": "747",
+              "changed_at": "748"
             }
           },
+          "736": {},
+          "737": {
+            "properties": {
+              "id": "738",
+              "type": "739",
+              "client_reference_id": "740",
+              "external_user_id": "741",
+              "metadata": "742"
+            }
+          },
+          "738": {},
+          "739": {},
           "740": {},
           "741": {},
-          "742": {},
+          "742": {
+            "additional": true
+          },
           "743": {},
           "744": {},
-          "745": {
+          "745": {},
+          "746": {},
+          "747": {},
+          "748": {},
+          "749": {
             "variants": [
-              "746"
+              "750"
             ]
           },
-          "746": {
+          "750": {
             "properties": {
-              "event_id": "747",
-              "webhook": "748",
-              "reason": "751",
-              "disabled_at": "752"
+              "id": "751",
+              "type": "752",
+              "alert_id": "753",
+              "external_user_id": "754",
+              "occurred_at": "755",
+              "payload": "756"
             }
           },
-          "747": {},
-          "748": {
-            "properties": {
-              "id": "749",
-              "url": "750"
-            }
-          },
-          "749": {},
-          "750": {},
           "751": {},
           "752": {},
-          "753": {
-            "variants": [
-              "754"
-            ]
-          },
-          "754": {
-            "properties": {
-              "id": "755",
-              "type": "756",
-              "alert_id": "757",
-              "external_user_id": "758",
-              "occurred_at": "759",
-              "payload": "760"
-            }
-          },
+          "753": {},
+          "754": {},
           "755": {},
-          "756": {},
-          "757": {},
-          "758": {},
-          "759": {},
-          "760": {
+          "756": {
             "variants": [
-              "761"
+              "757"
             ]
           },
-          "761": {
+          "757": {
             "properties": {
-              "event_id": "762",
-              "webhook": "763",
-              "test": "766",
-              "sent_at": "767"
+              "event_id": "758",
+              "webhook": "759",
+              "reason": "762",
+              "disabled_at": "763"
             }
           },
+          "758": {},
+          "759": {
+            "properties": {
+              "id": "760",
+              "url": "761"
+            }
+          },
+          "760": {},
+          "761": {},
           "762": {},
-          "763": {
+          "763": {},
+          "764": {
+            "variants": [
+              "765"
+            ]
+          },
+          "765": {
             "properties": {
-              "id": "764",
-              "url": "765"
+              "id": "766",
+              "type": "767",
+              "alert_id": "768",
+              "external_user_id": "769",
+              "occurred_at": "770",
+              "payload": "771"
             }
           },
-          "764": {},
-          "765": {},
           "766": {},
           "767": {},
-          "768": {
-            "variants": [
-              "769"
-            ]
-          },
-          "769": {
-            "properties": {
-              "id": "770",
-              "type": "771",
-              "alert_id": "772",
-              "external_user_id": "773",
-              "occurred_at": "774",
-              "payload": "775"
-            }
-          },
+          "768": {},
+          "769": {},
           "770": {},
-          "771": {},
-          "772": {},
-          "773": {},
-          "774": {},
-          "775": {
+          "771": {
             "variants": [
-              "776"
+              "772"
             ]
           },
-          "776": {
+          "772": {
             "properties": {
-              "event_id": "777",
-              "day": "778",
-              "cap": "779",
-              "tier": "780"
+              "event_id": "773",
+              "webhook": "774",
+              "test": "777",
+              "sent_at": "778"
             }
           },
+          "773": {},
+          "774": {
+            "properties": {
+              "id": "775",
+              "url": "776"
+            }
+          },
+          "775": {},
+          "776": {},
           "777": {},
           "778": {},
-          "779": {},
-          "780": {},
-          "781": {
+          "779": {
             "variants": [
-              "782"
+              "780"
             ]
           },
-          "782": {
+          "780": {
             "properties": {
-              "id": "783",
-              "type": "784",
-              "alert_id": "785",
-              "external_user_id": "786",
-              "occurred_at": "787",
-              "payload": "788"
+              "id": "781",
+              "type": "782",
+              "alert_id": "783",
+              "external_user_id": "784",
+              "occurred_at": "785",
+              "payload": "786"
             }
           },
+          "781": {},
+          "782": {},
           "783": {},
           "784": {},
           "785": {},
-          "786": {},
-          "787": {},
-          "788": {
+          "786": {
             "variants": [
-              "789"
+              "787"
             ]
           },
-          "789": {
+          "787": {
             "properties": {
-              "event_id": "790",
-              "external_user_id": "791",
-              "day": "792",
-              "cap": "793"
+              "event_id": "788",
+              "day": "789",
+              "cap": "790",
+              "tier": "791"
             }
           },
+          "788": {},
+          "789": {},
           "790": {},
           "791": {},
-          "792": {},
-          "793": {}
+          "792": {
+            "variants": [
+              "793"
+            ]
+          },
+          "793": {
+            "properties": {
+              "id": "794",
+              "type": "795",
+              "alert_id": "796",
+              "external_user_id": "797",
+              "occurred_at": "798",
+              "payload": "799"
+            }
+          },
+          "794": {},
+          "795": {},
+          "796": {},
+          "797": {},
+          "798": {},
+          "799": {
+            "variants": [
+              "800"
+            ]
+          },
+          "800": {
+            "properties": {
+              "event_id": "801",
+              "external_user_id": "802",
+              "day": "803",
+              "cap": "804"
+            }
+          },
+          "801": {},
+          "802": {},
+          "803": {},
+          "804": {}
         }
       },
       "discriminatorValues": [
