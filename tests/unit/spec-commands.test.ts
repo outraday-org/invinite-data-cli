@@ -584,9 +584,20 @@ describe('--dry-run, confirmation, delete', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('--all over the confirm_credits threshold needs --yes when nobody can answer', async () => {
-    expect(await exitOf('search', 'filings', 'supply', 'chain', '--all')).toBe(2);
-    expect(err.join('\n')).toContain('costs 100 credits per page');
+  it('walks a one-credit search without --yes at the default confirmation threshold', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([{ accession: 'a' }], 'next'))
+      .mockResolvedValueOnce(page([{ accession: 'b' }]));
+
+    expect(await exitOf('search', 'filings', 'supply', 'chain', '--all', '--no-input')).toBe(0);
+    expect(calls()).toHaveLength(2);
+    expect(new URL(calls()[1]?.url ?? '').searchParams.get('cursor')).toBe('next');
+  });
+
+  it('--all at the confirm_credits threshold needs --yes when nobody can answer', async () => {
+    process.env.INVD_CONFIRM_CREDITS = '1';
+    expect(await exitOf('search', 'filings', 'supply', 'chain', '--all', '--no-input')).toBe(2);
+    expect(err.join('\n')).toContain('costs 1 credits per page');
     expect(fetch).not.toHaveBeenCalled();
     vi.mocked(fetch).mockResolvedValueOnce(page([{ accession: 'a' }]));
     await run('search', 'filings', 'supply', 'chain', '--all', '--yes');

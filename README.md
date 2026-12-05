@@ -25,6 +25,15 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 17.0.1 (Data API 17.1: One-credit full-text search)
+
+CLI 17.0.1 and plugin 0.43.0 adopt the Data API 17.1 contract. No command, flag or plan tier changed.
+Filings, transcripts, investor documents and news search each cost 1 credit per request. Pay-as-you-go credits
+cost $5 per 1,000. The four searches share a separate limit of 60 requests per account per minute (429
+`rate_limited`). If the API cannot verify search admission it returns retryable 503 `unavailable`. Neither refusal
+charges credits; wait for `Retry-After` before retrying. The CLI's `--all` pagination handles these retries within
+its existing retry budget. Ordinary plan rate limits and Free per-IP limits still apply.
+
 ## Changes in 17.0.0 (Data API 17.0: Free trial, pay as you go = Lite)
 
 CLI 17.0.0 and plugin 0.42.0 adopt Data API 17.0.0, tag `data-sdk-v17.0.0` at
@@ -598,7 +607,7 @@ A download URL is valid for 15 minutes and is printed as `<hidden: valid until â
 store or share it). Downloads and new exports count against daily limits per account (429 when reached).
 
 A filing's `documents` carry the `version_id` of each immutable document version; cite a passage by `version_id` and
-`block_id` (and the printed page label when present). `search filings` costs 100 credits a page.
+`block_id` (and the printed page label when present). `search filings` costs 1 credit a page.
 
 ### Earnings calls and events
 
@@ -843,7 +852,7 @@ invd me usage                            # plan, included credits left, spend by
 `--dry-run` prints the request(s) and the estimate from the spec's `x-credits` without sending anything.
 `--show-cost` (or `INVD_SHOW_COST=1`) prints the credits a command cost to stderr. An `--all` walk whose page costs at
 least `confirm_credits` (default 10) and every delete ask before running; `--yes` skips the question and `--no-input`
-fails instead of asking.
+fails instead of asking. A one-credit `--all` search does not need `--yes` with the default threshold.
 
 ### Files
 

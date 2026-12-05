@@ -53,7 +53,9 @@ the `invd` CLI (version 11.3 or later for macro data) and return it in a clean, 
 - A complete empty section answer with reason `no_legacy_outline` means the known document has no available item
   outline; it does not mean the filing is absent from the registry.
 - Use `--limit` deliberately; use `--all` only when the whole set is needed, and estimate it first with `--dry-run`.
-  `invd search filings` costs 100 credits a page.
+  Each full-text search costs 1 credit. Filings, transcripts, investor documents and news searches share one
+  60-request-per-minute cap per account. On a search cap 429 or admission 503, wait for the `Retry-After` delay
+  before retrying; neither refusal charges credits.
 - Exit 4 = no or invalid key: report it and tell the caller to run `invd auth login` (or set `INVD_API_KEY`).
   Exit 6 = credits exhausted or plan required: report the plan or credit message as given.
 - Never pass `--save` / `--out` unless the caller asked for a file; never pass `--print-url` (a bulk download URL is a

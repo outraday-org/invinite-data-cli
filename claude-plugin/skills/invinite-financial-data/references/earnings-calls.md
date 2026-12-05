@@ -121,4 +121,4 @@ table already shows the useful value per item; quote it with its unit and period
   `type` (transcript, prepared, qa, presentation). Each hit includes its call and passage.
 - Retry “Search is temporarily unavailable” once after the retry delay. A disabled search requires enablement.
   Neither failure is billed.
-- Pro, 10 credits per call. A `Coverage: pending` note means no hits is not proof the topic was never mentioned.
+- Pro, 1 credit per call for transcripts or investor documents. A `Coverage: pending` note means no hits is not proof the topic was never mentioned.

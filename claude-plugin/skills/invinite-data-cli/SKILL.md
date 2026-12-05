@@ -39,7 +39,7 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | Every value filed for one XBRL fact (restatements, by filing) | `search_endpoints` + `call_api` (`/v1/financials/vintages`) | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
 | SEC filings of a stock or a fund | `list_filings` | `invd filings list` |
 | Read a filing or document version | `read_filing` | `invd filings get`, `invd documents get\|sections\|figure` |
-| Full-text search of filings (100 credits) | `search_filings` | `invd search filings` |
+| Full-text search of filings (1 credit) | `search_filings` | `invd search filings` |
 | Who holds a stock or a fund (13F, N-PORT, issuer files), 13F changes, a manager's portfolio | `get_holders` | `invd holders list\|changes`, `invd filers holdings\|holding-changes`, `invd filings holdings` |
 | Form 4 insider trades, one insider across issuers | `get_insider_trades` (`company` or `owner`) | `invd insider-trades list\|get`, `--owner <cik>` |
 | Form 3/4/5 insider holdings (by company or by insider) | `search_endpoints` + `call_api` (`/v1/insider-holdings`) | `invd insider-trades holdings`, `--owner <cik>` |
@@ -108,7 +108,7 @@ An auth failure exits 4: reconnect the MCP connector, or tell the user to run `i
   places, `metrics vintages`, `screen` and `metrics matrix` (and the WebSocket stream); `filings datasets` and `bulk` need Enterprise. Free is a
   trial of every command except live audio, `webhooks`, the stream and the Enterprise commands, within its 500 monthly
   credits. Pay as you go (credits without a plan; `invd me show` says `payg`) reaches what Lite reaches, for internal
-  use. `--help` names each command's plan; a refused plan exits 6 and the error names the plan. Free keys also share a
+  use, and costs $5 per 1,000 credits. `--help` names each command's plan; a refused plan exits 6 and the error names the plan. Free keys also share a
   per-network request bucket (`free_ip_rate_limited`, exit 1: wait the `Retry-After`) and month budget
   (`free_ip_credits_exhausted`, exit 6: do not retry this month).
 - `invd api` calls any path the tree lacks: `invd api GET /v1/filings?symbol=AAPL --paginate --jq '.data[].accession'`.
@@ -157,8 +157,12 @@ invd insider-trades position opaque-position-id --snapshot opaque-signed-snapsho
 invd insider-trades position-observations opaque-position-id --snapshot opaque-signed-snapshot --all
 ```
 
-Before a large pull (`--all`, many companies, `search filings` at 100 credits a page) check what is left with
-`invd me usage --json` (free) and estimate with `--dry-run`. If the pull would not fit, say so before starting it.
+Before a large pull (`--all`, many companies) check what is left with `invd me usage --json` (free) and estimate
+with `--dry-run`. If the pull would not fit, say so before starting it. All four full-text searches cost 1 credit
+per request, so a one-credit `--all` page does not ask for confirmation at the default threshold of 10 credits.
+Filings, transcripts, investor documents and news search share a separate limit of 60 requests per account per minute.
+A search cap 429 `rate_limited` or admission 503 `unavailable` charges no credits; wait for `Retry-After` before
+retrying. The CLI applies its bounded retries during `--all` pagination.
 
 Exit codes: 0 ok, 1 refused or failed, 2 usage (incl. `invalid_parameter`, `unknown_parameter`, `cursor_mismatch`, or
 a needed answer under `--no-input`), 3 not found (`not_found`, `not_covered`), 4 auth required, 5 download integrity,
