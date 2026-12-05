@@ -179,7 +179,7 @@ export function apiErrorHint(error: ApiError): string | undefined {
   }
   if (error.code === 'insufficient_credits') return 'Credits exhausted for this period: invd me show';
   if (error.code === 'free_ip_rate_limited') return 'Free keys share a per-IP limit; wait or upgrade: invd me show';
-  if (error.code === 'free_ip_credits_exhausted') return 'This network used the Free credits for this month; upgrade or buy credits: invd me show';
+  if (error.code === 'free_ip_credits_exhausted') return 'This network used its Free credits for this month. Wait for the reset, upgrade, or buy credits for Lite operations: invd me show';
   if (error.code === 'restart_required') return 'Start the Positions list again without --cursor or --snapshot and replace any partial output.';
   if (error.code === 'not_covered') return field(error.body, 'remedy') ?? 'Find the company: invd companies list --q <name>';
   return undefined;
