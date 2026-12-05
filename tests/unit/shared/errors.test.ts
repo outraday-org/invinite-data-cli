@@ -131,7 +131,7 @@ describe('Free trial and network refusals (Data API 17.0)', () => {
   it('the per-IP month budget: the worded hint, exit 6', async () => {
     const { exitCodeFor } = await import('../../../src/shared/errors.js');
     const error = problem(429, 'free_ip_credits_exhausted', 'The Free plan allows 500 credits per month per IP address across all Free accounts; this address has used them.');
-    expect(linesOf(error)[1]).toContain('This network used the Free credits for this month; upgrade or buy credits: invd me show');
+    expect(linesOf(error)[1]).toContain('This network used its Free credits for this month. Wait for the reset, upgrade, or buy credits for Lite operations: invd me show');
     expect(exitCodeFor(error)).toBe(EXIT.credits);
   });
 });
