@@ -11,8 +11,8 @@
     },
     "verifiedOn": "2026-12-05",
     "sourceHashes": {
-      "api-contract.json": "4db12dd16d2d05f70d76a6f7c38dddac8de61b9022e494f53b19184315fad9f6",
-      "openapi.json": "fd4434fcdfb9e193a8bc4952625d9cbe6ede46fd4226a02ed378ac7c84fe763e",
+      "api-contract.json": "aa16b89cc5a3fee9bc42bbe7f055cf2c7888db0270f5bcb80e0ef4e7ce7ba4b8",
+      "openapi.json": "620ca344e0b0fab5c851a80f9fc9f5bd227635559f2bb51efaaa1e52b3ce234e",
       "package.json": "11b4c68e02a33e0ceb997626608fc6e46165cc81b292973b11b3c91b71586266",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "3b303863afc9e771d59857e04c9c297ea4328f64883dd325c5ffcb436686852d",
+      "src/generated/cli-manifest.json": "30c3243e4e2879d05b47bfd9413dd6ad0761beb597eca01ac92ee45944917cfa",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -57,9 +57,9 @@
       "src/spec-manifest.ts": "c40f10e8cf438f545cf40461839fe698408bca4064fce1d20b94de48ad8ac384",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "fd4434fcdfb9e193a8bc4952625d9cbe6ede46fd4226a02ed378ac7c84fe763e",
-    "revision": "47635bce4736fca839e0bc0510d5b201bbe4a42e",
-    "fingerprint": "655f74feac849fb1fb67cc870146cfb92dc2965268339842e271a154b3c204ae"
+    "specSha256": "620ca344e0b0fab5c851a80f9fc9f5bd227635559f2bb51efaaa1e52b3ce234e",
+    "revision": "f4932d7594c314179eb97ff5d52f39e7d8f1351d",
+    "fingerprint": "0d9cfc8a7433668721867fcde688df55c0dfecb40f414b3365d267050d27e610"
   },
   "globalOptions": [
     {
@@ -2038,6 +2038,189 @@
         {
           "flags": "-a, --accession-number <value>",
           "description": "The filing accession number. (body accession_number)",
+          "required": false
+        },
+        {
+          "flags": "--body <json>",
+          "description": "The whole JSON request body (flags above override its fields)",
+          "required": false
+        },
+        {
+          "flags": "--body-file <path>",
+          "description": "Read the JSON request body from a file (- = stdin)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these fields of each row (pruned locally)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "alerts evaluate-macro",
+      "group": "alerts",
+      "origin": "spec",
+      "description": "Evaluate an immutable macro edition condition",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/v1/alerts/{id}:evaluate-macro"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "id",
+          "description": "Alert id",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-a, --event-id <value>",
+          "description": "Exact immutable macro event ID. (body event_id)",
+          "required": false
+        },
+        {
+          "flags": "-w, --watermark <value>",
+          "description": "Positive signed-int64 evidence watermark, as a decimal string. (body watermark)",
+          "required": false
+        },
+        {
+          "flags": "--body <json>",
+          "description": "The whole JSON request body (flags above override its fields)",
+          "required": false
+        },
+        {
+          "flags": "--body-file <path>",
+          "description": "Read the JSON request body from a file (- = stdin)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these fields of each row (pruned locally)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "alerts evaluate-market-event",
+      "group": "alerts",
+      "origin": "spec",
+      "description": "Evaluate a retained market event condition",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/v1/alerts/{id}:evaluate-market-event"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "id",
+          "description": "Alert id",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-a, --event-key <value>",
+          "description": "The exact delivered source event part key; no surrounding whitespace. (body event_key)",
           "required": false
         },
         {
