@@ -5,7 +5,7 @@ import { setJsonMode } from '../../src/shared/spinner.js';
 import { registerSpecCommands } from '../../src/spec-commands.js';
 import { parseManifest } from '../../src/spec-manifest.js';
 
-// The committed manifest, generated from the pinned published Data API 16.0.0 spec; only the guidance operation is registered.
+// The committed manifest is generated from the pinned Data API spec; only the guidance operation is registered.
 const full = parseManifest(JSON.parse(readFileSync(new URL('../../src/generated/cli-manifest.json', import.meta.url), 'utf8')));
 const contract = JSON.parse(readFileSync(new URL('../../api-contract.json', import.meta.url), 'utf8'));
 const manifest = { ...full, operations: full.operations.filter(operation => operation.operationId === 'listGuidance') };
@@ -44,8 +44,8 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(
 const urls = () => vi.mocked(fetch).mock.calls.map(([url]) => new URL(String(url)));
 
 describe('Guidance command', () => {
-  it('uses the published producer metadata and keeps virtual columns out of field selection', () => {
-    expect(contract.provenance.revision).toBe('38563d7b1daddd7da30422dbf1aca132b53d539a');
+  it('uses the pinned producer metadata and keeps virtual columns out of field selection', () => {
+    expect(contract.provenance.revision).toBe('bdff14190f5125d66b5c499e727d2d804b57cfe9');
     expect(manifest.specSha256).toBe(contract.provenance.specSha256);
     expect(manifest.operations.map(operation => operation.operationId)).toEqual(['listGuidance']);
     const operation = manifest.operations[0]!;

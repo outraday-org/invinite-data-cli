@@ -35,7 +35,7 @@ routing guide; read a file under `references/` when the question goes deep into 
 | Ratios, growth, CAGR, segments | `get_metrics` (`kind=segments`, `segment_id` for catalog categories; `metric` for statement metric ids) |
 | Where one number comes from | `explain_fact` |
 | A company's, fund's or any filer's SEC filings, or every filer's newest ones / one filing's text | `list_filings` (no `symbol` = every filer, last 7 days), then `read_filing` |
-| Which filings mention a topic | `search_filings` (100 credits: narrow it) |
+| Which filings mention a topic | `search_filings` (1 credit; narrow for relevant passages) |
 | Profile, fiscal calendar, dividends, splits, people | `get_company` (`include=`) |
 | A fund's profile, holdings, sector / country weights | `get_fund` |
 | Who holds a stock or fund, 13F changes, a manager's portfolio | `get_holders` |
@@ -98,8 +98,9 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
 
 ## 5. Keep the cost down
 
-- Every operation costs the credits its tool description states; most cost 1. `search_filings` costs 100 per call,
-  `search_transcripts` 10, transcript / slides / audio parts 5.
+- Every operation costs the credits its tool description states; most cost 1. filing, transcript, investor document and news searches each cost 1.
+  The four searches share a per-account cap (60 per rolling minute by default); honor the retry delay in a cap refusal.
+  Reading transcript / slides / audio parts costs 5.
 - Each `include` part of `get_company`, `get_fund` and `get_event` is its own billed operation: include only the parts
   the question needs.
 - Several companies go into ONE call (`company=AAPL,MSFT,GOOGL`), not one call each.

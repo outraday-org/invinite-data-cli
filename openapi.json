@@ -143,6 +143,45 @@
           }
         }
       },
+      "SearchTooManyRequests": {
+        "description": "429 rate_limited: An ordinary rate limit or the shared search account cap was reached. The search cap defaults to 60 requests per rolling minute per account across filings, transcripts, investor documents and news. A cap refusal is not billed and includes Retry-After and the limit and retry interval in the problem detail.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "X-RateLimit-Limit-Second": {
+            "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+          },
+          "X-RateLimit-Remaining-Second": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+          },
+          "X-RateLimit-Limit-Minute": {
+            "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+          },
+          "X-RateLimit-Remaining-Minute": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
       "InternalError": {
         "description": "500: internal",
         "headers": {
@@ -160,6 +199,24 @@
       },
       "ServiceUnavailable": {
         "description": "503: A dependency is down (an outage, never a data state)",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "SearchServiceUnavailable": {
+        "description": "503: A dependency is down (an outage, never a data state). If the enabled shared search cap cannot verify admission, it returns unavailable with Retry-After: 2 and the retry interval in the problem detail. A 503 is not billed.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -65114,17 +65171,17 @@
             "$ref": "#/components/responses/Forbidden"
           },
           "429": {
-            "$ref": "#/components/responses/TooManyRequests"
+            "$ref": "#/components/responses/SearchTooManyRequests"
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
           },
           "503": {
-            "$ref": "#/components/responses/ServiceUnavailable"
+            "$ref": "#/components/responses/SearchServiceUnavailable"
           }
         },
         "x-tier": "standard",
-        "x-credits": 100,
+        "x-credits": 1,
         "x-license": "rag",
         "x-cache-control": "no-store",
         "x-cli": {
@@ -76163,13 +76220,13 @@
             "$ref": "#/components/responses/Forbidden"
           },
           "429": {
-            "$ref": "#/components/responses/TooManyRequests"
+            "$ref": "#/components/responses/SearchTooManyRequests"
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
           },
           "503": {
-            "description": "503 unavailable: Transcript search is not enabled, or the text query timed out. A timeout includes Retry-After.",
+            "description": "503 unavailable: Transcript search is not enabled, or the text query timed out. A timeout includes Retry-After. If the enabled shared search cap cannot verify admission, it returns unavailable with Retry-After: 2 and the retry interval in the problem detail. A 503 is not billed.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/X-Request-Id"
@@ -76188,7 +76245,7 @@
           }
         },
         "x-tier": "pro",
-        "x-credits": 10,
+        "x-credits": 1,
         "x-license": "rag",
         "x-cache-control": "no-store",
         "x-cli": {
@@ -78348,17 +78405,17 @@
             "$ref": "#/components/responses/Forbidden"
           },
           "429": {
-            "$ref": "#/components/responses/TooManyRequests"
+            "$ref": "#/components/responses/SearchTooManyRequests"
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
           },
           "503": {
-            "$ref": "#/components/responses/ServiceUnavailable"
+            "$ref": "#/components/responses/SearchServiceUnavailable"
           }
         },
         "x-tier": "pro",
-        "x-credits": 10,
+        "x-credits": 1,
         "x-license": "display",
         "x-cache-control": "no-store",
         "x-cli": {
@@ -79374,13 +79431,13 @@
             "$ref": "#/components/responses/Forbidden"
           },
           "429": {
-            "$ref": "#/components/responses/TooManyRequests"
+            "$ref": "#/components/responses/SearchTooManyRequests"
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
           },
           "503": {
-            "description": "503 unavailable: News search is not enabled, or the text query timed out. A timeout includes Retry-After.",
+            "description": "503 unavailable: News search is not enabled, or the text query timed out. A timeout includes Retry-After. If the enabled shared search cap cannot verify admission, it returns unavailable with Retry-After: 2 and the retry interval in the problem detail. A 503 is not billed.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/X-Request-Id"
@@ -79399,7 +79456,7 @@
           }
         },
         "x-tier": "standard",
-        "x-credits": 10,
+        "x-credits": 1,
         "x-license": "display",
         "x-cache-control": "no-store",
         "x-cli": {

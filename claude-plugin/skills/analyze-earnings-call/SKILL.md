@@ -27,7 +27,7 @@ stats and KPIs need Pro):
   `documents` (CFO commentary, shareholder letter) when the event `has_documents`.
 
 Take the exact wording only where a claim needs it: `search_transcripts event_id=<…> q="<words>"` (`mode=literal` for
-an exact figure or term; 10 credits) before the full transcript (`include=["transcript_turns"]`, 5 credits).
+an exact figure or term; 1 credit) before the full transcript (`include=["transcript_turns"]`, 5 credits).
 For a check against reported numbers: `get_financials company=AAPL period=quarterly limit=2`.
 
 Adjusted figures and operating KPIs come from the results release itself (Pro, 1 credit each):

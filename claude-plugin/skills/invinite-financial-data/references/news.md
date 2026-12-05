@@ -14,7 +14,7 @@ Invinite's wording of the publication.
 | Mode | Arguments | Plan, credits |
 |---|---|---|
 | News items, newest first | `company` (comma list) and / or `event_id`; omit both for every company over the last 7 New York days (`from` / `to` move this window, at most 7 days); `kind`, `topic`, `from` / `to` (published date) | Lite, 1 |
-| Search headlines, ledes and summaries | `q` with one `company`, a comma list of up to 50, or none for every company. The last 365 days by default, at most 731 (`from` / `to`). | Standard, 10 |
+| Search headlines, ledes and summaries | `q` with one `company`, a comma list of up to 50, or none for every company. The last 365 days by default, at most 731 (`from` / `to`). | Standard, 1 |
 | One item | `item_id` | Lite, 2 |
 | One item's summary text | `item_id` + `text=true` | Lite, 2 |
 | Developments read from the items | `announcements=true` (+ `company`, `topic`, `from` / `to`, announced date) | Lite, 2 |
