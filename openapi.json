@@ -33632,8 +33632,19 @@
             "description": "Bounded matching filing snippet.",
             "type": "string"
           },
+          "keyword_source_digest": {
+            "description": "Versioned SHA-256 digest of the scoped source texts evaluated for this fire.",
+            "type": "string"
+          },
           "matched_keywords": {
             "description": "Keywords matched by the scanner.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "independently_absent_keywords": {
+            "description": "Subscribed terms independently checked and absent in the stated scope; absence outside this list is unknown.",
             "type": "array",
             "items": {
               "type": "string"
@@ -34036,12 +34047,23 @@
               "type": "string"
             }
           },
+          "independently_absent_keywords": {
+            "description": "Subscribed terms independently checked and absent in the stated scope; absence outside this list is unknown.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "match": {
             "description": "Whether any or all subscribed keywords were required.",
             "type": "string"
           },
           "scope": {
             "description": "The part of the document or article scanned.",
+            "type": "string"
+          },
+          "keyword_source_digest": {
+            "description": "Versioned SHA-256 digest of the scoped source texts evaluated for this fire.",
             "type": "string"
           },
           "description": {
@@ -34607,8 +34629,19 @@
             "description": "Call fiscal quarter.",
             "type": "number"
           },
+          "keyword_source_digest": {
+            "description": "Versioned SHA-256 digest of the scoped source texts evaluated for this fire.",
+            "type": "string"
+          },
           "matched_keywords": {
             "description": "Keywords matched by the scanner.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "independently_absent_keywords": {
+            "description": "Subscribed terms independently checked and absent in the stated scope; absence outside this list is unknown.",
             "type": "array",
             "items": {
               "type": "string"
@@ -36729,6 +36762,67 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991
+          },
+          "observed_series_ids": {
+            "description": "Bounded unfiltered eligible release series.",
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "observed_series_complete": {
+            "description": "Whether the series roster includes every eligible release reading.",
+            "type": "boolean"
+          },
+          "observed_readings_schema": {
+            "type": "string"
+          },
+          "observed_readings": {
+            "description": "Bounded unfiltered eligible release readings, with values in MACRO_FIELDS order.",
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "series_id": {
+                  "type": "string"
+                },
+                "family": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "affected_fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "values": {
+                  "minItems": 6,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "nullable": true,
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "series_id",
+                "family",
+                "available",
+                "affected_fields",
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "observed_readings_complete": {
+            "description": "Whether every eligible reading is represented in observed_readings.",
+            "type": "boolean"
           },
           "matched_count": {
             "type": "integer",
@@ -82207,6 +82301,1134 @@
           "flags": {},
           "columns": [
             "event_id"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/alerts/{id}:evaluate-news": {
+      "post": {
+        "operationId": "evaluateNewsAlert",
+        "summary": "Evaluate a news alert condition",
+        "tags": [
+          "Alert events"
+        ],
+        "description": "Evaluate a saved news condition against one customer-visible historical news article.\n\nKeyword checks evaluate one alert in isolation. The test does not run gates, create events, change state or execute actions.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "news_id"
+                ],
+                "properties": {
+                  "news_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "UUID of a customer-visible news article."
+                  }
+                },
+                "title": "EvaluateNewsAlertRequest"
+              },
+              "example": {
+                "news_id": "5c1e6f0a-2b3d-4c5e-8f90-1a2b3c4d5e6f"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Alert id",
+            "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Condition evaluation result",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Condition evaluation result",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "alert_updated_at",
+                    "alert_sync_digest",
+                    "alert_condition"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "matched",
+                        "not_matched",
+                        "unavailable",
+                        "unsupported"
+                      ]
+                    },
+                    "alert_updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "alert_sync_digest": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Sync digest stored on the same alert snapshot, or null if absent."
+                    },
+                    "alert_condition": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": true,
+                      "description": "Condition from the same stored alert snapshot."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 0,
+        "x-license": "display",
+        "x-cache-control": "private, no-store",
+        "x-cli": {
+          "group": "alerts",
+          "action": "evaluate-news",
+          "positional": "id",
+          "flags": {
+            "news_id": "n"
+          },
+          "columns": [
+            "status",
+            "alert_updated_at"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/alerts/{id}:evaluate-filing": {
+      "post": {
+        "operationId": "evaluateFilingAlert",
+        "summary": "Evaluate a filing alert condition",
+        "tags": [
+          "Alert events"
+        ],
+        "description": "Evaluate a saved filing condition against one retained delivered filing event.\n\nKeyword checks use the currently stored filing sections, not a historical text version. Missing source evidence is unavailable. The test does not run gates, change state, deliver events or execute actions.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "accession_number"
+                ],
+                "properties": {
+                  "accession_number": {
+                    "type": "string",
+                    "pattern": "^\\d{10}-\\d{2}-\\d{6}$",
+                    "description": "The filing accession number."
+                  }
+                },
+                "title": "EvaluateFilingAlertRequest"
+              },
+              "example": {
+                "accession_number": "0000320193-26-000123"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Alert id",
+            "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Condition evaluation result",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Condition evaluation result",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "alert_updated_at",
+                    "alert_sync_digest",
+                    "alert_condition"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "matched",
+                        "not_matched",
+                        "unavailable",
+                        "unsupported"
+                      ]
+                    },
+                    "alert_updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "alert_sync_digest": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Sync digest stored on the same alert snapshot, or null if absent."
+                    },
+                    "alert_condition": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": true,
+                      "description": "Condition from the same stored alert snapshot."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 0,
+        "x-license": "display",
+        "x-cache-control": "private, no-store",
+        "x-cli": {
+          "group": "alerts",
+          "action": "evaluate-filing",
+          "positional": "id",
+          "flags": {
+            "accession_number": "a"
+          },
+          "columns": [
+            "status",
+            "alert_updated_at"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/alerts/{id}:evaluate-volume": {
+      "post": {
+        "operationId": "evaluateVolumeAlert",
+        "summary": "Evaluate a historical volume condition",
+        "tags": [
+          "Alert events"
+        ],
+        "description": "Evaluate a saved volume condition against one completed historical minute.\n\nOnly US-stock one-minute flat-mean or median baselines are supported. Historical bars come from stored instrument candles and can differ from the live Massive and stream sources. Missing bars are unavailable. The test does not evaluate live state or run gates, delivery or actions.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bar_time"
+                ],
+                "properties": {
+                  "bar_time": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "The UTC start of one closed minute bar."
+                  }
+                },
+                "title": "EvaluateVolumeAlertRequest"
+              },
+              "example": {
+                "bar_time": "2026-11-17T16:38:00.000Z"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Alert id",
+            "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Condition evaluation result",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Condition evaluation result",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "bar_source",
+                    "alert_updated_at",
+                    "alert_sync_digest",
+                    "alert_condition"
+                  ],
+                  "properties": {
+                    "bar_source": {
+                      "type": "string",
+                      "enum": [
+                        "stored_instrument_candles"
+                      ],
+                      "description": "Stored historical candle source; the live evaluator uses Massive and streaming bars."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "matched",
+                        "not_matched",
+                        "unavailable",
+                        "unsupported"
+                      ]
+                    },
+                    "alert_updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "alert_sync_digest": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Sync digest stored on the same alert snapshot, or null if absent."
+                    },
+                    "alert_condition": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": true,
+                      "description": "Condition from the same stored alert snapshot."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 0,
+        "x-license": "display",
+        "x-cache-control": "private, no-store",
+        "x-cli": {
+          "group": "alerts",
+          "action": "evaluate-volume",
+          "positional": "id",
+          "flags": {
+            "bar_time": "a"
+          },
+          "columns": [
+            "status",
+            "alert_updated_at"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/alerts/{id}:backtest-script": {
+      "post": {
+        "operationId": "backtestScriptAlert",
+        "summary": "Backtest the current script condition",
+        "tags": [
+          "Alert events"
+        ],
+        "description": "Backtest a saved script or indicator condition against one completed historical minute.\n\nThe current script versions run from a cold state using stored one-minute US stock candles in an isolated worker. This is not a reconstruction of past live state. Secondary feeds and pre-close evaluation are unsupported. No live state, gates, delivery or actions are changed.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bar_time"
+                ],
+                "properties": {
+                  "bar_time": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "The UTC start of one closed minute bar."
+                  }
+                },
+                "title": "BacktestScriptAlertRequest"
+              },
+              "example": {
+                "bar_time": "2026-11-17T16:38:00.000Z"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Alert id",
+            "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Condition evaluation result",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Condition evaluation result",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "fires",
+                    "bar_source",
+                    "alert_updated_at",
+                    "alert_sync_digest",
+                    "alert_condition"
+                  ],
+                  "properties": {
+                    "fires": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "description": "Complete fire facts for the selected bar; empty when no condition matched or the test could not be completed. Over 100 fires, an individual text over 8192 characters or total JSON over 65536 bytes returns unavailable rather than a partial list.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "summary",
+                          "details"
+                        ],
+                        "properties": {
+                          "summary": {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          "details": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "bar_time"
+                            ],
+                            "properties": {
+                              "bar_time": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "maxLength": 8192
+                              },
+                              "id": {
+                                "type": "string",
+                                "maxLength": 8192
+                              },
+                              "title": {
+                                "type": "string",
+                                "maxLength": 8192
+                              },
+                              "severity": {
+                                "type": "string",
+                                "maxLength": 8192
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "bar_source": {
+                      "type": "string",
+                      "enum": [
+                        "stored_instrument_candles"
+                      ],
+                      "description": "Stored historical candle source; the live evaluator uses Massive and streaming bars."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "matched",
+                        "not_matched",
+                        "unavailable",
+                        "unsupported"
+                      ]
+                    },
+                    "alert_updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "alert_sync_digest": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Sync digest stored on the same alert snapshot, or null if absent."
+                    },
+                    "alert_condition": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": true,
+                      "description": "Condition from the same stored alert snapshot."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 0,
+        "x-license": "display",
+        "x-cache-control": "private, no-store",
+        "x-cli": {
+          "group": "alerts",
+          "action": "backtest-script",
+          "positional": "id",
+          "flags": {
+            "bar_time": "a"
+          },
+          "columns": [
+            "status",
+            "alert_updated_at"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/alerts/{id}:evaluate-market-event": {
+      "post": {
+        "operationId": "evaluateMarketEventAlert",
+        "summary": "Evaluate a retained market event condition",
+        "tags": [
+          "Alert events"
+        ],
+        "description": "Evaluate a saved market event condition against one retained delivered event part.\n\nThe exact event part and current platform condition are checked with the production matcher. Events older than alert eligibility or missing evidence are unavailable. Dynamic automation scope, gates, delivery and actions are not checked.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "event_key"
+                ],
+                "properties": {
+                  "event_key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^\\S(?:.*\\S)?$",
+                    "description": "The exact delivered source event part key; no surrounding whitespace."
+                  }
+                },
+                "title": "EvaluateMarketEventAlertRequest"
+              },
+              "example": {
+                "event_key": "insider:0000320193-26-000123:part:1"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Alert id",
+            "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Condition evaluation result",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Condition evaluation result",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "alert_updated_at",
+                    "alert_sync_digest",
+                    "alert_condition"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "matched",
+                        "not_matched",
+                        "unavailable",
+                        "unsupported"
+                      ]
+                    },
+                    "alert_updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "alert_sync_digest": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Sync digest stored on the same alert snapshot, or null if absent."
+                    },
+                    "alert_condition": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": true,
+                      "description": "Condition from the same stored alert snapshot."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 0,
+        "x-license": "display",
+        "x-cache-control": "private, no-store",
+        "x-cli": {
+          "group": "alerts",
+          "action": "evaluate-market-event",
+          "positional": "id",
+          "flags": {
+            "event_key": "a"
+          },
+          "columns": [
+            "status",
+            "alert_updated_at"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/alerts/{id}:evaluate-macro": {
+      "post": {
+        "operationId": "evaluateMacroAlert",
+        "summary": "Evaluate an immutable macro edition condition",
+        "tags": [
+          "Alert events"
+        ],
+        "description": "Evaluate a saved macro condition against one committed immutable release edition.\n\nThe scoped evaluator reads the exact event and watermark using the production matcher. Older ineligible editions, missing evidence or more than 60000 readings are unavailable. Gates, delivery and actions are not checked.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "event_id",
+                  "watermark"
+                ],
+                "properties": {
+                  "event_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^\\S(?:.*\\S)?$",
+                    "description": "Exact immutable macro event ID."
+                  },
+                  "watermark": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$",
+                    "description": "Positive signed-int64 evidence watermark, as a decimal string."
+                  }
+                },
+                "title": "EvaluateMacroAlertRequest"
+              },
+              "example": {
+                "event_id": "macro-example",
+                "watermark": "1"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Alert id",
+            "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Condition evaluation result",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Condition evaluation result",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "alert_updated_at",
+                    "alert_sync_digest",
+                    "alert_condition"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "matched",
+                        "not_matched",
+                        "unavailable",
+                        "unsupported"
+                      ]
+                    },
+                    "alert_updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "alert_sync_digest": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Sync digest stored on the same alert snapshot, or null if absent."
+                    },
+                    "alert_condition": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": true,
+                      "description": "Condition from the same stored alert snapshot."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 0,
+        "x-license": "display",
+        "x-cache-control": "private, no-store",
+        "x-cli": {
+          "group": "alerts",
+          "action": "evaluate-macro",
+          "positional": "id",
+          "flags": {
+            "event_id": "a",
+            "watermark": "w"
+          },
+          "columns": [
+            "status",
+            "alert_updated_at"
           ]
         },
         "x-example-params": []
