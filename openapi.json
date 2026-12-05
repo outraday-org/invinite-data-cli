@@ -82195,7 +82195,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Evaluate a stored news or news_keyword condition against one customer-visible historical news article. A keyword test runs the productive matcher in an isolated single-alert batch; other alerts in a live shared union scan can change the result. This does not evaluate the trigger gate, create an event, change state, or run automation actions. The result names the stored alert update time.",
+        "description": "Evaluate a stored news or news_keyword condition against one customer-visible historical news article using the alert matcher. Keyword evaluation checks the selected alert in isolation. This does not evaluate the trigger gate, create an event, change state, or run automation actions. The result names the stored alert update time.",
         "requestBody": {
           "content": {
             "application/json": {
