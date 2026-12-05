@@ -95,6 +95,9 @@ invd alerts create --body '{"type":"filing","condition":{"symbols":["AAPL"],"ite
 # Delete an alert
 invd alerts delete alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 
+# Evaluate a news alert condition (optional: --news-id, --body, --body-file)
+invd alerts evaluate-news alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --body '{"news_id":"5c1e6f0a-2b3d-4c5e-8f90-1a2b3c4d5e6f"}' --json
+
 # List an alert's events (optional: --limit, --cursor, --type, --all)
 invd alerts events alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 
