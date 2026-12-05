@@ -83016,6 +83016,368 @@
         "x-example-params": []
       }
     },
+    "/v1/alerts/{id}:evaluate-market-event": {
+      "post": {
+        "operationId": "evaluateMarketEventAlert",
+        "summary": "Evaluate a retained market event condition",
+        "tags": [
+          "Alert events"
+        ],
+        "description": "Evaluate a saved market event condition against one retained delivered event part.\n\nThe exact event part and current platform condition are checked with the production matcher. Events older than alert eligibility or missing evidence are unavailable. Dynamic automation scope, gates, delivery and actions are not checked.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "event_key"
+                ],
+                "properties": {
+                  "event_key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^\\S(?:.*\\S)?$",
+                    "description": "The exact delivered source event part key; no surrounding whitespace."
+                  }
+                },
+                "title": "EvaluateMarketEventAlertRequest"
+              },
+              "example": {
+                "event_key": "insider:0000320193-26-000123:part:1"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Alert id",
+            "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Condition evaluation result",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Condition evaluation result",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "alert_updated_at",
+                    "alert_sync_digest",
+                    "alert_condition"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "matched",
+                        "not_matched",
+                        "unavailable",
+                        "unsupported"
+                      ]
+                    },
+                    "alert_updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "alert_sync_digest": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Sync digest stored on the same alert snapshot, or null if absent."
+                    },
+                    "alert_condition": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": true,
+                      "description": "Condition from the same stored alert snapshot."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 0,
+        "x-license": "display",
+        "x-cache-control": "private, no-store",
+        "x-cli": {
+          "group": "alerts",
+          "action": "evaluate-market-event",
+          "positional": "id",
+          "flags": {
+            "event_key": "a"
+          },
+          "columns": [
+            "status",
+            "alert_updated_at"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/alerts/{id}:evaluate-macro": {
+      "post": {
+        "operationId": "evaluateMacroAlert",
+        "summary": "Evaluate an immutable macro edition condition",
+        "tags": [
+          "Alert events"
+        ],
+        "description": "Evaluate a saved macro condition against one committed immutable release edition.\n\nThe scoped evaluator reads the exact event and watermark using the production matcher. Older ineligible editions, missing evidence or more than 60000 readings are unavailable. Gates, delivery and actions are not checked.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "event_id",
+                  "watermark"
+                ],
+                "properties": {
+                  "event_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^\\S(?:.*\\S)?$",
+                    "description": "Exact immutable macro event ID."
+                  },
+                  "watermark": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$",
+                    "description": "Positive signed-int64 evidence watermark, as a decimal string."
+                  }
+                },
+                "title": "EvaluateMacroAlertRequest"
+              },
+              "example": {
+                "event_id": "macro-example",
+                "watermark": "1"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Alert id",
+            "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Condition evaluation result",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Condition evaluation result",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "alert_updated_at",
+                    "alert_sync_digest",
+                    "alert_condition"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "matched",
+                        "not_matched",
+                        "unavailable",
+                        "unsupported"
+                      ]
+                    },
+                    "alert_updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "alert_sync_digest": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Sync digest stored on the same alert snapshot, or null if absent."
+                    },
+                    "alert_condition": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": true,
+                      "description": "Condition from the same stored alert snapshot."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 0,
+        "x-license": "display",
+        "x-cache-control": "private, no-store",
+        "x-cli": {
+          "group": "alerts",
+          "action": "evaluate-macro",
+          "positional": "id",
+          "flags": {
+            "event_id": "a",
+            "watermark": "w"
+          },
+          "columns": [
+            "status",
+            "alert_updated_at"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
     "/v1/webhooks": {
       "get": {
         "operationId": "listWebhooks",

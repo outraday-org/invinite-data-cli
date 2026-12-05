@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-04",
-  "specSha256": "fd4434fcdfb9e193a8bc4952625d9cbe6ede46fd4226a02ed378ac7c84fe763e",
+  "specSha256": "620ca344e0b0fab5c851a80f9fc9f5bd227635559f2bb51efaaa1e52b3ce234e",
   "groups": [
     {
       "name": "alert-events",
@@ -20464,6 +20464,169 @@
             "description": "The filing accession number.",
             "alias": "a",
             "flag": "accession-number"
+          }
+        ]
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "status",
+        "alert_updated_at"
+      ],
+      "fields": [
+        "status",
+        "alert_updated_at",
+        "alert_sync_digest",
+        "alert_condition"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "status": "1",
+              "alert_updated_at": "2",
+              "alert_sync_digest": "3",
+              "alert_condition": "4"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {
+            "additional": true
+          }
+        }
+      }
+    },
+    {
+      "operationId": "evaluateMacroAlert",
+      "group": "alerts",
+      "action": "evaluate-macro",
+      "method": "post",
+      "path": "/v1/alerts/{id}:evaluate-macro",
+      "auth": true,
+      "summary": "Evaluate an immutable macro edition condition",
+      "credits": 0,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X",
+          "description": "Alert id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "body": {
+        "required": true,
+        "contentType": "application/json",
+        "example": {
+          "event_id": "macro-example",
+          "watermark": "1"
+        },
+        "fields": [
+          {
+            "path": [
+              "event_id"
+            ],
+            "type": "string",
+            "required": true,
+            "description": "Exact immutable macro event ID.",
+            "alias": "a",
+            "flag": "event-id"
+          },
+          {
+            "path": [
+              "watermark"
+            ],
+            "type": "string",
+            "required": true,
+            "description": "Positive signed-int64 evidence watermark, as a decimal string.",
+            "alias": "w",
+            "flag": "watermark"
+          }
+        ]
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "status",
+        "alert_updated_at"
+      ],
+      "fields": [
+        "status",
+        "alert_updated_at",
+        "alert_sync_digest",
+        "alert_condition"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "status": "1",
+              "alert_updated_at": "2",
+              "alert_sync_digest": "3",
+              "alert_condition": "4"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {
+            "additional": true
+          }
+        }
+      }
+    },
+    {
+      "operationId": "evaluateMarketEventAlert",
+      "group": "alerts",
+      "action": "evaluate-market-event",
+      "method": "post",
+      "path": "/v1/alerts/{id}:evaluate-market-event",
+      "auth": true,
+      "summary": "Evaluate a retained market event condition",
+      "credits": 0,
+      "tier": "lite",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X",
+          "description": "Alert id",
+          "flag": "id"
+        }
+      ],
+      "positional": {
+        "name": "id",
+        "required": true
+      },
+      "body": {
+        "required": true,
+        "contentType": "application/json",
+        "example": {
+          "event_key": "insider:0000320193-26-000123:part:1"
+        },
+        "fields": [
+          {
+            "path": [
+              "event_key"
+            ],
+            "type": "string",
+            "required": true,
+            "description": "The exact delivered source event part key; no surrounding whitespace.",
+            "alias": "a",
+            "flag": "event-key"
           }
         ]
       },
