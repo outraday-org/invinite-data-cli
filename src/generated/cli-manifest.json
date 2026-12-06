@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-04",
-  "specSha256": "6e585325e0dea33052aa09dc2285288511a5269af7ea98e8d25d069c2c7e04b6",
+  "specSha256": "2a2f4f8acc4ea88f97fadecb9c77ced7adbb66ad38e8a4599f58b4e6752e34ae",
   "groups": [
     {
       "name": "alert-events",
@@ -59022,7 +59022,7 @@
           "required": false,
           "type": "boolean",
           "example": false,
-          "description": "`false` = only items with at least one finite low, high or midpoint (zero and negative values count); `true` = only items without a number: statements and explicit withdrawals; default both",
+          "description": "`false` = only items with at least one finite low, high or midpoint (zero and negative values count); `true` = only numberless statements and explicit withdrawals. Omit this parameter to apply no qualitative filter, including otherwise eligible legacy items that match neither explicit filter.",
           "flag": "qualitative"
         },
         {
