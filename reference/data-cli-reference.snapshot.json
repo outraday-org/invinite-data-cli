@@ -9,10 +9,10 @@
     "engines": {
       "node": ">=20"
     },
-    "verifiedOn": "2026-12-05",
+    "verifiedOn": "2026-12-06",
     "sourceHashes": {
-      "api-contract.json": "8893c92a0382a60e8b67ee4c92470bfab9ae3cc8e547b470814722433776f02d",
-      "openapi.json": "6e585325e0dea33052aa09dc2285288511a5269af7ea98e8d25d069c2c7e04b6",
+      "api-contract.json": "5a85f746fecf4ae66bcbf2a21f1699b053f800456ca4d9b44ef82220c7f16613",
+      "openapi.json": "2a2f4f8acc4ea88f97fadecb9c77ced7adbb66ad38e8a4599f58b4e6752e34ae",
       "package.json": "42366c3f78fd936863e77a695c95866b0845c47c5a7e44609a42b636c0d6906b",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "c47ae7e4cd9f779c7c3927d6b099c62239014e64986303e622a8af2edb357ea0",
+      "src/generated/cli-manifest.json": "c3ef8b0185d3f55a0274f6c50012af4457fcd2d4c76d516d0c35904411e3ab0d",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -57,9 +57,9 @@
       "src/spec-manifest.ts": "c40f10e8cf438f545cf40461839fe698408bca4064fce1d20b94de48ad8ac384",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "6e585325e0dea33052aa09dc2285288511a5269af7ea98e8d25d069c2c7e04b6",
-    "revision": "1baad1f969fda1fe21c3eb082033306ea2c00176",
-    "fingerprint": "94a1a5864c63c1555b26dc447c23d26db7f7bb3101fc2fec9e368acc155a8514"
+    "specSha256": "2a2f4f8acc4ea88f97fadecb9c77ced7adbb66ad38e8a4599f58b4e6752e34ae",
+    "revision": "a54f7b73ce542a8057814ae4b8e219e8a64e9cee",
+    "fingerprint": "a7f129df562ada2142d17ec9b96e7633158f140ebe7e19e9c6680762940bd40b"
   },
   "globalOptions": [
     {
@@ -10315,7 +10315,7 @@
         },
         {
           "flags": "--qualitative",
-          "description": "`false` = only items with at least one finite low, high or midpoint (zero and negative values count); `true` = only items without a number: statements and explicit withdrawals; default both (e.g. false) (sends true)",
+          "description": "`false` = only items with at least one finite low, high or midpoint (zero and negative values count); `true` = only numberless statements and explicit withdrawals. Omit this parameter to apply no qualitative filter, including otherwise eligible legacy items that match neither explicit filter. (e.g. false) (sends true)",
           "required": false
         },
         {
