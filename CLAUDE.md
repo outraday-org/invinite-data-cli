@@ -1,10 +1,29 @@
 # invinite-data-cli (`invd`)
 
-CLI 18.1.0 / plugin 0.45.0 (not yet published; backend `tasks/screener-market-dividend-ownership/` task 5) adopt the
-additive Data API contract of commit `529487b333b8ae412bf9b557c874b4e3fc6a4a5b`: `invd dividends summary`
-(`getDividendSummary`), `invd ipos financials`, the `--as-of` / `--filing` flags and the valuation / dividend screen
-fields. A screen or matrix cursor expires when its rows change (`cursor_mismatch`, restart without it). The skills pin
-is unchanged. Publish only after that API revision is deployed; if the released bundle differs, re-copy it first.
+CLI 18.3.0 / plugin 0.47.0 (backend `tasks/screener-market-dividend-ownership/` task 5) adopt the Data API 18.3.0
+contract, tag `data-sdk-v18.3.0` at `db147bbf8180ed8884e792206aa379d88c2fdaee`, spec SHA-256
+`9fbee8f3c0b48e77717564e6322af129ef0dd0de3bbe9d72ac81c4a2ecbfd24c` (bundle producer revision
+`92c31d4b508f53ecfe517df50373d26914520e9f`): `invd dividends summary` (`getDividendSummary`) and the valuation /
+dividend screen fields. A screen or matrix cursor expires when its rows change (`cursor_mismatch`, restart without
+it). The vendored skills and their pin are unchanged.
+
+CLI 18.2.0 / plugin 0.46.0 (not yet published) adopt the Data API 18.2.0 contract, tag `data-sdk-v18.2.0` at
+`e53d21d7fe0d2f1164019e6e301d08a1824c3b6c`, spec SHA-256
+`694ce2ea7338a15440b912b07a1381cc9454c75549212fdf481de42edcba4fde` (bundle producer revision
+`f1d6b6d343e0fa725b43720c67c12b7880b25046`). The skills pin uses the later API commit `8a25862c30390edfb31ef88c9a804f46028687a4` (#178, media-budget skill text;
+same contract bundle). No command or flag changed: alerts and
+webhooks are open to every paid plan with daily limits (the filing pilot and its `meta.quota` fields are gone), the
+stream is open to Pro / Enterprise, and media / Bulk delivery has per-account budgets (429 `rate_limited` +
+`Retry-After`), no longer a hold.
+
+CLI 18.1.0 / plugin 0.45.0 (not yet published) adopt the Data API 18.1.0 contract (additive; invinite-data-api #174 at `f59e914a`, producer revision
+`845cd74e`, not yet a released tag): point-in-time reads
+(`--as-of` / `--filing` on `metrics ratios|growth|cagr` and `segments list|list-detailed`, `--as-of` on `screen`, a
+request-body field, and `metrics matrix`) and pre-IPO financial statements (`invd ipos financials <ipo_id>`;
+`--statement` is an enum, `--filing` an exact accession, period dates are response fields). All commands and flags are
+generated; `src/spec-commands.ts` only words the coverage reasons on stderr. `ipos list|get` keep the optional
+`has_financials` (available, absent, unknown) in JSON. A pending / partial 200 stays separate from the 404
+`not_covered` / `no_structured_statements` problem and a retryable 503. The vendored skills are unchanged.
 
 CLI 17.0.0 / plugin 0.42.0 (invinite `tasks-julian/todo-0/data-api-free-trial-payg-lite` task 5) adopt the published
 Data API/SDK 17.0.0, tag `data-sdk-v17.0.0` at `771ccd5c0f33c7975228a66957a1ae52dfbca093` (API Fly v256), spec SHA-256

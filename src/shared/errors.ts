@@ -151,9 +151,11 @@ export function parseRetryAfter(value: string | null | undefined, now = Date.now
   return Number.isNaN(date) ? undefined : Math.max(0, date - now);
 }
 
+const property = (body: unknown, key: string): unknown =>
+  typeof body === 'object' && body !== null ? Reflect.get(body, key) : undefined;
+
 const field = (body: unknown, key: string): string | undefined => {
-  if (typeof body !== 'object' || body === null) return undefined;
-  const value: unknown = Reflect.get(body, key);
+  const value = property(body, key);
   return typeof value === 'string' && value !== '' ? value : undefined;
 };
 
@@ -184,7 +186,13 @@ export function apiErrorHint(error: ApiError): string | undefined {
     return error.code === 'free_ip_rate_limited' ? `Free keys share a per-IP limit. ${wait}.` : `${wait}.`;
   }
   if (error.code === 'restart_required') return 'Start the Positions list again without --cursor or --snapshot and replace any partial output.';
-  if (error.code === 'not_covered') return field(error.body, 'remedy') ?? 'Find the company: invd companies list --q <name>';
+  if (error.code === 'not_covered') {
+    const reason = field(property(error.body, 'meta'), 'reason');
+    if (reason === 'no_structured_statements' || reason === 'registration_form_not_supported') {
+      return 'Check the offering and its filing links: invd ipos get <ipo-id> --json';
+    }
+    return field(error.body, 'remedy') ?? 'Find the company: invd companies list --q <name>';
+  }
   return undefined;
 }
 
@@ -196,7 +204,7 @@ const marker = (): string => (process.env.NO_COLOR || process.env.TERM === 'dumb
 
 /** The `errors[]` items (`{param, code, detail}`) of a problem body that carry a detail. */
 function issuesOf(body: unknown): Array<{ code?: string; detail: string }> {
-  const items: unknown = typeof body === 'object' && body !== null ? Reflect.get(body, 'errors') : undefined;
+  const items = property(body, 'errors');
   if (!Array.isArray(items)) return [];
   return items.flatMap((item: unknown) => {
     const detail = field(item, 'detail');

@@ -25,13 +25,30 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
-## Changes in 18.1.0 (dividend summary and sourced screen fields)
+## Changes in 18.3.0 (dividend summary and sourced screen fields)
 
 `invd dividends summary AAPL` prints one listing's trailing dividends per share, yields, confirmed dividend years and
 ex-dates (Lite, 1 credit). A null value is unproven and a zero is verified; a listing without a prepared summary
 answers `not_covered` (exit 3). `invd catalog screen-fields` adds the valuation and dividend fields with their time
 basis, scale and coverage note; they filter on `--basis ttm`. A `screen list` or `metrics matrix` cursor expires
 when the screened rows change (`cursor_mismatch`): start again without the cursor.
+
+## Changes in 18.2.0 (open alerts, streaming and media delivery)
+
+CLI 18.2.0 and plugin 0.46.0 use the Data API 18.2.0 contract. No command or flag changed.
+
+- Alerts and webhooks work on every paid plan, with [daily limits](#delivery-limits). The filing pilot is gone:
+  `meta.quota` of `invd alerts list --json` no longer has `create_mode`, `macro_alerts` or `market_wide_filing`, and
+  gains `delivery_attempts_per_day_limit`.
+- The WebSocket `WS /v1/stream` is open to Pro and Enterprise.
+- Audio, slides and documents, the SEC mirror, live audio and Bulk downloads are served within daily per-account
+  budgets.
+
+## Changes in 18.1.0 (point-in-time metrics)
+
+CLI 18.1.0 and plugin 0.45.0 add historical reads: `--as-of` and `--filing` on the metrics and segment commands,
+`--as-of` on `screen` and `metrics matrix` ([Metrics and segments](#metrics-and-segments)). One command is new:
+`invd ipos financials`, the statements an upcoming or recent IPO filed with its registration.
 
 ## Changes in 18.0.0 (pricing and 13F comparisons)
 
@@ -408,7 +425,7 @@ Commands are noun-verb over the API's groups:
 | `investor-documents` | company-published documents (annual reports, decks, letters) |
 | `news` | news from SEC filings and the companies' own newsrooms, with attribution |
 | `search` | full-text search over filings, transcripts, investor documents and news |
-| `ipos`, `offerings`, `market` | offerings from registration to listing; Form D private offerings; US market holidays |
+| `ipos`, `offerings`, `market` | offerings from registration to listing, with pre-IPO statements (`ipos financials`); Form D private offerings; US market holidays |
 | `catalog` | static catalogs: metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, sector KPIs (`catalog kpis`) |
 | `me` | your account and usage (free) |
 | `alerts`, `webhooks`, `alert-events` | alert rules (filings, news, halts, dividends, earnings calls and results, metrics, countdowns …), the webhook endpoints their events are delivered to, and the event log (pull feed; `invd alert-events tail` follows it) |
@@ -451,10 +468,30 @@ invd events press-release MSFT 2026Q1
 `invd <group> --help` lists a group's actions; `invd <group> <action> --help` lists every flag with the API's own
 description, the credit cost and plan, and the fields of each row.
 
-Free, Lite, Standard and Pro share ordinary operation access, subject to credit and rate limits. Alerts, Webhooks
-and WebSocket are not included on Free. Bulk is Enterprise-only. The API can hold delivery independently of plan
-eligibility, including new customer alert creation and delivery, Data WebSocket, live HLS, protected hosted downloads
-and new Bulk delivery. Use command help for each operation and follow the API's error for held features.
+Free, Lite, Standard and Pro share ordinary operation access, subject to credit and rate limits. Alerts and
+webhooks need a paid plan (Lite and up), the WebSocket needs Pro or Enterprise, and Bulk is Enterprise-only.
+
+### Delivery limits
+
+Alerts, per account and UTC day:
+
+| Plan | Logged matches | Delivery attempts (retries included) |
+|---|---|---|
+| Lite (and pay as you go) | 1,000 | 3,000 |
+| Standard | 10,000 | 30,000 |
+| Pro / Enterprise | 50,000 | 150,000 |
+
+A match above the limit is neither logged nor delivered, and the day's first refusal sends one
+`account.fire_cap_reached`. When the delivery attempts are used up, queued deliveries wait for the next day. An
+Enterprise contract can set its own rule quota and match limit.
+
+The WebSocket (`WS /v1/stream`; `invd` has no command for it) allows 600 messages per minute, 1 GB per UTC day and
+24 hours per connection (close codes 4031, 4032 and 4010).
+
+Archived audio, slides and documents, SEC mirror files and Bulk downloads and exports have daily budgets per account;
+live audio is limited to 4 concurrent sessions of at most 6 hours. A download command past its budget answers 429
+`rate_limited` with `Retry-After` and costs no credits. An ordinary read past a budget is still served, without the
+file link.
 
 ## Examples
 
@@ -530,6 +567,20 @@ invd financials FVAV --basis as-reported --view presentation -s income-statement
 ```
 
 ### Metrics and segments
+
+`metrics ratios|growth|cagr` and `segments list|list-detailed` read history with `--as-of YYYY-MM-DD` (the newest
+rendering of each period filed on or before that New York day) or `--filing <accession>` (one filing's rendering);
+send one of them, not both. `screen` and `metrics matrix` take only `--as-of` and compare the archived company
+snapshots of that day. Historical values use today's calculation rules. History that is not stored is a gap, never a
+current value: companies drop out of the rows or `meta.coverage` says `partial` / `pending` (stderr; `--json` keeps
+`meta`). A period without an eligible closing price has no valuation ratios (`missing_price`).
+
+```bash
+invd metrics ratios AAPL -p annual --as-of 2025-01-31
+invd segments list AAPL -p annual --filing 0000320193-25-000079
+invd screen --filter ratio_gross_margin_pct:gte:40 --basis ttm --as-of 2025-01-31
+invd metrics matrix AAPL MSFT --metrics is_total_revenue --basis annual --as-of 2025-01-31
+```
 
 ```bash
 invd catalog metrics --statement income-statement
@@ -736,6 +787,36 @@ invd market holidays --date-gte 2026-01-01
 
 Every news item carries `attribution` (publisher, `source_url`, `published_at`, and the form and accession of a
 filing): name the publisher and link the source whenever you show a headline or summary.
+
+### Pre-IPO financial statements
+
+List IPOs and take an `ipo_id` from the results, not a ticker. Replace the illustrative offering ID and filing
+accession below with values from that offering. `has_financials` is `true` for available structured statements,
+`false` for confirmed absence, and `null` or omitted when availability is not established.
+
+```bash
+invd ipos list --stage registered --json ipo_id,issuer_name,has_financials
+invd ipos get r-0001234567-333-299903 --json
+invd ipos financials r-0001234567-333-299903 --statement income --json
+invd ipos financials r-0001234567-333-299903 --statement balance --filing 0001234567-26-000001 --json
+```
+
+The command serves structured S-1 and S-1/A statements as filed, with calendar period dates, source accessions
+and no fiscal labels. `period_kind` distinguishes an instant from a duration even when `period_start` is null.
+Keep missing dates and currency unknown rather than guessing them from the statement name or a raw `$` unit.
+`--statement` takes `income`, `balance` or `cash_flow`; omit it to read all three. Without
+`--filing`, the offering's current publication is used; supply an exact accession to read a retained filing from
+the same offering. These periods are not part of `invd financials`.
+
+A 404 `not_covered` with `meta.reason: no_structured_statements` is confirmed absence, not an outage. The
+structured problem is on stderr under `--json` (exit 3). Successful `pending` and `partial` coverage does not
+establish absence even when the period list is empty; a 503 `unavailable` is a retryable failure (exit 1). If
+using the API-side projection `--fields`, request `--fields periods,meta,coverage_gaps` to retain coverage and any
+known HTML gaps. An omitted `coverage_gaps` list does not prove complete coverage. A period can contain undated
+opening cash in `undated_positions` with a filing citation and no usable date. Treat it as display evidence, not a
+dated fact or part of a total, even if it is the only evidence returned while coverage is pending. `balance_basis`
+is `annual` or `interim` when the HTML establishes it. Local `--json [fields]` output selection does not prune the
+API response.
 
 ### Account and alerts
 

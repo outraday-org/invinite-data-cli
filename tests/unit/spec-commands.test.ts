@@ -80,6 +80,156 @@ describe('flag values', () => {
   });
 });
 
+describe('generated IPO financials', () => {
+  const ipoId = 'r-0001234567-333-299903';
+  const path = `/v1/ipos/${ipoId}/financials`;
+  const filing = '0001234567-26-000001';
+
+  it('passes the offering, statement and exact filing, preserving dates and source in JSON', async () => {
+    const period = {
+      statement: 'balance', period_kind: 'instant', period_start: null, period_end: '2025-12-31', duration_months: null, currency: 'USD',
+      balance_basis: 'annual',
+      source: { accession: filing, form: 'S-1/A', filed_at: '2026-04-03T00:00:00Z', kind: 'html' },
+      facts: [{
+        concept: 'us-gaap:Assets', label: 'Total assets', value: '123456789012345.67', unit: 'USD',
+        metric_id: null, native_start: null, native_end: '2025-12-30',
+      }],
+    };
+    const answer = { periods: [period], meta: { coverage: { state: 'complete' } } };
+    vi.mocked(fetch).mockResolvedValueOnce(json(answer));
+    expect(await exitOf('ipos', 'financials', ipoId, '-s', 'balance', '--filing', filing, '--json')).toBe(0);
+    expect(calls().map(({ url }) => url)).toEqual([`https://api.example.com${path}?statement=balance&filing=${filing}`]);
+    expect(JSON.parse(out.join('\n'))).toEqual(answer);
+    expect(err).toEqual([]);
+  });
+
+  it('omits filters for the current filing and preserves a duration with undisclosed start and currency', async () => {
+    const period = {
+      statement: 'cash_flow', period_kind: 'duration', period_start: null, period_end: '2025-12-31', duration_months: null, currency: null,
+      source: { accession: filing, form: 'S-1/A', filed_at: '2026-04-03T00:00:00Z', kind: 'html' },
+      facts: [{
+        concept: 'cash-flow', label: 'Net cash from operations', value: '-12.30', unit: '$',
+        metric_id: null, native_start: null, native_end: null,
+      }],
+    };
+    const answer = { periods: [period], meta: { coverage: { state: 'complete' } } };
+    vi.mocked(fetch).mockResolvedValueOnce(json(answer));
+    expect(await exitOf('ipos', 'financials', ipoId, '--json')).toBe(0);
+    expect(calls().map(({ url }) => url)).toEqual([`https://api.example.com${path}`]);
+    expect(JSON.parse(out.join('\n'))).toEqual(answer);
+  });
+
+  it('keeps pending HTML markers separate from dated facts and forwards coverage-gap projection', async () => {
+    const window = { statement: 'cash_flow', period_kind: 'duration', period_start: null, period_end: '2025-12-31', duration_months: 12 };
+    const answer = {
+      periods: [{
+        ...window,
+        currency: null,
+        source: { accession: filing, form: 'S-1/A', filed_at: '2026-04-03T00:00:00Z', kind: 'html' },
+        facts: [],
+        undated_positions: [{
+          concept: 'opening-cash', label: 'Cash at beginning of period', value: '190.02500', unit: '$',
+          metric_id: null, order: 4, native_context: 'opening_cash_unknown_date', citation: { accession: filing, order: 4 },
+        }],
+      }],
+      meta: { coverage: { state: 'pending' } },
+      coverage_gaps: [{ accession: filing, code: 'unknown_opening_cash_date', statement: 'cash_flow', window, fact_order: 4 }],
+    };
+    vi.mocked(fetch).mockResolvedValueOnce(json(answer));
+    expect(await exitOf('ipos', 'financials', ipoId, '--json', '--fields', 'periods,meta,coverage_gaps')).toBe(0);
+    expect(new URL(calls()[0].url).searchParams.get('fields')).toBe('periods,meta,coverage_gaps');
+    expect(JSON.parse(out.join('\n'))).toEqual(answer);
+    expect(err.join('\n')).toContain('coverage: pending');
+  });
+
+  it.each([['--filing', '1234567'], ['--statement', 'cash-flow']])('rejects invalid %s before any request', async (flag, value) => {
+    const program = createProgram();
+    program.commands.find(command => command.name() === 'ipos')?.commands
+      .find(command => command.name() === 'financials')?.configureOutput({ writeErr: () => undefined });
+    const parse = program.parseAsync(['node', 'invd', 'ipos', 'financials', ipoId, flag, value]);
+    if (flag === '--statement') {
+      await expect(parse).rejects.toMatchObject({ code: 'commander.invalidArgument' });
+    } else {
+      await expect(parse).rejects.toThrow('exit 2');
+      expect(err.join('\n')).toContain('--filing expects a value matching');
+    }
+    expect(calls()).toEqual([]);
+  });
+
+  it.each([
+    ['pending', undefined],
+    ['partial', 'registration_scope_unresolved'],
+    ['partial', 'registration_publication_failed'],
+  ])('does not present %s coverage (%s) as confirmed absence', async (state, reason) => {
+    const answer = { periods: [], meta: { coverage: reason ? { state, reason } : { state } } };
+    vi.mocked(fetch).mockResolvedValueOnce(json(answer));
+    expect(await exitOf('ipos', 'financials', ipoId, '--json', '--fields', 'periods,meta')).toBe(0);
+    expect(new URL(calls()[0].url).searchParams.get('fields')).toBe('periods,meta');
+    expect(JSON.parse(out.join('\n'))).toEqual(answer);
+    expect(err.join('\n')).toContain(`coverage: ${state}`);
+    if (reason) expect(err.join('\n')).toContain(REASON_LABELS[reason]);
+  });
+
+  it.each([
+    ['no_structured_statements', 'This offering or filing has no structured registration statements.'],
+    ['registration_form_not_supported', 'Structured registration statements are only covered for S-1 and S-1/A filings.'],
+  ])('preserves %s on a structured 404 and points to the offering', async (reason, detail) => {
+    const body = {
+      title: 'Not covered', status: 404, code: 'not_covered', detail, meta: { reason },
+      remedy: 'Search for the instrument with GET /v1/instruments?q=…',
+    };
+    vi.mocked(fetch).mockResolvedValueOnce(json(body, 404));
+    expect(await exitOf('ipos', 'financials', ipoId, '--json')).toBe(3);
+    expect(out).toEqual([]);
+    expect(err[0]).toContain(detail);
+    expect(err[1]).toContain('invd ipos get <ipo-id> --json');
+    expect(JSON.parse(err.at(-1) ?? '')).toEqual(body);
+    expect(REASON_LABELS[reason]).toBeTruthy();
+  });
+
+  it('distinguishes an accession from another offering from confirmed absence', async () => {
+    const body = { title: 'Not found', status: 404, code: 'not_found', detail: 'No such filing on this offering.', param: 'filing' };
+    vi.mocked(fetch).mockResolvedValueOnce(json(body, 404));
+    expect(await exitOf('ipos', 'financials', ipoId, '--filing', filing, '--json')).toBe(3);
+    expect(out).toEqual([]);
+    expect(err[0]).toContain(body.detail);
+    expect(JSON.parse(err.at(-1) ?? '')).toEqual(body);
+  });
+
+  it('reports an outage as a retryable failure, not a 404 or empty result', async () => {
+    const body = {
+      title: 'Service unavailable', status: 503, code: 'unavailable',
+      detail: 'Structured registration statements could not be read.', remedy: 'Retry after the number of seconds in Retry-After.',
+    };
+    vi.mocked(fetch).mockResolvedValueOnce(json(body, 503, { 'Retry-After': '60' }));
+    expect(await exitOf('ipos', 'financials', ipoId, '--json')).toBe(1);
+    expect(out).toEqual([]);
+    expect(err[1]).toContain(body.remedy);
+    expect(JSON.parse(err.at(-1) ?? '')).toEqual(body);
+  });
+
+  it('keeps true, false, null and omitted availability distinct on list and detail', async () => {
+    const rows = [
+      { ipo_id: ipoId, has_financials: true },
+      { ipo_id: 'l-1', has_financials: false },
+      { ipo_id: 'r-2', has_financials: null },
+      { ipo_id: 'r-3' },
+    ];
+    vi.mocked(fetch).mockResolvedValueOnce(page(rows));
+    await run('ipos', 'list', '--json');
+    expect(JSON.parse(out.join('\n')).data).toEqual(rows);
+    out = [];
+    vi.mocked(fetch).mockResolvedValueOnce(page(rows));
+    await run('ipos', 'list', '--json', 'ipo_id,has_financials');
+    expect(JSON.parse(out.join('\n')).data).toEqual([...rows.slice(0, -1), { ipo_id: 'r-3', has_financials: null }]);
+    out = [];
+    vi.mocked(fetch).mockResolvedValueOnce(json(rows[2]));
+    await run('ipos', 'get', 'r-2', '--json', 'has_financials');
+    expect(JSON.parse(out.join('\n'))).toEqual({ has_financials: null });
+    expect(calls().map(({ url }) => new URL(url).searchParams.get('fields'))).toEqual([null, null, null]);
+  });
+});
+
 describe('generated insider positions', () => {
   const expiry = '2026-12-02T12:00:00.000Z';
   const positionMeta = {

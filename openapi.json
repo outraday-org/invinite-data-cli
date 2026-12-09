@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Invinite API",
-    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nData alert evaluation and webhook delivery are currently unavailable. Existing authorized callers can read retained events with `GET /v1/alert-events`. The following describes the retained wire format, not a delivery entitlement.\n\nWhen delivery is enabled for an approved scope, alerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md): `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nIn an enabled scope, fires and deliveries cost no credits, but are subject to delivery limits; at most 60 fires per alert per rolling hour (beyond: suppressed and counted in the next fire's `suppressed_since_last`); an Enterprise contract may set a daily cap (beyond it: written to the feed with `delivery_skipped: fire_cap`, not delivered; one `account.fire_cap_reached` per day). An end user's `max_fires_per_day` (or the account default) caps that user first: beyond it `delivery_skipped: alert_user_fire_cap`, not counted against the account's cap, one `alert_user.fire_cap_reached` per user and day.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are not issued while delivery is held. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk Data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
+    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md); a paid Data plan is required. `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits. Each account logs up to 1000 (LITE), 10000 (STANDARD) or 50000 (PRO) matches per UTC day, or its Enterprise contract value; later matches are neither logged nor delivered (one `account.fire_cap_reached` per day). Delivery attempts per day are 3 times that. At most 60 fires per alert per rolling hour (beyond: counted in the next fire's `suppressed_since_last`). An end user's `max_fires_per_day` caps that user: beyond it `delivery_skipped: alert_user_fire_cap`.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk Data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
     "version": "2026-12-04"
   },
   "components": {
@@ -6385,7 +6385,7 @@
           },
           "source_url": {
             "type": "string",
-            "description": "Mirrored original reference; null while mirror delivery is held. Use the filing’s EDGAR index citation.",
+            "description": "Mirror reference; counts against the daily SEC mirror budget and is null past it.",
             "nullable": true
           }
         },
@@ -6826,7 +6826,7 @@
           "citation": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Version, accession and filename identify the passage. The mirrored `source.url` is null while delivery is held; fetch the document version for the original SEC citation."
+            "description": "Version, accession and filename identify the passage. The mirrored `source.url` counts against the daily SEC mirror budget and is null past it."
           }
         },
         "title": "FilingSearchHit"
@@ -7631,7 +7631,7 @@
           "image": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Mirrored figure image. Null while mirror delivery is held.",
+            "description": "Mirror reference; counts against the daily SEC mirror budget and is null past it.",
             "nullable": true
           },
           "citation": {
@@ -7742,7 +7742,7 @@
           },
           "rendition_url": {
             "type": "string",
-            "description": "Mirrored annotated rendition. Null while mirror delivery is held.",
+            "description": "Mirror reference; counts against the daily SEC mirror budget and is null past it.",
             "nullable": true
           }
         },
@@ -9917,7 +9917,7 @@
           },
           "source_url": {
             "type": "string",
-            "description": "Mirrored original document; null while mirror delivery is held. Use the EDGAR filing citation.",
+            "description": "Mirror reference; counts against the daily SEC mirror budget and is null past it.",
             "nullable": true
           }
         },
@@ -10174,7 +10174,7 @@
           },
           "source_url": {
             "type": "string",
-            "description": "Mirrored original document; null while mirror delivery is held. Use the EDGAR filing citation.",
+            "description": "Mirror reference; counts against the daily SEC mirror budget and is null past it.",
             "nullable": true
           }
         },
@@ -13596,7 +13596,7 @@
               "pages",
               "generated_at"
             ],
-            "description": "Branded PDF reference. Null while delivery is held or no PDF exists for this version.",
+            "description": "Branded PDF reference; null past the daily document budget or when no PDF exists.",
             "properties": {
               "url": {
                 "type": "string",
@@ -13869,7 +13869,7 @@
               "pages",
               "generated_at"
             ],
-            "description": "Branded PDF reference. Null while delivery is held or no PDF exists for this version.",
+            "description": "Branded PDF reference; null past the daily document budget or when no PDF exists.",
             "properties": {
               "url": {
                 "type": "string",
@@ -14099,7 +14099,7 @@
           "audio_url": {
             "type": "string",
             "nullable": true,
-            "description": "Recording reference for the passage. Null while archived audio delivery is unavailable."
+            "description": "Recording reference for the passage; null past the daily audio budget or when there is no recording."
           },
           "slide": {
             "type": "object",
@@ -14117,7 +14117,7 @@
               "image_url": {
                 "type": "string",
                 "nullable": true,
-                "description": "Slide image reference. Null while slide delivery is unavailable."
+                "description": "Slide image reference; null past the daily document budget."
               }
             }
           }
@@ -15395,12 +15395,12 @@
           "url": {
             "type": "string",
             "nullable": true,
-            "description": "Mirror download reference; null while delivery is held. Use source_url for the original."
+            "description": "Mirror download reference; null past the daily document budget. source_url cites the original."
           },
           "pages_url": {
             "type": "string",
             "nullable": true,
-            "description": "Mirror reference for per-page text. Null while delivery is held."
+            "description": "Mirror reference for per-page text; null past the daily document budget."
           },
           "created_at": {
             "type": "string",
@@ -15558,7 +15558,7 @@
           "url": {
             "type": "string",
             "nullable": true,
-            "description": "Mirror reference, null while mirror delivery is held."
+            "description": "Mirror reference; null past the daily document budget."
           }
         },
         "title": "InvestorDocumentSearchHit"
@@ -15960,7 +15960,7 @@
               "pages",
               "generated_at"
             ],
-            "description": "Branded PDF reference for the current revision. Null while delivery is held or no PDF is available.",
+            "description": "Branded PDF reference; null past the daily document budget or when no PDF exists.",
             "properties": {
               "url": {
                 "type": "string",
@@ -24800,13 +24800,14 @@
       "AlertQuotaUsage": {
         "type": "object",
         "title": "AlertQuotaUsage",
-        "description": "The account's CURRENT alert limits and their use (every page of GET /v1/alerts carries it, whatever the filters): the plan's defaults, or the limits an ENTERPRISE contract sets instead. Alerts with status active, paused or scheduled count; script and indicator alerts are a subset with their own limit. Plan defaults (active / script): FREE 0 / 0, LITE 50 / 5, STANDARD 500 / 50, PRO 2,000 / 500, ENTERPRISE 2,000 / 500. No plan has a daily fire cap by default. Daily fire caps apply to the filing pilot or an Enterprise override. Macro rules count toward the ordinary active-alert limit.",
+        "description": "The account's CURRENT alert limits and their use (every page of GET /v1/alerts carries it, whatever the filters): the plan's defaults, or the limits an ENTERPRISE contract sets instead. Alerts with status active, paused or scheduled count; script and indicator alerts are a subset with their own limit. Plan defaults (active / script): FREE 0 / 0, LITE 50 / 5, STANDARD 500 / 50, PRO 2,000 / 500, ENTERPRISE 2,000 / 500. Daily matches: LITE 1,000, STANDARD 10,000, PRO 50,000, ENTERPRISE 50,000 or the contract's value; a match above it is neither logged nor delivered. Daily delivery attempts, retries included, are three times the match limit.",
         "required": [
           "active_alerts",
           "active_alerts_limit",
           "script_alerts",
           "script_alerts_limit",
-          "fires_per_day_limit"
+          "fires_per_day_limit",
+          "delivery_attempts_per_day_limit"
         ],
         "properties": {
           "active_alerts": {
@@ -24828,28 +24829,12 @@
           "fires_per_day_limit": {
             "type": "integer",
             "nullable": true,
-            "description": "Fires per UTC day. Pilot matches above the cap are not logged or queued. Other Enterprise overrides suppress webhook delivery only. Null means no cap."
-          },
-          "create_mode": {
-            "type": "string",
-            "enum": [
-              "filing_pilot"
-            ],
-            "description": "Present only on eligible pilot accounts. Create filing rules for selected companies or with a market-wide filter."
-          },
-          "macro_alerts": {
-            "type": "boolean",
-            "description": "Present and true when the pilot can create US macro alerts within the same account caps."
-          },
-          "market_wide_filing": {
-            "type": "boolean",
-            "description": "Present and true when pilot filing rules may cover all companies with a form or item filter."
+            "description": "Logged matches per UTC day. Null means no limit (internal accounts)."
           },
           "delivery_attempts_per_day_limit": {
             "type": "integer",
-            "minimum": 1,
-            "maximum": 9999,
-            "description": "Pilot delivery allowance per UTC day across destinations. Each event sent, including each retry, spends one attempt. On exhaustion, queued deliveries wait."
+            "nullable": true,
+            "description": "Webhook delivery attempts per UTC day, retries included. On exhaustion queued deliveries wait for the next day. Null means no limit (internal accounts)."
           }
         }
       },
@@ -39165,7 +39150,7 @@
       },
       "AccountFireCapReachedData": {
         "type": "object",
-        "description": "The account reached the daily fire cap of its Enterprise deal (`fires_per_day`; no plan has a daily cap), once per UTC day, to every active webhook. Further fires of the day stay on the pull feed with `delivery_skipped: fire_cap`; deliveries resume at 00:00 UTC. An end user's own cap has its own event, `alert_user.fire_cap_reached`",
+        "description": "The account reached its daily match limit, sent once per UTC day to every active webhook. Further matches of that day are neither logged nor delivered; matching resumes at 00:00 UTC. An end user's own cap has its own event, `alert_user.fire_cap_reached`",
         "required": [
           "event_id",
           "day",
@@ -39184,11 +39169,11 @@
           },
           "cap": {
             "type": "integer",
-            "description": "Fires per UTC day of the Enterprise deal (`fires_per_day`)"
+            "description": "Logged matches per UTC day"
           },
           "tier": {
             "type": "string",
-            "description": "The account's tier — `enterprise`: only an Enterprise deal sets a daily fire cap",
+            "description": "The account's tier; `enterprise` when the contract sets its own limit",
             "enum": [
               "free",
               "lite",
@@ -46398,7 +46383,7 @@
                     "audio": "Audio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.",
                     "sec_data": "Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.",
                     "news": "News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.",
-                    "pdf_documents": "New branded transcript and news PDF references are not issued while delivery is held. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page."
+                    "pdf_documents": "New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page."
                   },
                   "rights": [
                     "display",
@@ -57866,7 +57851,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "Update default alert limits across your account; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSend `null` to clear one default and omit values you want to keep. Lowering a default preserves existing alerts. Users with their own override keep that limit. Returns `503` when the alerts platform is switched off.",
+        "description": "Update default alert limits across your account.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nSend `null` to clear one default and omit values you want to keep. Lowering a default preserves existing alerts. Users with their own override keep that limit. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -68024,7 +68009,7 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "List the SEC bulk catalog by release day, newest first.\n\nFilter by dataset, kind, format and release day. Set `include_superseded=true` to include older releases.\n\nThe catalog returns metadata only and does not authorize file bytes. Bulk downloads are held until delivery limits are verified. The catalog returns `503 unavailable` while switched off.",
+        "description": "List the SEC bulk catalog by release day, newest first.\n\nFilter by dataset, kind, format and release day. Set `include_superseded=true` to include older releases.\n\nThe catalog returns metadata only and does not authorize file bytes. The catalog returns `503 unavailable` while switched off.",
         "parameters": [
           {
             "schema": {
@@ -68326,7 +68311,7 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "Get a bulk file download URL when bulk delivery is available.\n\nBulk delivery is held while delivery limits are unverified. Ineligible accounts receive `403 plan_required`; an otherwise eligible request returns `503 unavailable`, no URL and no charge. There is no availability date.\n\nA prior bearer URL can remain usable until expiry. Its declared size and TTL do not meter retries, byte ranges or repeated downloads.",
+        "description": "Get a short-lived download URL for one file of the SEC bulk catalog.\n\nEnterprise only. An account gets 500 download URLs and 200 GB of file size per UTC day; past either, `429 rate_limited` with `Retry-After`. If the budget cannot be checked, `503 unavailable`. Neither returns a URL or is charged.\n\nThe URL expires after 15 minutes. Its declared size does not meter retries, byte ranges or repeated downloads.",
         "parameters": [
           {
             "schema": {
@@ -68456,7 +68441,7 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "Create a company export when bulk export creation is available.\n\nCreation is held while delivery limits are unverified. An otherwise eligible request returns `503 unavailable` without creating a job, making a charge or claiming an idempotency key.\n\nExisting export metadata remains readable when the bulk catalog is enabled.",
+        "description": "Create an export of SEC data for the companies and filers you name.\n\nEnterprise only, 50 new exports per UTC day; a replay does not count. Past it, `429 rate_limited` with `Retry-After`; `503 unavailable` if the budget cannot be checked.\n\nExisting export metadata remains readable when the bulk catalog is enabled.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -69095,7 +69080,7 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "Get a company export download URL when bulk delivery is available.\n\nBulk delivery is held while delivery limits are unverified. An otherwise eligible request returns `503 unavailable`, no URL and no charge. Read the export metadata instead.\n\nA prior bearer URL may still work until expiry. Authorization lifetime does not grant a byte or concurrency allowance.",
+        "description": "Get a short-lived download URL for a finished company export.\n\nEnterprise only. An account gets 500 download URLs and 200 GB of file size per UTC day; past either, `429 rate_limited` with `Retry-After`. If the budget cannot be checked, `503 unavailable`. Neither returns a URL or is charged.\n\nThe URL expires after 15 minutes.",
         "parameters": [
           {
             "schema": {
@@ -75765,7 +75750,7 @@
         "tags": [
           "Events"
         ],
-        "description": "Get the slides for an event when slide delivery is available.\n\nSlide and deck delivery is held while delivery limits are unverified. An otherwise eligible request returns `503 unavailable` with no charge or retry time. Use the issuer’s original link in investor-document metadata when available.",
+        "description": "Get the presentation slides of one earnings call or investor event.\n\nOne request counts one issuance against the document budget (1,000 and 5 GB per UTC day, shared with PDFs and investor documents). Past it, `429 rate_limited` with `Retry-After`; `503 unavailable` if the budget cannot be checked. Neither is charged.",
         "parameters": [
           {
             "schema": {
@@ -75927,7 +75912,7 @@
         "tags": [
           "Events"
         ],
-        "description": "Get an event recording when archived audio delivery is available.\n\nArchived audio delivery is held while delivery limits are unverified. An otherwise eligible request returns `503 unavailable` with no charge or retry time. Use the event transcript instead.",
+        "description": "Get the audio recording of one earnings call or investor event.\n\nAn account gets 200 recording URLs and 10 GB of file size per UTC day; past either, `429 rate_limited` with `Retry-After`; `503 unavailable` if the budget cannot be checked. Neither is charged.",
         "parameters": [
           {
             "schema": {
@@ -76034,6 +76019,7 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
+        "x-watermarked": true,
         "x-tier": "lite",
         "x-credits": 5,
         "x-free-trial": true,
@@ -76055,7 +76041,7 @@
         "tags": [
           "Events"
         ],
-        "description": "Get a live audio playlist URL when live audio delivery is available.\n\nLive audio delivery is held while delivery limits are unverified. An otherwise eligible initial or renewal request returns `503 unavailable` with no playlist or retry time; it incurs no charge and spends no delivery allowance. Use the issuer webcast link in the event metadata when available.\n\nAn authorization charge does not purchase connection time, bytes or segment requests.",
+        "description": "Get the playlist URL of a call or event that is being streamed live.\n\nAn account holds at most 4 live sessions at once, one per event, each at most 6 hours; asking again for an open event does not extend it. A fifth returns `429 rate_limited` with `Retry-After`; `503 unavailable` if the limit cannot be checked. Neither is charged.\n\nAn authorization charge does not purchase connection time, bytes or segment requests.",
         "parameters": [
           {
             "schema": {
@@ -76815,7 +76801,7 @@
         "tags": [
           "Transcripts"
         ],
-        "description": "Get a call transcript as a sequence of speaker turns.\n\nRead the current version or choose `version`. The raw layer supports `include=words`; the cleaned layer omits word timings, turn end times and speaker confidence. A missing transcript, version or cleaned layer returns `404 not_found`.\n\nThe call-relative `qa_start_ms` can begin when a host opens submitted questions, not when the host invites them. It is null on a live version, an untimed opening turn or a call with no detected Q&A. Branded PDF delivery is held; `pdf` is null, and the text charge does not include download delivery.\n\nThe base charge is 5 credits; with `include=words`, 1,001–2,000 turns cost 6. Matching conditional requests cost zero. A word-inclusive transcript over 2,000 turns or 8 MiB uncompressed returns `503 unavailable` with no partial turns or charge. Try another version or transcript-text.",
+        "description": "Get a call transcript as a sequence of speaker turns.\n\nRead the current version or choose `version`. The raw layer supports `include=words`; the cleaned layer omits word timings, turn end times and speaker confidence. A missing transcript, version or cleaned layer returns `404 not_found`.\n\nThe call-relative `qa_start_ms` can begin when a host opens submitted questions, not when the host invites them. It is null on a live version, an untimed opening turn or a call with no detected Q&A. `pdf` counts against the daily document budget and is null past it or when no PDF exists.\n\nThe base charge is 5 credits; with `include=words`, 1,001–2,000 turns cost 6. Matching conditional requests cost zero. A word-inclusive transcript over 2,000 turns or 8 MiB uncompressed returns `503 unavailable` with no partial turns or charge. Try another version or transcript-text.",
         "parameters": [
           {
             "schema": {
@@ -76985,6 +76971,7 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
+        "x-pdf-document": true,
         "x-tier": "lite",
         "x-credits": 5,
         "x-free-trial": true,
@@ -77169,7 +77156,7 @@
         "tags": [
           "Transcripts"
         ],
-        "description": "List the published versions of an event’s transcript, oldest first.\n\nUse the version number to retrieve that text or compare it with another version. An event without a published transcript returns an empty list. Branded PDF delivery is held, so `pdf` is null.",
+        "description": "List the published versions of an event’s transcript, oldest first.\n\nUse the version number to retrieve that text or compare it with another version. An event without a published transcript returns an empty list. `pdf` counts against the daily document budget and is null past it or when no PDF exists.",
         "parameters": [
           {
             "schema": {
@@ -77355,6 +77342,7 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
+        "x-pdf-document": true,
         "x-tier": "lite",
         "x-credits": 1,
         "x-free-trial": true,
@@ -77539,7 +77527,7 @@
         "tags": [
           "Transcripts"
         ],
-        "description": "Search call transcripts and slides for cited passages.\n\nUse keywords or `mode=literal` for exact, case-sensitive text. Search up to 50 comma-separated companies or omit `company` for all. Set `event` for one call. Without company or event the window defaults to 365 days; a scoped search covers all its calls unless narrowed by dates.\n\nA single page has at most 8 hits by relevance (literal: newest first); `has_more` is always false. Without an event, common words across all or over 10 companies rank the newest 1,000 matches; narrower scopes rank all matches. Audio and slide-image URLs are null while delivery is held; event identifiers, timestamps and page numbers still locate passages.\n\nA `503 unavailable` is not billed. The detail “Transcript search is not enabled” means search is switched off. On timeout, retry once after `Retry-After` or narrow by company, date or type.",
+        "description": "Search call transcripts and slides for cited passages.\n\nUse keywords or `mode=literal` for exact, case-sensitive text. Search up to 50 comma-separated companies or omit `company` for all. Set `event` for one call. Without company or event the window defaults to 365 days; a scoped search covers all its calls unless narrowed by dates.\n\nA single page has at most 8 hits by relevance (literal: newest first); `has_more` is always false. Without an event, common words across all or over 10 companies rank the newest 1,000 matches; narrower scopes rank all matches. Audio and slide-image URLs count against the daily media budgets and are null past them.\n\nA `503 unavailable` is not billed. The detail “Transcript search is not enabled” means search is switched off. On timeout, retry once after `Retry-After` or narrow by company, date or type.",
         "parameters": [
           {
             "schema": {
@@ -79314,7 +79302,7 @@
         "tags": [
           "Investor documents"
         ],
-        "description": "List documents a company published for investors.\n\nSelect a `company` or `event` for materials from its investor relations library and calls, including presentations. Use kinds from `GET /v1/catalog/document-kinds` to narrow the list.\n\nThis collection covers company publications. SEC filing documents are available under Filings at `GET /v1/document-versions/{version_id}`.\n\nIssuer and SEC source citations are separate from mirrors. `url` and `pages_url` are null while mirrored delivery is held; `source_url` links to the origin and its own terms.",
+        "description": "List documents a company published for investors.\n\nSelect a `company` or `event` for materials from its investor relations library and calls, including presentations. Use kinds from `GET /v1/catalog/document-kinds` to narrow the list.\n\nThis collection covers company publications. SEC filing documents are available under Filings at `GET /v1/document-versions/{version_id}`.\n\nIssuer and SEC source citations are separate from mirrors. `url` and `pages_url` count against the daily document budget and are null past it; `source_url` links to the origin and its own terms.",
         "parameters": [
           {
             "schema": {
@@ -79624,7 +79612,7 @@
         "tags": [
           "Investor documents"
         ],
-        "description": "Get investor-document metadata and a public issuer or SEC source citation.\n\nThe linked upstream site serves its own bytes. `url` and `pages_url` are null while mirror downloads are held.\n\nSet `expand=pages` to include up to 2 MB of page text in the authenticated response for the normal read charge, not to issue a download. `pages` is null if missing, unavailable or too large. An unknown document returns `404 not_found`.",
+        "description": "Get investor-document metadata and a public issuer or SEC source citation.\n\nThe linked upstream site serves its own bytes. `url` and `pages_url` count against the daily document budget and are null past it.\n\nSet `expand=pages` to include up to 2 MB of page text in the authenticated response for the normal read charge, not to issue a download. `pages` is null if missing, unavailable or too large. An unknown document returns `404 not_found`.",
         "parameters": [
           {
             "schema": {
@@ -79787,7 +79775,7 @@
         "tags": [
           "Investor documents"
         ],
-        "description": "Search investor documents for passages with page numbers.\n\nUse keywords or `mode=literal` for exact text. Narrow to one company or selected kinds. The response is a single page of up to 20 hits.\n\n`source_url` cites the original issuer or SEC source, which serves its own bytes. The mirror `url` is null while delivery is held. Search returns `503 unavailable` when switched off.",
+        "description": "Search investor documents for passages with page numbers.\n\nUse keywords or `mode=literal` for exact text. Narrow to one company or selected kinds. The response is a single page of up to 20 hits.\n\n`source_url` cites the original issuer or SEC source, which serves its own bytes. The mirror `url` is null past the daily document budget. Search returns `503 unavailable` when switched off.",
         "parameters": [
           {
             "schema": {
@@ -80079,7 +80067,7 @@
         "tags": [
           "News"
         ],
-        "description": "List news items for a company, an earnings event or every company.\n\nSupply `company` for mentions or `event` for earnings news matched to the company and fiscal period or conference time. Supply both to intersect the results. Items appear newest first.\n\nWithout `company` and `event`, the list starts six New York calendar days before today. Move the window with `published_at.*`; use `kind`, `topic` and `sort` to filter and order items. A published window wider than seven New York days returns `400 invalid_parameter`.\n\nThe list covers issuer publications and public records. Follow the ID to `GET /v1/news/{id}/text` for the available Invinite summary. The publisher citation remains usable; branded PDF delivery is held and `pdf` is null.",
+        "description": "List news items for a company, an earnings event or every company.\n\nSupply `company` for mentions or `event` for earnings news matched to the company and fiscal period or conference time. Supply both to intersect the results. Items appear newest first.\n\nWithout `company` and `event`, the list starts six New York calendar days before today. Move the window with `published_at.*`; use `kind`, `topic` and `sort` to filter and order items. A published window wider than seven New York days returns `400 invalid_parameter`.\n\nThe list covers issuer publications and public records. Follow the ID to `GET /v1/news/{id}/text` for the available Invinite summary. `pdf` counts against the daily document budget and is null past it or when no PDF exists.",
         "parameters": [
           {
             "schema": {
@@ -80411,6 +80399,7 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
+        "x-pdf-document": true,
         "x-tier": "lite",
         "x-credits": 1,
         "x-free-trial": true,
@@ -80444,7 +80433,7 @@
         "tags": [
           "News"
         ],
-        "description": "Get a news item with its headline and publisher attribution.\n\nUse the ID from `GET /v1/news`. Read the summary at `GET /v1/news/{id}/text`. The publisher citation remains usable, but `pdf` is null while branded delivery is held. An unknown item returns `404 not_found`.",
+        "description": "Get a news item with its headline and publisher attribution.\n\nUse the ID from `GET /v1/news`. Read the summary at `GET /v1/news/{id}/text`. `pdf` counts against the daily document budget and is null past it or when no PDF exists. An unknown item returns `404 not_found`.",
         "parameters": [
           {
             "schema": {
@@ -80611,6 +80600,7 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
+        "x-pdf-document": true,
         "x-tier": "lite",
         "x-credits": 2,
         "x-free-trial": true,
@@ -81842,7 +81832,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Create an alert that fires when its condition is met.\n\nPilot accounts can create filtered filing alerts and enabled US macro alerts. Use a form or 8-K item filter to watch all companies. Other types return `400 invalid_parameter`. Above the daily fire cap, matches leave no log or delivery. Otherwise eligible held requests return `503 unavailable`; ineligible accounts receive `403`.\n\nRetry with the same `Idempotency-Key` to replay the response. A live `client_reference_id` returns unchanged with `200`; `validate_only=true` validates without saving (`204`). Use `ciks` / `symbols` (100 combined) or `cik` / `symbol` for single-company types. Instrument types take one `symbol` and optional `asset_class`.\n\nProcessed coverage is required for filing keyword, fundamental metric and earnings results; transcript keywords follow captured calls. ETFs support filing, filing keyword, dividends, dividend countdowns and instrument alerts, not company earnings, fundamentals or news. Macro rules select releases, revisions, families, series or thresholds in the published unit.",
+        "description": "Create an alert that fires when its condition is met.\n\nNeeds a paid Data plan; Free receives `403 plan_required`. The plan sets the active-rule quota and the daily match limit; a match above that limit is neither logged nor delivered.\n\nRetry with the same `Idempotency-Key` to replay the response. A live `client_reference_id` returns unchanged with `200`; `validate_only=true` validates without saving (`204`). Use `ciks` / `symbols` (100 combined) or `cik` / `symbol` for single-company types. Instrument types take one `symbol` and optional `asset_class`.\n\nProcessed coverage is required for filing keyword, fundamental metric and earnings results; transcript keywords follow captured calls. ETFs support filing, filing keyword, dividends, dividend countdowns and instrument alerts, not company earnings, fundamentals or news. Macro rules select releases, revisions, families, series or thresholds in the published unit.",
         "requestBody": {
           "required": true,
           "content": {
@@ -82298,7 +82288,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Update the rule or delivery settings of one alert; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nA supplied `condition`, `trigger` or `webhook_ids` replaces that part of the rule. The alert keeps its type. Send the `version` from your last read to reject a concurrent edit with `409`. Returns `503` when the alerts platform is switched off.\n\nSend type with condition. An alert's type cannot change; create a new alert of another type. Settings-only changes may omit type; trigger-only edits are validated against the stored type.",
+        "description": "Update the rule or delivery settings of one alert.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nA supplied `condition`, `trigger` or `webhook_ids` replaces that part of the rule. The alert keeps its type. Send the `version` from your last read to reject a concurrent edit with `409`. Returns `503` when the alerts platform is switched off.\n\nSend type with condition. An alert's type cannot change; create a new alert of another type. Settings-only changes may omit type; trigger-only edits are validated against the stored type.",
         "requestBody": {
           "required": true,
           "content": {
@@ -82731,7 +82721,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Resume evaluation of a paused or triggered alert; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe alert becomes active, or scheduled if `activate_at` is in the future. Resuming leaves queued deliveries in place. An alert that is already active or scheduled keeps its state. Returns `503` when the alerts platform is switched off.",
+        "description": "Resume evaluation of a paused or triggered alert.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nThe alert becomes active, or scheduled if `activate_at` is in the future. Resuming leaves queued deliveries in place. An alert that is already active or scheduled keeps its state. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -82845,7 +82835,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Change multiple alerts in a single request; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSubmit up to 500 items. Use `upsert` with `client_reference_id` to create or update a rule. Results follow input order, and each successful change survives a failure in another item. Returns `503` when the alerts platform is switched off. Macro items use the same conditions and admission rules as single writes.",
+        "description": "Change multiple alerts in a single request.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nSubmit up to 500 items. Use `upsert` with `client_reference_id` to create or update a rule. Results follow input order, and each successful change survives a failure in another item. Returns `503` when the alerts platform is switched off. Macro items use the same conditions and admission rules as single writes.",
         "requestBody": {
           "required": true,
           "content": {
@@ -83729,7 +83719,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Send a test event through an alert’s webhooks; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe test appears in the feed as `alert.fired` with `data.test` set to `true`. It queues delivery to active webhooks and leaves the alert’s fire count unchanged. The `202` response identifies the event. Returns `503` when the alerts platform is switched off.",
+        "description": "Send a test event through an alert’s webhooks.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nThe test appears in the feed as `alert.fired` with `data.test` set to `true`. It queues delivery to active webhooks and leaves the alert’s fire count unchanged. The `202` response identifies the event. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -83842,7 +83832,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Evaluate a saved news condition against one customer-visible historical news article; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nKeyword checks evaluate one alert in isolation. The test does not run gates, create events, change state or execute actions.",
+        "description": "Evaluate a saved news condition against one customer-visible historical news article.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nKeyword checks evaluate one alert in isolation. The test does not run gates, create events, change state or execute actions.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -84018,7 +84008,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Evaluate a saved filing condition against one retained delivered filing event; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nKeyword checks use the currently stored filing sections, not a historical text version. Missing source evidence is unavailable. The test does not run gates, change state, deliver events or execute actions.",
+        "description": "Evaluate a saved filing condition against one retained delivered filing event.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nKeyword checks use the currently stored filing sections, not a historical text version. Missing source evidence is unavailable. The test does not run gates, change state, deliver events or execute actions.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -84193,7 +84183,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Evaluate a saved volume condition against one completed historical minute; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nOnly US-stock one-minute flat-mean or median baselines are supported. Historical bars come from stored instrument candles and can differ from the live Massive and stream sources. Missing bars are unavailable. The test does not evaluate live state or run gates, delivery or actions.",
+        "description": "Evaluate a saved volume condition against one completed historical minute.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nOnly US-stock one-minute flat-mean or median baselines are supported. Historical bars come from stored instrument candles and can differ from the live Massive and stream sources. Missing bars are unavailable. The test does not evaluate live state or run gates, delivery or actions.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -84376,7 +84366,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Backtest a saved script or indicator condition against one completed historical minute; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe current script versions run from a cold state using stored one-minute US stock candles in an isolated worker. This is not a reconstruction of past live state. Secondary feeds and pre-close evaluation are unsupported. No live state, gates, delivery or actions are changed.",
+        "description": "Backtest a saved script or indicator condition against one completed historical minute.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nThe current script versions run from a cold state using stored one-minute US stock candles in an isolated worker. This is not a reconstruction of past live state. Secondary feeds and pre-close evaluation are unsupported. No live state, gates, delivery or actions are changed.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -84608,7 +84598,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Evaluate a saved market event condition against one retained delivered event part; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe exact event part and current platform condition are checked with the production matcher. Events older than alert eligibility or missing evidence are unavailable. Dynamic automation scope, gates, delivery and actions are not checked.",
+        "description": "Evaluate a saved market event condition against one retained delivered event part.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nThe exact event part and current platform condition are checked with the production matcher. Events older than alert eligibility or missing evidence are unavailable. Dynamic automation scope, gates, delivery and actions are not checked.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -84785,7 +84775,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Evaluate a saved macro condition against one committed immutable release edition; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe scoped evaluator reads the exact event and watermark using the production matcher. Older ineligible editions, missing evidence or more than 60000 readings are unavailable. Gates, delivery and actions are not checked.",
+        "description": "Evaluate a saved macro condition against one committed immutable release edition.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nThe scoped evaluator reads the exact event and watermark using the production matcher. Older ineligible editions, missing evidence or more than 60000 readings are unavailable. Gates, delivery and actions are not checked.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -85165,7 +85155,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Create a webhook endpoint for alert deliveries.\n\nData webhook creation remains held except for the account-scoped alerts pilot. Otherwise eligible held requests return `503 unavailable`, with no new work or debit. Ineligible accounts receive `403`.\n\nSupply a public HTTPS endpoint on port 443. Save the Standard Webhooks signing secret from the creation response. A later read returns only its hint. Use `Idempotency-Key` when retrying the same request. Returns `503` when the alerts platform is switched off.",
+        "description": "Create a webhook endpoint for alert deliveries.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nSupply a public HTTPS endpoint on port 443. Save the Standard Webhooks signing secret from the creation response. A later read returns only its hint. Use `Idempotency-Key` when retrying the same request. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -85489,7 +85479,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Update how a webhook endpoint receives alerts; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSet `status` to `active` to re-enable a disabled webhook and reset its consecutive failure count. Returns `503` when the alerts platform is switched off.",
+        "description": "Update how a webhook endpoint receives alerts.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nSet `status` to `active` to re-enable a disabled webhook and reset its consecutive failure count. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -85787,7 +85777,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Rotate the signing secret for a webhook endpoint; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSave the new secret from this response. Deliveries carry signatures from both secrets for 24 hours. Use `previous_secret_expires_at` to see when the overlap ends. Returns `503` when the alerts platform is switched off.",
+        "description": "Rotate the signing secret for a webhook endpoint.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nSave the new secret from this response. Deliveries carry signatures from both secrets for 24 hours. Use `previous_secret_expires_at` to see when the overlap ends. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -85898,7 +85888,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Send a signed test event to one webhook endpoint.\n\nData webhook tests remain held except for the account-scoped alerts pilot. Each outbound pilot event attempt, including a retry, spends one slot from the account's UTC-day delivery budget. Otherwise eligible held requests return `503 unavailable`, with no new work or debit. Ineligible accounts receive `403`.\n\nThe `202` response identifies the queued event and delivery. Check the delivery log for its outcome. A disabled webhook returns `409`. If a test is rate limited, follow `Retry-After`. Returns `503` when the alerts platform is switched off.",
+        "description": "Send a signed test event to one webhook endpoint.\n\nNeeds a paid Data plan. Each outbound event attempt, including a retry, spends one slot of the account's UTC-day delivery allowance.\n\nThe `202` response identifies the queued event and delivery. Check the delivery log for its outcome. A disabled webhook returns `409`. If a test is rate limited, follow `Retry-After`. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -86605,7 +86595,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "Update an end user’s alert settings or create the user; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSupply your `external_user_id` in the path. A `null` limit clears the user’s override. Lowering a limit preserves existing alerts and restricts new ones. Returns `503` when the alerts platform is switched off.",
+        "description": "Update an end user’s alert settings or create the user.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nSupply your `external_user_id` in the path. A `null` limit clears the user’s override. Lowering a limit preserves existing alerts and restricts new ones. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -86882,7 +86872,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "Update or create several alert users in one request; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSupply your `external_user_id` for each of up to 500 users. Each result identifies its input item and reports its own outcome. Successful updates survive another item’s failure. Returns `503` when the alerts platform is switched off.",
+        "description": "Update or create several alert users in one request.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nSupply your `external_user_id` for each of up to 500 users. Each result identifies its input item and reports its own outcome. Successful updates survive another item’s failure. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -87014,7 +87004,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "Pause an end user and suspend their alert rules; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe pause covers active and scheduled alerts and holds alerts whose `pause_until` would otherwise rearm them. Creating or resuming an alert for this user returns `403` while the user is paused. An unknown ID creates a paused user. Returns `503` when the alerts platform is switched off.",
+        "description": "Pause an end user and suspend their alert rules.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nThe pause covers active and scheduled alerts and holds alerts whose `pause_until` would otherwise rearm them. Creating or resuming an alert for this user returns `403` while the user is paused. An unknown ID creates a paused user. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -87130,7 +87120,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "Resume an end user and the alerts their pause suspended; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nAlerts that the user’s pause suspended resume according to their schedules. A separate manual pause stays in effect. Resuming an unknown ID returns `404`. Returns `503` when the alerts platform is switched off.",
+        "description": "Resume an end user and the alerts their pause suspended.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nAlerts that the user’s pause suspended resume according to their schedules. A separate manual pause stays in effect. Resuming an unknown ID returns `404`. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -87415,7 +87405,7 @@
         "tags": [
           "Scripts"
         ],
-        "description": "Upload a hosted chartlang script and compile its first version; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nCompilation errors still create version 1. Check `latest_version.status` and its diagnostics before using the version in a script alert. A busy compiler can return `429` or `503` with `Retry-After`. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
+        "description": "Upload a hosted chartlang script and compile its first version.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nCompilation errors still create version 1. Check `latest_version.status` and its diagnostics before using the version in a script alert. A busy compiler can return `429` or `503` with `Retry-After`. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -87782,7 +87772,7 @@
         "tags": [
           "Scripts"
         ],
-        "description": "Upload and compile a new version of a hosted script; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nExisting alerts keep their selected versions. Inspect `status` and the diagnostics on the new version before pointing an alert to it. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
+        "description": "Upload and compile a new version of a hosted script.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nExisting alerts keep their selected versions. Inspect `status` and the diagnostics on the new version before pointing an alert to it. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -88497,7 +88487,7 @@
         ],
         "operationId": "streamEvents",
         "summary": "Stream filings, news, live events, alerts and macro releases",
-        "description": "Stream filings, news, live events, alerts and macro releases when delivery is available.\n\nAll Data WebSocket channels are held while delivery limits are unverified. Meeting the access floor or having an account-specific override does not lift the hold. The channels and frames below are retained for client compatibility, not active delivery. Use REST to monitor published data.\n\nAfter upgrade, the socket closes with `4001` for invalid credentials, `4003` for missing account or contract entitlement, `1013` with `unavailable` for held delivery, or `4029` for a concurrency or slow-consumer ceiling on an admitted session.\n\nNo retry time is known for the hold or a full connection slot; do not loop reconnects. A refused session incurs no charge and never obtains a lease.",
+        "description": "Stream filings, news, live events, alerts and macro releases.\n\nOne account may receive at most 600 messages per UTC minute and 1 GB (1,000,000,000 bytes) of message payload per UTC day, shared by all its connections. A connection lasts at most 24 hours.\n\nAfter upgrade the socket closes with `4001` for invalid credentials, `4003` for missing entitlement, `4029` for the concurrency or slow-consumer ceiling and `4010` when the 24-hour session ends (reconnect now).\n\nIt closes with `4031` at the per-minute message limit, `4032` at the daily byte limit (both reasons state the seconds to wait) and `1013` when authentication, account status or the delivery budget is temporarily unavailable.",
         "tags": [
           "Realtime"
         ],
