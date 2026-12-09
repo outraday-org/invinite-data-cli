@@ -23,7 +23,7 @@ how the tone changed, or where something was said.
 - The event names its filings: `results_filing` (the earnings 8-K / 6-K) and `periodic_report` (the 10-Q / 10-K,
   null until filed). Read one with `read_filing accession=<…>`.
 - `include` adds parts; each is a separate billed operation. Free, Lite, Standard and Pro can read the parts below
-  except held audio and slides. Use only the parts needed; legacy pay-as-you-go entitlements differ.
+  within the daily media budgets for audio and slides. Use only the parts needed; legacy pay-as-you-go entitlements differ.
 
 | Part | What it is | Credits |
 |---|---|---|
@@ -37,7 +37,7 @@ how the tone changed, or where something was said.
 | `kpis` | KPI mentions with their source sentence | 1 |
 | `transcript` | the plain text | 5 |
 | `transcript_turns` | speaker turns with `start_ms` | 5 |
-| `slides`, `audio` | held delivery; use the transcript or issuer’s original source link instead | 0 charged while held |
+| `slides`, `audio` | slide deck and recording links, within daily budgets (429 past them, not charged) | 5 each |
 | `documents` | investor documents of the call | 1 |
 | `prosody`, `price_attribution`, `transcript_versions` | voice features, minute price moves next to what was said, published versions | 1 |
 
