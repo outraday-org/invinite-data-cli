@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "18.0.0",
+    "version": "18.1.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -11,9 +11,9 @@
     },
     "verifiedOn": "2026-12-09",
     "sourceHashes": {
-      "api-contract.json": "bd66b1432dc51b6b28d3a70f64c7d01a0b1240b62eeeb9467d40ae07ef7a298b",
-      "openapi.json": "ac352eb1a55768f9d3ec9c8c47f26b4b5b78896e36f64730807ecd42df95aef0",
-      "package.json": "c5bfdec80539a8db8347c9b506462dfdfbeee4a04b98a3aed662a307f1b5c35c",
+      "api-contract.json": "03e84ac79aad2ea34b95d4aa85215b8ad1c21cdd3f92eb436122b87de48f5d67",
+      "openapi.json": "269126ed619dd504544e0a8fa6b75887a16082e52f19a6b8b1c5992f4d4b9e4d",
+      "package.json": "2e05ae161f94ceb4b8a6172daf940ad1fd5884d3be431481312041f54c901da7",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "ed216f689f39e3dbf72c7d6a1c74ee6cb9c22fbaf9982a9b4ddee2873f2d5536",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "39322805a8b6cb81ae81ba22460e2b98fdb7c27293ea942be04000cae6ef3ea0",
+      "src/generated/cli-manifest.json": "466ee1ee83c4f3073572e3d8cea9c84d797227d8e383571d50dc8cbd31ecbbb8",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -52,14 +52,14 @@
       "src/shared/signals.ts": "7b4db91d55781e926ded99dfe46c84b2cbd56adf8489b8091f6475333a39ceb6",
       "src/shared/spinner.ts": "62e25b34f62faaaa298fbe4664cb0b1eb52fd62b4c82f498718bd14e608d0d87",
       "src/spec-body.ts": "3da1520a38b582bcdbd20221f727ea4e952b48e5d2455ad176a4a3a57d7ff7db",
-      "src/spec-commands.ts": "072be809b5144752fa986f621c671e1758d0821289442a45fa860292a39bbf32",
+      "src/spec-commands.ts": "3c9131c0fd33dd5521e0ebb9d1fd0d355c85119f2304bf88b73886dfec5c521e",
       "src/spec-flags.ts": "0fa10d6d64534de9c10ba418ad8622edd7a4b504f1a7218b96016ebc3366e9cb",
       "src/spec-manifest.ts": "e4130631e1b12936cc4e579bf959c3c8ce1072077a5b14f21e11490941f8d6b2",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "ac352eb1a55768f9d3ec9c8c47f26b4b5b78896e36f64730807ecd42df95aef0",
-    "revision": "754c36c7cd95fd63f3b9e86fe360f95bacef8b83",
-    "fingerprint": "e42eadd67ee253df0bf633bb5b99aac30cf67ca455d26f615d206925d91ba5b3"
+    "specSha256": "269126ed619dd504544e0a8fa6b75887a16082e52f19a6b8b1c5992f4d4b9e4d",
+    "revision": "fd48ab9bac2c87a9ef7c845c288702ecf0452511",
+    "fingerprint": "ade06d5b097ccf7705f0fede23fefc252ec7d594d8ab20b1fba1089f6b03a313"
   },
   "globalOptions": [
     {
@@ -13517,6 +13517,16 @@
           ]
         },
         {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
+          "required": false
+        },
+        {
           "flags": "--json [fields]",
           "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
           "required": false
@@ -13739,6 +13749,16 @@
           "required": false
         },
         {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
+          "required": false
+        },
+        {
           "flags": "--json [fields]",
           "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
           "required": false
@@ -13840,6 +13860,11 @@
         {
           "flags": "--cursor <value>",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--as-of <value>",
+          "description": "Use the latest archived company snapshot filed through the end of this New York calendar day. (e.g. 2025-01-31)",
           "required": false
         },
         {
@@ -13974,6 +13999,16 @@
         {
           "flags": "--cursor <value>",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
           "required": false
         },
         {
@@ -15523,6 +15558,11 @@
           "required": false
         },
         {
+          "flags": "--as-of <value>",
+          "description": "Use the latest archived company snapshot filed through the end of this New York calendar day. (body as_of)",
+          "required": false
+        },
+        {
           "flags": "--body <json>",
           "description": "The whole JSON request body (flags above override its fields)",
           "required": false
@@ -16753,6 +16793,16 @@
           "required": false
         },
         {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
+          "required": false
+        },
+        {
           "flags": "--json [fields]",
           "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
           "required": false
@@ -16904,6 +16954,16 @@
         {
           "flags": "--cursor <value>",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
           "required": false
         },
         {
