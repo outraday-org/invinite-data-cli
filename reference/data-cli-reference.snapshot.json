@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "18.2.0",
+    "version": "18.3.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -11,9 +11,9 @@
     },
     "verifiedOn": "2026-12-09",
     "sourceHashes": {
-      "api-contract.json": "81ec58e4a3b11b184c649c1cf064acb496c18aa1c510a6ec2d621a3d37b7660c",
-      "openapi.json": "694ce2ea7338a15440b912b07a1381cc9454c75549212fdf481de42edcba4fde",
-      "package.json": "445fe8d3f8b0cce5f236248cf547f98700affad5e1c818684379583ea025f74f",
+      "api-contract.json": "534c6d91552b3540e28919dce95360a4fb7ec98bc2a38fb98297bf951b9a688c",
+      "openapi.json": "9fbee8f3c0b48e77717564e6322af129ef0dd0de3bbe9d72ac81c4a2ecbfd24c",
+      "package.json": "79efe0ddd10e90134bc14d57468459f41cbecfe5b5e2f82722a5f3ddaafddec4",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "ed216f689f39e3dbf72c7d6a1c74ee6cb9c22fbaf9982a9b4ddee2873f2d5536",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "4eac3fab2000d84573b0341135abc32abf4ec96997eae1ca41a694a41b5539bd",
+      "src/generated/cli-manifest.json": "708b151fbd1090e267c0015110f4df45582c9509b421cc12188cb9955992e311",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -57,9 +57,9 @@
       "src/spec-manifest.ts": "e4130631e1b12936cc4e579bf959c3c8ce1072077a5b14f21e11490941f8d6b2",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "694ce2ea7338a15440b912b07a1381cc9454c75549212fdf481de42edcba4fde",
-    "revision": "c7524c347829a80e084c27313bd38bcdce5c59e5",
-    "fingerprint": "09bca07594f887ee01b739b6a2b6eb140fe3c92fc85c846c38582575ae8b4e91"
+    "specSha256": "9fbee8f3c0b48e77717564e6322af129ef0dd0de3bbe9d72ac81c4a2ecbfd24c",
+    "revision": "cbfe1a58b5e335ee3fd69af3d6228c0c2112b63a",
+    "fingerprint": "3319d81a8d8c187514dba2b4dec108d532bbb5b20ce50e1983803cd9bcfba007"
   },
   "globalOptions": [
     {
@@ -6404,6 +6404,80 @@
         {
           "flags": "--all",
           "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "dividends summary",
+      "group": "dividends",
+      "origin": "spec",
+      "description": "Get dividend summary",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/dividends/summary"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "symbol",
+          "description": "One ticker or company CIK (its primary listing) (one or more; sent as a comma list)",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
           "required": false
         },
         {
