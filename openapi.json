@@ -582,7 +582,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "Why a complete scope holds no rows by design; absent otherwise. period_not_computed = the metric is not computed for the requested period type (see the operation's period parameter)",
+            "description": "Reason for a coverage state when supplied. period_not_computed = the metric is not computed for the requested period type. missing_price = historical valuation ratios are absent for one or more periods with no eligible closing price.",
             "example": "period_not_computed"
           },
           "latest_processed_filing_date": {
@@ -4711,9 +4711,45 @@
                 "description": "Ratio value"
               }
             }
+          },
+          "source": {
+            "$ref": "#/components/schemas/DerivedFilingSource"
           }
         },
         "title": "RatioPeriod"
+      },
+      "DerivedFilingSource": {
+        "type": "object",
+        "description": "The filing that triggered this historical version of the derived period.",
+        "required": [
+          "accession",
+          "form",
+          "filed_at",
+          "is_preliminary"
+        ],
+        "properties": {
+          "accession": {
+            "type": "string",
+            "description": "Accession of the triggering filing",
+            "example": "0000320193-25-000079"
+          },
+          "form": {
+            "type": "string",
+            "nullable": true,
+            "description": "SEC form of the triggering filing",
+            "example": "10-K"
+          },
+          "filed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When EDGAR accepted the triggering filing"
+          },
+          "is_preliminary": {
+            "type": "boolean",
+            "description": "Whether the triggering filing carries a preliminary earnings release"
+          }
+        },
+        "title": "DerivedFilingSource"
       },
       "GrowthPeriod": {
         "type": "object",
@@ -4793,6 +4829,9 @@
               "type": "number",
               "description": "Growth as a fraction (0.12 = 12 %)"
             }
+          },
+          "source": {
+            "$ref": "#/components/schemas/DerivedFilingSource"
           }
         },
         "title": "GrowthPeriod"
@@ -4883,6 +4922,9 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/CagrCalculation"
             }
+          },
+          "source": {
+            "$ref": "#/components/schemas/DerivedFilingSource"
           }
         },
         "title": "CagrPeriod"
@@ -5365,6 +5407,9 @@
           "source_row_id": {
             "type": "string",
             "description": "Present only when follow_links=true: the original derived financial_facts_segmented row identifier, not a raw SEC fact id. Combine with dimensions to distinguish multiple linked targets; never merge components by target and period alone."
+          },
+          "source": {
+            "$ref": "#/components/schemas/DerivedFilingSource"
           }
         },
         "title": "Segment"
@@ -5529,6 +5574,9 @@
             "items": {
               "$ref": "#/components/schemas/SegmentMemberLink"
             }
+          },
+          "source": {
+            "$ref": "#/components/schemas/DerivedFilingSource"
           }
         },
         "title": "SegmentDetailed"
@@ -24013,7 +24061,7 @@
       "AlertQuotaUsage": {
         "type": "object",
         "title": "AlertQuotaUsage",
-        "description": "The account's CURRENT alert limits and their use (every page of GET /v1/alerts carries it, whatever the filters): the plan's defaults, or the limits an ENTERPRISE contract sets instead. Alerts with status active, paused or scheduled count; script and indicator alerts are a subset with their own limit. Plan defaults (active / script): FREE 0 / 0, LITE 50 / 5, STANDARD 500 / 50, PRO 2,000 / 500, ENTERPRISE 2,000 / 500. No plan has a daily fire cap: fires_per_day_limit is null unless an ENTERPRISE contract sets one Macro rules count toward the ordinary active-alert limit.",
+        "description": "The account's CURRENT alert limits and their use (every page of GET /v1/alerts carries it, whatever the filters): the plan's defaults, or the limits an ENTERPRISE contract sets instead. Alerts with status active, paused or scheduled count; script and indicator alerts are a subset with their own limit. Plan defaults (active / script): FREE 0 / 0, LITE 50 / 5, STANDARD 500 / 50, PRO 2,000 / 500, ENTERPRISE 2,000 / 500. No plan has a daily fire cap by default. Daily fire caps apply to the filing pilot or an Enterprise override. Macro rules count toward the ordinary active-alert limit.",
         "required": [
           "active_alerts",
           "active_alerts_limit",
@@ -24041,7 +24089,28 @@
           "fires_per_day_limit": {
             "type": "integer",
             "nullable": true,
-            "description": "Fires per UTC day before webhook deliveries pause (events are still logged); null = no cap (every plan; only an ENTERPRISE contract sets one)"
+            "description": "Fires per UTC day. Pilot matches above the cap are not logged or queued. Other Enterprise overrides suppress webhook delivery only. Null means no cap."
+          },
+          "create_mode": {
+            "type": "string",
+            "enum": [
+              "filing_pilot"
+            ],
+            "description": "Present only on eligible pilot accounts. Create filing rules for selected companies or with a market-wide filter."
+          },
+          "macro_alerts": {
+            "type": "boolean",
+            "description": "Present and true when the pilot can create US macro alerts within the same account caps."
+          },
+          "market_wide_filing": {
+            "type": "boolean",
+            "description": "Present and true when pilot filing rules may cover all companies with a form or item filter."
+          },
+          "delivery_attempts_per_day_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999,
+            "description": "Pilot delivery allowance per UTC day across destinations. Each event sent, including each retry, spends one attempt. On exhaustion, queued deliveries wait."
           }
         }
       },
@@ -41133,6 +41202,15 @@
           "industry": {
             "type": "string",
             "nullable": true
+          },
+          "identity_as_of": {
+            "type": "string",
+            "enum": [
+              "filing",
+              "current"
+            ],
+            "description": "Present on archived rows. Filing means the identity was observed at the filing cutoff. Current means current or last-known identity was used for the archive.",
+            "example": "current"
           }
         },
         "title": "ScreenCompanyRow"
@@ -41230,6 +41308,15 @@
             "additionalProperties": {
               "type": "number"
             }
+          },
+          "identity_as_of": {
+            "type": "string",
+            "enum": [
+              "filing",
+              "current"
+            ],
+            "description": "Present on archived rows. Filing means the identity was observed at the filing cutoff. Current means current or last-known identity was used for the archive.",
+            "example": "current"
           }
         },
         "title": "MetricsMatrixRow"
@@ -61027,7 +61114,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "List a company's financial ratios by fiscal period.\n\nSelect an annual, quarterly, year-to-date or trailing twelve-month `period`. Use `category` to request groups such as profitability, liquidity or efficiency (turnover and days ratios), and a `fiscal_year` range to narrow the history. The newest periods appear first.",
+        "description": "List a company's financial ratios by fiscal period.\n\nSelect an annual, quarterly, year-to-date or trailing twelve-month `period`. Use `category` to request groups such as profitability, liquidity or efficiency (turnover and days ratios), and a `fiscal_year` range to narrow the history. The newest periods appear first.\n\nUse `as_of` or `filing` (not both) for the latest rendering of each period at that cutoff, using today's calculation rules; only covered companies contribute rows. A missing closing price omits valuation ratios (reason `missing_price`).",
         "parameters": [
           {
             "schema": {
@@ -61154,6 +61241,27 @@
             "required": false,
             "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
             "example": "eyJ2IjoyfQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "example": "2025-01-31"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Pin the rendering of one filing (accession)",
+            "example": "0000320193-25-000079"
           }
         ],
         "security": [
@@ -61242,6 +61350,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "The point-in-time selector of the page; null = current",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -61385,7 +61515,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "List changes in a company's metrics between fiscal periods.\n\nChoose a `period` and fiscal year range. Growth compares with the same period a year earlier by default. Use `basis=qoq` for a quarter-over-quarter comparison. Rates are fractions, so `0.1` means ten percent.",
+        "description": "List changes in a company's metrics between fiscal periods.\n\nChoose a `period` and fiscal year range. Growth compares with the same period a year earlier by default. Use `basis=qoq` for a quarter-over-quarter comparison. Rates are fractions, so `0.1` means ten percent.\n\nUse `as_of` or `filing` (not both) for the latest rendering of each period at that cutoff, using today's calculation rules; only covered companies contribute rows.",
         "parameters": [
           {
             "schema": {
@@ -61516,6 +61646,27 @@
             "required": false,
             "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
             "example": "eyJ2IjoyfQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "example": "2025-01-31"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Pin the rendering of one filing (accession)",
+            "example": "0000320193-25-000079"
           }
         ],
         "security": [
@@ -61604,6 +61755,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "The point-in-time selector of the page; null = current",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -61722,7 +61895,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "List compound annual growth rates for company metrics.\n\nUse `period=annual` and choose a `horizon` of three, five or ten years. Without a horizon, each available period and horizon has its own row. Numeric CAGR values are fractions.\n\nUse `expand=calculations` for typed outcomes, selected financial endpoints and evaluated periods that have no numeric CAGR. Classical CAGR requires positive endpoints. An unevaluated or stale explanation is `not_evaluated`; absence does not establish a calculation failure. Endpoint amounts retain their financial units and are not percentages.\n\nFor a covered company a nonannual period returns an empty page with the coverage reason `period_not_computed`.",
+        "description": "List compound annual growth rates for company metrics.\n\nUse `period=annual` and choose a `horizon` of three, five or ten years. Without a horizon, each available period and horizon has its own row. Numeric CAGR values are fractions.\n\nUse `expand=calculations` for typed outcomes, selected financial endpoints and evaluated periods that have no numeric CAGR. Classical CAGR requires positive endpoints. An unevaluated or stale explanation is `not_evaluated`; absence does not establish a calculation failure. Endpoint amounts retain their financial units and are not percentages.\n\nFor a covered company a nonannual period returns an empty page with the coverage reason `period_not_computed`. Use `as_of` or `filing` (not both) for history at a filing cutoff; expanded outcomes follow it.",
         "parameters": [
           {
             "schema": {
@@ -61866,6 +62039,27 @@
             "required": false,
             "description": "Include typed calculation outcomes and evaluated annual periods, including periods with no numeric CAGR. Omission keeps the numeric-only period universe.",
             "example": "calculations"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "example": "2025-01-31"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Pin the rendering of one filing (accession)",
+            "example": "0000320193-25-000079"
           }
         ],
         "security": [
@@ -61954,6 +62148,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "The point-in-time selector of the page; null = current",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -62071,7 +62287,7 @@
         "tags": [
           "Financials"
         ],
-        "description": "List financial values by business or geographic segment.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal.\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages.",
+        "description": "List financial values by business or geographic segment.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal.\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
         "parameters": [
           {
             "schema": {
@@ -62228,6 +62444,27 @@
             "required": false,
             "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
             "example": "eyJ2IjoyfQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "example": "2025-01-31"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Pin the rendering of one filing (accession)",
+            "example": "0000320193-25-000079"
           }
         ],
         "security": [
@@ -62316,6 +62553,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "The point-in-time selector of the page; null = current",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -62434,7 +62693,7 @@
         "tags": [
           "Financials"
         ],
-        "description": "List segment values with their source filing and XBRL tag.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal.\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages.",
+        "description": "List segment values with their source filing and XBRL tag.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal.\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
         "parameters": [
           {
             "schema": {
@@ -62591,6 +62850,27 @@
             "required": false,
             "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
             "example": "eyJ2IjoyfQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "example": "2025-01-31"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Pin the rendering of one filing (accession)",
+            "example": "0000320193-25-000079"
           }
         ],
         "security": [
@@ -62679,6 +62959,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "The point-in-time selector of the page; null = current",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -63020,7 +63322,7 @@
         "tags": [
           "Screen"
         ],
-        "description": "List operating companies that match prepared annual, trailing-twelve-month or single-quarter financial filters.\n\nCombine one to twenty filters. Values use the units from GET /v1/catalog/screen-fields: 10% growth is 10 here. Annual growth supports YoY only; TTM and quarterly QoQ compare with the same basis one quarter earlier. Submit the same body with the next cursor in the query.",
+        "description": "List operating companies that match prepared annual, trailing-twelve-month or single-quarter financial filters.\n\nCombine one to twenty filters. Values use the units from GET /v1/catalog/screen-fields: 10% growth is 10 here. Annual growth supports YoY only; TTM and quarterly QoQ compare with the same basis one quarter earlier. Submit the same body with the next cursor in the query.\n\nSet as_of in the request body to screen archived snapshots; the period age is measured from that date. A snapshot reflects a 10-K, 10-Q, qualifying earnings release 8-K or other covered report. Historical values use today’s calculation rules and split basis.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
         "requestBody": {
           "required": true,
           "content": {
@@ -63070,6 +63372,11 @@
                     "minimum": 1,
                     "maximum": 9007199254740991,
                     "default": 18
+                  },
+                  "as_of": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Use the latest archived company snapshot filed through the end of this New York calendar day."
                   }
                 },
                 "additionalProperties": false,
@@ -63233,11 +63540,13 @@
                           "properties": {
                             "rows": {
                               "type": "integer",
-                              "minimum": 0
+                              "minimum": 0,
+                              "description": "Count of eligible snapshots before user filters. For a dated request this comes from the retained archive and can be incomplete."
                             },
                             "as_of": {
                               "type": "string",
-                              "format": "date"
+                              "format": "date",
+                              "description": "The requested New York date, or the current New York date when the selector is omitted."
                             }
                           }
                         }
@@ -63340,7 +63649,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "Compare selected metrics across named companies using one common period basis.\n\nGrowth and CAGR are percentage points, and a covered company remains in the result when some requested values are missing. A company with no prepared period for that basis is excluded.",
+        "description": "Compare selected metrics across named companies using one common period basis.\n\nGrowth and CAGR are percentage points, and a covered company remains in the result when some requested values are missing. A company with no prepared period for that basis is excluded.\n\nSet as_of to compare archived snapshots; a snapshot reflects a 10-K, 10-Q, qualifying earnings release 8-K or other covered report, with today’s calculation rules and split basis. Use a CIK for an eligible company whose ticker has changed.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
         "parameters": [
           {
             "schema": {
@@ -63412,6 +63721,17 @@
             "required": false,
             "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
             "example": "eyJ2IjoyfQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
+            "example": "2025-01-31"
           }
         ],
         "security": [
@@ -63500,6 +63820,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "Present when a New York as_of date is requested. Matrix only supports date selection.",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -80446,7 +80788,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Create an alert that fires when its condition is met; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nRetry with the same `Idempotency-Key` to replay the response. A live `client_reference_id` returns unchanged with `200`; `validate_only=true` validates without saving (`204`). Use `ciks` / `symbols` (100 combined) or `cik` / `symbol` for single-company types. Instrument types take one `symbol` and optional `asset_class`.\n\nProcessed coverage is required for filing keyword, fundamental metric and earnings results; transcript keywords follow captured calls. ETFs support filing, filing keyword, dividends, dividend countdowns and instrument alerts, not company earnings, fundamentals or news. Macro rules select releases, revisions, families, series or thresholds in the published unit.",
+        "description": "Create an alert that fires when its condition is met.\n\nPilot accounts can create filtered filing alerts and enabled US macro alerts. Use a form or 8-K item filter to watch all companies. Other types return `400 invalid_parameter`. Above the daily fire cap, matches leave no log or delivery. Otherwise eligible held requests return `503 unavailable`; ineligible accounts receive `403`.\n\nRetry with the same `Idempotency-Key` to replay the response. A live `client_reference_id` returns unchanged with `200`; `validate_only=true` validates without saving (`204`). Use `ciks` / `symbols` (100 combined) or `cik` / `symbol` for single-company types. Instrument types take one `symbol` and optional `asset_class`.\n\nProcessed coverage is required for filing keyword, fundamental metric and earnings results; transcript keywords follow captured calls. ETFs support filing, filing keyword, dividends, dividend countdowns and instrument alerts, not company earnings, fundamentals or news. Macro rules select releases, revisions, families, series or thresholds in the published unit.",
         "requestBody": {
           "required": true,
           "content": {
@@ -83769,7 +84111,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Create a webhook endpoint for alert deliveries; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSupply a public HTTPS endpoint on port 443. Save the Standard Webhooks signing secret from the creation response. A later read returns only its hint. Use `Idempotency-Key` when retrying the same request. Returns `503` when the alerts platform is switched off.",
+        "description": "Create a webhook endpoint for alert deliveries.\n\nData webhook creation remains held except for the account-scoped alerts pilot. Otherwise eligible held requests return `503 unavailable`, with no new work or debit. Ineligible accounts receive `403`.\n\nSupply a public HTTPS endpoint on port 443. Save the Standard Webhooks signing secret from the creation response. A later read returns only its hint. Use `Idempotency-Key` when retrying the same request. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -84502,7 +84844,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Send a signed test event to one webhook endpoint; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe `202` response identifies the queued event and delivery. Check the delivery log for its outcome. A disabled webhook returns `409`. If a test is rate limited, follow `Retry-After`. Returns `503` when the alerts platform is switched off.",
+        "description": "Send a signed test event to one webhook endpoint.\n\nData webhook tests remain held except for the account-scoped alerts pilot. Each outbound pilot event attempt, including a retry, spends one slot from the account's UTC-day delivery budget. Otherwise eligible held requests return `503 unavailable`, with no new work or debit. Ineligible accounts receive `403`.\n\nThe `202` response identifies the queued event and delivery. Check the delivery log for its outcome. A disabled webhook returns `409`. If a test is rate limited, follow `Retry-After`. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {

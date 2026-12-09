@@ -179,6 +179,12 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
 - **Lineage**: `invd metrics explain "<fact_id>"`, `invd documents fact-places --fact <fact_id>`,
   `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` (`--period-start`,
   `--member` narrow it).
+- **Metrics history**: `invd metrics ratios`, `invd metrics growth`, `invd metrics cagr`, `invd segments list` and
+  `invd segments list-detailed` take `--as-of YYYY-MM-DD` or `--filing <accession>` (never both); `invd screen` and
+  `invd metrics matrix` take only `--as-of`.
+  Missing history is a gap (fewer companies, or `meta.coverage` `partial` / `pending`), never a current value: report
+  it, and do not fill it from an undated read. Example:
+  `invd metrics ratios AAPL -p annual --as-of 2025-01-31 --json`.
 - **Segments**: `invd segments list AMZN -p annual --segment-id seg_operating_income_business_segment --json`
   selects one of twelve catalog categories; `--metric` selects its statement metric instead. Without `--segment-id`,
   all categories remain eligible. Standard `list` carries currency; Pro `list-detailed` adds roles, reconciliation

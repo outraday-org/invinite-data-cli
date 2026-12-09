@@ -25,6 +25,12 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 18.1.0 (point-in-time metrics)
+
+CLI 18.1.0 and plugin 0.45.0 add historical reads: `--as-of` and `--filing` on the metrics and segment commands,
+`--as-of` on `screen` and `metrics matrix` ([Metrics and segments](#metrics-and-segments)). No command or plan tier
+changed.
+
 ## Changes in 18.0.0 (pricing and 13F comparisons)
 
 CLI 18.0.0 uses the public contract from Data API release 263. Free, Lite, Standard and Pro share ordinary data
@@ -521,6 +527,20 @@ invd financials FVAV --basis as-reported --view presentation -s income-statement
 ```
 
 ### Metrics and segments
+
+`metrics ratios|growth|cagr` and `segments list|list-detailed` read history with `--as-of YYYY-MM-DD` (the newest
+rendering of each period filed on or before that New York day) or `--filing <accession>` (one filing's rendering);
+send one of them, not both. `screen` and `metrics matrix` take only `--as-of` and compare the archived company
+snapshots of that day. Historical values use today's calculation rules. History that is not stored is a gap, never a
+current value: companies drop out of the rows or `meta.coverage` says `partial` / `pending` (stderr; `--json` keeps
+`meta`). A period without an eligible closing price has no valuation ratios (`missing_price`).
+
+```bash
+invd metrics ratios AAPL -p annual --as-of 2025-01-31
+invd segments list AAPL -p annual --filing 0000320193-25-000079
+invd screen --filter ratio_gross_margin_pct:gte:40 --basis ttm --as-of 2025-01-31
+invd metrics matrix AAPL MSFT --metrics is_total_revenue --basis annual --as-of 2025-01-31
+```
 
 ```bash
 invd catalog metrics --statement income-statement
