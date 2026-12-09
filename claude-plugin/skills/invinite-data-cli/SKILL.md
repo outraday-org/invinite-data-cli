@@ -97,10 +97,12 @@ An auth failure exits 4: reconnect the MCP connector, or tell the user to run `i
   resolves the event through `GET /v1/events` (one extra credit; the resolution is noted on stderr).
 - Flags are the API parameters with dashes (`fiscal_year` → `--fiscal-year`, `filed_at[gte]` → `--filed-at-gte`).
   `invd <group> <action> --help` lists them with the API's descriptions, the credit cost and plan, and the row fields.
-- Free, Lite, Standard and Pro share ordinary data access; Free receives 100 credits once and has no access to Alerts,
-  Webhooks or WebSocket. Bulk remains Enterprise-only. Plan eligibility does not lift a delivery hold: customer alert
-  creation and delivery, Data WebSocket, live HLS, protected hosted downloads and new Bulk delivery can remain unavailable.
-  Check the operation help and the API's error rather than assuming an eligible plan activates a held feature.
+- Free, Lite, Standard and Pro share ordinary data access; Free receives 100 credits once. Alerts and webhooks need a
+  paid plan (Lite and up), the WebSocket Pro or Enterprise, and Bulk is Enterprise-only.
+- Delivery has daily limits per account: alert matches (Lite 1,000, Standard 10,000, Pro and Enterprise 50,000 per UTC
+  day; delivery attempts three times that), audio, slides and documents, SEC mirror files and Bulk downloads; live
+  audio allows 4 concurrent sessions. A 429 `rate_limited` here charges nothing: report the `Retry-After` wait (often
+  until the next UTC day) instead of retrying. An ordinary read past a budget answers without the file link.
 - `invd api` calls any path the tree lacks: `invd api GET /v1/filings?symbol=AAPL --paginate --jq '.data[].accession'`.
 
 ## Output, pagination and cost
