@@ -16,7 +16,7 @@ insiders bought, sold or hold.
   paging. The sources overlap (a manager's 13F contains its funds' N-PORT positions; an ETF's issuer file repeats its
   N-PORT report): never add them up. Pick one `source` for a full, paged list.
 - Keep value and share count apart; `instruments=all` (13F) adds options and principal amounts to shares.
-- `changes=true` (Pro): quarter-over-quarter 13F changes in the symbol, `type` any of `new`, `added`, `reduced`,
+- `changes=true`: quarter-over-quarter 13F changes in the symbol, `type` any of `new`, `added`, `reduced`,
   `sold_out`, `unchanged` (without `type`: every change but `unchanged`); `prior_period_end` picks the quarter to
   compare with.
 - One manager's 13F portfolio: `filer=<CIK>` without `symbol` (`changes=true` for its changes). Find the CIK with
@@ -32,7 +32,7 @@ insiders bought, sold or hold.
   short page. Example: `get_holders symbol=AAPL filer=0000102909 changes=true period_end_gte=2025-03-31` is that
   manager's AAPL change history. Every page is billed as one call. 13F history is still being loaded (to 8 quarters):
   a quarter not loaded yet reads `quarter_unavailable`, so keep the range to the quarters you need.
-- Lite, 1 credit per call (changes: Pro).
+- 1 credit per call, including changes.
 
 
 - Partial 13F coverage can describe the whole reporting quarter; some reported holders may be missing, even on

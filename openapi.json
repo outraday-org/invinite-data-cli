@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Invinite API",
-    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to your webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md): `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits; no daily fire cap; at most 60 fires per alert per rolling hour (beyond: suppressed and counted in the next fire's `suppressed_since_last`); an Enterprise contract may set a daily cap (beyond it: written to the feed with `delivery_skipped: fire_cap`, not delivered; one `account.fire_cap_reached` per day). An end user's `max_fires_per_day` (or the account default) caps that user first: beyond it `delivery_skipped: alert_user_fire_cap`, not counted against the account's cap, one `alert_user.fire_cap_reached` per user and day.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Every paid plan and pay-as-you-go credits may use the data inside the licensee's own organisation: analysis, internal tools and dashboards for the licensee's own staff. Nothing is shown or passed to third parties below STANDARD.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: Branded PDFs of transcripts and news items are permanent URLs to one shared file per version. They may be shown, downloaded and forwarded unmodified with the notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary of the issuer's or the SEC's publication under the attribution stated on their notice page; a PDF disappears when the item is taken down or its source's reuse is denied.\n\nEvery `/v1/*` data operation carries `x-license`, the minimum use right its data ships with; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk Data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
+    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nData alert evaluation and webhook delivery are currently unavailable. Existing authorized callers can read retained events with `GET /v1/alert-events`. The following describes the retained wire format, not a delivery entitlement.\n\nWhen delivery is enabled for an approved scope, alerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md): `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nIn an enabled scope, fires and deliveries cost no credits, but are subject to delivery limits; at most 60 fires per alert per rolling hour (beyond: suppressed and counted in the next fire's `suppressed_since_last`); an Enterprise contract may set a daily cap (beyond it: written to the feed with `delivery_skipped: fire_cap`, not delivered; one `account.fire_cap_reached` per day). An end user's `max_fires_per_day` (or the account default) caps that user first: beyond it `delivery_skipped: alert_user_fire_cap`, not counted against the account's cap, one `alert_user.fire_cap_reached` per user and day.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are not issued while delivery is held. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk Data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
     "version": "2026-12-04"
   },
   "components": {
@@ -6016,7 +6016,7 @@
           },
           "source_url": {
             "type": "string",
-            "description": "Permanent public URL of the original",
+            "description": "Mirrored original reference; null while mirror delivery is held. Use the filing’s EDGAR index citation.",
             "nullable": true
           }
         },
@@ -6457,7 +6457,7 @@
           "citation": {
             "type": "object",
             "additionalProperties": true,
-            "description": "version_id, accession, filename and the original’s permanent `source.url`"
+            "description": "Version, accession and filename identify the passage. The mirrored `source.url` is null while delivery is held; fetch the document version for the original SEC citation."
           }
         },
         "title": "FilingSearchHit"
@@ -7262,7 +7262,7 @@
           "image": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Permanent image URL and size",
+            "description": "Mirrored figure image. Null while mirror delivery is held.",
             "nullable": true
           },
           "citation": {
@@ -7373,7 +7373,7 @@
           },
           "rendition_url": {
             "type": "string",
-            "description": "Annotated rendition URL",
+            "description": "Mirrored annotated rendition. Null while mirror delivery is held.",
             "nullable": true
           }
         },
@@ -7635,7 +7635,7 @@
       },
       "HolderChange": {
         "type": "object",
-        "description": "A quarter-over-quarter change of one 13F manager's position in one security (only changes the store can prove)",
+        "description": "A change between two quarterly reports for one 13F manager's position in one security (only changes the store can prove)",
         "required": [
           "holder",
           "security",
@@ -7786,6 +7786,16 @@
             "format": "date",
             "description": "The quarter end it is compared with; null when the store does not state it",
             "nullable": true
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "description": "With comparison=previous_available only: the current report's quarter end."
+          },
+          "prior_period_end": {
+            "type": "string",
+            "format": "date",
+            "description": "With comparison=previous_available only: the actual prior report's quarter end for this manager."
           },
           "filing_date": {
             "type": "string",
@@ -9538,7 +9548,7 @@
           },
           "source_url": {
             "type": "string",
-            "description": "Permanent public URL of the original document; null while it is not public",
+            "description": "Mirrored original document; null while mirror delivery is held. Use the EDGAR filing citation.",
             "nullable": true
           }
         },
@@ -9795,7 +9805,7 @@
           },
           "source_url": {
             "type": "string",
-            "description": "Permanent public URL of the original document; null while it is not public",
+            "description": "Mirrored original document; null while mirror delivery is held. Use the EDGAR filing citation.",
             "nullable": true
           }
         },
@@ -10348,7 +10358,7 @@
                 "html_url": {
                   "type": "string",
                   "nullable": true,
-                  "description": "URL to the archived filing HTML; null when the filing is not archived"
+                  "description": "Existing accession-matched SEC citation, if known. The owned filing HTML mirror is withheld."
                 }
               }
             }
@@ -12799,7 +12809,7 @@
               "pages",
               "generated_at"
             ],
-            "description": "Permanent URL of the branded PDF of this version; shared, immutable, deleted on takedown. Carries the notice page; see /status/licensing → PDF documents. Null = no PDF (not rendered yet, or none for this version)",
+            "description": "Branded PDF reference. Null while delivery is held or no PDF exists for this version.",
             "properties": {
               "url": {
                 "type": "string",
@@ -13072,7 +13082,7 @@
               "pages",
               "generated_at"
             ],
-            "description": "Permanent URL of the branded PDF of this version; shared, immutable, deleted on takedown. Carries the notice page; see /status/licensing → PDF documents. Null = no PDF (not rendered yet, or none for this version)",
+            "description": "Branded PDF reference. Null while delivery is held or no PDF exists for this version.",
             "properties": {
               "url": {
                 "type": "string",
@@ -13302,7 +13312,7 @@
           "audio_url": {
             "type": "string",
             "nullable": true,
-            "description": "The recording's permanent URL opening at the passage (#t=<seconds>); null without the PRO plan, without a servable recording, without start_ms or for an audio opt-out."
+            "description": "Recording reference for the passage. Null while archived audio delivery is unavailable."
           },
           "slide": {
             "type": "object",
@@ -13320,7 +13330,7 @@
               "image_url": {
                 "type": "string",
                 "nullable": true,
-                "description": "Permanent public page image URL; null without the PRO plan or without an image"
+                "description": "Slide image reference. Null while slide delivery is unavailable."
               }
             }
           }
@@ -14578,7 +14588,7 @@
           },
           "pages": {
             "type": "array",
-            "description": "With `expand=pages` on the member route",
+            "description": "Text inlined only with `expand=pages`, up to 2 MB. Null when absent, unavailable or too large.",
             "items": {
               "type": "object",
               "additionalProperties": true,
@@ -14598,12 +14608,12 @@
           "url": {
             "type": "string",
             "nullable": true,
-            "description": "Permanent public download URL; null for a link-only row (use source_url)"
+            "description": "Mirror download reference; null while delivery is held. Use source_url for the original."
           },
           "pages_url": {
             "type": "string",
             "nullable": true,
-            "description": "Permanent public URL of the per-page text (JSON); null before the text was extracted"
+            "description": "Mirror reference for per-page text. Null while delivery is held."
           },
           "created_at": {
             "type": "string",
@@ -14754,10 +14764,14 @@
             "nullable": true,
             "description": "Spine folder of the tree: earnings, events, reports, presentations, governance, esg, shareholder, other; null = not placed yet"
           },
+          "source_url": {
+            "type": "string",
+            "description": "Original issuer or SEC source citation. The linked site serves its own bytes."
+          },
           "url": {
             "type": "string",
             "nullable": true,
-            "description": "Permanent public URL of the stored file; null for a link-only row"
+            "description": "Mirror reference, null while mirror delivery is held."
           }
         },
         "title": "InvestorDocumentSearchHit"
@@ -15159,7 +15173,7 @@
               "pages",
               "generated_at"
             ],
-            "description": "Permanent URL of the branded PDF of the item's current revision; shared, immutable, deleted on takedown. Carries the notice page; see /status/licensing → PDF documents. Null = no PDF (not rendered yet, or the item is ineligible / denied)",
+            "description": "Branded PDF reference for the current revision. Null while delivery is held or no PDF is available.",
             "properties": {
               "url": {
                 "type": "string",
@@ -45155,7 +45169,8 @@
                         "audio",
                         "sec_data",
                         "news",
-                        "pdf_documents"
+                        "pdf_documents",
+                        "offer_scope"
                       ],
                       "properties": {
                         "internal_use": {
@@ -45186,6 +45201,9 @@
                           "type": "string"
                         },
                         "pdf_documents": {
+                          "type": "string"
+                        },
+                        "offer_scope": {
                           "type": "string"
                         }
                       }
@@ -45516,16 +45534,17 @@
                   "policy_version": "2026-12-draft-3",
                   "resale": "Invinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.",
                   "notes": {
-                    "internal_use": "Every paid plan and pay-as-you-go credits may use the data inside the licensee's own organisation: analysis, internal tools and dashboards for the licensee's own staff. Nothing is shown or passed to third parties below STANDARD.",
+                    "internal_use": "Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.",
                     "display": "Show the data to the licensee's own users, with attribution; from STANDARD. The FREE plan is for evaluation: its data may be read and tested, not shown to the licensee's users. LITE and pay-as-you-go credits are internal use.",
                     "redistribute": "Pass the data on inside the licensee's product (on screen, exports, embedded widgets) with attribution; never through an API and never as a stand-alone data product.",
                     "redistribute_api": "Return the data in the licensee's own API responses, with attribution in the response that carries it. Granted in an Enterprise contract; the resale rule applies unchanged.",
-                    "rag": "Use the text as retrieval context in a customer-facing product.",
-                    "train": "Model training is an Enterprise right, granted in the contract.",
+                    "rag": "Creating a retained index or retrieval store, including an internal one, requires separate written permission for its datasets, retention and deletion. An internal-use grant does not confer it.",
+                    "train": "Model training requires an explicit dataset and purpose grant in the applicable contract.",
+                    "offer_scope": "Endpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.",
                     "audio": "Audio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.",
                     "sec_data": "Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.",
                     "news": "News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.",
-                    "pdf_documents": "Branded PDFs of transcripts and news items are permanent URLs to one shared file per version. They may be shown, downloaded and forwarded unmodified with the notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary of the issuer's or the SEC's publication under the attribution stated on their notice page; a PDF disappears when the item is taken down or its source's reuse is denied."
+                    "pdf_documents": "New branded transcript and news PDF references are not issued while delivery is held. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page."
                   },
                   "rights": [
                     "display",
@@ -45900,6 +45919,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -46066,6 +46086,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -46355,6 +46376,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -46568,6 +46590,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -46945,6 +46968,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -47240,6 +47264,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -47502,6 +47527,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -47695,6 +47721,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -47970,6 +47997,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -48136,6 +48164,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -48435,6 +48464,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -48593,6 +48623,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -48852,6 +48883,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -49098,6 +49130,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -49390,6 +49423,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -49631,6 +49665,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -49897,6 +49932,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -50196,6 +50232,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -50419,6 +50456,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -50629,6 +50667,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -50835,6 +50874,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -51016,6 +51056,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -51197,6 +51238,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -51378,6 +51420,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -51597,6 +51640,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -51812,6 +51856,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -52017,6 +52062,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -52221,6 +52267,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -52425,6 +52472,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -52674,6 +52722,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -52881,6 +52930,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -53093,6 +53143,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -53312,6 +53363,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -53573,6 +53625,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=0, must-revalidate",
         "x-cli": {
@@ -54584,6 +54637,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=0, must-revalidate",
         "x-cli": {
@@ -54825,6 +54879,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=0, must-revalidate",
         "x-cli": {
@@ -55134,6 +55189,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=0, must-revalidate",
         "x-cli": {
@@ -55376,6 +55432,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=0, must-revalidate",
         "x-cli": {
@@ -55699,6 +55756,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=0, must-revalidate",
         "x-cli": {
@@ -55943,6 +56001,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=0, must-revalidate",
         "x-cli": {
@@ -56224,6 +56283,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=0, must-revalidate",
         "x-cli": {
@@ -56367,6 +56427,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=0, must-revalidate",
         "x-cli": {
@@ -56525,6 +56586,7 @@
         },
         "x-tier": "free",
         "x-credits": 0,
+        "x-free-trial": true,
         "x-cache-control": "private, no-store",
         "x-cli": {
           "group": "me",
@@ -56686,6 +56748,7 @@
         },
         "x-tier": "free",
         "x-credits": 0,
+        "x-free-trial": true,
         "x-cache-control": "private, no-store",
         "x-cli": {
           "group": "me",
@@ -56717,7 +56780,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The resource",
+            "description": "Candidate: inspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not the execution of a rule.\n\nThe resource",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/X-Request-Id"
@@ -56795,7 +56858,7 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "free",
+        "x-tier": "lite",
         "x-credits": 0,
         "x-cache-control": "private, no-store",
         "x-cli": {
@@ -56816,7 +56879,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "Update default alert limits across your account.\n\nSend `null` to clear one default and omit values you want to keep. Lowering a default preserves existing alerts. Users with their own override keep that limit. Returns `503` when the alerts platform is switched off.",
+        "description": "Update default alert limits across your account; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSend `null` to clear one default and omit values you want to keep. Lowering a default preserves existing alerts. Users with their own override keep that limit. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -56928,7 +56991,7 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "free",
+        "x-tier": "lite",
         "x-credits": 0,
         "x-cache-control": "private, no-store",
         "x-cli": {
@@ -57386,6 +57449,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -58420,8 +58484,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -58901,8 +58966,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -59380,6 +59446,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -59875,8 +59942,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -60360,8 +60428,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -60642,8 +60711,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -60925,6 +60995,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -61286,6 +61357,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -61621,6 +61693,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -61969,6 +62042,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -62324,8 +62398,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "standard",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -62695,8 +62770,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -62920,6 +62996,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -63235,8 +63312,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 5,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -63489,8 +63567,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -63716,6 +63795,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -64085,6 +64165,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -64217,7 +64298,7 @@
                       "type": "10-K",
                       "description": "10-K",
                       "current_version_id": "8be0b759-1a9d-5f89-8308-bd86185f5e1f",
-                      "source_url": "https://storage.invinite.com/sec/4765d5384d6b2195ff48ff775f9244f9/aapl-20260926.htm"
+                      "source_url": null
                     }
                   ],
                   "parties": [
@@ -64268,6 +64349,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -64471,6 +64553,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -64678,6 +64761,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -64876,6 +64960,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -65187,7 +65272,7 @@
                         "accession": "0000320193-25-000079",
                         "filename": "aapl-20250927.htm",
                         "source": {
-                          "url": "https://storage.invinite.com/sec/18cf21cf542b9c42832192ccfdaef882/aapl-20250927.htm"
+                          "url": null
                         }
                       }
                     }
@@ -65274,8 +65359,9 @@
             "$ref": "#/components/responses/SearchServiceUnavailable"
           }
         },
-        "x-tier": "standard",
-        "x-credits": 1,
+        "x-tier": "lite",
+        "x-credits": 2,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "no-store",
         "x-cli": {
@@ -65757,6 +65843,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -66072,6 +66159,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -66268,6 +66356,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -66377,7 +66466,6 @@
                     "declared_width": 680,
                     "height": 900,
                     "image_filename": "aapl-20260926_g2.jpg",
-                    "image_key": "sec/4765d5384d6b2195ff48ff775f9244f9/aapl-20260926_g2.jpg",
                     "image_sha256": "4acfe5a82a765c03c4e3c3c6c3ce6ab6194ba61c8877e4bc6a03e1d7dc2b29b5",
                     "image_status": "stored",
                     "mime": "image/jpeg",
@@ -66385,9 +66473,7 @@
                     "src": "aapl-20260926_g2.jpg",
                     "width": 1360
                   },
-                  "image": {
-                    "url": "https://storage.invinite.com/sec/4765d5384d6b2195ff48ff775f9244f9/aapl-20260926_g2.jpg"
-                  },
+                  "image": null,
                   "citation": {
                     "version_id": "8be0b759-1a9d-5f89-8308-bd86185f5e1f",
                     "block_id": "b00280",
@@ -66430,6 +66516,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -66613,7 +66700,7 @@
                       "pdf_box": null,
                       "source_sha256": "bc6e71908b83b5260b23271176e4b8b709094670cb0f3bd8a9a44a9c91df8cbb",
                       "legacy_id": "f-1124",
-                      "rendition_url": "https://storage.invinite.com/filing_htmls/cc8314ba120a95c0f0e5a59df49834f5/320193_0000320193-26-000026_10-K_2026-11-03.html"
+                      "rendition_url": null
                     }
                   ],
                   "has_more": true,
@@ -66663,8 +66750,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -66694,7 +66782,7 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "List the downloadable SEC bulk files, newest release day first.\n\nNarrow the list by `dataset`, `kind`, `format` and the SEC release day (`released_at.gte`, `released_at.lte`). A corrected or reloaded release gets a new file; set `include_superseded=true` to list the older ones too, which stay downloadable.\n\nRaw files are the SEC's own release files as archived, for all eight data sets (`icsc` is a bare CSV, the others are zips). Parsed files flatten one release of `f13`, `f345`, `formd` or `nport` into one row per record with issuer identifiers added, as `csv_gz` and `parquet`.\n\nParsed `f13`, `f345` and `formd` files exist for releases built since launch; older periods are raw files only. Parsed `nport` files exist for every archived quarter and hold every fund. Returns `503` while bulk data is switched off.",
+        "description": "List the SEC bulk catalog by release day, newest first.\n\nFilter by dataset, kind, format and release day. Set `include_superseded=true` to include older releases.\n\nThe catalog returns metadata only and does not authorize file bytes. Bulk downloads are held until delivery limits are verified. The catalog returns `503 unavailable` while switched off.",
         "parameters": [
           {
             "schema": {
@@ -66996,7 +67084,7 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "Get a short-lived download URL for one SEC bulk file.\n\nThe answer names the `url`, its `expires_at` and the file's `filename`, `bytes`, `sha256` and `content_type`; check the SHA-256 after the download. A superseded file stays downloadable by its id.\n\nThe URL is valid for 15 minutes and grants access to this one file only: do not store or share it, request a new one when it expired. Returns `404` for an unknown `file_id` and `503` when the stored file cannot be served.\n\nEach call counts against the account's daily download limit; over it the request is refused until the next UTC day. Returns `503` while bulk data is switched off.",
+        "description": "Get a bulk file download URL when bulk delivery is available.\n\nBulk delivery is held while delivery limits are unverified. Ineligible accounts receive `403 plan_required`; an otherwise eligible request returns `503 unavailable`, no URL and no charge. There is no availability date.\n\nA prior bearer URL can remain usable until expiry. Its declared size and TTL do not meter retries, byte ranges or repeated downloads.",
         "parameters": [
           {
             "schema": {
@@ -67062,7 +67150,7 @@
                   "$ref": "#/components/schemas/BulkDownload"
                 },
                 "example": {
-                  "url": "https://ACCOUNT.r2.cloudflarestorage.com/BUCKET/KEY?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=REDACTED",
+                  "url": "https://media.example.invalid/bulk-file.csv.gz",
                   "expires_at": "2026-11-26T22:38:33.537Z",
                   "filename": "sec-f13-01jun2026-31aug2026-parsed-v1.csv.gz",
                   "bytes": 117411336,
@@ -67126,7 +67214,7 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "Create a company export of one parsed SEC data set over an exact date range.\n\nSend `dataset`, `company` (tickers or issuer CIKs) and / or `filer` (CIKs), and `from` / `to`; `date_field` picks the date the range applies to. Each list takes up to 50 entries, at least one in all, over at most 3,660 days. A fund ticker in `company` is refused: send the fund's registrant CIK as `filer`.\n\nThe export runs in the background: poll it by `export_id` until `status` is `ready`, then download it; its file is kept for 7 days. An `nport` export covers listed funds with every holding and unlisted funds as holders only (`coverage.scope`), while the `nport` bulk files hold every fund.\n\nRetry with the same `Idempotency-Key` to replay the first answer with `200`. Each new export counts against the account's daily export limit, and only a few exports may run at a time; over either the request is refused (`429`). Returns `503` while bulk data is switched off.",
+        "description": "Create a company export when bulk export creation is available.\n\nCreation is held while delivery limits are unverified. An otherwise eligible request returns `503 unavailable` without creating a job, making a charge or claiming an idempotency key.\n\nExisting export metadata remains readable when the bulk catalog is enabled.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -67765,7 +67853,7 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "Get a short-lived download URL for a ready company export.\n\nThe answer names the `url`, its `expires_at` and the file's `filename`, `bytes`, `sha256` and `content_type`. The URL is valid for 15 minutes at most, never past the export's own expiry, and grants access to this one file only: do not store or share it.\n\nReturns `409` while the export is not `ready`, and `404` once it expired (its file was deleted) or for an unknown id or another account's export.\n\nEach call counts against the account's daily download limit; over it the request is refused until the next UTC day. Returns `503` while bulk data is switched off.",
+        "description": "Get a company export download URL when bulk delivery is available.\n\nBulk delivery is held while delivery limits are unverified. An otherwise eligible request returns `503 unavailable`, no URL and no charge. Read the export metadata instead.\n\nA prior bearer URL may still work until expiry. Authorization lifetime does not grant a byte or concurrency allowance.",
         "parameters": [
           {
             "schema": {
@@ -67831,7 +67919,7 @@
                   "$ref": "#/components/schemas/BulkDownload"
                 },
                 "example": {
-                  "url": "https://ACCOUNT.r2.cloudflarestorage.com/BUCKET/KEY?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=REDACTED",
+                  "url": "https://media.example.invalid/bulk-file.csv.gz",
                   "expires_at": "2026-11-26T22:38:34.411Z",
                   "filename": "sec-f13-export-2025-01-01-2025-06-30.parquet",
                   "bytes": 748632,
@@ -68313,6 +68401,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -68345,7 +68434,7 @@
         "tags": [
           "Holders"
         ],
-        "description": "List quarterly changes in who holds a security on Form 13F.\n\nSelect the security with `symbol` and optionally narrow to a manager with `filer`. By default the comparison uses the latest quarter whose filing deadline has passed and the quarter before it.\n\nOnly changes supported by both snapshots appear. Missing evidence can leave coverage `partial`. Follow `next_cursor` when `has_more` is true, even on a short page.\n\nFor a change history pass `period_end.gte` and / or `period_end.lte` instead of `period_end`: every consecutive quarter pair in the range, newest pair first, each row naming its `as_of` and `prior_as_of`, and `meta.periods` with each pair's availability. A pair with a missing quarter yields no buy or sale.",
+        "description": "List quarterly changes in who holds a security on Form 13F.\n\nSelect `symbol` and optionally `filer`. The default current quarter is the latest whose filing deadline has passed. Use `period_end=2026-09-30` for an adjacent pair; add `prior_period_end=2026-03-31` for an explicit pair. `period_end.gte` and `period_end.lte` bound the current quarter, and `meta.periods` lists availability for each adjacent pair.\n\nWith `comparison=previous_available`, keep the adjacent quarter if usable; otherwise use the same manager’s nearest verified comparable report in retained history, only if intervening reports are known unavailable. The baseline may precede the lower bound. Without proof there is no numeric change and coverage may be `partial`. Do not combine this option with `prior_period_end`.\n\nOpt-in omits `meta.periods`. Row dates (`prior_period_end` and `period_end`, also `prior_as_of` and `as_of`) identify reports, not trades. If the reports used by a cursor change, `409 restart_required` means restart without a cursor. One page may compare March to September for one manager and June to September for another. Follow `next_cursor` when `has_more`, even on a short page.",
         "parameters": [
           {
             "schema": {
@@ -68365,7 +68454,7 @@
             "in": "query",
             "name": "filer",
             "required": false,
-            "description": "Manager CIK, comma list (1–50): only those managers' changes",
+            "description": "Manager CIK, comma list (1–50): only those managers' changes. With comparison=previous_available or a range, pass a single CIK or omit filer.",
             "example": "0000102909"
           },
           {
@@ -68387,8 +68476,21 @@
             "in": "query",
             "name": "prior_period_end",
             "required": false,
-            "description": "Quarter compared against (default the previous one); not with period_end.gte / period_end.lte",
+            "description": "Quarter compared against (default the previous one); not with comparison or period_end.gte / period_end.lte",
             "example": "2026-03-31"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "previous_available"
+              ]
+            },
+            "in": "query",
+            "name": "comparison",
+            "required": false,
+            "description": "Opt in to each manager's nearest verified comparable prior report when intervening reports are known unavailable. Omit for the adjacent quarter. Not with prior_period_end.",
+            "example": "previous_available"
           },
           {
             "schema": {
@@ -68398,7 +68500,7 @@
             "in": "query",
             "name": "period_end.gte",
             "required": false,
-            "description": "With a range `filer` takes one CIK. 13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
+            "description": "With a range `filer` takes one CIK. 13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). The range bounds the current date only; the rows come newest current quarter first. Without comparison, each quarter is compared with the quarter before it. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
             "example": "2026-06-30"
           },
           {
@@ -68543,7 +68645,7 @@
                         },
                         "periods": {
                           "type": "array",
-                          "description": "Only with period_end.gte / period_end.lte: every quarter pair of the range, newest first, with what the store holds for it",
+                          "description": "For adjacent-quarter ranges: every quarter pair with its availability, newest first. For opt-in ranges, see the actual dates on each row and meta.coverage for aggregate availability.",
                           "items": {
                             "$ref": "#/components/schemas/MetaPeriodPair"
                           }
@@ -68620,6 +68722,9 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           },
@@ -68630,8 +68735,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -68641,6 +68747,7 @@
           "flags": {
             "filer": "F",
             "period_end": "p",
+            "comparison": "C",
             "type": "t",
             "limit": "l"
           },
@@ -68964,6 +69071,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -68992,7 +69100,7 @@
         "tags": [
           "Holders"
         ],
-        "description": "List changes between a 13F manager's quarterly portfolios.\n\nPass the manager's CIK and select `period_end`. By default the comparison uses the preceding quarter. Use `prior_period_end` to compare another snapshot.\n\nA change requires evidence from both snapshots. If a snapshot is missing, the page can be empty with `meta.coverage.state` set to `partial`.\n\nFor a change history pass `period_end.gte` and / or `period_end.lte` instead of `period_end`: every consecutive quarter pair in the range, newest pair first, each row naming its `as_of` and `prior_as_of`, and `meta.periods` with each pair's availability. A pair with a missing quarter yields no buy or sale.",
+        "description": "List changes between a 13F manager's quarterly portfolios.\n\nPass the manager’s CIK. Use `period_end=2026-09-30` for an adjacent pair; add `prior_period_end=2026-03-31` for an explicit pair. `period_end.gte` and `period_end.lte` bound the current quarter, and `meta.periods` lists availability for each adjacent pair.\n\nWith `comparison=previous_available`, keep the adjacent quarter if usable; otherwise use the same manager’s nearest verified comparable report in retained history, only if intervening reports are known unavailable. The baseline may precede the lower bound. Without proof there is no numeric change and coverage may be `partial`. Do not combine this option with `prior_period_end`.\n\nOpt-in omits `meta.periods`. Row dates (`prior_period_end` and `period_end`, also `prior_as_of` and `as_of`) identify reports, not trades. If the reports used by a cursor change, `409 restart_required` means restart without a cursor. A missing snapshot can produce an empty page with `meta.coverage.state` set to `partial`.",
         "parameters": [
           {
             "schema": {
@@ -69013,8 +69121,21 @@
             "in": "query",
             "name": "prior_period_end",
             "required": false,
-            "description": "Quarter compared against (default the previous one); not with period_end.gte / period_end.lte",
+            "description": "Quarter compared against (default the previous one); not with comparison or period_end.gte / period_end.lte",
             "example": "2026-03-31"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "previous_available"
+              ]
+            },
+            "in": "query",
+            "name": "comparison",
+            "required": false,
+            "description": "Opt in to each manager's nearest verified comparable prior report when intervening reports are known unavailable. Omit for the adjacent quarter. Not with prior_period_end.",
+            "example": "previous_available"
           },
           {
             "schema": {
@@ -69024,7 +69145,7 @@
             "in": "query",
             "name": "period_end.gte",
             "required": false,
-            "description": "13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
+            "description": "13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). The range bounds the current date only; the rows come newest current quarter first. Without comparison, each quarter is compared with the quarter before it. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
             "example": "2026-06-30"
           },
           {
@@ -69179,7 +69300,7 @@
                         },
                         "periods": {
                           "type": "array",
-                          "description": "Only with period_end.gte / period_end.lte: every quarter pair of the range, newest first, with what the store holds for it",
+                          "description": "For adjacent-quarter ranges: every quarter pair with its availability, newest first. For opt-in ranges, see the actual dates on each row and meta.coverage for aggregate availability.",
                           "items": {
                             "$ref": "#/components/schemas/MetaPeriodPair"
                           }
@@ -69256,6 +69377,9 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           },
@@ -69266,8 +69390,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -69276,6 +69401,7 @@
           "positional": "cik",
           "flags": {
             "period_end": "p",
+            "comparison": "C",
             "type": "t",
             "limit": "l"
           },
@@ -69640,8 +69766,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "standard",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -69816,8 +69943,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "standard",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -70140,8 +70268,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "standard",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -70800,8 +70929,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "standard",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, no-store",
         "x-cli": {
@@ -71061,8 +71191,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "standard",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, no-store",
         "x-cli": {
@@ -71342,8 +71473,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "standard",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, no-store",
         "x-cli": {
@@ -71695,8 +71827,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "standard",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -72053,8 +72186,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "standard",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -72401,6 +72535,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -72558,7 +72693,7 @@
                           "signal": "registration",
                           "filed_at": "2026-10-26T13:00:11.000Z",
                           "filing_date": "2026-10-26",
-                          "html_url": "https://storage.invinite.com/filing_htmls/2130357_0001628280-26-067168_S-1_2026-10-26.html"
+                          "html_url": null
                         }
                       ],
                       "ipo_pending": {
@@ -72629,6 +72764,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -72975,6 +73111,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -73169,6 +73306,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -73591,6 +73729,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -73828,6 +73967,7 @@
         },
         "x-tier": "free",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -73967,6 +74107,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -74200,8 +74341,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -74227,7 +74369,7 @@
         "tags": [
           "Events"
         ],
-        "description": "Get the presentation slides for a company event.\n\nUse `pages` to select a page or range. The response links to each slide image. Request `include=markdown` for page text or `include=timeline` to see when slides changed during the call.\n\nAn event without a deck returns `404 not_found`. If slide media is unavailable, the request returns `503 unavailable`.",
+        "description": "Get the slides for an event when slide delivery is available.\n\nSlide and deck delivery is held while delivery limits are unverified. An otherwise eligible request returns `503 unavailable` with no charge or retry time. Use the issuer’s original link in investor-document metadata when available.",
         "parameters": [
           {
             "schema": {
@@ -74320,7 +74462,7 @@
                     "conference_date": "2026-07-29T00:00:00.000Z"
                   },
                   "deck": {
-                    "url": "https://storage.invinite.com/earnings_events/us/789019/earnings/fy2026/q4/q4-fy2026-earnings-presentation.pdf",
+                    "url": "https://media.example.invalid/deck.pdf",
                     "pages": 23,
                     "origin": "ir_page",
                     "source_url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26Q4.pptx"
@@ -74329,7 +74471,7 @@
                     {
                       "page": 1,
                       "title": null,
-                      "image_url": "https://storage.invinite.com/earnings_events/us/789019/earnings/fy2026/q4/slides/q4-fy2026-earnings-presentation/page-001.webp",
+                      "image_url": "https://media.example.invalid/slide.png",
                       "markdown": null
                     }
                   ],
@@ -74366,10 +74508,11 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 5,
+        "x-free-trial": true,
         "x-license": "display",
-        "x-cache-control": "private, max-age=3600",
+        "x-cache-control": "no-store",
         "x-cli": {
           "group": "events",
           "action": "slides",
@@ -74388,7 +74531,7 @@
         "tags": [
           "Events"
         ],
-        "description": "Get a permanent link to a company's recorded call.\n\nUse the URL to play the recording. A missing or unreleased recording and a company audio opt-out all return the same `403 forbidden` response. An unknown event returns `404 not_found`.",
+        "description": "Get an event recording when archived audio delivery is available.\n\nArchived audio delivery is held while delivery limits are unverified. An otherwise eligible request returns `503 unavailable` with no charge or retry time. Use the event transcript instead.",
         "parameters": [
           {
             "schema": {
@@ -74459,7 +74602,7 @@
                     "symbol": "MSFT",
                     "conference_date": "2026-07-29T00:00:00.000Z"
                   },
-                  "url": "https://storage.invinite.com/earnings_events/us/789019/earnings/fy2026/q4/audio/q4-fy2026-earnings-call-510kqr.mp3",
+                  "url": "https://media.example.invalid/recording.mp3",
                   "duration_seconds": 3919,
                   "bytes": 31350117,
                   "codec": "mp3"
@@ -74495,11 +74638,11 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-watermarked": true,
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 5,
+        "x-free-trial": true,
         "x-license": "display",
-        "x-cache-control": "private, max-age=3600",
+        "x-cache-control": "no-store",
         "x-cli": {
           "group": "events",
           "action": "audio",
@@ -74516,7 +74659,7 @@
         "tags": [
           "Events"
         ],
-        "description": "Get an expiring HLS playlist for a company's live call.\n\nThe playlist can be issued while the stream is `available` and after it has `ended`. Use `expires_at` to see when to request a fresh link. When the status is `not_started` or `disabled`, both `url` and `expires_at` are null.\n\nAn audio opt-out returns `403 forbidden`. An unknown event or missing stream record returns `404 not_found`. If playlist signing is unavailable, the request returns `503 unavailable`.",
+        "description": "Get a live audio playlist URL when live audio delivery is available.\n\nLive audio delivery is held while delivery limits are unverified. An otherwise eligible initial or renewal request returns `503 unavailable` with no playlist or retry time; it incurs no charge and spends no delivery allowance. Use the issuer webcast link in the event metadata when available.\n\nAn authorization charge does not purchase connection time, bytes or segment requests.",
         "parameters": [
           {
             "schema": {
@@ -74625,10 +74768,11 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 5,
+        "x-free-trial": true,
         "x-license": "display",
-        "x-cache-control": "private, max-age=5",
+        "x-cache-control": "no-store",
         "x-cli": {
           "group": "events",
           "action": "live-audio",
@@ -74761,8 +74905,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -74935,8 +75080,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -74957,7 +75103,7 @@
         "tags": [
           "Call analytics"
         ],
-        "description": "Get measures of how each speaker delivered a call.\n\nThe measures use the audio to describe delivery, including speaking pace and pitch. Read the whole call by default or restrict `section` to `prepared` or `qa`. A missing transcript or a section with no processed measures returns `404 not_found`.",
+        "description": "Get measures of how each speaker delivered a call.\n\nRead the whole call or restrict `section` to `prepared` or `qa`. A missing transcript or a section with no processed measures returns `404 not_found`.\n\nThe base charge is 1 credit; 1,001–2,000 speaker rows cost 2. Admission may reserve the maximum; `X-Credits-Charged` reports the actual charge. A matching conditional request costs zero.\n\nA section over 2,000 rows or 8 MiB uncompressed returns `503 unavailable` with no partial rows or charge. Try a narrower section.",
         "parameters": [
           {
             "schema": {
@@ -75101,8 +75247,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -75251,8 +75398,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=5",
         "x-cli": {
@@ -75271,7 +75419,7 @@
         "tags": [
           "Transcripts"
         ],
-        "description": "Get a call transcript as a sequence of speaker turns.\n\nRead the current version or select a published `version`. The raw layer supports `include=words`. With `layer=cleaned`, word timings, turn end times and speaker confidence are unavailable.\n\nThe call-relative `qa_start_ms` can begin when a host opens submitted questions. An invitation to submit questions during the introduction stays in prepared remarks. The boundary is null for a live version, a Q&A opening turn without a timestamp or a call with no detected Q&A.\n\nA missing transcript, unavailable version or missing cleaned layer returns `404 not_found`.",
+        "description": "Get a call transcript as a sequence of speaker turns.\n\nRead the current version or choose `version`. The raw layer supports `include=words`; the cleaned layer omits word timings, turn end times and speaker confidence. A missing transcript, version or cleaned layer returns `404 not_found`.\n\nThe call-relative `qa_start_ms` can begin when a host opens submitted questions, not when the host invites them. It is null on a live version, an untimed opening turn or a call with no detected Q&A. Branded PDF delivery is held; `pdf` is null, and the text charge does not include download delivery.\n\nThe base charge is 5 credits; with `include=words`, 1,001–2,000 turns cost 6. Matching conditional requests cost zero. A word-inclusive transcript over 2,000 turns or 8 MiB uncompressed returns `503 unavailable` with no partial turns or charge. Try another version or transcript-text.",
         "parameters": [
           {
             "schema": {
@@ -75387,14 +75535,7 @@
                   "word_count": 9372,
                   "qa_start_ms": 2298917,
                   "layer": "raw",
-                  "pdf": {
-                    "url": "https://storage.invinite.com/earnings_events/us/789019/earnings/fy2026/q4/transcript-v6.pdf",
-                    "version": 6,
-                    "sha256": "50159713ebd76f19e01b323ed7ccc53eb194148c533f2ed644118f8c09b6ba52",
-                    "bytes": 80417,
-                    "pages": 14,
-                    "generated_at": "2026-11-01T23:39:36.048Z"
-                  },
+                  "pdf": null,
                   "turns": [
                     {
                       "speaker_label": "spk00",
@@ -75448,9 +75589,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-pdf-document": true,
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 5,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -75609,8 +75750,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 5,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -75631,7 +75773,7 @@
         "tags": [
           "Transcripts"
         ],
-        "description": "List the published versions of an event's transcript.\n\nVersions appear oldest first. A later version can incorporate corrections after the call. Use its number to retrieve that text or compare it with another version. A PDF link is included when available.\n\nAn event without a published transcript returns an empty list.",
+        "description": "List the published versions of an event’s transcript, oldest first.\n\nUse the version number to retrieve that text or compare it with another version. An event without a published transcript returns an empty list. Branded PDF delivery is held, so `pdf` is null.",
         "parameters": [
           {
             "schema": {
@@ -75766,14 +75908,7 @@
                       "published_at": "2026-10-08T17:34:32.507Z",
                       "word_count": 9372,
                       "change_note": "Speaker names assigned",
-                      "pdf": {
-                        "url": "https://storage.invinite.com/earnings_events/us/789019/earnings/fy2026/q4/transcript-v3.pdf",
-                        "version": 3,
-                        "sha256": "e1d777843ae18c33e86254260d18f58bfe65bb33cff758323b8f1763342076a5",
-                        "bytes": 80285,
-                        "pages": 14,
-                        "generated_at": "2026-11-01T23:42:38.503Z"
-                      }
+                      "pdf": null
                     }
                   ],
                   "has_more": false,
@@ -75824,9 +75959,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-pdf-document": true,
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -75984,8 +76119,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 5,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -76007,7 +76143,7 @@
         "tags": [
           "Transcripts"
         ],
-        "description": "Search call transcripts and slides for cited passages.\n\nUse keywords or `mode=literal` for exact, case-sensitive text. Search one company, a comma list of up to 50, or omit `company` for every company. An `event` narrows the search to one call. Without a company or event the window defaults to the last 365 days. With a scope it includes every matching call unless dates narrow it.\n\nOne page of at most 8 hits, ordered by relevance (exact mode: newest first). `has_more` is always false. Narrow the search to find other passages. For a common word across every company or more than 10 companies without an event, results are the most relevant of the newest 1,000 matching passages. A search scoped to one event or up to 10 companies ranks its whole scope.\n\n`503 unavailable` means the search is switched off (detail “Transcript search is not enabled”) or the text query timed out. For a timeout, retry once after `Retry-After` or narrow by company, date or type. A 503 is not billed.",
+        "description": "Search call transcripts and slides for cited passages.\n\nUse keywords or `mode=literal` for exact, case-sensitive text. Search up to 50 comma-separated companies or omit `company` for all. Set `event` for one call. Without company or event the window defaults to 365 days; a scoped search covers all its calls unless narrowed by dates.\n\nA single page has at most 8 hits by relevance (literal: newest first); `has_more` is always false. Without an event, common words across all or over 10 companies rank the newest 1,000 matches; narrower scopes rank all matches. Audio and slide-image URLs are null while delivery is held; event identifiers, timestamps and page numbers still locate passages.\n\nA `503 unavailable` is not billed. The detail “Transcript search is not enabled” means search is switched off. On timeout, retry once after `Retry-After` or narrow by company, date or type.",
         "parameters": [
           {
             "schema": {
@@ -76264,7 +76400,7 @@
                           }
                         ]
                       },
-                      "audio_url": "https://storage.invinite.com/earnings_events/us/320193/earnings/fy2026/q4/audio/q4-fy2026-earnings-call-3289xa.mp3#t=1905",
+                      "audio_url": null,
                       "slide": null
                     }
                   ],
@@ -76338,8 +76474,9 @@
             }
           }
         },
-        "x-tier": "pro",
-        "x-credits": 1,
+        "x-tier": "lite",
+        "x-credits": 2,
+        "x-free-trial": true,
         "x-license": "rag",
         "x-cache-control": "no-store",
         "x-cli": {
@@ -76674,6 +76811,7 @@
         },
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -77166,8 +77304,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -77456,8 +77595,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -77747,8 +77887,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "redistribute",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -77777,7 +77918,7 @@
         "tags": [
           "Investor documents"
         ],
-        "description": "List documents a company published for investors.\n\nSelect a `company` or `event` for materials from its investor relations library and calls, including presentations. Use kinds from `GET /v1/catalog/document-kinds` to narrow the list.\n\nThis collection covers company publications. SEC filing documents are available under Filings at `GET /v1/document-versions/{version_id}`.",
+        "description": "List documents a company published for investors.\n\nSelect a `company` or `event` for materials from its investor relations library and calls, including presentations. Use kinds from `GET /v1/catalog/document-kinds` to narrow the list.\n\nThis collection covers company publications. SEC filing documents are available under Filings at `GET /v1/document-versions/{version_id}`.\n\nIssuer and SEC source citations are separate from mirrors. `url` and `pages_url` are null while mirrored delivery is held; `source_url` links to the origin and its own terms.",
         "parameters": [
           {
             "schema": {
@@ -77998,8 +78139,8 @@
                       "bytes": 154706,
                       "pages": null,
                       "link_status": null,
-                      "url": "https://storage.invinite.com/earnings_events/us/320193/reports/2026/5940a7fad378e0453d6f70ed9653dd0d/2026-annual-report.pdf",
-                      "pages_url": "https://storage.invinite.com/earnings_events/us/320193/reports/2026/5940a7fad378e0453d6f70ed9653dd0d/text/2026-annual-report.pdf.pages.json",
+                      "url": null,
+                      "pages_url": null,
                       "created_at": "2026-11-07T11:01:44.345Z",
                       "updated_at": "2026-11-10T01:12:23.779Z",
                       "accession_number": null,
@@ -78054,8 +78195,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -78086,7 +78228,7 @@
         "tags": [
           "Investor documents"
         ],
-        "description": "Get an investor document from a company or call.\n\nUse the document ID from `GET /v1/investor-documents`. Request `expand=pages` to include available page text. Without the expansion, `pages` is null.\n\nAn unknown or unavailable document returns `404 not_found`.",
+        "description": "Get investor-document metadata and a public issuer or SEC source citation.\n\nThe linked upstream site serves its own bytes. `url` and `pages_url` are null while mirror downloads are held.\n\nSet `expand=pages` to include up to 2 MB of page text in the authenticated response for the normal read charge, not to issue a download. `pages` is null if missing, unavailable or too large. An unknown document returns `404 not_found`.",
         "parameters": [
           {
             "schema": {
@@ -78223,8 +78365,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "pro",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=3600",
         "x-cli": {
@@ -78248,7 +78391,7 @@
         "tags": [
           "Investor documents"
         ],
-        "description": "Search investor documents for passages with page numbers.\n\nSearch investor relations and call materials by keyword, or use `mode=literal` for exact text. Narrow the search to one company or selected document kinds.\n\nThe response returns a single page of up to 20 hits. Search returns `503 unavailable` when it is switched off.",
+        "description": "Search investor documents for passages with page numbers.\n\nUse keywords or `mode=literal` for exact text. Narrow to one company or selected kinds. The response is a single page of up to 20 hits.\n\n`source_url` cites the original issuer or SEC source, which serves its own bytes. The mirror `url` is null while delivery is held. Search returns `503 unavailable` when switched off.",
         "parameters": [
           {
             "schema": {
@@ -78450,7 +78593,7 @@
                       "group": "esg/2026",
                       "group_label": "ESG 2026",
                       "category": "esg",
-                      "url": "https://storage.invinite.com/earnings_events/us/320193/esg/2026/annual-green-bond-impact-report-fiscal-year-2025-update.pdf"
+                      "url": null
                     }
                   ],
                   "has_more": false,
@@ -78508,8 +78651,9 @@
             "$ref": "#/components/responses/SearchServiceUnavailable"
           }
         },
-        "x-tier": "pro",
-        "x-credits": 1,
+        "x-tier": "lite",
+        "x-credits": 2,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "no-store",
         "x-cli": {
@@ -78539,7 +78683,7 @@
         "tags": [
           "News"
         ],
-        "description": "List news items for a company, an earnings event or every company.\n\nSupply `company` for mentions or `event` for earnings news matched to that call's company and fiscal period or conference time. Supply both to intersect the results. Items appear newest first.\n\nWithout `company` and `event`, the list includes every company's items, newest first. It starts six New York calendar days before today. Move the window with `published_at.*` and use `kind`, `topic` and `sort` to filter and order items. A published window wider than seven New York days returns 400 `invalid_parameter`.\n\nThe list covers issuer publications and public records. Follow an item's ID to `GET /v1/news/{id}/text` for the available Invinite summary.",
+        "description": "List news items for a company, an earnings event or every company.\n\nSupply `company` for mentions or `event` for earnings news matched to the company and fiscal period or conference time. Supply both to intersect the results. Items appear newest first.\n\nWithout `company` and `event`, the list starts six New York calendar days before today. Move the window with `published_at.*`; use `kind`, `topic` and `sort` to filter and order items. A published window wider than seven New York days returns `400 invalid_parameter`.\n\nThe list covers issuer publications and public records. Follow the ID to `GET /v1/news/{id}/text` for the available Invinite summary. The publisher citation remains usable; branded PDF delivery is held and `pdf` is null.",
         "parameters": [
           {
             "schema": {
@@ -78821,14 +78965,7 @@
                         "edgar": null,
                         "statement": "Summary written by Invinite from the publication above; not the publisher's text. Source and date above."
                       },
-                      "pdf": {
-                        "url": "https://storage.invinite.com/earnings_events/news/us/320193/ca2e41f16f2e858e602fe955b1552f12/AAPL-2026-11-10-apple-tv-introduces-new-sign-language-interpretation-feature.pdf",
-                        "version": 1,
-                        "sha256": "f051fe6569fadce33148dbc84f657a68a660c794d3386e11b9aa6f834caeb3f4",
-                        "bytes": 23362,
-                        "pages": 4,
-                        "generated_at": "2026-11-10T16:12:41.210Z"
-                      }
+                      "pdf": null
                     }
                   ],
                   "has_more": true,
@@ -78878,9 +79015,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-pdf-document": true,
         "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -78911,7 +79048,7 @@
         "tags": [
           "News"
         ],
-        "description": "Get a news item with its headline and source attribution.\n\nUse the item's ID from `GET /v1/news`. A PDF link is included when a PDF is available for this revision. Read the summary at `GET /v1/news/{id}/text`. An unknown or unavailable item returns `404 not_found`.",
+        "description": "Get a news item with its headline and publisher attribution.\n\nUse the ID from `GET /v1/news`. Read the summary at `GET /v1/news/{id}/text`. The publisher citation remains usable, but `pdf` is null while branded delivery is held. An unknown item returns `404 not_found`.",
         "parameters": [
           {
             "schema": {
@@ -79045,14 +79182,7 @@
                     },
                     "statement": "Summary written by Invinite from the publication above; not the publisher's text. Source and date above."
                   },
-                  "pdf": {
-                    "url": "https://storage.invinite.com/earnings_events/news/us/63908/08c86854a426827937f1062c90f5e260/MCD-2026-11-04-mcdonald-s-reports-third-quarter-2026-results.pdf",
-                    "version": 1,
-                    "sha256": "b7661694ca034a0bc2a93b8d72e682080a766499f46cca6b0fdd5d16a9bb1efa",
-                    "bytes": 27975,
-                    "pages": 5,
-                    "generated_at": "2026-11-08T12:00:56.268Z"
-                  }
+                  "pdf": null
                 }
               }
             }
@@ -79085,9 +79215,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-pdf-document": true,
         "x-tier": "lite",
         "x-credits": 2,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -79264,6 +79394,7 @@
         },
         "x-tier": "lite",
         "x-credits": 2,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -79549,8 +79680,9 @@
             }
           }
         },
-        "x-tier": "standard",
-        "x-credits": 1,
+        "x-tier": "lite",
+        "x-credits": 2,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "no-store",
         "x-cli": {
@@ -79850,6 +79982,7 @@
         },
         "x-tier": "lite",
         "x-credits": 2,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=60",
         "x-cli": {
@@ -79878,7 +80011,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Get verified instrument and organization identities for an alert selection.\n\nSubmit up to 100 exact ticker or CIK inputs. Results follow input order and distinguish found, unknown, ambiguous and unverified identities. People are never returned. Supported identities include US stocks, exchange-traded funds and notes, organization filers, crypto coins and commodities.\n\nSet context.asset_class to disambiguate price instruments; commodities require the explicit commodity class. Otherwise a listed security takes precedence over a same-ticker coin. Listing, own-registrant and coverage metadata follows the same directory and compatibility policy as alert writes.\n\nA failed directory or coverage read returns 503 instead of an unknown or optimistic result. This read creates no alerts.",
+        "description": "Get verified instrument and organization identities for an alert selection.\n\nSubmit up to 100 exact ticker or CIK inputs. Results follow input order and distinguish found, unknown, ambiguous and unverified identities. People are never returned. Supported identities include US stocks, exchange-traded funds and notes, organization filers, crypto coins and commodities.\n\nSet context.asset_class to disambiguate price instruments; commodities require the explicit commodity class. Otherwise a listed security takes precedence over a same-ticker coin. Listing, own-registrant and coverage metadata follows the same directory and compatibility policy as alert writes.\n\nA failed directory or coverage read returns `503` rather than an unknown or optimistic result. This read creates no alerts and does not enable evaluation or delivery.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -80016,7 +80149,7 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "free",
+        "x-tier": "lite",
         "x-credits": 1,
         "x-license": "display",
         "x-cache-control": "private, no-store",
@@ -80040,7 +80173,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "List your account’s alert rules, oldest first.\n\nUse `symbol` to find rules for an instrument or `webhook_id` to find rules that send to a particular webhook. Each page includes the account’s alert quota usage in `meta.quota`. Returns `503` when the alerts platform is switched off.\n\nSet type=macro to list rules on economic releases.",
+        "description": "List your account’s alert rules, oldest first.\n\nUse `symbol` to find rules for an instrument or `webhook_id` to find rules that send to a particular webhook. Each page includes the account’s alert quota usage in `meta.quota`. Returns `503` when the alerts platform is switched off. Set `type=macro` to list rules on economic releases.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -80313,7 +80446,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Create an alert that fires when its condition is met.\n\nRetry with the same `Idempotency-Key` to replay the response. A live `client_reference_id` returns unchanged with `200`. Set `validate_only=true` for validation without saving (`204`). The platform switch returns `503` when off.\n\nCompanies use `ciks` / `symbols` (100 combined), or `cik` / `symbol` for single-company types. Instrument types watch one `symbol` with optional `asset_class`. Filing keyword, fundamental metric and earnings results require processed coverage; transcript keywords follow captured calls.\n\nETFs support filing, filing keyword, dividends and dividend countdowns, plus instrument alerts; company earnings, fundamentals and news refuse ETFs. See each typed condition schema for required fields. Macro rules select releases, revisions, families, series or a threshold in the published unit.",
+        "description": "Create an alert that fires when its condition is met; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nRetry with the same `Idempotency-Key` to replay the response. A live `client_reference_id` returns unchanged with `200`; `validate_only=true` validates without saving (`204`). Use `ciks` / `symbols` (100 combined) or `cik` / `symbol` for single-company types. Instrument types take one `symbol` and optional `asset_class`.\n\nProcessed coverage is required for filing keyword, fundamental metric and earnings results; transcript keywords follow captured calls. ETFs support filing, filing keyword, dividends, dividend countdowns and instrument alerts, not company earnings, fundamentals or news. Macro rules select releases, revisions, families, series or thresholds in the published unit.",
         "requestBody": {
           "required": true,
           "content": {
@@ -80658,7 +80791,7 @@
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "Alert id",
+            "description": "Candidate: inspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not the execution of a rule.\n\nAlert id",
             "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X"
           }
         ],
@@ -80769,7 +80902,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Update the rule or delivery settings of one alert.\n\nA supplied `condition`, `trigger` or `webhook_ids` replaces that part of the rule. The alert keeps its type. Send the `version` from your last read to reject a concurrent edit with `409`. Returns `503` when the alerts platform is switched off.\n\nSend type with condition. An alert's type cannot change; create a new alert of another type. Settings-only changes may omit type; trigger-only edits are validated against the stored type.",
+        "description": "Update the rule or delivery settings of one alert; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nA supplied `condition`, `trigger` or `webhook_ids` replaces that part of the rule. The alert keeps its type. Send the `version` from your last read to reject a concurrent edit with `409`. Returns `503` when the alerts platform is switched off.\n\nSend type with condition. An alert's type cannot change; create a new alert of another type. Settings-only changes may omit type; trigger-only edits are validated against the stored type.",
         "requestBody": {
           "required": true,
           "content": {
@@ -80981,7 +81114,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Delete an alert and stop future evaluations.\n\nIts recorded events remain available through `GET /v1/alerts/{id}/events` after deletion. Returns `503` when the alerts platform is switched off.",
+        "description": "Delete an alert and stop any future evaluations of that rule.\n\nIts recorded events remain available through `GET /v1/alerts/{id}/events` after deletion. Returns `503` when the alerts platform is switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -81088,7 +81221,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Pause an active or scheduled alert in your account.\n\nPausing stops new fires and leaves queued deliveries in place. A manual pause can end at the trigger’s `pause_until` time. Returns `503` when the alerts platform is switched off.",
+        "description": "Pause an active or scheduled alert in your account.\n\nPausing stops new fires and leaves queued deliveries in place. A manual pause can end at the trigger’s `pause_until` time. Returns `503` when the alerts platform is switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -81202,7 +81335,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Resume evaluation of a paused or triggered alert.\n\nThe alert becomes active, or scheduled if `activate_at` is in the future. Resuming leaves queued deliveries in place. An alert that is already active or scheduled keeps its state. Returns `503` when the alerts platform is switched off.",
+        "description": "Resume evaluation of a paused or triggered alert; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe alert becomes active, or scheduled if `activate_at` is in the future. Resuming leaves queued deliveries in place. An alert that is already active or scheduled keeps its state. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -81316,7 +81449,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Change multiple alerts in a single request.\n\nSubmit up to 500 items. Use `upsert` with `client_reference_id` to create or update a rule. Results follow input order, and each successful change survives a failure in another item. Returns `503` when the alerts platform is switched off.\n\nMacro items use the same conditions and admission rules as single writes.",
+        "description": "Change multiple alerts in a single request; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSubmit up to 500 items. Use `upsert` with `client_reference_id` to create or update a rule. Results follow input order, and each successful change survives a failure in another item. Returns `503` when the alerts platform is switched off. Macro items use the same conditions and admission rules as single writes.",
         "requestBody": {
           "required": true,
           "content": {
@@ -81457,7 +81590,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "List events from your account’s alert feed.\n\nEvents arrive oldest first in commit order. To resume after an event you processed, pass its ID in `after`. Narrow the feed to a specific alert or end user when needed. Returns `503` when the alerts platform is switched off.\n\nA macro rule fire is an account event. Its reason identifies the source edition and matching observations.",
+        "description": "List events from your account’s alert feed.\n\nEvents arrive oldest first in commit order. To resume after an event you processed, pass its ID in `after`. Narrow the feed to a specific alert or end user when needed. Returns `503` when the alerts platform is switched off. A macro rule fire is an account event; its reason identifies the source edition and matching observations.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -81761,7 +81894,7 @@
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "Alert event id",
+            "description": "Candidate: inspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not the execution of a rule.\n\nAlert event id",
             "example": "evt_01JD2Q6A1B2C3D4E5F6G7H8J9K"
           }
         ],
@@ -81924,7 +82057,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "List the recorded events for one alert rule.\n\nEvents appear oldest first and remain readable after the alert is deleted. Use `after` to continue from an event you already processed. Returns `503` when the alerts platform is switched off.",
+        "description": "List the recorded events for one alert rule.\n\nEvents appear oldest first and remain readable after the alert is deleted. Use `after` to continue from an event you already processed. Returns `503` when the alerts platform is switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -82200,7 +82333,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Send a test event through an alert’s webhooks.\n\nThe test appears in the feed as `alert.fired` with `data.test` set to `true`. It queues delivery to active webhooks and leaves the alert’s fire count unchanged. The `202` response identifies the event. Returns `503` when the alerts platform is switched off.",
+        "description": "Send a test event through an alert’s webhooks; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe test appears in the feed as `alert.fired` with `data.test` set to `true`. It queues delivery to active webhooks and leaves the alert’s fire count unchanged. The `202` response identifies the event. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -82313,7 +82446,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Evaluate a saved news condition against one customer-visible historical news article.\n\nKeyword checks evaluate one alert in isolation. The test does not run gates, create events, change state or execute actions.",
+        "description": "Evaluate a saved news condition against one customer-visible historical news article; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nKeyword checks evaluate one alert in isolation. The test does not run gates, create events, change state or execute actions.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -82489,7 +82622,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Evaluate a saved filing condition against one retained delivered filing event.\n\nKeyword checks use the currently stored filing sections, not a historical text version. Missing source evidence is unavailable. The test does not run gates, change state, deliver events or execute actions.",
+        "description": "Evaluate a saved filing condition against one retained delivered filing event; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nKeyword checks use the currently stored filing sections, not a historical text version. Missing source evidence is unavailable. The test does not run gates, change state, deliver events or execute actions.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -82664,7 +82797,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Evaluate a saved volume condition against one completed historical minute.\n\nOnly US-stock one-minute flat-mean or median baselines are supported. Historical bars come from stored instrument candles and can differ from the live Massive and stream sources. Missing bars are unavailable. The test does not evaluate live state or run gates, delivery or actions.",
+        "description": "Evaluate a saved volume condition against one completed historical minute; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nOnly US-stock one-minute flat-mean or median baselines are supported. Historical bars come from stored instrument candles and can differ from the live Massive and stream sources. Missing bars are unavailable. The test does not evaluate live state or run gates, delivery or actions.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -82847,7 +82980,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Backtest a saved script or indicator condition against one completed historical minute.\n\nThe current script versions run from a cold state using stored one-minute US stock candles in an isolated worker. This is not a reconstruction of past live state. Secondary feeds and pre-close evaluation are unsupported. No live state, gates, delivery or actions are changed.",
+        "description": "Backtest a saved script or indicator condition against one completed historical minute; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe current script versions run from a cold state using stored one-minute US stock candles in an isolated worker. This is not a reconstruction of past live state. Secondary feeds and pre-close evaluation are unsupported. No live state, gates, delivery or actions are changed.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -83079,7 +83212,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Evaluate a saved market event condition against one retained delivered event part.\n\nThe exact event part and current platform condition are checked with the production matcher. Events older than alert eligibility or missing evidence are unavailable. Dynamic automation scope, gates, delivery and actions are not checked.",
+        "description": "Evaluate a saved market event condition against one retained delivered event part; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe exact event part and current platform condition are checked with the production matcher. Events older than alert eligibility or missing evidence are unavailable. Dynamic automation scope, gates, delivery and actions are not checked.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -83256,7 +83389,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Evaluate a saved macro condition against one committed immutable release edition.\n\nThe scoped evaluator reads the exact event and watermark using the production matcher. Older ineligible editions, missing evidence or more than 60000 readings are unavailable. Gates, delivery and actions are not checked.",
+        "description": "Evaluate a saved macro condition against one committed immutable release edition; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe scoped evaluator reads the exact event and watermark using the production matcher. Older ineligible editions, missing evidence or more than 60000 readings are unavailable. Gates, delivery and actions are not checked.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -83441,7 +83574,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "List your account’s webhook endpoints, oldest first.\n\nUse the webhook IDs to filter alerts by `webhook_id`. The list includes each endpoint’s status and a hint for its signing secret. Returns `503` when the alerts platform is switched off.",
+        "description": "List the webhook endpoints in your account, oldest first.\n\nUse the webhook IDs to filter alerts by `webhook_id`. The list includes each endpoint’s status and a hint for its signing secret. Returns `503` when the alerts platform is switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -83636,7 +83769,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Create a webhook endpoint for alert deliveries.\n\nSupply a public HTTPS endpoint on port 443. Save the Standard Webhooks signing secret from the creation response. A later read returns only its hint. Use `Idempotency-Key` when retrying the same request. Returns `503` when the alerts platform is switched off.",
+        "description": "Create a webhook endpoint for alert deliveries; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSupply a public HTTPS endpoint on port 443. Save the Standard Webhooks signing secret from the creation response. A later read returns only its hint. Use `Idempotency-Key` when retrying the same request. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -83832,7 +83965,7 @@
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "Webhook id",
+            "description": "Candidate: inspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not the execution of a rule.\n\nWebhook id",
             "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
           }
         ],
@@ -83960,7 +84093,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Update how a webhook endpoint receives alerts.\n\nSet `status` to `active` to re-enable a disabled webhook and reset its consecutive failure count. Returns `503` when the alerts platform is switched off.",
+        "description": "Update how a webhook endpoint receives alerts; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSet `status` to `active` to re-enable a disabled webhook and reset its consecutive failure count. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -84151,7 +84284,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Delete a webhook endpoint from your account.\n\nThe webhook is removed from each alert that used it. Those alerts keep their other webhooks. Returns `503` when the alerts platform is switched off.",
+        "description": "Delete a webhook endpoint from your account.\n\nThe webhook is removed from each alert that used it. Those alerts keep their other webhooks. Returns `503` when the alerts platform is switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -84258,7 +84391,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Rotate the signing secret for a webhook endpoint.\n\nSave the new secret from this response. Deliveries carry signatures from both secrets for 24 hours. Use `previous_secret_expires_at` to see when the overlap ends. Returns `503` when the alerts platform is switched off.",
+        "description": "Rotate the signing secret for a webhook endpoint; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSave the new secret from this response. Deliveries carry signatures from both secrets for 24 hours. Use `previous_secret_expires_at` to see when the overlap ends. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -84369,7 +84502,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Send a signed test event to one webhook endpoint.\n\nThe `202` response identifies the queued event and delivery. Check the delivery log for its outcome. A disabled webhook returns `409`. If a test is rate limited, follow `Retry-After`. Returns `503` when the alerts platform is switched off.",
+        "description": "Send a signed test event to one webhook endpoint; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe `202` response identifies the queued event and delivery. Check the delivery log for its outcome. A disabled webhook returns `409`. If a test is rate limited, follow `Retry-After`. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -84483,7 +84616,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "List webhook deliveries for one webhook, newest first.\n\nUse the event ID to find the related payload. Failed attempts include their outcome and a next attempt time when a retry is scheduled. Returns `503` when the alerts platform is switched off.",
+        "description": "List webhook deliveries for one webhook, newest first.\n\nUse the event ID to find the related payload. Failed attempts include their outcome and a next attempt time when a retry is scheduled. Returns `503` when the alerts platform is switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -84690,7 +84823,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "List the end users associated with your alerts.\n\nUsers appear in order by `external_user_id`, the ID from your own system. Use `q` to match an ID prefix or `status` to find users in the same state. Returns `503` when the alerts platform is switched off.",
+        "description": "List the end users associated with your alerts.\n\nUsers appear in order by `external_user_id`, the ID from your own system. Use `q` to match an ID prefix or `status` to find users in the same state. Returns `503` when the alerts platform is switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -84942,7 +85075,7 @@
             "in": "path",
             "name": "external_user_id",
             "required": true,
-            "description": "Your end user's id (URL-encoded; any character, 1–200)",
+            "description": "Candidate: inspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not the execution of a rule.\n\nYour end user's id (URL-encoded; any character, 1–200)",
             "example": "user_8812"
           }
         ],
@@ -85076,7 +85209,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "Update an end user’s alert settings or create the user.\n\nSupply your `external_user_id` in the path. A `null` limit clears the user’s override. Lowering a limit preserves existing alerts and restricts new ones. Returns `503` when the alerts platform is switched off.",
+        "description": "Update an end user’s alert settings or create the user; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSupply your `external_user_id` in the path. A `null` limit clears the user’s override. Lowering a limit preserves existing alerts and restricts new ones. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -85240,7 +85373,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "Delete an end user and erase their alert history.\n\nErasure removes the user’s live alerts from service, clears their identifying references and metadata, and cancels open deliveries. It also removes the user’s events, delivery history and fire counters.\n\nThe response reports what this call removed. If it returns `deleting`, cleanup continues in the background and new alerts for this ID receive `409` until it finishes. Returns `503` when the alerts platform is switched off.",
+        "description": "Delete an end user and erase their alert history.\n\nErasure removes the user’s live alerts from service, clears their identifying references and metadata, and cancels open deliveries. It also removes the user’s events, delivery history and fire counters.\n\nThe response reports what this call removed. If it returns `deleting`, cleanup continues in the background and new alerts for this ID receive `409` until it finishes. Returns `503` when the alerts platform is switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -85353,7 +85486,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "Update or create several alert users in one request.\n\nSupply your `external_user_id` for each of up to 500 users. Each result identifies its input item and reports its own outcome. Successful updates survive another item’s failure. Returns `503` when the alerts platform is switched off.",
+        "description": "Update or create several alert users in one request; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSupply your `external_user_id` for each of up to 500 users. Each result identifies its input item and reports its own outcome. Successful updates survive another item’s failure. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -85485,7 +85618,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "Pause an end user and suspend their alert rules.\n\nThe pause covers active and scheduled alerts and holds alerts whose `pause_until` would otherwise rearm them. Creating or resuming an alert for this user returns `403` while the user is paused. An unknown ID creates a paused user. Returns `503` when the alerts platform is switched off.",
+        "description": "Pause an end user and suspend their alert rules; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe pause covers active and scheduled alerts and holds alerts whose `pause_until` would otherwise rearm them. Creating or resuming an alert for this user returns `403` while the user is paused. An unknown ID creates a paused user. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -85601,7 +85734,7 @@
         "tags": [
           "Alert users"
         ],
-        "description": "Resume an end user and the alerts their pause suspended.\n\nAlerts that the user’s pause suspended resume according to their schedules. A separate manual pause stays in effect. Resuming an unknown ID returns `404`. Returns `503` when the alerts platform is switched off.",
+        "description": "Resume an end user and the alerts their pause suspended; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nAlerts that the user’s pause suspended resume according to their schedules. A separate manual pause stays in effect. Resuming an unknown ID returns `404`. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {
@@ -85717,7 +85850,7 @@
         "tags": [
           "Scripts"
         ],
-        "description": "List the hosted chartlang scripts in your account.\n\nScripts appear oldest first. Each entry includes its latest version so you can inspect the most recent compile result. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
+        "description": "List the hosted chartlang scripts in your account.\n\nScripts appear oldest first. Each entry includes its latest version so you can inspect the most recent compile result. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -85886,7 +86019,7 @@
         "tags": [
           "Scripts"
         ],
-        "description": "Upload a hosted chartlang script and compile its first version.\n\nCompilation errors still create version 1. Check `latest_version.status` and its diagnostics before using the version in a script alert. A busy compiler can return `429` or `503` with `Retry-After`. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
+        "description": "Upload a hosted chartlang script and compile its first version; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nCompilation errors still create version 1. Check `latest_version.status` and its diagnostics before using the version in a script alert. A busy compiler can return `429` or `503` with `Retry-After`. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -86034,7 +86167,7 @@
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "Script id",
+            "description": "Candidate: inspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not the execution of a rule.\n\nScript id",
             "example": "scr_01JD2Q4X7Y8Z9A0B1C2D3E4F5G"
           }
         ],
@@ -86143,7 +86276,7 @@
         "tags": [
           "Scripts"
         ],
-        "description": "Delete a hosted script that alerts no longer use.\n\nDeletion returns `409` if a live alert uses any version directly or as an input to another script. Remove those references before deleting the script. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
+        "description": "Delete a hosted script that alerts no longer use.\n\nDeletion returns `409` if a live alert uses any version directly or as an input to another script. Remove those references before deleting the script. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -86253,7 +86386,7 @@
         "tags": [
           "Scripts"
         ],
-        "description": "Upload and compile a new version of a hosted script.\n\nExisting alerts keep their selected versions. Inspect `status` and the diagnostics on the new version before pointing an alert to it. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
+        "description": "Upload and compile a new version of a hosted script; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nExisting alerts keep their selected versions. Inspect `status` and the diagnostics on the new version before pointing an alert to it. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -86390,7 +86523,7 @@
         "tags": [
           "Scripts"
         ],
-        "description": "List the versions of a hosted script in upload order.\n\nCompare the source and compile results across versions. Use the ID of a successfully compiled version when configuring a script alert. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
+        "description": "List the versions of a hosted script in upload order.\n\nCompare the source and compile results across versions. Use the ID of a successfully compiled version when configuring a script alert. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -86576,7 +86709,7 @@
         "tags": [
           "Scripts"
         ],
-        "description": "List built-in templates for indicator alerts.\n\nUse the template key and its input defaults to configure an `indicator` condition. The template also includes its chartlang source. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.",
+        "description": "List built-in templates for indicator alerts.\n\nUse the template key and its input defaults to configure an `indicator` condition. The template also includes its chartlang source. Returns `503` when the alerts platform is switched off. Returns `503` when hosted scripts are switched off.\n\nInspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not rule execution.",
         "parameters": [
           {
             "schema": {
@@ -86968,7 +87101,7 @@
         ],
         "operationId": "streamEvents",
         "summary": "Stream filings, news, live events, alerts and macro releases",
-        "description": "Stream new filings, news, live calls, account alerts and US macroeconomic releases.\n\nConnect with an API key. Filing notices arrive automatically. Subscribe to news, events.live, alerts or macro for additional channels. A macro subscription may select one or more families, and omitting the filter selects all four. Subscribing again replaces your current selection.\n\nA matching publication includes its full payload even when several families are present. Release and revision frames identify the edition and version. After reconnecting, read the current series or dated curves through the corresponding metered REST operations.",
+        "description": "Stream filings, news, live events, alerts and macro releases when delivery is available.\n\nAll Data WebSocket channels are held while delivery limits are unverified. Meeting the access floor or having an account-specific override does not lift the hold. The channels and frames below are retained for client compatibility, not active delivery. Use REST to monitor published data.\n\nAfter upgrade, the socket closes with `4001` for invalid credentials, `4003` for missing account or contract entitlement, `1013` with `unavailable` for held delivery, or `4029` for a concurrency or slow-consumer ceiling on an admitted session.\n\nNo retry time is known for the hold or a full connection slot; do not loop reconnects. A refused session incurs no charge and never obtains a lease.",
         "tags": [
           "Realtime"
         ],
@@ -86986,7 +87119,7 @@
         ],
         "responses": {
           "101": {
-            "description": "Switching Protocols — the stream is open",
+            "description": "Switching Protocols — the server communicates admission or refusal in the WebSocket protocol",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/X-Request-Id"

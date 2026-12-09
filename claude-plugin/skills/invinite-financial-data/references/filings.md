@@ -13,7 +13,7 @@ which filings discuss a topic.
   week (`form`, `items`); a filer without an instrument has `symbol: null`.
 - `form` (`10-K,10-Q`), `items` for 8-K items (`2.02` results, `5.02` officers, `1.01` agreements, `8.01` other; every
   code with its meaning: resource `invinite://catalog/form-8k-items`), `filed_from` / `filed_to` (YYYY-MM-DD,
-  inclusive). Newest first, Lite, 1 credit.
+  inclusive). Newest first, 1 credit.
 - To be told of the next such 8-K instead of listing past ones, a `filing` alert takes the same codes as `items`
   (`{"type":"filing","condition":{"symbols":["AAPL"],"items":["2.02"]}}`; see the alerts reference).
 - Each row: accession, form, filing date, period of report, 8-K items, EDGAR index URL and `filer` (`cik`, `name`,
@@ -47,7 +47,7 @@ what the filing states from your reading of it, and say when a section is missin
 
 - One call across filing documents returns cited passages (accession, form, date, document version and block),
   never a prose answer. Do not list and read filings one by one to find a topic.
-- It costs **1 credit per call** (Standard), waived only when there are no hits and no indexed filings. Narrow for relevance: `symbol` (comma list of up to 50), `form`, `item`
+- It costs **2 base credits per call**, waived only when there are no hits and no indexed filings. Narrow for relevance: `symbol` (comma list of up to 50), `form`, `item`
   (`1A` = risk factors), `filed_from` / `filed_to`.
 - `mode=lexical` (default) ranks words; `mode=literal` matches an exact string (`FY2027`, `10b5-1`, a product name).
 - To read one known filing use `read_filing`, never `search_filings`.
