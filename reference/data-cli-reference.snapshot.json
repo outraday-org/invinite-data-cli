@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "18.0.0",
+    "version": "18.1.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -11,9 +11,9 @@
     },
     "verifiedOn": "2026-12-09",
     "sourceHashes": {
-      "api-contract.json": "bd66b1432dc51b6b28d3a70f64c7d01a0b1240b62eeeb9467d40ae07ef7a298b",
-      "openapi.json": "ac352eb1a55768f9d3ec9c8c47f26b4b5b78896e36f64730807ecd42df95aef0",
-      "package.json": "c5bfdec80539a8db8347c9b506462dfdfbeee4a04b98a3aed662a307f1b5c35c",
+      "api-contract.json": "d8f849b6a7f4ce3a77efa9c2b60c3157b7f82f51faa2557fbb481c75672f8f44",
+      "openapi.json": "3d5ffd25bb5f3fe50c7b92ef31bccb0ecb05f41e2d2f296efe70de359dc784c8",
+      "package.json": "2e05ae161f94ceb4b8a6172daf940ad1fd5884d3be431481312041f54c901da7",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "ed216f689f39e3dbf72c7d6a1c74ee6cb9c22fbaf9982a9b4ddee2873f2d5536",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "39322805a8b6cb81ae81ba22460e2b98fdb7c27293ea942be04000cae6ef3ea0",
+      "src/generated/cli-manifest.json": "bd5b0e9b83a73a68478a2783e43f1bc412708c0f39416fd65e95b9f4484cfc60",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -57,9 +57,9 @@
       "src/spec-manifest.ts": "e4130631e1b12936cc4e579bf959c3c8ce1072077a5b14f21e11490941f8d6b2",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "ac352eb1a55768f9d3ec9c8c47f26b4b5b78896e36f64730807ecd42df95aef0",
-    "revision": "754c36c7cd95fd63f3b9e86fe360f95bacef8b83",
-    "fingerprint": "e42eadd67ee253df0bf633bb5b99aac30cf67ca455d26f615d206925d91ba5b3"
+    "specSha256": "3d5ffd25bb5f3fe50c7b92ef31bccb0ecb05f41e2d2f296efe70de359dc784c8",
+    "revision": "652d0f9aa4a6ae52e8fef068998e744527103b99",
+    "fingerprint": "111b5809c25d4e960eb114142a868410498e58c74d9eff08f5e6999d8c6b482d"
   },
   "globalOptions": [
     {
@@ -6429,6 +6429,80 @@
       ]
     },
     {
+      "command": "dividends summary",
+      "group": "dividends",
+      "origin": "spec",
+      "description": "Get dividend summary",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/dividends/summary"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "symbol",
+          "description": "One ticker or company CIK (its primary listing) (one or more; sent as a comma list)",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
       "command": "documents fact-places",
       "group": "documents",
       "origin": "spec",
@@ -11879,6 +11953,95 @@
       ]
     },
     {
+      "command": "ipos financials",
+      "group": "ipos",
+      "origin": "spec",
+      "description": "Get pre-IPO financial statements",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/ipos/{ipo_id}/financials"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "ipo_id",
+          "description": "The stable offering ID returned by GET /v1/ipos.",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-s, --statement <value>",
+          "description": "Only return this kind of statement. (e.g. income)",
+          "required": false,
+          "choices": [
+            "income",
+            "balance",
+            "cash_flow"
+          ]
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Exact accession from this offering. Omit to use the current publication. (e.g. 0001520138-26-000519)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
       "command": "ipos get",
       "group": "ipos",
       "origin": "spec",
@@ -13517,6 +13680,16 @@
           ]
         },
         {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
+          "required": false
+        },
+        {
           "flags": "--json [fields]",
           "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
           "required": false
@@ -13739,6 +13912,16 @@
           "required": false
         },
         {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
+          "required": false
+        },
+        {
           "flags": "--json [fields]",
           "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
           "required": false
@@ -13840,6 +14023,11 @@
         {
           "flags": "--cursor <value>",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--as-of <value>",
+          "description": "Use the latest archived company snapshot filed through the end of this New York calendar day. (e.g. 2025-01-31)",
           "required": false
         },
         {
@@ -13974,6 +14162,16 @@
         {
           "flags": "--cursor <value>",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
           "required": false
         },
         {
@@ -15523,6 +15721,11 @@
           "required": false
         },
         {
+          "flags": "--as-of <value>",
+          "description": "Use the latest archived company snapshot filed through the end of this New York calendar day. (body as_of)",
+          "required": false
+        },
+        {
           "flags": "--body <json>",
           "description": "The whole JSON request body (flags above override its fields)",
           "required": false
@@ -16753,6 +16956,16 @@
           "required": false
         },
         {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
+          "required": false
+        },
+        {
           "flags": "--json [fields]",
           "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
           "required": false
@@ -16904,6 +17117,16 @@
         {
           "flags": "--cursor <value>",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
           "required": false
         },
         {
