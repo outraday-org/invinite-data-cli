@@ -25,6 +25,17 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 18.0.0 (pricing and 13F comparisons)
+
+CLI 18.0.0 uses the public contract from Data API release 263. Free, Lite, Standard and Pro share ordinary data
+access, with different credit allowances and rate limits. Free gets 100 credits once and has no access to Alerts,
+Webhooks or WebSocket. Bulk remains Enterprise-only. Plan eligibility does not override delivery holds.
+The four full-text searches have a base cost of 2 credits per request and share a 60/minute limit per account.
+
+For 13F changes, opt in with `--comparison previous_available` to compare against the previous available report;
+without the flag the default comparison is unchanged. Continue with the same filters and cursor. If the API requires
+restarting, discard the partial walk and start without the cursor.
+
 ## Changes in 17.0.1 (Data API 17.1: One-credit full-text search)
 
 CLI 17.0.1 and plugin 0.43.0 adopt the Data API 17.1 contract. No command, flag or plan tier changed.
@@ -432,19 +443,10 @@ invd events press-release MSFT 2026Q1
 `invd <group> --help` lists a group's actions; `invd <group> <action> --help` lists every flag with the API's own
 description, the credit cost and plan, and the fields of each row.
 
-Plans (Data API 17.0; each command's plan is the lowest paid plan that includes it): `companies` (with `companies fiscal-periods`), `instruments`, `catalog`, `market holidays`,
-`events list` / `get` and `me` reach every plan. Lite adds filings, filers, `documents`, `financials` (summary
-view), `metrics`, `guidance list`, `holders list`, `dividends`, `splits`, `news`, `funds`, `ipos`, `offerings`,
-`people`, `events press-release` and the alerts commands (`alerts`, `alert-events`, `alert-templates`, `alert-users`,
-`webhooks`, `scripts`, `script-versions`). Standard adds `segments list`, `insider-trades` (incl. `holdings`), `ownership`, `search filings` and
-`search news`. Pro adds the earnings-call content (transcripts, Q&A, stats, audio, slides, comparison, prosody, price
-attribution, transcript diff and versions), `investor-documents`, `search transcripts`, `search investor-documents`,
-the detailed and presentation `financials` views, `segments list-detailed`, `guidance kpis`, `guidance kpi-series`, `guidance non-gaap`, holder changes and fact
-places, `metrics vintages`, `screen` and `metrics matrix` (and the WebSocket stream); `filings datasets` and `bulk` need Enterprise. Free is a
-trial of every command except live audio, `webhooks`, the stream and the Enterprise commands, within its 500 monthly
-credits (evaluation only, no alerts). Pay as you go (credits without a plan; `invd me show` says `payg`) reaches what
-Lite reaches, for internal use like Lite. `--help` names each command's plan; a refused plan exits 6 and the error
-names the plan.
+Free, Lite, Standard and Pro share ordinary operation access, subject to credit and rate limits. Alerts, Webhooks
+and WebSocket are not included on Free. Bulk is Enterprise-only. The API can hold delivery independently of plan
+eligibility, including new customer alert creation and delivery, Data WebSocket, live HLS, protected hosted downloads
+and new Bulk delivery. Use command help for each operation and follow the API's error for held features.
 
 ## Examples
 
@@ -527,10 +529,10 @@ invd metrics growth MSFT -p quarterly --basis yoy
 invd metrics cagr AAPL MSFT -p annual --horizon 5
 invd metrics ratios AAPL -p annual --category efficiency     # turnover ratios
 invd metrics explain "0000320193|is_total_revenue|annual|2026|4"
-invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28           # every value filed for one fact (PRO)
+invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28           # every value filed for one fact
 invd catalog screen-fields                                                                                  # the screen fields (every plan)
-invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm               # screen (PRO)
-invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual             # named companies (PRO)
+invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm               # screen
+invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual             # named companies
 invd segments list AAPL -p annual --metric is_total_revenue
 invd segments list-detailed AAPL -p annual
 ```
@@ -852,7 +854,7 @@ invd me usage                            # plan, included credits left, spend by
 `--dry-run` prints the request(s) and the estimate from the spec's `x-credits` without sending anything.
 `--show-cost` (or `INVD_SHOW_COST=1`) prints the credits a command cost to stderr. An `--all` walk whose page costs at
 least `confirm_credits` (default 10) and every delete ask before running; `--yes` skips the question and `--no-input`
-fails instead of asking. A one-credit `--all` search does not need `--yes` with the default threshold.
+fails instead of asking. Review the estimate before confirming an `--all` search.
 
 ### Files
 

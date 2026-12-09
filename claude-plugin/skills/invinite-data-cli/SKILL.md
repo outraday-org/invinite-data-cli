@@ -33,13 +33,13 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | Statements (standardized / as-reported; summary / detailed / presentation) | `get_financials` | `invd financials AAPL --basis … --view …` |
 | Selectable stored statement renderings | `search_endpoints` + `call_api` (`/v1/financials/filings`) | `invd filings financials AAPL --basis as_reported --period annual --all` |
 | Ratios, growth, CAGR, segments | `get_metrics` | `invd metrics ratios\|growth\|cagr`, `invd segments list\|list-detailed` |
-| Screen companies by latest metrics (Pro, 5 credits a page); the screen fields (every plan) | `screen_companies`; `call_api` (`/v1/catalog/screen-fields`) | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd catalog screen-fields --all` |
-| Latest metrics of named companies side by side (Pro) | `search_endpoints` + `call_api` (`/v1/metrics/matrix`) | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
+| Screen companies by latest metrics (5 base credits per page); the screen fields (every plan) | `screen_companies`; `call_api` (`/v1/catalog/screen-fields`) | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd catalog screen-fields --all` |
+| Latest metrics of named companies side by side | `search_endpoints` + `call_api` (`/v1/metrics/matrix`) | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
 | Where a number comes from | `explain_fact` | `invd metrics explain`, `invd documents fact-places` |
 | Every value filed for one XBRL fact (restatements, by filing) | `search_endpoints` + `call_api` (`/v1/financials/vintages`) | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
 | SEC filings of a stock or a fund | `list_filings` | `invd filings list` |
 | Read a filing or document version | `read_filing` | `invd filings get`, `invd documents get\|sections\|figure` |
-| Full-text search of filings (1 credit) | `search_filings` | `invd search filings` |
+| Full-text search of filings (2 base credits) | `search_filings` | `invd search filings` |
 | Who holds a stock or a fund (13F, N-PORT, issuer files), 13F changes, a manager's portfolio | `get_holders` | `invd holders list\|changes`, `invd filers holdings\|holding-changes`, `invd filings holdings` |
 | Form 4 insider trades, one insider across issuers | `get_insider_trades` (`company` or `owner`) | `invd insider-trades list\|get`, `--owner <cik>` |
 | Form 3/4/5 insider holdings (by company or by insider) | `search_endpoints` + `call_api` (`/v1/insider-holdings`) | `invd insider-trades holdings`, `--owner <cik>` |
@@ -97,20 +97,10 @@ An auth failure exits 4: reconnect the MCP connector, or tell the user to run `i
   resolves the event through `GET /v1/events` (one extra credit; the resolution is noted on stderr).
 - Flags are the API parameters with dashes (`fiscal_year` → `--fiscal-year`, `filed_at[gte]` → `--filed-at-gte`).
   `invd <group> <action> --help` lists them with the API's descriptions, the credit cost and plan, and the row fields.
-- Plans (Data API 17.0; each command's plan is the lowest paid plan that includes it): `companies` (with `companies fiscal-periods`), `instruments`, `catalog`, `market holidays`,
-  `events list` / `get` and `me` reach every plan. Lite adds filings, filers, `documents`, `financials` (summary
-  view), `metrics`, `guidance list`, `holders list`, `dividends`, `splits`, `news`, `funds`, `ipos`, `offerings`,
-  `people`, `events press-release` and the alerts commands (`alerts`, `alert-events`, `alert-templates`, `alert-users`,
-  `webhooks`, `scripts`, `script-versions`). Standard adds `segments list`, `insider-trades` (incl. `holdings`), `ownership`, `search filings` and
-  `search news`. Pro adds the earnings-call content (transcripts, Q&A, stats, audio, slides, comparison, prosody, price
-  attribution, transcript diff and versions), `investor-documents`, `search transcripts`, `search investor-documents`,
-  the detailed and presentation `financials` views, `segments list-detailed`, `guidance kpis`, holder changes and fact
-  places, `metrics vintages`, `screen` and `metrics matrix` (and the WebSocket stream); `filings datasets` and `bulk` need Enterprise. Free is a
-  trial of every command except live audio, `webhooks`, the stream and the Enterprise commands, within its 500 monthly
-  credits. Pay as you go (credits without a plan; `invd me show` says `payg`) reaches what Lite reaches, for internal
-  use, and costs $5 per 1,000 credits. `--help` names each command's plan; a refused plan exits 6 and the error names the plan. Free keys also share a
-  per-network request bucket (`free_ip_rate_limited`, exit 1: wait the `Retry-After`) and month budget
-  (`free_ip_credits_exhausted`, exit 6: do not retry this month).
+- Free, Lite, Standard and Pro share ordinary data access; Free receives 100 credits once and has no access to Alerts,
+  Webhooks or WebSocket. Bulk remains Enterprise-only. Plan eligibility does not lift a delivery hold: customer alert
+  creation and delivery, Data WebSocket, live HLS, protected hosted downloads and new Bulk delivery can remain unavailable.
+  Check the operation help and the API's error rather than assuming an eligible plan activates a held feature.
 - `invd api` calls any path the tree lacks: `invd api GET /v1/filings?symbol=AAPL --paginate --jq '.data[].accession'`.
 
 ## Output, pagination and cost
@@ -142,7 +132,9 @@ make partial coverage complete, and future arrivals are uncertain.
 The stderr `range:` note names each quarter that is not complete; a pair marked `comparison unavailable` has no
 change rows, so never read it as a sale. The note goes to stderr in every format; with `--json` read `meta.periods`.
 Each page is one call; 13F history is still being loaded (to 8 quarters) and a quarter not loaded yet reads
-`quarter_unavailable`: keep ranges to the quarters you need.
+`quarter_unavailable`: keep ranges to the quarters you need. On the two changes operations, `--comparison previous_available`
+opts in to comparing against the previous available report; the default is unchanged. Reuse the same filters with the cursor,
+and start a fresh walk without the cursor if the API requires restarting.
 
 For insider positions, use one page for the full-filter summary and pin, and a walk
 for rows. The unresolved count is available even when the page is empty.
@@ -158,8 +150,8 @@ invd insider-trades position-observations opaque-position-id --snapshot opaque-s
 ```
 
 Before a large pull (`--all`, many companies) check what is left with `invd me usage --json` (free) and estimate
-with `--dry-run`. If the pull would not fit, say so before starting it. All four full-text searches cost 1 credit
-per request, so a one-credit `--all` page does not ask for confirmation at the default threshold of 10 credits.
+with `--dry-run`. If the pull would not fit, say so before starting it. All four full-text searches have a base cost of
+2 credits per request; the estimate is not the final settled debit.
 Filings, transcripts, investor documents and news search share a separate limit of 60 requests per account per minute.
 A search cap 429 `rate_limited` or admission 503 `unavailable` charges no credits; wait for `Retry-After` before
 retrying. The CLI applies its bounded retries during `--all` pagination.
@@ -184,7 +176,7 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
   in JSON they are tree nodes with `dimensions` (presentation) or the `member_facts` list (summary, detailed), and
   `key` identifies a line across periods. Example:
   `invd financials FVAV --basis as-reported --view presentation -s income-statement --fiscal-year 2026 --fiscal-quarter 3 --json`.
-- **Lineage**: `invd metrics explain "<fact_id>"`, `invd documents fact-places --fact <fact_id>` (Pro),
+- **Lineage**: `invd metrics explain "<fact_id>"`, `invd documents fact-places --fact <fact_id>`,
   `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` (`--period-start`,
   `--member` narrow it).
 - **Segments**: `invd segments list AMZN -p annual --segment-id seg_operating_income_business_segment --json`

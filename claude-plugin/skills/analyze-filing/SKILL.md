@@ -16,7 +16,7 @@ description: Use when the user wants an SEC filing read and explained — a 10-K
    statements `8`): `read_filing version_id=<…> section=1A`. A passage cut short names the block to continue from:
    call again with `blocks=<that block>-…`. A section the outline does not have: read by `pages=`.
 4. **A topic across filings** (not one known filing): `search_filings q="<words>" symbol=AAPL form=10-K item=1A` —
-   1 credit per call; narrow by company, form or dates for more relevant passages.
+   2 base credits per call; narrow by company, form or dates for more relevant passages.
 5. **Write the analysis**: the form, filing date and period; then the material findings, each with its section and
    block id; then what the filing does not say.
 

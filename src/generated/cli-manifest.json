@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-04",
-  "specSha256": "2a2f4f8acc4ea88f97fadecb9c77ced7adbb66ad38e8a4599f58b4e6752e34ae",
+  "specSha256": "ac352eb1a55768f9d3ec9c8c47f26b4b5b78896e36f64730807ecd42df95aef0",
   "groups": [
     {
       "name": "alert-events",
@@ -132,7 +132,7 @@
     },
     {
       "name": "segments",
-      "description": "Segment revenue, expenses, operating income, assets and capex. Detailed results include lineage (PRO)."
+      "description": "Segment revenue, expenses, operating income, assets and capex. Detailed results include lineage."
     },
     {
       "name": "splits",
@@ -154,6 +154,7 @@
       "summary": "Get an alert event",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -161,7 +162,7 @@
           "required": true,
           "type": "string",
           "example": "evt_01JD2Q6A1B2C3D4E5F6G7H8J9K",
-          "description": "Alert event id",
+          "description": "Candidate: inspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not the execution of a rule.\n\nAlert event id",
           "flag": "id"
         }
       ],
@@ -2605,6 +2606,7 @@
       "summary": "List alert events",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "limit",
@@ -5107,6 +5109,7 @@
       "summary": "List indicator alert templates",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "limit",
@@ -5274,6 +5277,7 @@
       "summary": "Create or update end users in bulk",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [],
       "body": {
         "required": true,
@@ -5448,6 +5452,7 @@
       "summary": "Delete an end user",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "external_user_id",
@@ -5505,6 +5510,7 @@
       "summary": "Get an end user",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "external_user_id",
@@ -5512,7 +5518,7 @@
           "required": true,
           "type": "string",
           "example": "user_8812",
-          "description": "Your end user's id (URL-encoded; any character, 1–200)",
+          "description": "Candidate: inspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not the execution of a rule.\n\nYour end user's id (URL-encoded; any character, 1–200)",
           "flag": "external-user-id"
         }
       ],
@@ -5613,6 +5619,7 @@
       "summary": "List end users",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "limit",
@@ -5751,6 +5758,7 @@
       "summary": "Pause an end user",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "external_user_id",
@@ -5859,6 +5867,7 @@
       "summary": "Resume an end user",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "external_user_id",
@@ -5967,6 +5976,7 @@
       "summary": "Create or update an end user",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "external_user_id",
@@ -6122,6 +6132,7 @@
       "summary": "Backtest the current script condition",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -6227,6 +6238,7 @@
       "summary": "Change alerts in bulk",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [],
       "body": {
         "required": true,
@@ -9590,6 +9602,7 @@
       "summary": "Create an alert",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "validate_only",
@@ -20396,6 +20409,7 @@
       "summary": "Delete an alert",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -20433,6 +20447,7 @@
       "summary": "Evaluate a filing alert condition",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -20509,6 +20524,7 @@
       "summary": "Evaluate an immutable macro edition condition",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -20596,6 +20612,7 @@
       "summary": "Evaluate a retained market event condition",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -20672,6 +20689,7 @@
       "summary": "Evaluate a news alert condition",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -20748,6 +20766,7 @@
       "summary": "Evaluate a historical volume condition",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -20827,6 +20846,7 @@
       "summary": "List an alert's events",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "limit",
@@ -23315,6 +23335,7 @@
       "summary": "Get an alert",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -23322,7 +23343,7 @@
           "required": true,
           "type": "string",
           "example": "alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X",
-          "description": "Alert id",
+          "description": "Candidate: inspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not the execution of a rule.\n\nAlert id",
           "flag": "id"
         }
       ],
@@ -26649,6 +26670,7 @@
       "summary": "List alerts",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "limit",
@@ -30079,6 +30101,7 @@
       "summary": "Pause an alert",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -33412,7 +33435,8 @@
       "auth": true,
       "summary": "Resolve alert subjects",
       "credits": 1,
-      "tier": "free",
+      "tier": "lite",
+      "freeTrial": false,
       "params": [],
       "body": {
         "required": true,
@@ -33579,6 +33603,7 @@
       "summary": "Resume an alert",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -36913,6 +36938,7 @@
       "summary": "Send a test event",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -36953,6 +36979,7 @@
       "summary": "Update an alert",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -47649,6 +47676,7 @@
       "summary": "Get a bulk file download URL",
       "credits": 0,
       "tier": "enterprise",
+      "freeTrial": false,
       "params": [
         {
           "name": "file_id",
@@ -47716,6 +47744,7 @@
       "summary": "Create a company export",
       "credits": 0,
       "tier": "enterprise",
+      "freeTrial": false,
       "params": [
         {
           "name": "Idempotency-Key",
@@ -47960,6 +47989,7 @@
       "summary": "Get a company export download URL",
       "credits": 0,
       "tier": "enterprise",
+      "freeTrial": false,
       "params": [
         {
           "name": "export_id",
@@ -48027,6 +48057,7 @@
       "summary": "Get a company export",
       "credits": 0,
       "tier": "enterprise",
+      "freeTrial": false,
       "params": [
         {
           "name": "export_id",
@@ -48174,6 +48205,7 @@
       "summary": "List company exports",
       "credits": 0,
       "tier": "enterprise",
+      "freeTrial": false,
       "params": [
         {
           "name": "fields",
@@ -48337,6 +48369,7 @@
       "summary": "List SEC bulk files",
       "credits": 0,
       "tier": "enterprise",
+      "freeTrial": false,
       "params": [
         {
           "name": "fields",
@@ -48528,6 +48561,7 @@
       "summary": "List alert types",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -48729,6 +48763,7 @@
       "summary": "List dividend types",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -48798,6 +48833,7 @@
       "summary": "List investor-document kinds",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -48867,6 +48903,7 @@
       "summary": "List event types",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -48935,6 +48972,7 @@
       "summary": "List exchanges",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -49008,6 +49046,7 @@
       "summary": "List 8-K items",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -49080,6 +49119,7 @@
       "summary": "List Form 4 transaction codes",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -49152,6 +49192,7 @@
       "summary": "List SEC forms",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -49220,6 +49261,7 @@
       "summary": "List halt reasons",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -49295,6 +49337,7 @@
       "summary": "List indicators for alert conditions",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -49410,6 +49453,7 @@
       "summary": "List KPIs by sector",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "sector",
@@ -49499,6 +49543,7 @@
       "summary": "List standardized mapping rules",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "statement",
@@ -49592,6 +49637,7 @@
       "summary": "List standardized metrics",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "statement",
@@ -49677,6 +49723,7 @@
       "summary": "List news kinds and topics",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "group",
@@ -49764,6 +49811,7 @@
       "summary": "List supported screen fields",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -49852,6 +49900,7 @@
       "summary": "List filing section ids",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "form",
@@ -49930,6 +49979,7 @@
       "summary": "List sectors",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -50008,6 +50058,7 @@
       "summary": "List fiscal periods",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -50127,6 +50178,7 @@
       "summary": "Get a company",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "expand",
@@ -50330,6 +50382,7 @@
       "summary": "List listed companies",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "q",
@@ -50461,6 +50514,7 @@
       "summary": "List dividends",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "symbol",
@@ -50664,7 +50718,8 @@
       "auth": true,
       "summary": "List where facts appear in a document",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "document_version",
@@ -50798,6 +50853,7 @@
       "summary": "Get a figure",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "version_id",
@@ -50864,6 +50920,7 @@
       "summary": "Get a document version",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "blocks",
@@ -51009,6 +51066,7 @@
       "summary": "List a document version's sections",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "outline",
@@ -51118,7 +51176,8 @@
       "auth": true,
       "summary": "Get an event's recording",
       "credits": 5,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "event_id",
@@ -51184,7 +51243,8 @@
       "auth": true,
       "summary": "Compare an event with a prior one",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "prior",
@@ -51351,6 +51411,7 @@
       "summary": "Get an event",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "expand",
@@ -51640,6 +51701,7 @@
       "summary": "List events",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -52058,7 +52120,8 @@
       "auth": true,
       "summary": "Get an event's live audio URL",
       "credits": 5,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "event_id",
@@ -52130,6 +52193,7 @@
       "summary": "Get an event's press release",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "event_id",
@@ -52207,7 +52271,8 @@
       "auth": true,
       "summary": "Get an event's price attribution",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "event_id",
@@ -52345,7 +52410,8 @@
       "auth": true,
       "summary": "Get an event's speech prosody",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "section",
@@ -52467,7 +52533,8 @@
       "auth": true,
       "summary": "List an event's Q&A pairs",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "include",
@@ -52633,7 +52700,8 @@
       "auth": true,
       "summary": "Get an event's slides",
       "credits": 5,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "pages",
@@ -52750,7 +52818,8 @@
       "auth": true,
       "summary": "Get an event's call statistics",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "event_id",
@@ -52842,7 +52911,8 @@
       "auth": true,
       "summary": "Get an event's transcript",
       "credits": 5,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "version",
@@ -53027,7 +53097,8 @@
       "auth": true,
       "summary": "Diff two transcript versions",
       "credits": 5,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "from",
@@ -53123,7 +53194,8 @@
       "auth": true,
       "summary": "Get an event's transcript as text",
       "credits": 5,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "version",
@@ -53224,7 +53296,8 @@
       "auth": true,
       "summary": "List an event's transcript versions",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "limit",
@@ -53321,6 +53394,7 @@
       "summary": "Get a filer",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "expand",
@@ -53704,7 +53778,8 @@
       "auth": true,
       "summary": "List a 13F manager's position changes",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "period_end",
@@ -53722,8 +53797,21 @@
           "required": false,
           "type": "string",
           "example": "2026-03-31",
-          "description": "Quarter compared against (default the previous one); not with period_end.gte / period_end.lte",
+          "description": "Quarter compared against (default the previous one); not with comparison or period_end.gte / period_end.lte",
           "flag": "prior-period-end"
+        },
+        {
+          "name": "comparison",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "previous_available"
+          ],
+          "example": "previous_available",
+          "description": "Opt in to each manager's nearest verified comparable prior report when intervening reports are known unavailable. Omit for the adjacent quarter. Not with prior_period_end.",
+          "alias": "C",
+          "flag": "comparison"
         },
         {
           "name": "period_end.gte",
@@ -53731,7 +53819,7 @@
           "required": false,
           "type": "string",
           "example": "2026-06-30",
-          "description": "13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
+          "description": "13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). The range bounds the current date only; the rows come newest current quarter first. Without comparison, each quarter is compared with the quarter before it. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
           "flag": "period-end-gte"
         },
         {
@@ -53815,6 +53903,8 @@
         "type",
         "as_of",
         "prior_as_of",
+        "period_end",
+        "prior_period_end",
         "filing_date",
         "accession_number",
         "shares",
@@ -53836,16 +53926,18 @@
               "type": "21",
               "as_of": "22",
               "prior_as_of": "23",
-              "filing_date": "24",
-              "accession_number": "25",
-              "shares": "26",
-              "shares_prior": "27",
-              "shares_change": "28",
-              "shares_change_pct": "29",
-              "shares_type": "30",
-              "value_usd": "31",
-              "value_change_usd": "32",
-              "put_call": "33"
+              "period_end": "24",
+              "prior_period_end": "25",
+              "filing_date": "26",
+              "accession_number": "27",
+              "shares": "28",
+              "shares_prior": "29",
+              "shares_change": "30",
+              "shares_change_pct": "31",
+              "shares_type": "32",
+              "value_usd": "33",
+              "value_change_usd": "34",
+              "put_call": "35"
             }
           },
           "1": {
@@ -53906,7 +53998,9 @@
           "30": {},
           "31": {},
           "32": {},
-          "33": {}
+          "33": {},
+          "34": {},
+          "35": {}
         }
       }
     },
@@ -53920,6 +54014,7 @@
       "summary": "List a 13F manager's holdings",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "period_end",
@@ -54148,6 +54243,7 @@
       "summary": "List SEC filers",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "q",
@@ -54316,6 +54412,7 @@
       "summary": "List SEC dataset releases",
       "credits": 1,
       "tier": "enterprise",
+      "freeTrial": false,
       "params": [
         {
           "name": "fields",
@@ -54390,6 +54487,7 @@
       "summary": "List a filing's numeric facts",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "tag",
@@ -54516,6 +54614,7 @@
       "summary": "List Financials filings",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -54676,6 +54775,7 @@
       "summary": "Get a filing",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "expand",
@@ -54818,6 +54918,7 @@
       "summary": "List a holdings filing's lines",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -54991,6 +55092,7 @@
       "summary": "List filings",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "symbol",
@@ -55256,6 +55358,7 @@
       "summary": "List a filing's text facts",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "tag",
@@ -55368,6 +55471,7 @@
       "summary": "Get a filing's review chain",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "max_depth",
@@ -55484,6 +55588,7 @@
       "summary": "As-reported statements",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -55889,7 +55994,8 @@
       "auth": true,
       "summary": "As-reported statements with labels",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -56431,7 +56537,8 @@
       "auth": true,
       "summary": "As-reported statements as the filer's tree",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -56821,6 +56928,7 @@
       "summary": "Standardized statements",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -57130,7 +57238,8 @@
       "auth": true,
       "summary": "Standardized statements with lineage",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -57508,7 +57617,8 @@
       "auth": true,
       "summary": "Standardized statements as a tree",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -57841,6 +57951,7 @@
       "summary": "Get a fund",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "expand",
@@ -58061,6 +58172,7 @@
       "summary": "List a fund's holdings",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "as_of",
@@ -58229,6 +58341,7 @@
       "summary": "List funds",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "q",
@@ -58394,6 +58507,7 @@
       "summary": "List a fund's sector, country and asset-class weights",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "dimension",
@@ -58523,7 +58637,8 @@
       "auth": true,
       "summary": "List KPI time series",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -58749,7 +58864,8 @@
       "auth": true,
       "summary": "List KPI mentions",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -58968,6 +59084,7 @@
       "summary": "List guidance items",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -59455,7 +59572,8 @@
       "auth": true,
       "summary": "List reported non-GAAP figures",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -59709,7 +59827,8 @@
       "auth": true,
       "summary": "List 13F position changes in a stock or a fund",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "symbol",
@@ -59726,7 +59845,7 @@
           "required": false,
           "type": "string",
           "example": "0000102909",
-          "description": "Manager CIK, comma list (1–50): only those managers' changes",
+          "description": "Manager CIK, comma list (1–50): only those managers' changes. With comparison=previous_available or a range, pass a single CIK or omit filer.",
           "alias": "F",
           "flag": "filer"
         },
@@ -59746,8 +59865,21 @@
           "required": false,
           "type": "string",
           "example": "2026-03-31",
-          "description": "Quarter compared against (default the previous one); not with period_end.gte / period_end.lte",
+          "description": "Quarter compared against (default the previous one); not with comparison or period_end.gte / period_end.lte",
           "flag": "prior-period-end"
+        },
+        {
+          "name": "comparison",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "previous_available"
+          ],
+          "example": "previous_available",
+          "description": "Opt in to each manager's nearest verified comparable prior report when intervening reports are known unavailable. Omit for the adjacent quarter. Not with prior_period_end.",
+          "alias": "C",
+          "flag": "comparison"
         },
         {
           "name": "period_end.gte",
@@ -59755,7 +59887,7 @@
           "required": false,
           "type": "string",
           "example": "2026-06-30",
-          "description": "With a range `filer` takes one CIK. 13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). Each quarter of the range is compared with the quarter before it; the rows of every pair come newest pair first and meta.periods lists each pair's availability. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
+          "description": "With a range `filer` takes one CIK. 13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). The range bounds the current date only; the rows come newest current quarter first. Without comparison, each quarter is compared with the quarter before it. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
           "flag": "period-end-gte"
         },
         {
@@ -59830,6 +59962,8 @@
         "type",
         "as_of",
         "prior_as_of",
+        "period_end",
+        "prior_period_end",
         "filing_date",
         "accession_number",
         "shares",
@@ -59851,16 +59985,18 @@
               "type": "21",
               "as_of": "22",
               "prior_as_of": "23",
-              "filing_date": "24",
-              "accession_number": "25",
-              "shares": "26",
-              "shares_prior": "27",
-              "shares_change": "28",
-              "shares_change_pct": "29",
-              "shares_type": "30",
-              "value_usd": "31",
-              "value_change_usd": "32",
-              "put_call": "33"
+              "period_end": "24",
+              "prior_period_end": "25",
+              "filing_date": "26",
+              "accession_number": "27",
+              "shares": "28",
+              "shares_prior": "29",
+              "shares_change": "30",
+              "shares_change_pct": "31",
+              "shares_type": "32",
+              "value_usd": "33",
+              "value_change_usd": "34",
+              "put_call": "35"
             }
           },
           "1": {
@@ -59921,7 +60057,9 @@
           "30": {},
           "31": {},
           "32": {},
-          "33": {}
+          "33": {},
+          "34": {},
+          "35": {}
         }
       }
     },
@@ -59935,6 +60073,7 @@
       "summary": "List who holds a stock or a fund",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "symbol",
@@ -60181,7 +60320,8 @@
       "auth": true,
       "summary": "Get an insider trade",
       "credits": 1,
-      "tier": "standard",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -60355,7 +60495,8 @@
       "auth": true,
       "summary": "List insider holdings",
       "credits": 1,
-      "tier": "standard",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -60601,7 +60742,8 @@
       "auth": true,
       "summary": "List insider trades",
       "credits": 1,
-      "tier": "standard",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -60903,7 +61045,8 @@
       "auth": true,
       "summary": "Get a reported position or unresolved issue",
       "credits": 1,
-      "tier": "standard",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "snapshot",
@@ -61557,7 +61700,8 @@
       "auth": true,
       "summary": "List retained position observations",
       "credits": 1,
-      "tier": "standard",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "snapshot",
@@ -61764,7 +61908,8 @@
       "auth": true,
       "summary": "List latest reported insider positions",
       "credits": 1,
-      "tier": "standard",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -62316,6 +62461,7 @@
       "summary": "Get an instrument",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -62429,6 +62575,7 @@
       "summary": "List instruments",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "q",
@@ -62621,7 +62768,8 @@
       "auth": true,
       "summary": "Get an investor document",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "expand",
@@ -62768,7 +62916,8 @@
       "auth": true,
       "summary": "List investor documents",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -62993,6 +63142,7 @@
       "summary": "Get an offering",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -63307,6 +63457,7 @@
       "summary": "List offerings",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "stage",
@@ -63710,6 +63861,7 @@
       "summary": "List US GDP and income readings",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "series",
@@ -63917,6 +64069,7 @@
       "summary": "Get the US GDP and income snapshot",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "sort",
@@ -64061,6 +64214,7 @@
       "summary": "List US inflation readings",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "series",
@@ -64267,6 +64421,7 @@
       "summary": "Get the US inflation snapshot",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "sort",
@@ -64408,6 +64563,7 @@
       "summary": "List US labor readings",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "series",
@@ -64627,6 +64783,7 @@
       "summary": "Get the US labor market snapshot",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "sort",
@@ -64771,6 +64928,7 @@
       "summary": "List US macro series",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "family",
@@ -64939,6 +65097,7 @@
       "summary": "List US Treasury yield curves",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "date.gte",
@@ -65105,6 +65264,7 @@
       "summary": "Get the latest US Treasury yield curve",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -65201,6 +65361,7 @@
       "summary": "List market holidays",
       "credits": 1,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "date.gte",
@@ -65321,7 +65482,8 @@
       "auth": true,
       "summary": "Get the end-user defaults",
       "credits": 0,
-      "tier": "free",
+      "tier": "lite",
+      "freeTrial": false,
       "params": [],
       "list": false,
       "view": "keyValue",
@@ -65363,7 +65525,8 @@
       "auth": true,
       "summary": "Update the end-user defaults",
       "credits": 0,
-      "tier": "free",
+      "tier": "lite",
+      "freeTrial": false,
       "params": [],
       "body": {
         "required": true,
@@ -65443,6 +65606,7 @@
       "summary": "Who am I",
       "credits": 0,
       "tier": "free",
+      "freeTrial": true,
       "params": [],
       "list": false,
       "view": "keyValue",
@@ -65516,6 +65680,7 @@
       "summary": "Get my usage",
       "credits": 0,
       "tier": "free",
+      "freeTrial": true,
       "params": [
         {
           "name": "days",
@@ -65646,6 +65811,7 @@
       "summary": "List CAGRs",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -66125,6 +66291,7 @@
       "summary": "Explain a standardized fact",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "max_depth",
@@ -66237,6 +66404,7 @@
       "summary": "List growth rates",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -66437,7 +66605,8 @@
       "auth": true,
       "summary": "Compare companies by metrics",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -66570,6 +66739,7 @@
       "summary": "List ratios",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -66765,7 +66935,8 @@
       "auth": true,
       "summary": "List the filed values of a fact",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -66910,6 +67081,7 @@
       "summary": "List announcements",
       "credits": 2,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -67181,6 +67353,7 @@
       "summary": "Get a news item",
       "credits": 2,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -67421,6 +67594,7 @@
       "summary": "List news items",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -67765,6 +67939,7 @@
       "summary": "Get a news item's text",
       "credits": 2,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "cursor",
@@ -67901,6 +68076,7 @@
       "summary": "Get a Form D private offering",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -68105,6 +68281,7 @@
       "summary": "List Form D private offerings",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -68399,7 +68576,8 @@
       "auth": true,
       "summary": "List beneficial ownership filings (13D / 13G)",
       "credits": 1,
-      "tier": "standard",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -68667,7 +68845,8 @@
       "auth": true,
       "summary": "List insider sale notices (Form 144)",
       "credits": 1,
-      "tier": "standard",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -68976,6 +69155,7 @@
       "summary": "Get a person",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -69085,6 +69265,7 @@
       "summary": "List people",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -69280,6 +69461,7 @@
       "summary": "List event participations",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "event",
@@ -69422,7 +69604,8 @@
       "auth": true,
       "summary": "Screen operating companies",
       "credits": 5,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -69618,6 +69801,7 @@
       "summary": "Upload a new script version",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -69739,6 +69923,7 @@
       "summary": "List script versions",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "limit",
@@ -69862,6 +70047,7 @@
       "summary": "Upload a script",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [],
       "body": {
         "required": true,
@@ -70018,6 +70204,7 @@
       "summary": "Delete a script",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -70055,6 +70242,7 @@
       "summary": "Get a script",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -70062,7 +70250,7 @@
           "required": true,
           "type": "string",
           "example": "scr_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
-          "description": "Script id",
+          "description": "Candidate: inspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not the execution of a rule.\n\nScript id",
           "flag": "id"
         }
       ],
@@ -70188,6 +70376,7 @@
       "summary": "List scripts",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "limit",
@@ -70326,8 +70515,9 @@
       "path": "/v1/search/filings",
       "auth": true,
       "summary": "Search filings",
-      "credits": 1,
-      "tier": "standard",
+      "credits": 2,
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "q",
@@ -70546,8 +70736,9 @@
       "path": "/v1/search/investor-documents",
       "auth": true,
       "summary": "Search investor documents",
-      "credits": 1,
-      "tier": "pro",
+      "credits": 2,
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "q",
@@ -70648,6 +70839,7 @@
         "group",
         "group_label",
         "category",
+        "source_url",
         "url"
       ],
       "fieldSelection": {
@@ -70674,7 +70866,8 @@
               "group": "24",
               "group_label": "25",
               "category": "26",
-              "url": "27"
+              "source_url": "27",
+              "url": "28"
             }
           },
           "1": {},
@@ -70720,7 +70913,8 @@
           "24": {},
           "25": {},
           "26": {},
-          "27": {}
+          "27": {},
+          "28": {}
         }
       }
     },
@@ -70732,8 +70926,9 @@
       "path": "/v1/search/news",
       "auth": true,
       "summary": "Search news",
-      "credits": 1,
-      "tier": "standard",
+      "credits": 2,
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "q",
@@ -71086,8 +71281,9 @@
       "path": "/v1/search/transcripts",
       "auth": true,
       "summary": "Search transcripts",
-      "credits": 1,
-      "tier": "pro",
+      "credits": 2,
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "q",
@@ -71325,7 +71521,8 @@
       "auth": true,
       "summary": "List segment values",
       "credits": 1,
-      "tier": "standard",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -71585,7 +71782,8 @@
       "auth": true,
       "summary": "List segment values with lineage",
       "credits": 1,
-      "tier": "pro",
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "company",
@@ -71943,6 +72141,7 @@
       "summary": "List stock splits",
       "credits": 1,
       "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "symbol",
@@ -72097,6 +72296,7 @@
       "summary": "Create a webhook",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "Idempotency-Key",
@@ -72272,6 +72472,7 @@
       "summary": "Delete a webhook",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -72309,6 +72510,7 @@
       "summary": "List a webhook's deliveries",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "limit",
@@ -72407,6 +72609,7 @@
       "summary": "Get a webhook",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -72414,7 +72617,7 @@
           "required": true,
           "type": "string",
           "example": "whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G",
-          "description": "Webhook id",
+          "description": "Candidate: inspection and cleanup do not enable evaluation or delivery. Historical status and quota counts describe stored configurations, not the execution of a rule.\n\nWebhook id",
           "flag": "id"
         }
       ],
@@ -72503,6 +72706,7 @@
       "summary": "List webhooks",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "limit",
@@ -72606,6 +72810,7 @@
       "summary": "Rotate a webhook's secret",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -72655,6 +72860,7 @@
       "summary": "Send a test delivery",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",
@@ -72696,6 +72902,7 @@
       "summary": "Update a webhook",
       "credits": 0,
       "tier": "lite",
+      "freeTrial": false,
       "params": [
         {
           "name": "id",

@@ -15,8 +15,8 @@ number comes from, or how it changed since it was first filed. Companies only: a
   (`is_total_revenue`, `is_net_income`). Read `invinite://catalog/metrics` before choosing or explaining an id.
 - `basis=as_reported`: the company's own XBRL concepts and line labels, as filed. `reported_only=true` drops the
   values Invinite derived (a Q4 computed from the year, for example).
-- `view=summary` (default, Lite) shows statement values. `view=detailed` (Pro) adds formulas and filing lineage.
-  Standardized detailed also provides `unit` and the `fact_id` for `explain_fact`. `view=presentation` (Pro)
+- `view=summary` (default) shows statement values. `view=detailed` adds formulas and filing lineage.
+  Standardized detailed also provides `unit` and the `fact_id` for `explain_fact`. `view=presentation`
   follows the filing's statement tree.
 - For Apple's Products and Services net sales, use `get_financials company=AAPL basis=as_reported view=presentation
   statement=income-statement period=quarterly limit=1`. Presentation includes the breakdown rows the filing printed,
@@ -46,7 +46,7 @@ labelling them.
 
 Resolve the company, then choose basis, statement and period. Use `search_endpoints` to discover
 `listFinancialFilings`, then `call_api path=/v1/financials/filings
-query={company: "AAPL", basis: "as_reported", statement: "income-statement", period: "annual"}` (Lite, 1 credit
+query={company: "AAPL", basis: "as_reported", statement: "income-statement", period: "annual"}` (1 credit
 per page). Follow every `next_cursor` with the same scope. Preserve partial/pending coverage; an incomplete list
 is not proof of absent history. Only stored queryable renderings are included, including superseded history.
 General SEC filings and the sources of displayed values do not establish selectable membership.
@@ -60,7 +60,7 @@ it selects the latest rendering of each period known by that New York day, poten
 ## Screen listed companies and compare the results
 
 Start with the FREE field catalog: `call_api path=/v1/catalog/screen-fields query={limit: 200}`. Follow
-`next_cursor` to find each key's allowed operators, supported bases and unit. Screen and Matrix require Pro.
+`next_cursor` to find each key's allowed operators, supported bases and unit. Free, Lite, Standard and Pro can use both Screen and Matrix; legacy pay-as-you-go is unchanged.
 They read prepared latest values for `ttm`, `annual` or `quarterly`. Price-dependent metrics are outside this
 catalog. Show each row's period end and currency alongside the catalog units, and keep missing values distinct
 from zero. Growth of 10% is `10` in Screen and Matrix and `0.10` on the growth endpoint.
@@ -121,13 +121,13 @@ the comparison.
 
 ## Derived metrics: `get_metrics`
 
-- `kind=ratios` (Lite): `category` any of `profitability`, `liquidity`, `leverage`, `efficiency` (turnover and days
+- `kind=ratios`: `category` any of `profitability`, `liquidity`, `leverage`, `efficiency` (turnover and days
   ratios), `valuation`.
-- `kind=growth` (Lite): `growth_basis` `yoy` (default) or `qoq`. Growth is a fraction: 0.12 means 12 %.
-- `kind=cagr` (Lite): `horizon` 3, 5 or 10 years.
+- `kind=growth`: `growth_basis` `yoy` (default) or `qoq`. Growth is a fraction: 0.12 means 12 %.
+- `kind=cagr`: `horizon` 3, 5 or 10 years.
 - `kind=segments` (Standard): choose a catalog category with `segment_id` (comma list), a standardized statement
   metric with `metric`, or an XBRL `axis` such as `srt:StatementGeographicalAxis`. The filters intersect; no
-  `segment_id` means all categories. Unknown catalog ids return 400. `detailed=true` (Pro) adds lineage, roles,
+  `segment_id` means all categories. Unknown catalog ids return 400. `detailed=true` adds lineage, roles,
   reconciliation and member-link evidence.
 - `company` takes a comma list here too; `period`, `fiscal_year_from` / `fiscal_year_to` as for statements.
 
@@ -184,7 +184,7 @@ otherwise null); the catalog's unit is nominal. Assets and goodwill are period-e
 annual and quarterly values remain distinct; fiscal-Q4 exists only where the enriched filing holds it. Do not
 sum balances across quarters or substitute a derived fourth-quarter value.
 
-The basic Standard route does not establish reconciliation. Pro detailed rows expose `member_role` (reconciling
+The basic route does not establish reconciliation. Detailed rows expose `member_role` (reconciling
 or null), `reconciles_to_total` (true/false/null), `predecessors` and `successors` with filed matched-period evidence.
 Show reconciling members separately. Segment operating income need not sum to the consolidated figure; false
 forbids treating its sum as the company total, and null is not a proof of reconciliation.
@@ -203,8 +203,8 @@ retain their original qualified names. Page with every filter unchanged.
 
 - Pass `fact_id` (from `get_financials basis=standardized view=detailed`, shape `{cik}|{metric_id}|{period}|{fiscal_year}|{fiscal_quarter}`)
   or `company` + `metric` + `period` + `fiscal_year` (+ `fiscal_quarter`, default 4).
-- It returns the formula, the reported XBRL facts it is built from and their filings (Lite, 1 credit).
-- `places=true` also locates the value in the filing document (block id, page, HTML tag; Pro, 1 more credit). Then
+- It returns the formula, the reported XBRL facts it is built from and their filings (1 credit).
+- `places=true` also locates the value in the filing document (block id, page, HTML tag; 1 more credit). Then
   `read_filing version_id=<…> blocks=<block>` shows the passage around it.
 
 ## How a number changed since it was first filed
@@ -217,7 +217,7 @@ retain their original qualified names. Page with every filter unchanged.
 - Every value one company ever filed for one XBRL concept and period, one row per filing (oldest first, `is_current`
   on the value in force): `call_api` `path=/v1/financials/vintages`
   `query={company: "AAPL", concept: "RevenueFromContractWithCustomerExcludingAssessedTax", period_end: "2024-09-28"}`
-  (Pro; name the concept exactly as the company files it, from `basis=as_reported`). Add `period_start` to pick one
+  (name the concept exactly as the company files it, from `basis=as_reported`). Add `period_start` to pick one
   duration (a quarter, not the year to date ending the same day) and `member` for one segment's value.
 - A filing's raw XBRL facts: `read_filing accession=<…> facts=numeric` (`tag=` narrows to concepts).
 
