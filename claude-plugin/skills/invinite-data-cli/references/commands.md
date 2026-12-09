@@ -513,6 +513,9 @@ invd investor-documents list AAPL --json
 Offerings from registration to listing
 
 ```bash
+# Get pre-IPO financial statements (optional: --statement, --filing, --fields)
+invd ipos financials r-0002156369-333-299903 --json
+
 # Get an offering (optional: --fields)
 invd ipos get ipo_0001234567_s1_1 --json
 

@@ -114,6 +114,6 @@ describe('loadManifest', () => {
 
   it('carries only /v1 operations', () => {
     expect(loadManifest().operations.every(operation => operation.path.startsWith('/v1/'))).toBe(true);
-    expect(loadManifest().operations).toHaveLength(166);
+    expect(loadManifest().operations).toHaveLength(167);
   });
 });

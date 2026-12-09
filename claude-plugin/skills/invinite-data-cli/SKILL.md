@@ -327,6 +327,21 @@ Answer with the publisher, date and link of each item.
 
 
 
+## IPO financial statements
+
+Find an offering ID with `invd ipos list --stage registered --json ipo_id,issuer_name,has_financials`.
+Use that exact ID, not a ticker, in `invd ipos financials <ipo-id> --statement income --json`. The statement filter is
+`income`, `balance` or `cash_flow`; omit it to read all statements. Omit `--filing` for the current publication, or
+pass a retained accession from that offering. Cite period dates and each source accession. This workflow covers
+structured S-1 and S-1/A statements separately from `invd financials`.
+
+`has_financials: false` is confirmed absence; null or a missing field is not. Pending or partial coverage with no
+periods is not confirmed absence. Exit 3 with problem `meta.reason: no_structured_statements` is a coverage refusal;
+503 `unavailable` is an outage. The `--json` problem is on stderr. When projecting on the server, use
+`--fields periods,meta,coverage_gaps` to keep known gaps and coverage; an omitted gap list does not prove complete
+coverage. Keep `undated_positions` as separately cited display evidence, even when it is all that is returned
+while coverage is pending. Do not assign those amounts a date, combine them with dated facts, or total them.
+
 ## Filed-row and IPO alerts
 
 Use `invd alerts create --help --type <type>` before constructing a rule. `insider_trade` matches one transaction's

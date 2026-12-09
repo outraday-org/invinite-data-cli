@@ -28,8 +28,8 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 ## Changes in 18.1.0 (point-in-time metrics)
 
 CLI 18.1.0 and plugin 0.45.0 add historical reads: `--as-of` and `--filing` on the metrics and segment commands,
-`--as-of` on `screen` and `metrics matrix` ([Metrics and segments](#metrics-and-segments)). No command or plan tier
-changed.
+`--as-of` on `screen` and `metrics matrix` ([Metrics and segments](#metrics-and-segments)). One command is new:
+`invd ipos financials`, the statements an upcoming or recent IPO filed with its registration.
 
 ## Changes in 18.0.0 (pricing and 13F comparisons)
 
@@ -406,7 +406,7 @@ Commands are noun-verb over the API's groups:
 | `investor-documents` | company-published documents (annual reports, decks, letters) |
 | `news` | news from SEC filings and the companies' own newsrooms, with attribution |
 | `search` | full-text search over filings, transcripts, investor documents and news |
-| `ipos`, `offerings`, `market` | offerings from registration to listing; Form D private offerings; US market holidays |
+| `ipos`, `offerings`, `market` | offerings from registration to listing, with pre-IPO statements (`ipos financials`); Form D private offerings; US market holidays |
 | `catalog` | static catalogs: metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, sector KPIs (`catalog kpis`) |
 | `me` | your account and usage (free) |
 | `alerts`, `webhooks`, `alert-events` | alert rules (filings, news, halts, dividends, earnings calls and results, metrics, countdowns …), the webhook endpoints their events are delivered to, and the event log (pull feed; `invd alert-events tail` follows it) |
@@ -747,6 +747,36 @@ invd market holidays --date-gte 2026-01-01
 
 Every news item carries `attribution` (publisher, `source_url`, `published_at`, and the form and accession of a
 filing): name the publisher and link the source whenever you show a headline or summary.
+
+### Pre-IPO financial statements
+
+List IPOs and take an `ipo_id` from the results, not a ticker. Replace the illustrative offering ID and filing
+accession below with values from that offering. `has_financials` is `true` for available structured statements,
+`false` for confirmed absence, and `null` or omitted when availability is not established.
+
+```bash
+invd ipos list --stage registered --json ipo_id,issuer_name,has_financials
+invd ipos get r-0001234567-333-299903 --json
+invd ipos financials r-0001234567-333-299903 --statement income --json
+invd ipos financials r-0001234567-333-299903 --statement balance --filing 0001234567-26-000001 --json
+```
+
+The command serves structured S-1 and S-1/A statements as filed, with calendar period dates, source accessions
+and no fiscal labels. `period_kind` distinguishes an instant from a duration even when `period_start` is null.
+Keep missing dates and currency unknown rather than guessing them from the statement name or a raw `$` unit.
+`--statement` takes `income`, `balance` or `cash_flow`; omit it to read all three. Without
+`--filing`, the offering's current publication is used; supply an exact accession to read a retained filing from
+the same offering. These periods are not part of `invd financials`.
+
+A 404 `not_covered` with `meta.reason: no_structured_statements` is confirmed absence, not an outage. The
+structured problem is on stderr under `--json` (exit 3). Successful `pending` and `partial` coverage does not
+establish absence even when the period list is empty; a 503 `unavailable` is a retryable failure (exit 1). If
+using the API-side projection `--fields`, request `--fields periods,meta,coverage_gaps` to retain coverage and any
+known HTML gaps. An omitted `coverage_gaps` list does not prove complete coverage. A period can contain undated
+opening cash in `undated_positions` with a filing citation and no usable date. Treat it as display evidence, not a
+dated fact or part of a total, even if it is the only evidence returned while coverage is pending. `balance_basis`
+is `annual` or `interim` when the HTML establishes it. Local `--json [fields]` output selection does not prune the
+API response.
 
 ### Account and alerts
 

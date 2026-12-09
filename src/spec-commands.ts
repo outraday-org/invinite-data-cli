@@ -484,7 +484,10 @@ function coverageLines(value: unknown, research: boolean, section = false, lates
   if (value.state !== 'complete') {
     const retry = typeof value.retry_after_s === 'number' ? `; retry in ${value.retry_after_s}s` : '';
     const meaning = value.state === 'pending' ? 'not available yet — no rows is not "nothing exists"' : 'the answer is incomplete';
-    lines.push(`${label}: ${value.state} — ${meaning}${retry}`);
+    const reason = value.reason === 'registration_publication_failed' || value.reason === 'registration_scope_unresolved'
+      ? `; ${REASON_LABELS[value.reason]}`
+      : '';
+    lines.push(`${label}: ${value.state} — ${meaning}${reason}${retry}`);
     if (value.reason === 'missing_price') lines.push(REASON_LABELS.missing_price!);
   } else if (value.reason === 'no_legacy_outline') {
     lines.push(`${label}: complete — ${REASON_LABELS.no_legacy_outline}`);
@@ -601,6 +604,10 @@ export const REASON_LABELS: Readonly<Record<string, string>> = {
   no_etf_holders: 'no ETF issuer file holds it',
   fund_cusip_unknown: 'the fund\'s own CUSIP is not known yet, so its holders cannot be told apart from its trust\'s other funds',
   etn_cusip_unknown: 'the note\'s own CUSIP is not known yet',
+  no_structured_statements: 'this offering or filing has no structured registration statements',
+  registration_form_not_supported: 'only S-1 and S-1/A filings are covered',
+  registration_publication_failed: 'the structured statements could not be published',
+  registration_scope_unresolved: 'the filings covered by this offering have not been established',
   // A company export's `coverage.reason` (`invd bulk export-status`, Data API 12.2).
   before_postgres_window: 'the earlier part of the range is only in the raw SEC bulk files (invd bulk files --kind raw)',
   capped_window: 'a period date range read releases filed up to one year after its end',

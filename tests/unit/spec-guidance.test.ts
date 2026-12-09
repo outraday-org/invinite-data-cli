@@ -45,7 +45,7 @@ const urls = () => vi.mocked(fetch).mock.calls.map(([url]) => new URL(String(url
 
 describe('Guidance command', () => {
   it('uses the pinned producer metadata and keeps virtual columns out of field selection', () => {
-    expect(contract.provenance.revision).toBe('f5d20afdb83544a91216f3d8e4654c0f4d49d31c');
+    expect(contract.provenance.revision).toBe('845cd74e7f30191f27fedf8a36b4b0049a7e8d19');
     expect(manifest.specSha256).toBe(contract.provenance.specSha256);
     expect(manifest.operations.map(operation => operation.operationId)).toEqual(['listGuidance']);
     const operation = manifest.operations[0]!;

@@ -10211,6 +10211,11 @@
                 ]
               }
             }
+          },
+          "has_financials": {
+            "type": "boolean",
+            "description": "True when structured financial statements are available for this offering, false for a listing-only offering or proven absence, and null when availability is not established (including pending publication or a read failure).",
+            "nullable": true
           }
         },
         "title": "Ipo"
@@ -10598,6 +10603,419 @@
           "us_code"
         ],
         "title": "IpoListing"
+      },
+      "IpoFinancials": {
+        "type": "object",
+        "description": "The bounded statement periods of the selected offering, with coverage of that selection.",
+        "required": [
+          "periods",
+          "meta"
+        ],
+        "properties": {
+          "periods": {
+            "type": "array",
+            "description": "As-filed periods, newest period end first.",
+            "items": {
+              "$ref": "#/components/schemas/IpoFinancialPeriod"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "description": "Coverage of the requested offering, filing and statement filter.",
+            "required": [
+              "coverage"
+            ],
+            "properties": {
+              "coverage": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "complete",
+                      "partial",
+                      "pending"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "registration_publication_failed",
+                      "registration_scope_unresolved"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "coverage_gaps": {
+            "type": "array",
+            "description": "Verified HTML gaps for the selected accession or the current offering; an omitted list does not imply complete coverage.",
+            "maxItems": 256,
+            "items": {
+              "$ref": "#/components/schemas/IpoFinancialCoverageGap"
+            }
+          }
+        },
+        "title": "IpoFinancials"
+      },
+      "IpoFinancialPeriod": {
+        "type": "object",
+        "description": "One statement as filed for a specific period.",
+        "required": [
+          "statement",
+          "period_kind",
+          "period_start",
+          "period_end",
+          "duration_months",
+          "currency",
+          "source",
+          "facts"
+        ],
+        "properties": {
+          "statement": {
+            "type": "string",
+            "description": "Statement kind.",
+            "enum": [
+              "income",
+              "balance",
+              "cash_flow"
+            ]
+          },
+          "period_kind": {
+            "type": "string",
+            "description": "The evidenced period kind, independent of whether the start date is known.",
+            "enum": [
+              "instant",
+              "duration"
+            ]
+          },
+          "period_start": {
+            "type": "string",
+            "description": "Evidenced start date, or null for an instant or an unstated duration start.",
+            "format": "date",
+            "nullable": true
+          },
+          "period_end": {
+            "type": "string",
+            "description": "End date or instant of the reported period.",
+            "format": "date"
+          },
+          "duration_months": {
+            "type": "integer",
+            "description": "Evidenced length in months, which can be known even when a duration start is unstated.",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "description": "Evidenced reporting currency when available, otherwise null.",
+            "nullable": true
+          },
+          "source": {
+            "$ref": "#/components/schemas/IpoFinancialSource"
+          },
+          "facts": {
+            "type": "array",
+            "description": "Facts in source order.",
+            "items": {
+              "$ref": "#/components/schemas/IpoFinancialFact"
+            }
+          },
+          "balance_basis": {
+            "type": "string",
+            "enum": [
+              "annual",
+              "interim"
+            ],
+            "description": "Witnessed basis of this HTML balance period; absent when not known."
+          },
+          "undated_positions": {
+            "type": "array",
+            "description": "Observed HTML cash-flow openings whose native date is unproved; excluded from dated facts and availability.",
+            "items": {
+              "$ref": "#/components/schemas/IpoFinancialUndatedPosition"
+            }
+          }
+        },
+        "title": "IpoFinancialPeriod"
+      },
+      "IpoFinancialSource": {
+        "type": "object",
+        "description": "The filing and structured source of these values.",
+        "required": [
+          "accession",
+          "form",
+          "filed_at",
+          "kind"
+        ],
+        "properties": {
+          "accession": {
+            "type": "string",
+            "description": "SEC accession.",
+            "example": "0001520138-26-000519"
+          },
+          "form": {
+            "type": "string",
+            "description": "Registration form.",
+            "enum": [
+              "S-1",
+              "S-1/A"
+            ]
+          },
+          "filed_at": {
+            "type": "string",
+            "description": "Filing timestamp.",
+            "format": "date-time"
+          },
+          "kind": {
+            "type": "string",
+            "description": "Structured source. `html` cites a statement read from the prospectus HTML.",
+            "enum": [
+              "fsn",
+              "inline_xbrl",
+              "arelle",
+              "html"
+            ]
+          }
+        },
+        "title": "IpoFinancialSource"
+      },
+      "IpoFinancialFact": {
+        "type": "object",
+        "description": "One as-filed source cell, in source order.",
+        "required": [
+          "concept",
+          "label",
+          "value",
+          "unit",
+          "metric_id",
+          "native_start",
+          "native_end"
+        ],
+        "properties": {
+          "concept": {
+            "type": "string",
+            "description": "Source concept name."
+          },
+          "label": {
+            "type": "string",
+            "description": "Label if available.",
+            "nullable": true
+          },
+          "value": {
+            "type": "string",
+            "description": "Exact signed decimal as filed; do not convert to a binary floating-point number.",
+            "example": "-123456789012345.67"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Source unit as printed or tagged, including $ when the filing does not establish a currency.",
+            "example": "USD"
+          },
+          "metric_id": {
+            "type": "string",
+            "description": "Standardized metric identifier if mapped; the value is still as filed.",
+            "nullable": true
+          },
+          "native_start": {
+            "type": "string",
+            "description": "Source-cell start date when it differs from the statement window. Null with a native end denotes an instant.",
+            "format": "date",
+            "nullable": true
+          },
+          "native_end": {
+            "type": "string",
+            "description": "Source-cell end date when it differs from the statement window. Null means use the enclosing period dates.",
+            "format": "date",
+            "nullable": true
+          }
+        },
+        "title": "IpoFinancialFact"
+      },
+      "IpoFinancialUndatedPosition": {
+        "type": "object",
+        "description": "Observed opening amount with no proved date, separate from dated statement facts.",
+        "required": [
+          "concept",
+          "label",
+          "value",
+          "unit",
+          "metric_id",
+          "order",
+          "native_context",
+          "citation"
+        ],
+        "properties": {
+          "concept": {
+            "type": "string",
+            "description": "Source concept name."
+          },
+          "label": {
+            "type": "string",
+            "description": "Label if available.",
+            "nullable": true
+          },
+          "value": {
+            "type": "string",
+            "description": "Exact signed decimal as filed; do not convert to a binary floating-point number.",
+            "example": "-123456789012345.67"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Source unit as printed or tagged, including $ when the filing does not establish a currency.",
+            "example": "USD"
+          },
+          "metric_id": {
+            "type": "string",
+            "description": "Standardized metric identifier if mapped; the value is still as filed.",
+            "nullable": true
+          },
+          "order": {
+            "type": "integer",
+            "description": "Witnessed source ordinal, not an array index."
+          },
+          "native_context": {
+            "type": "string",
+            "enum": [
+              "opening_cash_unknown_date"
+            ]
+          },
+          "citation": {
+            "$ref": "#/components/schemas/IpoFinancialPositionCitation"
+          }
+        },
+        "title": "IpoFinancialUndatedPosition"
+      },
+      "IpoFinancialPositionCitation": {
+        "type": "object",
+        "description": "Exact filing and witnessed printed ordinal, not an array index.",
+        "required": [
+          "accession",
+          "order"
+        ],
+        "properties": {
+          "accession": {
+            "type": "string",
+            "description": "SEC accession.",
+            "example": "0001520138-26-000519"
+          },
+          "order": {
+            "type": "integer",
+            "description": "Witnessed source ordinal, not an array index."
+          }
+        },
+        "title": "IpoFinancialPositionCitation"
+      },
+      "IpoFinancialCoverageGap": {
+        "type": "object",
+        "description": "Verified limitation of one HTML filing and statement, optionally tied to a proved occurrence.",
+        "required": [
+          "accession",
+          "code",
+          "statement",
+          "window"
+        ],
+        "properties": {
+          "accession": {
+            "type": "string",
+            "description": "SEC accession.",
+            "example": "0001520138-26-000519"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "missing_comparable_balance",
+              "unknown_duration_start",
+              "unknown_opening_cash_date",
+              "unproved_statement_window"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "description": "Statement kind.",
+            "enum": [
+              "income",
+              "balance",
+              "cash_flow"
+            ]
+          },
+          "window": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/IpoFinancialCoverageWindow"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fact_order": {
+            "type": "integer",
+            "description": "Witnessed source ordinal, not an array index."
+          }
+        },
+        "title": "IpoFinancialCoverageGap"
+      },
+      "IpoFinancialCoverageWindow": {
+        "type": "object",
+        "description": "Proved occurrence of a statement; null start does not imply an instant.",
+        "required": [
+          "statement",
+          "period_kind",
+          "period_start",
+          "period_end"
+        ],
+        "properties": {
+          "statement": {
+            "type": "string",
+            "description": "Statement kind.",
+            "enum": [
+              "income",
+              "balance",
+              "cash_flow"
+            ]
+          },
+          "period_kind": {
+            "type": "string",
+            "description": "The evidenced period kind, independent of whether the start date is known.",
+            "enum": [
+              "instant",
+              "duration"
+            ]
+          },
+          "period_start": {
+            "type": "string",
+            "description": "Evidenced start date, or null for an instant or an unstated duration start.",
+            "format": "date",
+            "nullable": true
+          },
+          "period_end": {
+            "type": "string",
+            "description": "End date or instant of the reported period.",
+            "format": "date"
+          },
+          "duration_months": {
+            "type": "integer",
+            "description": "Evidenced length in months, which can be known even when a duration start is unstated.",
+            "nullable": true
+          },
+          "balance_basis": {
+            "type": "string",
+            "enum": [
+              "annual",
+              "interim"
+            ],
+            "description": "Witnessed basis of this HTML balance period; absent when not known."
+          }
+        },
+        "title": "IpoFinancialCoverageWindow"
       },
       "Offering": {
         "type": "object",
@@ -73119,6 +73537,160 @@
             "stage",
             "listing_date"
           ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/ipos/{ipo_id}/financials": {
+      "get": {
+        "operationId": "getIpoFinancials",
+        "summary": "Get pre-IPO financial statements",
+        "tags": [
+          "Offerings"
+        ],
+        "description": "Get the structured financial statements as filed for one S-1 offering.\n\nPeriods are stated by date, not by fiscal label. Amendments replace earlier statements where available. To read a retained filing from the same offering, pass its exact `filing` accession. These periods do not appear in `/v1/financials/*`.\n\nCoverage is limited to S-1 and S-1/A filings with admissible structured statements. A listing-only offering or a filing shown not to contain structured statements returns `not_covered` with `meta.reason` `no_structured_statements`. An unresolved publication returns pending or partial coverage, not a claim of absence.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "income",
+                "balance",
+                "cash_flow"
+              ]
+            },
+            "in": "query",
+            "name": "statement",
+            "required": false,
+            "description": "Only return this kind of statement.",
+            "example": "income"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{10}-\\d{2}-\\d{6}$"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Exact accession from this offering. Omit to use the current publication.",
+            "example": "0001520138-26-000519"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "periods,meta"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "ipo_id",
+            "required": true,
+            "description": "The stable offering ID returned by GET /v1/ipos.",
+            "example": "r-0002156369-333-299903"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of rows",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IpoFinancials"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "redistribute",
+        "x-cache-control": "private, no-store",
+        "x-cli": {
+          "group": "ipos",
+          "action": "financials",
+          "positional": "ipo_id",
+          "flags": {
+            "statement": "s"
+          }
         },
         "x-example-params": []
       }

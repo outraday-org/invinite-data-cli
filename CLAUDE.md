@@ -1,9 +1,13 @@
 # invinite-data-cli (`invd`)
 
-CLI 18.1.0 / plugin 0.45.0 (not yet published) adopt the point-in-time contract of invinite-data-api #174 (additive,
-no new operation): `--as-of` / `--filing` on `metrics ratios|growth|cagr` and `segments list|list-detailed`, `--as-of`
-on `screen` (a request-body field) and `metrics matrix`. All flags are generated; `src/spec-commands.ts` only words
-`meta.coverage.reason = missing_price` on stderr. The vendored skills are unchanged.
+CLI 18.1.0 / plugin 0.45.0 (not yet published) adopt the Data API 18.1.0 contract (additive; invinite-data-api #174 at `f59e914a`, producer revision
+`845cd74e`, not yet a released tag): point-in-time reads
+(`--as-of` / `--filing` on `metrics ratios|growth|cagr` and `segments list|list-detailed`, `--as-of` on `screen`, a
+request-body field, and `metrics matrix`) and pre-IPO financial statements (`invd ipos financials <ipo_id>`;
+`--statement` is an enum, `--filing` an exact accession, period dates are response fields). All commands and flags are
+generated; `src/spec-commands.ts` only words the coverage reasons on stderr. `ipos list|get` keep the optional
+`has_financials` (available, absent, unknown) in JSON. A pending / partial 200 stays separate from the 404
+`not_covered` / `no_structured_statements` problem and a retryable 503. The vendored skills are unchanged.
 
 CLI 17.0.0 / plugin 0.42.0 (invinite `tasks-julian/todo-0/data-api-free-trial-payg-lite` task 5) adopt the published
 Data API/SDK 17.0.0, tag `data-sdk-v17.0.0` at `771ccd5c0f33c7975228a66957a1ae52dfbca093` (API Fly v256), spec SHA-256
