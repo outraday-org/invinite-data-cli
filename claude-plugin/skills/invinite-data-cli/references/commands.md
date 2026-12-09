@@ -284,6 +284,9 @@ Cash dividends of any instrument (a stock, an ETF, a closed-end fund, an ETN)
 ```bash
 # List dividends (optional: --ex-date-gte, --ex-date-gt, --ex-date-lte, --ex-date-lt, --sort, --fields, --limit, --cursor, --all)
 invd dividends list AAPL --json
+
+# Get dividend summary (optional: --fields)
+invd dividends summary AAPL --json
 ```
 
 ### documents

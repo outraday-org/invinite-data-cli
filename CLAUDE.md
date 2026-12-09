@@ -1,5 +1,12 @@
 # invinite-data-cli (`invd`)
 
+CLI 18.3.0 / plugin 0.47.0 (backend `tasks/screener-market-dividend-ownership/` task 5) adopt the Data API 18.3.0
+contract, tag `data-sdk-v18.3.0` at `db147bbf8180ed8884e792206aa379d88c2fdaee`, spec SHA-256
+`9fbee8f3c0b48e77717564e6322af129ef0dd0de3bbe9d72ac81c4a2ecbfd24c` (bundle producer revision
+`92c31d4b508f53ecfe517df50373d26914520e9f`): `invd dividends summary` (`getDividendSummary`) and the valuation /
+dividend screen fields. A screen or matrix cursor expires when its rows change (`cursor_mismatch`, restart without
+it). The vendored skills and their pin are unchanged.
+
 CLI 18.2.0 / plugin 0.46.0 (not yet published) adopt the Data API 18.2.0 contract, tag `data-sdk-v18.2.0` at
 `e53d21d7fe0d2f1164019e6e301d08a1824c3b6c`, spec SHA-256
 `694ce2ea7338a15440b912b07a1381cc9454c75549212fdf481de42edcba4fde` (bundle producer revision
