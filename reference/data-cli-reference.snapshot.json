@@ -11,8 +11,8 @@
     },
     "verifiedOn": "2026-12-09",
     "sourceHashes": {
-      "api-contract.json": "03e84ac79aad2ea34b95d4aa85215b8ad1c21cdd3f92eb436122b87de48f5d67",
-      "openapi.json": "269126ed619dd504544e0a8fa6b75887a16082e52f19a6b8b1c5992f4d4b9e4d",
+      "api-contract.json": "fd155122fac2ac1a71cb27e88a302b08a7814dacdacad9b8e72e8260b85ef7e2",
+      "openapi.json": "94332ae7262e31ddd96dfa0fac148994271e9269d8597474bff447b9181a7819",
       "package.json": "2e05ae161f94ceb4b8a6172daf940ad1fd5884d3be431481312041f54c901da7",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "466ee1ee83c4f3073572e3d8cea9c84d797227d8e383571d50dc8cbd31ecbbb8",
+      "src/generated/cli-manifest.json": "f8cb62512362033f4087bbed8540bd0388fb2391e05fe978dd4960ca5ad59177",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -45,21 +45,21 @@
       "src/output/options.ts": "7c3ebeabb7415dbe28c3841c4fc5a9d669d119acb45b3043b59a145e24d451a3",
       "src/output/render.ts": "30504b5a41529060aa088e6df8cd7bf23706d25faa441d82c74c439a576b3d3e",
       "src/screen-filter.ts": "5cb4c9483138436d2cc474a8230642c2714221db84309e6f19ee3c2aaca0daf6",
-      "src/shared/errors.ts": "369b5dda40347e1851bc5575fad47215bd97f8d592b69fd0ffb8dfc74b680ffb",
+      "src/shared/errors.ts": "617b788d4f6155f2b6e95acc17121b793def4accd468295b5edfe1cc536ed71d",
       "src/shared/json-mode.ts": "24d4b4a71475ba6301d0c8fe79d70d9304b058d9bb145203bdc545a51e84a85a",
       "src/shared/options.ts": "6783cfa83b301857903bbde46edc238cd7adf80f05f0f33a7a883136de8a27b8",
       "src/shared/prompt.ts": "7736cb146f84382ff17badbabcdf69add6673c4a3695c38759486601f3c87d99",
       "src/shared/signals.ts": "7b4db91d55781e926ded99dfe46c84b2cbd56adf8489b8091f6475333a39ceb6",
       "src/shared/spinner.ts": "62e25b34f62faaaa298fbe4664cb0b1eb52fd62b4c82f498718bd14e608d0d87",
       "src/spec-body.ts": "3da1520a38b582bcdbd20221f727ea4e952b48e5d2455ad176a4a3a57d7ff7db",
-      "src/spec-commands.ts": "3c9131c0fd33dd5521e0ebb9d1fd0d355c85119f2304bf88b73886dfec5c521e",
+      "src/spec-commands.ts": "675688560f7d94e093b53980c62a28d28b41bc1258c6e45b274bc5c31273c23f",
       "src/spec-flags.ts": "0fa10d6d64534de9c10ba418ad8622edd7a4b504f1a7218b96016ebc3366e9cb",
       "src/spec-manifest.ts": "e4130631e1b12936cc4e579bf959c3c8ce1072077a5b14f21e11490941f8d6b2",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "269126ed619dd504544e0a8fa6b75887a16082e52f19a6b8b1c5992f4d4b9e4d",
-    "revision": "fd48ab9bac2c87a9ef7c845c288702ecf0452511",
-    "fingerprint": "ade06d5b097ccf7705f0fede23fefc252ec7d594d8ab20b1fba1089f6b03a313"
+    "specSha256": "94332ae7262e31ddd96dfa0fac148994271e9269d8597474bff447b9181a7819",
+    "revision": "842ccfe34922926855ecf7268a77eda2b7a80638",
+    "fingerprint": "dfd7b714879a1440b9f248b6aff63ec1b9c9835fb90dcde66fd425866f8bd968"
   },
   "globalOptions": [
     {
@@ -11854,6 +11854,95 @@
         {
           "flags": "--all",
           "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "ipos financials",
+      "group": "ipos",
+      "origin": "spec",
+      "description": "Get pre-IPO financial statements",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/ipos/{ipo_id}/financials"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "ipo_id",
+          "description": "The stable offering ID returned by GET /v1/ipos.",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-s, --statement <value>",
+          "description": "Only return this kind of statement. (e.g. income)",
+          "required": false,
+          "choices": [
+            "income",
+            "balance",
+            "cash_flow"
+          ]
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Exact accession from this offering. Omit to use the current publication. (e.g. 0001520138-26-000519)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
           "required": false
         },
         {
