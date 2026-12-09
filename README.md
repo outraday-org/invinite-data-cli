@@ -25,6 +25,14 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 18.1.0 (dividend summary and sourced screen fields)
+
+`invd dividends summary AAPL` prints one listing's trailing dividends per share, yields, confirmed dividend years and
+ex-dates (Lite, 1 credit). A null value is unproven and a zero is verified; a listing without a prepared summary
+answers `not_covered` (exit 3). `invd catalog screen-fields` adds the valuation and dividend fields with their time
+basis, scale and coverage note; they filter on `--basis ttm`. A `screen list` or `metrics matrix` cursor expires
+when the screened rows change (`cursor_mismatch`): start again without the cursor.
+
 ## Changes in 18.0.0 (pricing and 13F comparisons)
 
 CLI 18.0.0 uses the public contract from Data API release 263. Free, Lite, Standard and Pro share ordinary data
@@ -457,6 +465,7 @@ invd companies list -q apple
 invd companies get AAPL --expand coverage
 invd companies fiscal-periods AAPL
 invd dividends AAPL --ex-date-gte 2024-01-01
+invd dividends summary AAPL
 invd splits AAPL
 invd filers list -q berkshire
 invd filers get 0000102909
@@ -831,7 +840,7 @@ included), never to stdout; scripts read the same facts from the answer's `meta.
 ### Pagination
 
 Lists are cursor-paged. `--limit` sets the page size; `--cursor` takes the previous page's `next_cursor` (reuse it with
-the same filters, or the API answers `cursor_mismatch`). `--all` walks every page and streams the rows as JSONL (CSV with
+the same filters, or the API answers `cursor_mismatch`; `screen` and `metrics matrix` cursors also expire when the rows change). `--all` walks every page and streams the rows as JSONL (CSV with
 `--output csv`):
 
 ```bash

@@ -28,7 +28,7 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 |---|---|---|
 | US inflation, GDP and income, employment, weekly claims or Treasury yields | `search_endpoints` with `q=macro`, then `call_api` | `invd macro series`, `invd macro inflation --series cpi_all_sa`, `invd macro gdp-snapshot`, `invd macro labor --series initial_claims_sa`, `invd macro yield-curve-snapshot` |
 | What a ticker is (stock, ETF, closed-end fund, ETN) and what is served for it; find an instrument or filer | `search_instruments` | `invd instruments get TQQQ`, `invd instruments list -q apple`, `invd filers list -q berkshire` |
-| Company profile, fiscal periods, dividends, splits | `get_company` | `invd companies get\|fiscal-periods`, `invd dividends`, `invd splits` |
+| Company profile, fiscal periods, dividends, splits | `get_company` | `invd companies get\|fiscal-periods`, `invd dividends`, `invd dividends summary`, `invd splits` |
 | Fund profile, holdings, weights (ETFs, closed-end funds) | `get_fund` | `invd funds get\|holdings\|weights`, `invd funds list --type etf` |
 | Statements (standardized / as-reported; summary / detailed / presentation) | `get_financials` | `invd financials AAPL --basis … --view …` |
 | Selectable stored statement renderings | `search_endpoints` + `call_api` (`/v1/financials/filings`) | `invd filings financials AAPL --basis as_reported --period annual --all` |

@@ -1,5 +1,11 @@
 # invinite-data-cli (`invd`)
 
+CLI 18.1.0 / plugin 0.45.0 (not yet published; backend `tasks/screener-market-dividend-ownership/` task 5) adopt the
+additive Data API contract of commit `529487b333b8ae412bf9b557c874b4e3fc6a4a5b`: `invd dividends summary`
+(`getDividendSummary`), `invd ipos financials`, the `--as-of` / `--filing` flags and the valuation / dividend screen
+fields. A screen or matrix cursor expires when its rows change (`cursor_mismatch`, restart without it). The skills pin
+is unchanged. Publish only after that API revision is deployed; if the released bundle differs, re-copy it first.
+
 CLI 17.0.0 / plugin 0.42.0 (invinite `tasks-julian/todo-0/data-api-free-trial-payg-lite` task 5) adopt the published
 Data API/SDK 17.0.0, tag `data-sdk-v17.0.0` at `771ccd5c0f33c7975228a66957a1ae52dfbca093` (API Fly v256), spec SHA-256
 `daa8416310fa74310d366d9d98f3e26a8952ea4538f6dac4645e9013d88e4c41` (bundle producer revision

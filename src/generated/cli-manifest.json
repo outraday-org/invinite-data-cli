@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-04",
-  "specSha256": "ac352eb1a55768f9d3ec9c8c47f26b4b5b78896e36f64730807ecd42df95aef0",
+  "specSha256": "3d5ffd25bb5f3fe50c7b92ef31bccb0ecb05f41e2d2f296efe70de359dc784c8",
   "groups": [
     {
       "name": "alert-events",
@@ -49858,7 +49858,10 @@
         "supported_bases",
         "operators",
         "projectable",
-        "sortable"
+        "sortable",
+        "time_basis",
+        "scale",
+        "coverage_note"
       ],
       "fieldSelection": {
         "root": "0",
@@ -49871,7 +49874,10 @@
               "supported_bases": "4",
               "operators": "6",
               "projectable": "8",
-              "sortable": "9"
+              "sortable": "9",
+              "time_basis": "10",
+              "scale": "11",
+              "coverage_note": "12"
             }
           },
           "1": {},
@@ -49886,7 +49892,10 @@
           },
           "7": {},
           "8": {},
-          "9": {}
+          "9": {},
+          "10": {},
+          "11": {},
+          "12": {}
         }
       }
     },
@@ -50706,6 +50715,234 @@
           "20": {},
           "21": {},
           "22": {}
+        }
+      }
+    },
+    {
+      "operationId": "getDividendSummary",
+      "group": "dividends",
+      "action": "summary",
+      "method": "get",
+      "path": "/v1/dividends/summary",
+      "auth": true,
+      "summary": "Get dividend summary",
+      "credits": 1,
+      "tier": "lite",
+      "freeTrial": true,
+      "params": [
+        {
+          "name": "symbol",
+          "in": "query",
+          "required": true,
+          "type": "string",
+          "example": "AAPL",
+          "description": "One ticker or company CIK (its primary listing)",
+          "flag": "symbol"
+        },
+        {
+          "name": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "fiscal_year,period_end",
+          "description": "Comma list of root-level fields to keep (R7)",
+          "flag": "fields"
+        }
+      ],
+      "positional": {
+        "name": "symbol",
+        "required": true,
+        "variadic": "comma"
+      },
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "symbol",
+        "regular_dividend_per_share",
+        "regular_dividend_yield",
+        "dividend_no_cut_years_confirmed",
+        "next_ex_date"
+      ],
+      "fields": [
+        "symbol",
+        "company",
+        "fund",
+        "currency",
+        "as_of",
+        "price_date",
+        "price_provisional",
+        "regular_dividend_per_share",
+        "regular_dividend_yield",
+        "all_cash_dividend_per_share",
+        "all_cash_dividend_yield",
+        "dividend_paid_years_confirmed",
+        "dividend_no_cut_years_confirmed",
+        "dividend_growth_years_confirmed",
+        "last_ex_date",
+        "next_ex_date",
+        "coverage"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "symbol": "1",
+              "company": "2",
+              "fund": "9",
+              "currency": "16",
+              "as_of": "17",
+              "price_date": "18",
+              "price_provisional": "19",
+              "regular_dividend_per_share": "20",
+              "regular_dividend_yield": "21",
+              "all_cash_dividend_per_share": "22",
+              "all_cash_dividend_yield": "23",
+              "dividend_paid_years_confirmed": "24",
+              "dividend_no_cut_years_confirmed": "25",
+              "dividend_growth_years_confirmed": "26",
+              "last_ex_date": "27",
+              "next_ex_date": "28",
+              "coverage": "29"
+            }
+          },
+          "1": {},
+          "2": {
+            "variants": [
+              "3",
+              "8"
+            ]
+          },
+          "3": {
+            "variants": [
+              "4"
+            ]
+          },
+          "4": {
+            "variants": [
+              "5"
+            ]
+          },
+          "5": {
+            "properties": {
+              "cik": "6",
+              "ticker": "7"
+            }
+          },
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {
+            "variants": [
+              "10",
+              "15"
+            ]
+          },
+          "10": {
+            "variants": [
+              "11"
+            ]
+          },
+          "11": {
+            "variants": [
+              "12"
+            ]
+          },
+          "12": {
+            "properties": {
+              "fund_key": "13",
+              "symbol": "14"
+            }
+          },
+          "13": {},
+          "14": {},
+          "15": {},
+          "16": {},
+          "17": {},
+          "18": {},
+          "19": {},
+          "20": {},
+          "21": {},
+          "22": {},
+          "23": {},
+          "24": {},
+          "25": {},
+          "26": {},
+          "27": {},
+          "28": {},
+          "29": {
+            "properties": {
+              "regular": "30",
+              "all_cash": "34",
+              "dividend_paid_years_confirmed": "38",
+              "dividend_no_cut_years_confirmed": "41",
+              "dividend_growth_years_confirmed": "44",
+              "window": "47",
+              "price": "50"
+            }
+          },
+          "30": {
+            "properties": {
+              "status": "31",
+              "gaps": "32"
+            }
+          },
+          "31": {},
+          "32": {
+            "items": "33"
+          },
+          "33": {},
+          "34": {
+            "properties": {
+              "status": "35",
+              "gaps": "36"
+            }
+          },
+          "35": {},
+          "36": {
+            "items": "37"
+          },
+          "37": {},
+          "38": {
+            "properties": {
+              "status": "39",
+              "boundary": "40"
+            }
+          },
+          "39": {},
+          "40": {},
+          "41": {
+            "properties": {
+              "status": "42",
+              "boundary": "43"
+            }
+          },
+          "42": {},
+          "43": {},
+          "44": {
+            "properties": {
+              "status": "45",
+              "boundary": "46"
+            }
+          },
+          "45": {},
+          "46": {},
+          "47": {
+            "properties": {
+              "start_exclusive": "48",
+              "end_inclusive": "49"
+            }
+          },
+          "48": {},
+          "49": {},
+          "50": {
+            "properties": {
+              "issue": "51",
+              "provisional": "52"
+            }
+          },
+          "51": {},
+          "52": {}
         }
       }
     },
@@ -63133,6 +63370,265 @@
       }
     },
     {
+      "operationId": "getIpoFinancials",
+      "group": "ipos",
+      "action": "financials",
+      "method": "get",
+      "path": "/v1/ipos/{ipo_id}/financials",
+      "auth": true,
+      "summary": "Get pre-IPO financial statements",
+      "credits": 1,
+      "tier": "lite",
+      "freeTrial": true,
+      "params": [
+        {
+          "name": "statement",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "income",
+            "balance",
+            "cash_flow"
+          ],
+          "example": "income",
+          "description": "Only return this kind of statement.",
+          "alias": "s",
+          "flag": "statement"
+        },
+        {
+          "name": "filing",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^\\d{10}-\\d{2}-\\d{6}$",
+          "example": "0001520138-26-000519",
+          "description": "Exact accession from this offering. Omit to use the current publication.",
+          "flag": "filing"
+        },
+        {
+          "name": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "periods,meta",
+          "description": "Comma list of root-level fields to keep (R7)",
+          "flag": "fields"
+        },
+        {
+          "name": "ipo_id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "r-0002156369-333-299903",
+          "description": "The stable offering ID returned by GET /v1/ipos.",
+          "flag": "ipo-id"
+        }
+      ],
+      "positional": {
+        "name": "ipo_id",
+        "required": true
+      },
+      "list": false,
+      "view": "json",
+      "fields": [
+        "periods",
+        "meta",
+        "coverage_gaps"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "periods": "1",
+              "meta": "41",
+              "coverage_gaps": "45"
+            }
+          },
+          "1": {
+            "items": "2"
+          },
+          "2": {
+            "variants": [
+              "3"
+            ]
+          },
+          "3": {
+            "properties": {
+              "statement": "4",
+              "period_kind": "5",
+              "period_start": "6",
+              "period_end": "7",
+              "duration_months": "8",
+              "currency": "9",
+              "source": "10",
+              "facts": "16",
+              "balance_basis": "26",
+              "undated_positions": "27"
+            }
+          },
+          "4": {},
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {},
+          "10": {
+            "variants": [
+              "11"
+            ]
+          },
+          "11": {
+            "properties": {
+              "accession": "12",
+              "form": "13",
+              "filed_at": "14",
+              "kind": "15"
+            }
+          },
+          "12": {},
+          "13": {},
+          "14": {},
+          "15": {},
+          "16": {
+            "items": "17"
+          },
+          "17": {
+            "variants": [
+              "18"
+            ]
+          },
+          "18": {
+            "properties": {
+              "concept": "19",
+              "label": "20",
+              "value": "21",
+              "unit": "22",
+              "metric_id": "23",
+              "native_start": "24",
+              "native_end": "25"
+            }
+          },
+          "19": {},
+          "20": {},
+          "21": {},
+          "22": {},
+          "23": {},
+          "24": {},
+          "25": {},
+          "26": {},
+          "27": {
+            "items": "28"
+          },
+          "28": {
+            "variants": [
+              "29"
+            ]
+          },
+          "29": {
+            "properties": {
+              "concept": "30",
+              "label": "31",
+              "value": "32",
+              "unit": "33",
+              "metric_id": "34",
+              "order": "35",
+              "native_context": "36",
+              "citation": "37"
+            }
+          },
+          "30": {},
+          "31": {},
+          "32": {},
+          "33": {},
+          "34": {},
+          "35": {},
+          "36": {},
+          "37": {
+            "variants": [
+              "38"
+            ]
+          },
+          "38": {
+            "properties": {
+              "accession": "39",
+              "order": "40"
+            }
+          },
+          "39": {},
+          "40": {},
+          "41": {
+            "properties": {
+              "coverage": "42"
+            }
+          },
+          "42": {
+            "properties": {
+              "state": "43",
+              "reason": "44"
+            }
+          },
+          "43": {},
+          "44": {},
+          "45": {
+            "items": "46"
+          },
+          "46": {
+            "variants": [
+              "47"
+            ]
+          },
+          "47": {
+            "properties": {
+              "accession": "48",
+              "code": "49",
+              "statement": "50",
+              "window": "51",
+              "fact_order": "62"
+            }
+          },
+          "48": {},
+          "49": {},
+          "50": {},
+          "51": {
+            "variants": [
+              "52",
+              "61"
+            ]
+          },
+          "52": {
+            "variants": [
+              "53"
+            ]
+          },
+          "53": {
+            "variants": [
+              "54"
+            ]
+          },
+          "54": {
+            "properties": {
+              "statement": "55",
+              "period_kind": "56",
+              "period_start": "57",
+              "period_end": "58",
+              "duration_months": "59",
+              "balance_basis": "60"
+            }
+          },
+          "55": {},
+          "56": {},
+          "57": {},
+          "58": {},
+          "59": {},
+          "60": {},
+          "61": {},
+          "62": {}
+        }
+      }
+    },
+    {
       "operationId": "getIpo",
       "group": "ipos",
       "action": "get",
@@ -63189,7 +63685,8 @@
         "total_offer_size",
         "currency",
         "listing_date",
-        "sources"
+        "sources",
+        "has_financials"
       ],
       "fieldSelection": {
         "root": "0",
@@ -63210,7 +63707,8 @@
               "total_offer_size": "19",
               "currency": "20",
               "listing_date": "21",
-              "sources": "22"
+              "sources": "22",
+              "has_financials": "97"
             }
           },
           "1": {},
@@ -63443,7 +63941,8 @@
           "93": {},
           "94": {},
           "95": {},
-          "96": {}
+          "96": {},
+          "97": {}
         }
       }
     },
@@ -63593,7 +64092,8 @@
         "total_offer_size",
         "currency",
         "listing_date",
-        "sources"
+        "sources",
+        "has_financials"
       ],
       "fieldSelection": {
         "root": "0",
@@ -63614,7 +64114,8 @@
               "total_offer_size": "19",
               "currency": "20",
               "listing_date": "21",
-              "sources": "22"
+              "sources": "22",
+              "has_financials": "97"
             }
           },
           "1": {},
@@ -63847,7 +64348,8 @@
           "93": {},
           "94": {},
           "95": {},
-          "96": {}
+          "96": {},
+          "97": {}
         }
       }
     },
@@ -65942,6 +66444,24 @@
           "example": "calculations",
           "description": "Include typed calculation outcomes and evaluated annual periods, including periods with no numeric CAGR. Omission keeps the numeric-only period universe.",
           "flag": "expand"
+        },
+        {
+          "name": "as_of",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2025-01-31",
+          "description": "Point in time: the newest rendering of each period filed on or before this day",
+          "flag": "as-of"
+        },
+        {
+          "name": "filing",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "0000320193-25-000079",
+          "description": "Pin the rendering of one filing (accession)",
+          "flag": "filing"
         }
       ],
       "positional": {
@@ -65968,7 +66488,8 @@
         "calendar_quarter",
         "horizon",
         "facts",
-        "calculations"
+        "calculations",
+        "source"
       ],
       "fieldSelection": {
         "root": "0",
@@ -65985,7 +66506,8 @@
               "calendar_quarter": "11",
               "horizon": "12",
               "facts": "13",
-              "calculations": "15"
+              "calculations": "15",
+              "source": "76"
             }
           },
           "1": {
@@ -66277,7 +66799,24 @@
               "status": "75"
             }
           },
-          "75": {}
+          "75": {},
+          "76": {
+            "variants": [
+              "77"
+            ]
+          },
+          "77": {
+            "properties": {
+              "accession": "78",
+              "form": "79",
+              "filed_at": "80",
+              "is_preliminary": "81"
+            }
+          },
+          "78": {},
+          "79": {},
+          "80": {},
+          "81": {}
         }
       }
     },
@@ -66524,6 +67063,24 @@
           "example": "eyJ2IjoyfQ",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
           "flag": "cursor"
+        },
+        {
+          "name": "as_of",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2025-01-31",
+          "description": "Point in time: the newest rendering of each period filed on or before this day",
+          "flag": "as-of"
+        },
+        {
+          "name": "filing",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "0000320193-25-000079",
+          "description": "Pin the rendering of one filing (accession)",
+          "flag": "filing"
         }
       ],
       "positional": {
@@ -66549,7 +67106,8 @@
         "calendar_year",
         "calendar_quarter",
         "basis",
-        "facts"
+        "facts",
+        "source"
       ],
       "fieldSelection": {
         "root": "0",
@@ -66565,7 +67123,8 @@
               "calendar_year": "10",
               "calendar_quarter": "11",
               "basis": "12",
-              "facts": "13"
+              "facts": "13",
+              "source": "15"
             }
           },
           "1": {
@@ -66592,7 +67151,24 @@
           "13": {
             "additional": "14"
           },
-          "14": {}
+          "14": {},
+          "15": {
+            "variants": [
+              "16"
+            ]
+          },
+          "16": {
+            "properties": {
+              "accession": "17",
+              "form": "18",
+              "filed_at": "19",
+              "is_preliminary": "20"
+            }
+          },
+          "17": {},
+          "18": {},
+          "19": {},
+          "20": {}
         }
       }
     },
@@ -66669,6 +67245,15 @@
           "example": "eyJ2IjoyfQ",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
           "flag": "cursor"
+        },
+        {
+          "name": "as_of",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2025-01-31",
+          "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
+          "flag": "as-of"
         }
       ],
       "positional": {
@@ -66690,7 +67275,8 @@
         "period_end",
         "currency",
         "has_preliminary",
-        "values"
+        "values",
+        "identity_as_of"
       ],
       "fieldSelection": {
         "root": "0",
@@ -66702,7 +67288,8 @@
               "period_end": "6",
               "currency": "7",
               "has_preliminary": "8",
-              "values": "9"
+              "values": "9",
+              "identity_as_of": "11"
             }
           },
           "1": {
@@ -66725,7 +67312,8 @@
           "9": {
             "additional": "10"
           },
-          "10": {}
+          "10": {},
+          "11": {}
         }
       }
     },
@@ -66855,6 +67443,24 @@
           "example": "eyJ2IjoyfQ",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
           "flag": "cursor"
+        },
+        {
+          "name": "as_of",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2025-01-31",
+          "description": "Point in time: the newest rendering of each period filed on or before this day",
+          "flag": "as-of"
+        },
+        {
+          "name": "filing",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "0000320193-25-000079",
+          "description": "Pin the rendering of one filing (accession)",
+          "flag": "filing"
         }
       ],
       "positional": {
@@ -66878,7 +67484,8 @@
         "period_end",
         "calendar_year",
         "calendar_quarter",
-        "ratios"
+        "ratios",
+        "source"
       ],
       "fieldSelection": {
         "root": "0",
@@ -66893,7 +67500,8 @@
               "period_end": "9",
               "calendar_year": "10",
               "calendar_quarter": "11",
-              "ratios": "12"
+              "ratios": "12",
+              "source": "15"
             }
           },
           "1": {
@@ -66922,7 +67530,24 @@
           "13": {
             "additional": "14"
           },
-          "14": {}
+          "14": {},
+          "15": {
+            "variants": [
+              "16"
+            ]
+          },
+          "16": {
+            "properties": {
+              "accession": "17",
+              "form": "18",
+              "filed_at": "19",
+              "is_preliminary": "20"
+            }
+          },
+          "17": {},
+          "18": {},
+          "19": {},
+          "20": {}
         }
       }
     },
@@ -69723,6 +70348,15 @@
             "type": "integer",
             "required": false,
             "flag": "max-period-age-months"
+          },
+          {
+            "path": [
+              "as_of"
+            ],
+            "type": "string",
+            "required": false,
+            "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
+            "flag": "as-of"
           }
         ]
       },
@@ -69744,7 +70378,8 @@
         "name",
         "exchange",
         "sector",
-        "industry"
+        "industry",
+        "identity_as_of"
       ],
       "fieldSelection": {
         "root": "0",
@@ -69760,7 +70395,8 @@
               "name": "11",
               "exchange": "12",
               "sector": "13",
-              "industry": "14"
+              "industry": "14",
+              "identity_as_of": "15"
             }
           },
           "1": {
@@ -69787,7 +70423,8 @@
           "11": {},
           "12": {},
           "13": {},
-          "14": {}
+          "14": {},
+          "15": {}
         }
       }
     },
@@ -71665,6 +72302,24 @@
           "example": "eyJ2IjoyfQ",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
           "flag": "cursor"
+        },
+        {
+          "name": "as_of",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2025-01-31",
+          "description": "Point in time: the newest rendering of each period filed on or before this day",
+          "flag": "as-of"
+        },
+        {
+          "name": "filing",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "0000320193-25-000079",
+          "description": "Pin the rendering of one filing (accession)",
+          "flag": "filing"
         }
       ],
       "positional": {
@@ -71702,7 +72357,8 @@
         "currency",
         "via_link",
         "source_member",
-        "source_row_id"
+        "source_row_id",
+        "source"
       ],
       "fieldSelection": {
         "root": "0",
@@ -71724,7 +72380,8 @@
               "currency": "20",
               "via_link": "21",
               "source_member": "22",
-              "source_row_id": "23"
+              "source_row_id": "23",
+              "source": "24"
             }
           },
           "1": {
@@ -71769,7 +72426,24 @@
           "20": {},
           "21": {},
           "22": {},
-          "23": {}
+          "23": {},
+          "24": {
+            "variants": [
+              "25"
+            ]
+          },
+          "25": {
+            "properties": {
+              "accession": "26",
+              "form": "27",
+              "filed_at": "28",
+              "is_preliminary": "29"
+            }
+          },
+          "26": {},
+          "27": {},
+          "28": {},
+          "29": {}
         }
       }
     },
@@ -71926,6 +72600,24 @@
           "example": "eyJ2IjoyfQ",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
           "flag": "cursor"
+        },
+        {
+          "name": "as_of",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2025-01-31",
+          "description": "Point in time: the newest rendering of each period filed on or before this day",
+          "flag": "as-of"
+        },
+        {
+          "name": "filing",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "0000320193-25-000079",
+          "description": "Pin the rendering of one filing (accession)",
+          "flag": "filing"
         }
       ],
       "positional": {
@@ -71973,7 +72665,8 @@
         "member_role",
         "reconciles_to_total",
         "predecessors",
-        "successors"
+        "successors",
+        "source"
       ],
       "fieldSelection": {
         "root": "0",
@@ -72004,7 +72697,8 @@
               "member_role": "29",
               "reconciles_to_total": "30",
               "predecessors": "31",
-              "successors": "54"
+              "successors": "54",
+              "source": "56"
             }
           },
           "1": {
@@ -72127,7 +72821,24 @@
             "variants": [
               "33"
             ]
-          }
+          },
+          "56": {
+            "variants": [
+              "57"
+            ]
+          },
+          "57": {
+            "properties": {
+              "accession": "58",
+              "form": "59",
+              "filed_at": "60",
+              "is_preliminary": "61"
+            }
+          },
+          "58": {},
+          "59": {},
+          "60": {},
+          "61": {}
         }
       }
     },

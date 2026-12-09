@@ -582,7 +582,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "Why a complete scope holds no rows by design; absent otherwise. period_not_computed = the metric is not computed for the requested period type (see the operation's period parameter)",
+            "description": "Reason for a coverage state when supplied. period_not_computed = the metric is not computed for the requested period type. missing_price = historical valuation ratios are absent for one or more periods with no eligible closing price.",
             "example": "period_not_computed"
           },
           "latest_processed_filing_date": {
@@ -2670,6 +2670,327 @@
         },
         "title": "FundRef"
       },
+      "DividendSummary": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "company",
+          "fund",
+          "currency",
+          "as_of",
+          "price_date",
+          "price_provisional",
+          "regular_dividend_per_share",
+          "regular_dividend_yield",
+          "all_cash_dividend_per_share",
+          "all_cash_dividend_yield",
+          "dividend_paid_years_confirmed",
+          "dividend_no_cut_years_confirmed",
+          "dividend_growth_years_confirmed",
+          "last_ex_date",
+          "next_ex_date",
+          "coverage"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "The instrument's ticker",
+            "example": "AAPL"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CompanyRef"
+                  }
+                ],
+                "description": "For a stock: its company; null for a fund or an ETN"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fund": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/FundRef"
+                  }
+                ],
+                "description": "For a fund (ETF, closed-end fund): the fund; null for a stock or an ETN"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency of the per-share amounts",
+            "example": "USD"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "description": "The daily close session the summary was calculated for"
+          },
+          "price_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date of the close used for the yields; null when no eligible close exists",
+            "nullable": true
+          },
+          "price_provisional": {
+            "type": "boolean",
+            "description": "true while that close can still be corrected"
+          },
+          "regular_dividend_per_share": {
+            "type": "number",
+            "nullable": true,
+            "description": "Regular cash dividends per share with an ex-date in the trailing twelve months; null = unproven, 0 = verified that none was paid"
+          },
+          "regular_dividend_yield": {
+            "type": "number",
+            "nullable": true,
+            "description": "Regular trailing dividends over the close, in percentage points"
+          },
+          "all_cash_dividend_per_share": {
+            "type": "number",
+            "nullable": true,
+            "description": "All cash dividends per share, special ones included, with an ex-date in the trailing twelve months"
+          },
+          "all_cash_dividend_yield": {
+            "type": "number",
+            "nullable": true,
+            "description": "All-cash trailing dividends over the close, in percentage points"
+          },
+          "dividend_paid_years_confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true,
+            "description": "Consecutive complete calendar years with a dividend, as far as proven"
+          },
+          "dividend_no_cut_years_confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true,
+            "description": "Consecutive year-over-year comparisons without a cut of the annual total, as far as proven"
+          },
+          "dividend_growth_years_confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true,
+            "description": "Consecutive year-over-year comparisons with a higher annual total, as far as proven"
+          },
+          "last_ex_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Latest known ex-dividend date up to the as_of date",
+            "nullable": true
+          },
+          "next_ex_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Next announced ex-dividend date; never part of the trailing amounts",
+            "nullable": true
+          },
+          "coverage": {
+            "type": "object",
+            "required": [
+              "regular",
+              "all_cash",
+              "dividend_paid_years_confirmed",
+              "dividend_no_cut_years_confirmed",
+              "dividend_growth_years_confirmed",
+              "window",
+              "price"
+            ],
+            "properties": {
+              "regular": {
+                "type": "object",
+                "required": [
+                  "status",
+                  "gaps"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "positive or verified_zero when the amount is proven; unavailable when it is null",
+                    "enum": [
+                      "positive",
+                      "verified_zero",
+                      "unavailable"
+                    ]
+                  },
+                  "gaps": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Why evidence is incomplete"
+                  }
+                },
+                "description": "Evidence state of the trailing regular dividend"
+              },
+              "all_cash": {
+                "type": "object",
+                "required": [
+                  "status",
+                  "gaps"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "positive or verified_zero when the amount is proven; unavailable when it is null",
+                    "enum": [
+                      "positive",
+                      "verified_zero",
+                      "unavailable"
+                    ]
+                  },
+                  "gaps": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Why evidence is incomplete"
+                  }
+                },
+                "description": "Evidence state of the trailing all-cash dividend"
+              },
+              "dividend_paid_years_confirmed": {
+                "type": "object",
+                "required": [
+                  "status",
+                  "boundary"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "exact; lower_bound when older history is unproven, so the true count can be higher; unavailable when the count is null",
+                    "enum": [
+                      "exact",
+                      "lower_bound",
+                      "unavailable"
+                    ]
+                  },
+                  "boundary": {
+                    "type": "string",
+                    "description": "Where the count ends: a gap in history, a proven end of the streak or the listing start",
+                    "enum": [
+                      "history_gap",
+                      "verified_stop",
+                      "listing_start"
+                    ]
+                  }
+                },
+                "description": "Evidence state of the years-paid count"
+              },
+              "dividend_no_cut_years_confirmed": {
+                "type": "object",
+                "required": [
+                  "status",
+                  "boundary"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "exact; lower_bound when older history is unproven, so the true count can be higher; unavailable when the count is null",
+                    "enum": [
+                      "exact",
+                      "lower_bound",
+                      "unavailable"
+                    ]
+                  },
+                  "boundary": {
+                    "type": "string",
+                    "description": "Where the count ends: a gap in history, a proven end of the streak or the listing start",
+                    "enum": [
+                      "history_gap",
+                      "verified_stop",
+                      "listing_start"
+                    ]
+                  }
+                },
+                "description": "Evidence state of the no-cut count"
+              },
+              "dividend_growth_years_confirmed": {
+                "type": "object",
+                "required": [
+                  "status",
+                  "boundary"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "exact; lower_bound when older history is unproven, so the true count can be higher; unavailable when the count is null",
+                    "enum": [
+                      "exact",
+                      "lower_bound",
+                      "unavailable"
+                    ]
+                  },
+                  "boundary": {
+                    "type": "string",
+                    "description": "Where the count ends: a gap in history, a proven end of the streak or the listing start",
+                    "enum": [
+                      "history_gap",
+                      "verified_stop",
+                      "listing_start"
+                    ]
+                  }
+                },
+                "description": "Evidence state of the growth count"
+              },
+              "window": {
+                "type": "object",
+                "required": [
+                  "start_exclusive",
+                  "end_inclusive"
+                ],
+                "properties": {
+                  "start_exclusive": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Start of the trailing window, not included"
+                  },
+                  "end_inclusive": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "End of the trailing window, included"
+                  }
+                },
+                "description": "The trailing twelve months measured"
+              },
+              "price": {
+                "type": "object",
+                "required": [
+                  "issue",
+                  "provisional"
+                ],
+                "properties": {
+                  "issue": {
+                    "type": "string",
+                    "description": "Why no close could be used; null when one was",
+                    "nullable": true
+                  },
+                  "provisional": {
+                    "type": "boolean",
+                    "description": "true while the close can still be corrected"
+                  }
+                },
+                "description": "State of the close behind the yields"
+              }
+            },
+            "description": "Which values are proven, bounded or unavailable"
+          }
+        },
+        "title": "DividendSummary",
+        "description": "The prepared current dividend summary of one listing"
+      },
       "Split": {
         "type": "object",
         "required": [
@@ -4711,9 +5032,45 @@
                 "description": "Ratio value"
               }
             }
+          },
+          "source": {
+            "$ref": "#/components/schemas/DerivedFilingSource"
           }
         },
         "title": "RatioPeriod"
+      },
+      "DerivedFilingSource": {
+        "type": "object",
+        "description": "The filing that triggered this historical version of the derived period.",
+        "required": [
+          "accession",
+          "form",
+          "filed_at",
+          "is_preliminary"
+        ],
+        "properties": {
+          "accession": {
+            "type": "string",
+            "description": "Accession of the triggering filing",
+            "example": "0000320193-25-000079"
+          },
+          "form": {
+            "type": "string",
+            "nullable": true,
+            "description": "SEC form of the triggering filing",
+            "example": "10-K"
+          },
+          "filed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When EDGAR accepted the triggering filing"
+          },
+          "is_preliminary": {
+            "type": "boolean",
+            "description": "Whether the triggering filing carries a preliminary earnings release"
+          }
+        },
+        "title": "DerivedFilingSource"
       },
       "GrowthPeriod": {
         "type": "object",
@@ -4793,6 +5150,9 @@
               "type": "number",
               "description": "Growth as a fraction (0.12 = 12 %)"
             }
+          },
+          "source": {
+            "$ref": "#/components/schemas/DerivedFilingSource"
           }
         },
         "title": "GrowthPeriod"
@@ -4883,6 +5243,9 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/CagrCalculation"
             }
+          },
+          "source": {
+            "$ref": "#/components/schemas/DerivedFilingSource"
           }
         },
         "title": "CagrPeriod"
@@ -5365,6 +5728,9 @@
           "source_row_id": {
             "type": "string",
             "description": "Present only when follow_links=true: the original derived financial_facts_segmented row identifier, not a raw SEC fact id. Combine with dimensions to distinguish multiple linked targets; never merge components by target and period alone."
+          },
+          "source": {
+            "$ref": "#/components/schemas/DerivedFilingSource"
           }
         },
         "title": "Segment"
@@ -5529,6 +5895,9 @@
             "items": {
               "$ref": "#/components/schemas/SegmentMemberLink"
             }
+          },
+          "source": {
+            "$ref": "#/components/schemas/DerivedFilingSource"
           }
         },
         "title": "SegmentDetailed"
@@ -10163,6 +10532,11 @@
                 ]
               }
             }
+          },
+          "has_financials": {
+            "type": "boolean",
+            "description": "True when structured financial statements are available for this offering, false for a listing-only offering or proven absence, and null when availability is not established (including pending publication or a read failure).",
+            "nullable": true
           }
         },
         "title": "Ipo"
@@ -10550,6 +10924,419 @@
           "us_code"
         ],
         "title": "IpoListing"
+      },
+      "IpoFinancials": {
+        "type": "object",
+        "description": "The bounded statement periods of the selected offering, with coverage of that selection.",
+        "required": [
+          "periods",
+          "meta"
+        ],
+        "properties": {
+          "periods": {
+            "type": "array",
+            "description": "As-filed periods, newest period end first.",
+            "items": {
+              "$ref": "#/components/schemas/IpoFinancialPeriod"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "description": "Coverage of the requested offering, filing and statement filter.",
+            "required": [
+              "coverage"
+            ],
+            "properties": {
+              "coverage": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "complete",
+                      "partial",
+                      "pending"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "registration_publication_failed",
+                      "registration_scope_unresolved"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "coverage_gaps": {
+            "type": "array",
+            "description": "Verified HTML gaps for the selected accession or the current offering; an omitted list does not imply complete coverage.",
+            "maxItems": 256,
+            "items": {
+              "$ref": "#/components/schemas/IpoFinancialCoverageGap"
+            }
+          }
+        },
+        "title": "IpoFinancials"
+      },
+      "IpoFinancialPeriod": {
+        "type": "object",
+        "description": "One statement as filed for a specific period.",
+        "required": [
+          "statement",
+          "period_kind",
+          "period_start",
+          "period_end",
+          "duration_months",
+          "currency",
+          "source",
+          "facts"
+        ],
+        "properties": {
+          "statement": {
+            "type": "string",
+            "description": "Statement kind.",
+            "enum": [
+              "income",
+              "balance",
+              "cash_flow"
+            ]
+          },
+          "period_kind": {
+            "type": "string",
+            "description": "The evidenced period kind, independent of whether the start date is known.",
+            "enum": [
+              "instant",
+              "duration"
+            ]
+          },
+          "period_start": {
+            "type": "string",
+            "description": "Evidenced start date, or null for an instant or an unstated duration start.",
+            "format": "date",
+            "nullable": true
+          },
+          "period_end": {
+            "type": "string",
+            "description": "End date or instant of the reported period.",
+            "format": "date"
+          },
+          "duration_months": {
+            "type": "integer",
+            "description": "Evidenced length in months, which can be known even when a duration start is unstated.",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "description": "Evidenced reporting currency when available, otherwise null.",
+            "nullable": true
+          },
+          "source": {
+            "$ref": "#/components/schemas/IpoFinancialSource"
+          },
+          "facts": {
+            "type": "array",
+            "description": "Facts in source order.",
+            "items": {
+              "$ref": "#/components/schemas/IpoFinancialFact"
+            }
+          },
+          "balance_basis": {
+            "type": "string",
+            "enum": [
+              "annual",
+              "interim"
+            ],
+            "description": "Witnessed basis of this HTML balance period; absent when not known."
+          },
+          "undated_positions": {
+            "type": "array",
+            "description": "Observed HTML cash-flow openings whose native date is unproved; excluded from dated facts and availability.",
+            "items": {
+              "$ref": "#/components/schemas/IpoFinancialUndatedPosition"
+            }
+          }
+        },
+        "title": "IpoFinancialPeriod"
+      },
+      "IpoFinancialSource": {
+        "type": "object",
+        "description": "The filing and structured source of these values.",
+        "required": [
+          "accession",
+          "form",
+          "filed_at",
+          "kind"
+        ],
+        "properties": {
+          "accession": {
+            "type": "string",
+            "description": "SEC accession.",
+            "example": "0001520138-26-000519"
+          },
+          "form": {
+            "type": "string",
+            "description": "Registration form.",
+            "enum": [
+              "S-1",
+              "S-1/A"
+            ]
+          },
+          "filed_at": {
+            "type": "string",
+            "description": "Filing timestamp.",
+            "format": "date-time"
+          },
+          "kind": {
+            "type": "string",
+            "description": "Structured source. `html` cites a statement read from the prospectus HTML.",
+            "enum": [
+              "fsn",
+              "inline_xbrl",
+              "arelle",
+              "html"
+            ]
+          }
+        },
+        "title": "IpoFinancialSource"
+      },
+      "IpoFinancialFact": {
+        "type": "object",
+        "description": "One as-filed source cell, in source order.",
+        "required": [
+          "concept",
+          "label",
+          "value",
+          "unit",
+          "metric_id",
+          "native_start",
+          "native_end"
+        ],
+        "properties": {
+          "concept": {
+            "type": "string",
+            "description": "Source concept name."
+          },
+          "label": {
+            "type": "string",
+            "description": "Label if available.",
+            "nullable": true
+          },
+          "value": {
+            "type": "string",
+            "description": "Exact signed decimal as filed; do not convert to a binary floating-point number.",
+            "example": "-123456789012345.67"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Source unit as printed or tagged, including $ when the filing does not establish a currency.",
+            "example": "USD"
+          },
+          "metric_id": {
+            "type": "string",
+            "description": "Standardized metric identifier if mapped; the value is still as filed.",
+            "nullable": true
+          },
+          "native_start": {
+            "type": "string",
+            "description": "Source-cell start date when it differs from the statement window. Null with a native end denotes an instant.",
+            "format": "date",
+            "nullable": true
+          },
+          "native_end": {
+            "type": "string",
+            "description": "Source-cell end date when it differs from the statement window. Null means use the enclosing period dates.",
+            "format": "date",
+            "nullable": true
+          }
+        },
+        "title": "IpoFinancialFact"
+      },
+      "IpoFinancialUndatedPosition": {
+        "type": "object",
+        "description": "Observed opening amount with no proved date, separate from dated statement facts.",
+        "required": [
+          "concept",
+          "label",
+          "value",
+          "unit",
+          "metric_id",
+          "order",
+          "native_context",
+          "citation"
+        ],
+        "properties": {
+          "concept": {
+            "type": "string",
+            "description": "Source concept name."
+          },
+          "label": {
+            "type": "string",
+            "description": "Label if available.",
+            "nullable": true
+          },
+          "value": {
+            "type": "string",
+            "description": "Exact signed decimal as filed; do not convert to a binary floating-point number.",
+            "example": "-123456789012345.67"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Source unit as printed or tagged, including $ when the filing does not establish a currency.",
+            "example": "USD"
+          },
+          "metric_id": {
+            "type": "string",
+            "description": "Standardized metric identifier if mapped; the value is still as filed.",
+            "nullable": true
+          },
+          "order": {
+            "type": "integer",
+            "description": "Witnessed source ordinal, not an array index."
+          },
+          "native_context": {
+            "type": "string",
+            "enum": [
+              "opening_cash_unknown_date"
+            ]
+          },
+          "citation": {
+            "$ref": "#/components/schemas/IpoFinancialPositionCitation"
+          }
+        },
+        "title": "IpoFinancialUndatedPosition"
+      },
+      "IpoFinancialPositionCitation": {
+        "type": "object",
+        "description": "Exact filing and witnessed printed ordinal, not an array index.",
+        "required": [
+          "accession",
+          "order"
+        ],
+        "properties": {
+          "accession": {
+            "type": "string",
+            "description": "SEC accession.",
+            "example": "0001520138-26-000519"
+          },
+          "order": {
+            "type": "integer",
+            "description": "Witnessed source ordinal, not an array index."
+          }
+        },
+        "title": "IpoFinancialPositionCitation"
+      },
+      "IpoFinancialCoverageGap": {
+        "type": "object",
+        "description": "Verified limitation of one HTML filing and statement, optionally tied to a proved occurrence.",
+        "required": [
+          "accession",
+          "code",
+          "statement",
+          "window"
+        ],
+        "properties": {
+          "accession": {
+            "type": "string",
+            "description": "SEC accession.",
+            "example": "0001520138-26-000519"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "missing_comparable_balance",
+              "unknown_duration_start",
+              "unknown_opening_cash_date",
+              "unproved_statement_window"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "description": "Statement kind.",
+            "enum": [
+              "income",
+              "balance",
+              "cash_flow"
+            ]
+          },
+          "window": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/IpoFinancialCoverageWindow"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fact_order": {
+            "type": "integer",
+            "description": "Witnessed source ordinal, not an array index."
+          }
+        },
+        "title": "IpoFinancialCoverageGap"
+      },
+      "IpoFinancialCoverageWindow": {
+        "type": "object",
+        "description": "Proved occurrence of a statement; null start does not imply an instant.",
+        "required": [
+          "statement",
+          "period_kind",
+          "period_start",
+          "period_end"
+        ],
+        "properties": {
+          "statement": {
+            "type": "string",
+            "description": "Statement kind.",
+            "enum": [
+              "income",
+              "balance",
+              "cash_flow"
+            ]
+          },
+          "period_kind": {
+            "type": "string",
+            "description": "The evidenced period kind, independent of whether the start date is known.",
+            "enum": [
+              "instant",
+              "duration"
+            ]
+          },
+          "period_start": {
+            "type": "string",
+            "description": "Evidenced start date, or null for an instant or an unstated duration start.",
+            "format": "date",
+            "nullable": true
+          },
+          "period_end": {
+            "type": "string",
+            "description": "End date or instant of the reported period.",
+            "format": "date"
+          },
+          "duration_months": {
+            "type": "integer",
+            "description": "Evidenced length in months, which can be known even when a duration start is unstated.",
+            "nullable": true
+          },
+          "balance_basis": {
+            "type": "string",
+            "enum": [
+              "annual",
+              "interim"
+            ],
+            "description": "Witnessed basis of this HTML balance period; absent when not known."
+          }
+        },
+        "title": "IpoFinancialCoverageWindow"
       },
       "Offering": {
         "type": "object",
@@ -24013,7 +24800,7 @@
       "AlertQuotaUsage": {
         "type": "object",
         "title": "AlertQuotaUsage",
-        "description": "The account's CURRENT alert limits and their use (every page of GET /v1/alerts carries it, whatever the filters): the plan's defaults, or the limits an ENTERPRISE contract sets instead. Alerts with status active, paused or scheduled count; script and indicator alerts are a subset with their own limit. Plan defaults (active / script): FREE 0 / 0, LITE 50 / 5, STANDARD 500 / 50, PRO 2,000 / 500, ENTERPRISE 2,000 / 500. No plan has a daily fire cap: fires_per_day_limit is null unless an ENTERPRISE contract sets one Macro rules count toward the ordinary active-alert limit.",
+        "description": "The account's CURRENT alert limits and their use (every page of GET /v1/alerts carries it, whatever the filters): the plan's defaults, or the limits an ENTERPRISE contract sets instead. Alerts with status active, paused or scheduled count; script and indicator alerts are a subset with their own limit. Plan defaults (active / script): FREE 0 / 0, LITE 50 / 5, STANDARD 500 / 50, PRO 2,000 / 500, ENTERPRISE 2,000 / 500. No plan has a daily fire cap by default. Daily fire caps apply to the filing pilot or an Enterprise override. Macro rules count toward the ordinary active-alert limit.",
         "required": [
           "active_alerts",
           "active_alerts_limit",
@@ -24041,7 +24828,28 @@
           "fires_per_day_limit": {
             "type": "integer",
             "nullable": true,
-            "description": "Fires per UTC day before webhook deliveries pause (events are still logged); null = no cap (every plan; only an ENTERPRISE contract sets one)"
+            "description": "Fires per UTC day. Pilot matches above the cap are not logged or queued. Other Enterprise overrides suppress webhook delivery only. Null means no cap."
+          },
+          "create_mode": {
+            "type": "string",
+            "enum": [
+              "filing_pilot"
+            ],
+            "description": "Present only on eligible pilot accounts. Create filing rules for selected companies or with a market-wide filter."
+          },
+          "macro_alerts": {
+            "type": "boolean",
+            "description": "Present and true when the pilot can create US macro alerts within the same account caps."
+          },
+          "market_wide_filing": {
+            "type": "boolean",
+            "description": "Present and true when pilot filing rules may cover all companies with a form or item filter."
+          },
+          "delivery_attempts_per_day_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999,
+            "description": "Pilot delivery allowance per UTC day across destinations. Each event sent, including each retry, spends one attempt. On exhaustion, queued deliveries wait."
           }
         }
       },
@@ -41133,6 +41941,15 @@
           "industry": {
             "type": "string",
             "nullable": true
+          },
+          "identity_as_of": {
+            "type": "string",
+            "enum": [
+              "filing",
+              "current"
+            ],
+            "description": "Present on archived rows. Filing means the identity was observed at the filing cutoff. Current means current or last-known identity was used for the archive.",
+            "example": "current"
           }
         },
         "title": "ScreenCompanyRow"
@@ -41230,6 +42047,15 @@
             "additionalProperties": {
               "type": "number"
             }
+          },
+          "identity_as_of": {
+            "type": "string",
+            "enum": [
+              "filing",
+              "current"
+            ],
+            "description": "Present on archived rows. Filing means the identity was observed at the filing cutoff. Current means current or last-known identity was used for the archive.",
+            "example": "current"
           }
         },
         "title": "MetricsMatrixRow"
@@ -41257,7 +42083,9 @@
               "stock",
               "ratio",
               "growth",
-              "cagr"
+              "cagr",
+              "valuation",
+              "dividend"
             ]
           },
           "unit": {
@@ -41299,6 +42127,32 @@
           },
           "sortable": {
             "type": "boolean"
+          },
+          "time_basis": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "financial_period",
+              "latest_close",
+              "completed_calendar_years"
+            ],
+            "description": "When the value is measured. financial_period follows the requested basis; latest_close is the newest eligible daily close with trailing-twelve-month operands; completed_calendar_years counts whole calendar years of dividend events. null for an identity field",
+            "example": "latest_close"
+          },
+          "scale": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "ones",
+              "percentage_points"
+            ],
+            "description": "percentage_points: 10 means 10%. null for an identity field",
+            "example": "ones"
+          },
+          "coverage_note": {
+            "type": "string",
+            "nullable": true,
+            "description": "What can leave this field without a value; null when nothing beyond ordinary data gaps applies"
           }
         },
         "title": "ScreenFieldEntry"
@@ -49437,6 +50291,139 @@
             "ex_dividend_date",
             "cash_amount",
             "pay_date"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/dividends/summary": {
+      "get": {
+        "operationId": "getDividendSummary",
+        "summary": "Get dividend summary",
+        "tags": [
+          "Corporate actions"
+        ],
+        "description": "Get trailing dividends per share, yields, confirmed dividend streaks and ex-dates of one listing.\n\nRegular amounts leave special dividends out; all-cash amounts include them. Trailing amounts exclude announced future ex-dates. A null value is unproven and a zero is a verified zero; `coverage` says which, and whether a year count is only a lower bound. Yields are percentage points.\n\nThe summary is prepared for covered companies. A listing without one answers `404 not_covered`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "symbol",
+            "required": true,
+            "description": "One ticker or company CIK (its primary listing)",
+            "example": "AAPL"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The summary",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DividendSummary"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "display",
+        "x-cache-control": "private, max-age=300",
+        "x-cli": {
+          "group": "dividends",
+          "action": "summary",
+          "positional": "symbol",
+          "columns": [
+            "symbol",
+            "regular_dividend_per_share",
+            "regular_dividend_yield",
+            "dividend_no_cut_years_confirmed",
+            "next_ex_date"
           ]
         },
         "x-example-params": []
@@ -61027,7 +62014,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "List a company's financial ratios by fiscal period.\n\nSelect an annual, quarterly, year-to-date or trailing twelve-month `period`. Use `category` to request groups such as profitability, liquidity or efficiency (turnover and days ratios), and a `fiscal_year` range to narrow the history. The newest periods appear first.",
+        "description": "List a company's financial ratios by fiscal period.\n\nSelect an annual, quarterly, year-to-date or trailing twelve-month `period`. Use `category` to request groups such as profitability, liquidity or efficiency (turnover and days ratios), and a `fiscal_year` range to narrow the history. The newest periods appear first.\n\nUse `as_of` or `filing` (not both) for the latest rendering of each period at that cutoff, using today's calculation rules; only covered companies contribute rows. A missing closing price omits valuation ratios (reason `missing_price`).",
         "parameters": [
           {
             "schema": {
@@ -61154,6 +62141,27 @@
             "required": false,
             "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
             "example": "eyJ2IjoyfQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "example": "2025-01-31"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Pin the rendering of one filing (accession)",
+            "example": "0000320193-25-000079"
           }
         ],
         "security": [
@@ -61242,6 +62250,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "The point-in-time selector of the page; null = current",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -61385,7 +62415,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "List changes in a company's metrics between fiscal periods.\n\nChoose a `period` and fiscal year range. Growth compares with the same period a year earlier by default. Use `basis=qoq` for a quarter-over-quarter comparison. Rates are fractions, so `0.1` means ten percent.",
+        "description": "List changes in a company's metrics between fiscal periods.\n\nChoose a `period` and fiscal year range. Growth compares with the same period a year earlier by default. Use `basis=qoq` for a quarter-over-quarter comparison. Rates are fractions, so `0.1` means ten percent.\n\nUse `as_of` or `filing` (not both) for the latest rendering of each period at that cutoff, using today's calculation rules; only covered companies contribute rows.",
         "parameters": [
           {
             "schema": {
@@ -61516,6 +62546,27 @@
             "required": false,
             "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
             "example": "eyJ2IjoyfQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "example": "2025-01-31"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Pin the rendering of one filing (accession)",
+            "example": "0000320193-25-000079"
           }
         ],
         "security": [
@@ -61604,6 +62655,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "The point-in-time selector of the page; null = current",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -61722,7 +62795,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "List compound annual growth rates for company metrics.\n\nUse `period=annual` and choose a `horizon` of three, five or ten years. Without a horizon, each available period and horizon has its own row. Numeric CAGR values are fractions.\n\nUse `expand=calculations` for typed outcomes, selected financial endpoints and evaluated periods that have no numeric CAGR. Classical CAGR requires positive endpoints. An unevaluated or stale explanation is `not_evaluated`; absence does not establish a calculation failure. Endpoint amounts retain their financial units and are not percentages.\n\nFor a covered company a nonannual period returns an empty page with the coverage reason `period_not_computed`.",
+        "description": "List compound annual growth rates for company metrics.\n\nUse `period=annual` and choose a `horizon` of three, five or ten years. Without a horizon, each available period and horizon has its own row. Numeric CAGR values are fractions.\n\nUse `expand=calculations` for typed outcomes, selected financial endpoints and evaluated periods that have no numeric CAGR. Classical CAGR requires positive endpoints. An unevaluated or stale explanation is `not_evaluated`; absence does not establish a calculation failure. Endpoint amounts retain their financial units and are not percentages.\n\nFor a covered company a nonannual period returns an empty page with the coverage reason `period_not_computed`. Use `as_of` or `filing` (not both) for history at a filing cutoff; expanded outcomes follow it.",
         "parameters": [
           {
             "schema": {
@@ -61866,6 +62939,27 @@
             "required": false,
             "description": "Include typed calculation outcomes and evaluated annual periods, including periods with no numeric CAGR. Omission keeps the numeric-only period universe.",
             "example": "calculations"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "example": "2025-01-31"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Pin the rendering of one filing (accession)",
+            "example": "0000320193-25-000079"
           }
         ],
         "security": [
@@ -61954,6 +63048,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "The point-in-time selector of the page; null = current",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -62071,7 +63187,7 @@
         "tags": [
           "Financials"
         ],
-        "description": "List financial values by business or geographic segment.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal.\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages.",
+        "description": "List financial values by business or geographic segment.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal.\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
         "parameters": [
           {
             "schema": {
@@ -62228,6 +63344,27 @@
             "required": false,
             "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
             "example": "eyJ2IjoyfQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "example": "2025-01-31"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Pin the rendering of one filing (accession)",
+            "example": "0000320193-25-000079"
           }
         ],
         "security": [
@@ -62316,6 +63453,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "The point-in-time selector of the page; null = current",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -62434,7 +63593,7 @@
         "tags": [
           "Financials"
         ],
-        "description": "List segment values with their source filing and XBRL tag.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal.\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages.",
+        "description": "List segment values with their source filing and XBRL tag.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal.\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
         "parameters": [
           {
             "schema": {
@@ -62591,6 +63750,27 @@
             "required": false,
             "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
             "example": "eyJ2IjoyfQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point in time: the newest rendering of each period filed on or before this day",
+            "example": "2025-01-31"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Pin the rendering of one filing (accession)",
+            "example": "0000320193-25-000079"
           }
         ],
         "security": [
@@ -62679,6 +63859,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "The point-in-time selector of the page; null = current",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -63020,7 +64222,7 @@
         "tags": [
           "Screen"
         ],
-        "description": "List operating companies that match prepared annual, trailing-twelve-month or single-quarter financial filters.\n\nCombine one to twenty filters. Values use the units from GET /v1/catalog/screen-fields: 10% growth is 10 here. Annual growth supports YoY only; TTM and quarterly QoQ compare with the same basis one quarter earlier. Submit the same body with the next cursor in the query.",
+        "description": "List operating companies that match prepared annual, trailing-twelve-month or single-quarter financial filters.\n\nCombine one to twenty filters. Values use the units from GET /v1/catalog/screen-fields: 10% growth is 10 here. Annual growth supports YoY only; TTM and quarterly QoQ compare with the same basis one quarter earlier. Submit the same body with the next cursor in the query. Valuation and dividend fields are current TTM values without history. A data refresh expires the cursor.\n\nSet as_of in the request body to screen archived snapshots; the period age is measured from that date. A snapshot reflects a 10-K, 10-Q, qualifying earnings release 8-K or other covered report. Historical values use today’s calculation rules and split basis.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
         "requestBody": {
           "required": true,
           "content": {
@@ -63070,6 +64272,11 @@
                     "minimum": 1,
                     "maximum": 9007199254740991,
                     "default": 18
+                  },
+                  "as_of": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Use the latest archived company snapshot filed through the end of this New York calendar day."
                   }
                 },
                 "additionalProperties": false,
@@ -63233,11 +64440,13 @@
                           "properties": {
                             "rows": {
                               "type": "integer",
-                              "minimum": 0
+                              "minimum": 0,
+                              "description": "Count of eligible snapshots before user filters. For a dated request this comes from the retained archive and can be incomplete."
                             },
                             "as_of": {
                               "type": "string",
-                              "format": "date"
+                              "format": "date",
+                              "description": "The requested New York date, or the current New York date when the selector is omitted."
                             }
                           }
                         }
@@ -63340,7 +64549,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "Compare selected metrics across named companies using one common period basis.\n\nGrowth and CAGR are percentage points, and a covered company remains in the result when some requested values are missing. A company with no prepared period for that basis is excluded.",
+        "description": "Compare selected metrics across named companies using one common period basis.\n\nGrowth and CAGR are percentage points, and a covered company remains in the result when some requested values are missing. A company with no prepared period for that basis is excluded. A data refresh expires the cursor; repeat the request without it.\n\nSet as_of to compare archived snapshots; a snapshot reflects a 10-K, 10-Q, qualifying earnings release 8-K or other covered report, with today’s calculation rules and split basis. Use a CIK for an eligible company whose ticker has changed.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
         "parameters": [
           {
             "schema": {
@@ -63412,6 +64621,17 @@
             "required": false,
             "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
             "example": "eyJ2IjoyfQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
+            "example": "2025-01-31"
           }
         ],
         "security": [
@@ -63500,6 +64720,28 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "point_in_time": {
+                          "type": "object",
+                          "description": "Present when a New York as_of date is requested. Matrix only supports date selection.",
+                          "required": [
+                            "as_of",
+                            "filing"
+                          ],
+                          "properties": {
+                            "as_of": {
+                              "type": "string",
+                              "description": "as_of",
+                              "format": "date",
+                              "nullable": true
+                            },
+                            "filing": {
+                              "type": "string",
+                              "description": "filing",
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
                         }
                       }
                     }
@@ -72781,6 +74023,160 @@
         "x-example-params": []
       }
     },
+    "/v1/ipos/{ipo_id}/financials": {
+      "get": {
+        "operationId": "getIpoFinancials",
+        "summary": "Get pre-IPO financial statements",
+        "tags": [
+          "Offerings"
+        ],
+        "description": "Get the structured financial statements as filed for one S-1 offering.\n\nPeriods are stated by date, not by fiscal label. Amendments replace earlier statements where available. To read a retained filing from the same offering, pass its exact `filing` accession. These periods do not appear in `/v1/financials/*`.\n\nCoverage is limited to S-1 and S-1/A filings with admissible structured statements. A listing-only offering or a filing shown not to contain structured statements returns `not_covered` with `meta.reason` `no_structured_statements`. An unresolved publication returns pending or partial coverage, not a claim of absence.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "income",
+                "balance",
+                "cash_flow"
+              ]
+            },
+            "in": "query",
+            "name": "statement",
+            "required": false,
+            "description": "Only return this kind of statement.",
+            "example": "income"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{10}-\\d{2}-\\d{6}$"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Exact accession from this offering. Omit to use the current publication.",
+            "example": "0001520138-26-000519"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "periods,meta"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "ipo_id",
+            "required": true,
+            "description": "The stable offering ID returned by GET /v1/ipos.",
+            "example": "r-0002156369-333-299903"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of rows",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IpoFinancials"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "redistribute",
+        "x-cache-control": "private, no-store",
+        "x-cli": {
+          "group": "ipos",
+          "action": "financials",
+          "positional": "ipo_id",
+          "flags": {
+            "statement": "s"
+          }
+        },
+        "x-example-params": []
+      }
+    },
     "/v1/offerings": {
       "get": {
         "operationId": "listOfferings",
@@ -80446,7 +81842,7 @@
         "tags": [
           "Alerts"
         ],
-        "description": "Create an alert that fires when its condition is met; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nRetry with the same `Idempotency-Key` to replay the response. A live `client_reference_id` returns unchanged with `200`; `validate_only=true` validates without saving (`204`). Use `ciks` / `symbols` (100 combined) or `cik` / `symbol` for single-company types. Instrument types take one `symbol` and optional `asset_class`.\n\nProcessed coverage is required for filing keyword, fundamental metric and earnings results; transcript keywords follow captured calls. ETFs support filing, filing keyword, dividends, dividend countdowns and instrument alerts, not company earnings, fundamentals or news. Macro rules select releases, revisions, families, series or thresholds in the published unit.",
+        "description": "Create an alert that fires when its condition is met.\n\nPilot accounts can create filtered filing alerts and enabled US macro alerts. Use a form or 8-K item filter to watch all companies. Other types return `400 invalid_parameter`. Above the daily fire cap, matches leave no log or delivery. Otherwise eligible held requests return `503 unavailable`; ineligible accounts receive `403`.\n\nRetry with the same `Idempotency-Key` to replay the response. A live `client_reference_id` returns unchanged with `200`; `validate_only=true` validates without saving (`204`). Use `ciks` / `symbols` (100 combined) or `cik` / `symbol` for single-company types. Instrument types take one `symbol` and optional `asset_class`.\n\nProcessed coverage is required for filing keyword, fundamental metric and earnings results; transcript keywords follow captured calls. ETFs support filing, filing keyword, dividends, dividend countdowns and instrument alerts, not company earnings, fundamentals or news. Macro rules select releases, revisions, families, series or thresholds in the published unit.",
         "requestBody": {
           "required": true,
           "content": {
@@ -83769,7 +85165,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Create a webhook endpoint for alert deliveries; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nSupply a public HTTPS endpoint on port 443. Save the Standard Webhooks signing secret from the creation response. A later read returns only its hint. Use `Idempotency-Key` when retrying the same request. Returns `503` when the alerts platform is switched off.",
+        "description": "Create a webhook endpoint for alert deliveries.\n\nData webhook creation remains held except for the account-scoped alerts pilot. Otherwise eligible held requests return `503 unavailable`, with no new work or debit. Ineligible accounts receive `403`.\n\nSupply a public HTTPS endpoint on port 443. Save the Standard Webhooks signing secret from the creation response. A later read returns only its hint. Use `Idempotency-Key` when retrying the same request. Returns `503` when the alerts platform is switched off.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -84502,7 +85898,7 @@
         "tags": [
           "Webhooks"
         ],
-        "description": "Send a signed test event to one webhook endpoint; this operation is currently held for Data accounts.\n\nThe hold remains while evaluation and delivery limits are unverified. Otherwise eligible requests return `503 unavailable`, with no new work or debit and no activation date or retry window. Ineligible accounts receive `403`.\n\nThe `202` response identifies the queued event and delivery. Check the delivery log for its outcome. A disabled webhook returns `409`. If a test is rate limited, follow `Retry-After`. Returns `503` when the alerts platform is switched off.",
+        "description": "Send a signed test event to one webhook endpoint.\n\nData webhook tests remain held except for the account-scoped alerts pilot. Each outbound pilot event attempt, including a retry, spends one slot from the account's UTC-day delivery budget. Otherwise eligible held requests return `503 unavailable`, with no new work or debit. Ineligible accounts receive `403`.\n\nThe `202` response identifies the queued event and delivery. Check the delivery log for its outcome. A disabled webhook returns `409`. If a test is rate limited, follow `Retry-After`. Returns `503` when the alerts platform is switched off.",
         "parameters": [
           {
             "schema": {

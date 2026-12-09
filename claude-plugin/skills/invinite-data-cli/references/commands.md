@@ -284,6 +284,9 @@ Cash dividends of any instrument (a stock, an ETF, a closed-end fund, an ETN)
 ```bash
 # List dividends (optional: --ex-date-gte, --ex-date-gt, --ex-date-lte, --ex-date-lt, --sort, --fields, --limit, --cursor, --all)
 invd dividends list AAPL --json
+
+# Get dividend summary (optional: --fields)
+invd dividends summary AAPL --json
 ```
 
 ### documents
@@ -513,6 +516,9 @@ invd investor-documents list AAPL --json
 Offerings from registration to listing
 
 ```bash
+# Get pre-IPO financial statements (optional: --statement, --filing, --fields)
+invd ipos financials r-0002156369-333-299903 --json
+
 # Get an offering (optional: --fields)
 invd ipos get ipo_0001234567_s1_1 --json
 
@@ -585,19 +591,19 @@ invd me usage --json
 Ratios, growth, CAGR, the metrics matrix of named companies, the explanation of one standardized fact and the filed values (vintages) of one concept
 
 ```bash
-# List CAGRs (optional: --horizon, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --expand, --all)
+# List CAGRs (optional: --horizon, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --expand, --as-of, --filing, --all)
 invd metrics cagr AAPL -p annual --json
 
 # Explain a standardized fact (optional: --max-depth, --max-members)
 invd metrics explain "0000320193|is_total_revenue|annual|2026|4" --json
 
-# List growth rates (optional: --basis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --all)
+# List growth rates (optional: --basis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
 invd metrics growth AAPL -p annual --json
 
-# Compare companies by metrics (optional: --basis, --fields, --limit, --cursor, --all)
+# Compare companies by metrics (optional: --basis, --fields, --limit, --cursor, --as-of, --all)
 invd metrics matrix AAPL --metrics is_total_revenue,ratio_gross_margin_pct --json
 
-# List ratios (optional: --category, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --all)
+# List ratios (optional: --category, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
 invd metrics ratios AAPL -p annual --json
 
 # List the filed values of a fact (optional: --period-start, --member, --fields, --limit, --cursor, --all)
@@ -676,7 +682,7 @@ invd plugin uninstall --all --global
 Screen operating companies and discover the fields available for screening.
 
 ```bash
-# Screen operating companies (optional: --fields, --limit, --cursor, --basis, --filter, --columns, --sort, --include-delisted, --max-period-age-months, --body, --body-file, --all)
+# Screen operating companies (optional: --fields, --limit, --cursor, --basis, --filter, --columns, --sort, --include-delisted, --max-period-age-months, --as-of, --body, --body-file, --all)
 invd screen list --body '{"basis":"ttm","filters":[{"field":"sector","op":"in","value":["Technology"]},{"field":"ratio_gross_margin_pct","op":"gte","value":40},{"field":"growth_total_revenue:yoy","op":"gt","value":10}],"columns":["is_total_revenue","ratio_gross_margin_pct"],"sort":"-is_total_revenue"}' --json
 ```
 
@@ -740,10 +746,10 @@ invd search transcripts "gross margin" -c AAPL --json
 Segment revenue, expenses, operating income, assets and capex. Detailed results include lineage.
 
 ```bash
-# List segment values (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --all)
+# List segment values (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
 invd segments list AAPL -p annual --segment-id seg_operating_income_business_segment --follow-links --json
 
-# List segment values with lineage (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --all)
+# List segment values with lineage (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
 invd segments list-detailed AAPL -p annual --segment-id seg_operating_income_business_segment --follow-links --json
 ```
 
