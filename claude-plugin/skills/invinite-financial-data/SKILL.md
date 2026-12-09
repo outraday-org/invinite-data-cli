@@ -95,13 +95,13 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
   do not try other tools to get around it. Free, Lite, Standard and Pro can use the same ordinary data operations,
   including the financial screener and investor-document reads and search. Free gets 100 one-time credits and
   cannot manage or run alerts or webhooks, use WebSockets, or access Enterprise Bulk. Legacy pay-as-you-go access
-  is unchanged. Plan eligibility does not activate held audio, slide, download, alert or streaming delivery.
+  is unchanged. Audio, slide, download, alert and streaming delivery are bounded by daily per-account budgets.
 
 ## 5. Keep the cost down
 
 - Every operation costs the credits its tool description states; most cost 1. Filing, transcript, investor document and news searches each cost 2 base credits. A 304 costs nothing; a filing search is waived only when there are no hits and no indexed filings.
   The four searches share a per-account cap (60 per rolling minute by default); honor the retry delay in a cap refusal.
-  Transcript reads and the Screener cost 5 credits. Held media routes do not charge or return a download.
+  Transcript reads and the Screener cost 5 credits. Media routes past their daily budget answer 429 without a charge.
 - Each `include` part of `get_company`, `get_fund` and `get_event` is its own billed operation: include only the parts
   the question needs.
 - Several companies go into ONE call (`company=AAPL,MSFT,GOOGL`), not one call each.

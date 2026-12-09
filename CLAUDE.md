@@ -1,5 +1,14 @@
 # invinite-data-cli (`invd`)
 
+CLI 18.2.0 / plugin 0.46.0 (not yet published) adopt the Data API 18.2.0 contract, tag `data-sdk-v18.2.0` at
+`e53d21d7fe0d2f1164019e6e301d08a1824c3b6c`, spec SHA-256
+`694ce2ea7338a15440b912b07a1381cc9454c75549212fdf481de42edcba4fde` (bundle producer revision
+`f1d6b6d343e0fa725b43720c67c12b7880b25046`). The skills pin uses the later API commit `8a25862c30390edfb31ef88c9a804f46028687a4` (#178, media-budget skill text;
+same contract bundle). No command or flag changed: alerts and
+webhooks are open to every paid plan with daily limits (the filing pilot and its `meta.quota` fields are gone), the
+stream is open to Pro / Enterprise, and media / Bulk delivery has per-account budgets (429 `rate_limited` +
+`Retry-After`), no longer a hold.
+
 CLI 18.1.0 / plugin 0.45.0 (not yet published) adopt the Data API 18.1.0 contract (additive; invinite-data-api #174 at `f59e914a`, producer revision
 `845cd74e`, not yet a released tag): point-in-time reads
 (`--as-of` / `--filing` on `metrics ratios|growth|cagr` and `segments list|list-detailed`, `--as-of` on `screen`, a

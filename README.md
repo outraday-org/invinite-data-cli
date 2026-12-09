@@ -25,6 +25,17 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 18.2.0 (open alerts, streaming and media delivery)
+
+CLI 18.2.0 and plugin 0.46.0 use the Data API 18.2.0 contract. No command or flag changed.
+
+- Alerts and webhooks work on every paid plan, with [daily limits](#delivery-limits). The filing pilot is gone:
+  `meta.quota` of `invd alerts list --json` no longer has `create_mode`, `macro_alerts` or `market_wide_filing`, and
+  gains `delivery_attempts_per_day_limit`.
+- The WebSocket `WS /v1/stream` is open to Pro and Enterprise.
+- Audio, slides and documents, the SEC mirror, live audio and Bulk downloads are served within daily per-account
+  budgets.
+
 ## Changes in 18.1.0 (point-in-time metrics)
 
 CLI 18.1.0 and plugin 0.45.0 add historical reads: `--as-of` and `--filing` on the metrics and segment commands,
@@ -449,10 +460,30 @@ invd events press-release MSFT 2026Q1
 `invd <group> --help` lists a group's actions; `invd <group> <action> --help` lists every flag with the API's own
 description, the credit cost and plan, and the fields of each row.
 
-Free, Lite, Standard and Pro share ordinary operation access, subject to credit and rate limits. Alerts, Webhooks
-and WebSocket are not included on Free. Bulk is Enterprise-only. The API can hold delivery independently of plan
-eligibility, including new customer alert creation and delivery, Data WebSocket, live HLS, protected hosted downloads
-and new Bulk delivery. Use command help for each operation and follow the API's error for held features.
+Free, Lite, Standard and Pro share ordinary operation access, subject to credit and rate limits. Alerts and
+webhooks need a paid plan (Lite and up), the WebSocket needs Pro or Enterprise, and Bulk is Enterprise-only.
+
+### Delivery limits
+
+Alerts, per account and UTC day:
+
+| Plan | Logged matches | Delivery attempts (retries included) |
+|---|---|---|
+| Lite (and pay as you go) | 1,000 | 3,000 |
+| Standard | 10,000 | 30,000 |
+| Pro / Enterprise | 50,000 | 150,000 |
+
+A match above the limit is neither logged nor delivered, and the day's first refusal sends one
+`account.fire_cap_reached`. When the delivery attempts are used up, queued deliveries wait for the next day. An
+Enterprise contract can set its own rule quota and match limit.
+
+The WebSocket (`WS /v1/stream`; `invd` has no command for it) allows 600 messages per minute, 1 GB per UTC day and
+24 hours per connection (close codes 4031, 4032 and 4010).
+
+Archived audio, slides and documents, SEC mirror files and Bulk downloads and exports have daily budgets per account;
+live audio is limited to 4 concurrent sessions of at most 6 hours. A download command past its budget answers 429
+`rate_limited` with `Retry-After` and costs no credits. An ordinary read past a budget is still served, without the
+file link.
 
 ## Examples
 
