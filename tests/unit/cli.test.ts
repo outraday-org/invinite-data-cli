@@ -45,6 +45,19 @@ describe('--show-cost', () => {
     expect(err).toEqual(['credits: 0 · remaining: —']);
   });
 
+  it('sums the actual debits across --all pages without counting an unbilled cap refusal', async () => {
+    respond({ 'X-Credits-Charged': '2', 'X-Credits-Remaining': '98' }, { data: [{ ticker: 'AAPL' }], has_more: true, next_cursor: 'c2' });
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ code: 'rate_limited' }), {
+      status: 429,
+      headers: { 'Retry-After': '0' },
+    }));
+    respond({ 'X-Credits-Charged': '5', 'X-Credits-Remaining': '93' }, { data: [{ ticker: 'MSFT' }], has_more: false });
+    await run('companies', 'list', '--all', '--show-cost');
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(err).toContain('credits: 7 · remaining: 93');
+    expect(out.join('\n')).not.toContain('credits:');
+  });
+
   it('prints nothing without the flag', async () => {
     respond({ 'X-Credits-Charged': '5', 'X-Credits-Remaining': '99' });
     await run('me', 'show', '--json');

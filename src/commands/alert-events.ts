@@ -104,7 +104,9 @@ async function fetchPage(request: RequestOptions, sleep: TailDeps['sleep']): Pro
       return (await apiCall(request)).body;
     } catch (error) {
       if (!isRetryable(error) || retry >= PAGE_RETRY.retries) throw error;
-      await sleep(pageRetryDelayMs(error, retry));
+      const delay = pageRetryDelayMs(error, retry);
+      if (delay === undefined) throw error;
+      await sleep(delay);
     }
   }
 }

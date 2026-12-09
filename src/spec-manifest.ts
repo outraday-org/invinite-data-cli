@@ -93,6 +93,8 @@ const manifestOperationSchema = z.object({
   credits: z.number().nonnegative(),
   /** The spec's `x-tier` (free, lite, standard, pro, enterprise), printed raw in `--help`: no switch over the values. */
   tier: z.string(),
+  /** Explicit Free trial reach; missing only when the pinned spec predates `x-free-trial`. */
+  freeTrial: z.boolean().optional(),
   params: z.array(manifestParamSchema),
   /** The parameter the first positional fills: a company list (`AAPL MSFT` → `company=AAPL,MSFT`), a member id, `q`. */
   positional: z.object({

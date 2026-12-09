@@ -288,9 +288,20 @@ describe('tiers (Data API 9.0: free, lite, standard, pro, enterprise)', () => {
     expect(op(manifest, 'getThing')?.tier).toBe('enterprise');
   });
 
+  it('uses the producer marker, not the paid tier, to label Free trial reach', () => {
+    const spec = tiered();
+    Object.assign(spec.paths['/v1/things'].get, { 'x-free-trial': true });
+    const manifest = build(spec);
+    expect(op(manifest, 'listThings')?.freeTrial).toBe(true);
+    expect(op(manifest, 'getThing')?.freeTrial).toBe(false);
+    expect(help(spec, 'things', 'list')).toContain('plan: lite · Free trial: eligible');
+    expect(help(spec, 'things', 'get')).toContain('plan: enterprise · Free trial: excluded');
+    expect(help(tiered(), 'things', 'list')).not.toContain('Free trial:');
+  });
+
   it('the help line prints the tier raw: lite, enterprise', () => {
-    expect(help(tiered(), 'things', 'list')).toContain('Cost: 1 credit per response · plan: lite');
-    expect(help(tiered(), 'things', 'get')).toContain('Cost: 1 credit per response · plan: enterprise');
+    expect(help(tiered(), 'things', 'list')).toContain('Base cost: 1 credit per response · plan: lite');
+    expect(help(tiered(), 'things', 'get')).toContain('Base cost: 1 credit per response · plan: enterprise');
   });
 });
 

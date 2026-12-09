@@ -65,16 +65,21 @@ describe('cursor pagination', () => {
   });
 
   it('bounds the retry delay', () => {
-    expect(pageRetryDelayMs(new ApiError(429, 'x', 'y', 999_999), 0)).toBe(PAGE_RETRY.maxDelayMs);
+    expect(pageRetryDelayMs(new ApiError(429, 'x', 'y', 999_999), 0)).toBeUndefined();
+    expect(pageRetryDelayMs(new ApiError(429, 'x', 'y', PAGE_RETRY.maxDelayMs), 0)).toBe(PAGE_RETRY.maxDelayMs);
     expect(pageRetryDelayMs(new ApiError(503, 'x', 'y'), 2)).toBe(PAGE_RETRY.baseDelayMs * 4);
   });
 
-  it('never waits out a Free network credit refusal (its Retry-After is the month end)', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(json({ code: 'free_ip_credits_exhausted', detail: 'used' }, 429));
+  it.each([
+    [429, 'free_ip_credits_exhausted', '2419200'],
+    [402, 'insufficient_credits', undefined],
+    [429, 'rate_limited', '60'],
+  ])('does not retry HTTP %i / %s beyond the retry policy', async (status, code, retryAfter) => {
+    vi.mocked(fetch).mockResolvedValueOnce(json({ code, detail: 'refused' }, status, retryAfter ? { 'Retry-After': retryAfter } : {}));
     const walk = async () => {
       for await (const _current of walkPages({ path: '/v1/x' }, page({ data: [1], has_more: true, next_cursor: 'c' }))) { /* drain */ }
     };
-    await expect(walk()).rejects.toMatchObject({ statusCode: 429, code: 'free_ip_credits_exhausted' });
+    await expect(walk()).rejects.toMatchObject({ statusCode: status, code });
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 

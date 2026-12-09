@@ -116,7 +116,7 @@ const CODE_EXIT: Readonly<Record<string, number>> = {
   plan_required: EXIT.credits,
   insufficient_credits: EXIT.credits,
   // 429 like `free_ip_rate_limited` (which stays 1: there is no rate-limit exit code), but credits, not a rate: the
-  // network's Free credits are used up until the month ends.
+  // legacy network refusal is not an ordinary throttle and is never automatically retried.
   free_ip_credits_exhausted: EXIT.credits,
 };
 
@@ -177,9 +177,12 @@ export function apiErrorHint(error: ApiError): string | undefined {
     const plan = planNamedIn(error.message);
     return plan ? `This operation needs the ${plan} plan: invd me show` : 'This operation needs a higher plan: invd me show';
   }
-  if (error.code === 'insufficient_credits') return 'Credits exhausted for this period: invd me show';
-  if (error.code === 'free_ip_rate_limited') return 'Free keys share a per-IP limit; wait or upgrade: invd me show';
-  if (error.code === 'free_ip_credits_exhausted') return 'This network used its Free credits for this month. Wait for the reset, upgrade, or buy credits for Lite operations: invd me show';
+  if (error.code === 'insufficient_credits') return 'View your credit balance and plan: invd me show';
+  if (error.code === 'free_ip_credits_exhausted') return 'Free credits are exhausted. The CLI will not retry this automatically. View your plan: invd me show';
+  if (error.code === 'rate_limited' || error.code === 'free_ip_rate_limited') {
+    const wait = error.retryAfterMs === undefined ? 'Wait before retrying' : `Retry after ${Math.ceil(error.retryAfterMs / 1000)} seconds`;
+    return error.code === 'free_ip_rate_limited' ? `Free keys share a per-IP limit. ${wait}.` : `${wait}.`;
+  }
   if (error.code === 'restart_required') return 'Start the Positions list again without --cursor or --snapshot and replace any partial output.';
   if (error.code === 'not_covered') return field(error.body, 'remedy') ?? 'Find the company: invd companies list --q <name>';
   return undefined;

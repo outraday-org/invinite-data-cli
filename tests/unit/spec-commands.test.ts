@@ -499,7 +499,7 @@ describe('--dry-run, confirmation, delete', () => {
     expect(fetch).not.toHaveBeenCalled();
     const text = out.join('\n');
     expect(text).toContain('GET https://api.example.com/v1/holders?symbol=AAPL&source=13f');
-    expect(text).toContain('credits: 1 × pages');
+    expect(text).toContain('base credits estimate: 1 × pages');
     expect(text).toContain('dry run: no request was sent');
   });
 
@@ -580,11 +580,15 @@ describe('--dry-run, confirmation, delete', () => {
     const plan = JSON.parse(out.join('\n'));
     expect(plan.steps.map((step: { step: string }) => step.step)).toEqual(['resolve', 'request']);
     expect(plan.steps[1].request).toContain('/v1/events/<event_id>/transcript');
-    expect(plan.credits_estimate).toBe('6');
+    const byId = new Map(loadManifest().operations.map(operation => [operation.operationId, operation.credits]));
+    const bases = [byId.get('listEvents'), byId.get('getTranscript')];
+    expect(plan.steps.map((step: { credits: number }) => step.credits)).toEqual(bases);
+    expect(plan.credits_estimate).toBe(String(bases.reduce<number>((sum, value) => sum + (value ?? 0), 0)));
+    expect(plan.credits_estimate_basis).toBe('base');
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('walks a one-credit search without --yes at the default confirmation threshold', async () => {
+  it('walks a search below the default confirmation threshold without --yes', async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(page([{ accession: 'a' }], 'next'))
       .mockResolvedValueOnce(page([{ accession: 'b' }]));
@@ -597,11 +601,28 @@ describe('--dry-run, confirmation, delete', () => {
   it('--all at the confirm_credits threshold needs --yes when nobody can answer', async () => {
     process.env.INVD_CONFIRM_CREDITS = '1';
     expect(await exitOf('search', 'filings', 'supply', 'chain', '--all', '--no-input')).toBe(2);
-    expect(err.join('\n')).toContain('costs 1 credits per page');
+    const base = loadManifest().operations.find(operation => operation.operationId === 'searchFilings')?.credits;
+    expect(err.join('\n')).toContain(`has a base cost of ${base} credit${base === 1 ? '' : 's'} per page. Page count and actual debit may vary.`);
     expect(fetch).not.toHaveBeenCalled();
     vi.mocked(fetch).mockResolvedValueOnce(page([{ accession: 'a' }]));
     await run('search', 'filings', 'supply', 'chain', '--all', '--yes');
     expect(calls()[0]?.url).toBe('https://api.example.com/v1/search/filings?q=supply+chain');
+  });
+
+  it('a one-time Free trial refusal ends an --all walk without retrying', async () => {
+    const refusal = () => json({ code: 'insufficient_credits', detail: 'Free trial credits are exhausted. Subscribe to a paid plan to continue.' }, 402);
+    vi.mocked(fetch).mockResolvedValueOnce(refusal());
+    expect(await exitOf('companies', 'list', '--all')).toBe(6);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(err.join('\n')).not.toMatch(/month|period|reset|buy credits/i);
+
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([{ ticker: 'AAPL' }], 'next'))
+      .mockResolvedValueOnce(refusal());
+    expect(await exitOf('companies', 'list', '--all')).toBe(7);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(out.join('\n')).toContain('AAPL');
+    expect(err.join('\n')).toContain('Stopped after 1 row(s)');
   });
 
   it('a delete under --no-input exits 2 naming --yes; --dry-run of a delete sends nothing', async () => {

@@ -72,6 +72,17 @@ describe('api-client', () => {
     expect(takeCreditUsage()).toBeNull();
   });
 
+  it('does not turn a missing or invalid reported debit into zero', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(json({}, 200, { 'X-Credits-Remaining': '100' }))
+      .mockResolvedValueOnce(json({}, 200, { 'X-Credits-Charged': 'invalid', 'X-Credits-Remaining': '-3' }));
+    await apiGet({ path: '/v1/a', silent: true });
+    await apiGet({ path: '/v1/b', silent: true });
+    const usage = takeCreditUsage();
+    expect(usage).toEqual({ charged: null, remaining: 100, requests: 1 });
+    expect(formatCreditUsage({ charged: null, remaining: 100, requests: 1 })).toBe('credits: — · remaining: 100');
+  });
+
   it('refuses without a key (exit 4) before any request', async () => {
     delete process.env.INVD_API_KEY;
     const previous = process.env.INVINITE_DATA_API_KEY;

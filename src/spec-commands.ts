@@ -191,12 +191,17 @@ export function parseFiscalPeriod(text: string): { fiscalYear: string; fiscalQua
 
 const helpExamples = (lines: readonly string[]) => `Examples:\n${lines.map(line => `  $ ${line}`).join('\n')}\n`;
 
+const creditLabel = (credits: number) => `${credits} credit${credits === 1 ? '' : 's'}`;
+
+const accessLabel = (operation: ManifestOperation) =>
+  `plan: ${operation.tier}${operation.freeTrial === undefined ? '' : ` · Free trial: ${operation.freeTrial ? 'eligible' : 'excluded'}`}`;
+
 function helpFooter(operations: readonly ManifestOperation[]): string {
   const [first] = operations;
   if (!first) return '';
   const cost = operations.length === 1
-    ? `Cost: ${first.credits} credit${first.credits === 1 ? '' : 's'} per response · plan: ${first.tier}`
-    : `Cost per response: ${operations.map(operation => `${Object.values(operation.select ?? {}).join('/')} ${operation.credits} (${operation.tier})`).join(', ')}`;
+    ? `Base cost: ${creditLabel(first.credits)} per response · ${accessLabel(first)}`
+    : `Base cost per response: ${operations.map(operation => `${Object.values(operation.select ?? {}).join('/')} ${creditLabel(operation.credits)} (${accessLabel(operation)})`).join(', ')}`;
   const fields = first.fields.length ? `\nFields (--json a,b): ${first.fields.join(', ')}` : '';
   return `\n${cost}${fields}\n`;
 }
@@ -350,14 +355,17 @@ async function planRequest(operation: ManifestOperation, positionals: unknown[],
     if (positional.name === 'event_id' && typeof second === 'string' && second !== '') {
       const period = parseFiscalPeriod(second);
       if (!period) throw new UsageError(`${second} is not a fiscal period (expected e.g. 2026Q3)`);
+      const listEvents = context.listEvents;
+      if (!listEvents) throw new UsageError('The pinned contract cannot resolve a fiscal period; supply an event id.');
       lookup = {
         request: {
-          path: '/v1/events',
+          path: listEvents.path,
+          auth: listEvents.auth,
           query: { company: String(first), fiscal_year: period.fiscalYear, fiscal_quarter: period.fiscalQuarter, limit: '1' },
         },
         company: String(first),
         period: second,
-        credits: context.listEvents?.credits ?? 1,
+        credits: listEvents.credits,
       };
     } else if (Array.isArray(first)) {
       if (first.length > 0) values.set(positional.name, first.map(String).join(positional.variadic === 'space' ? ' ' : ','));
@@ -440,21 +448,24 @@ function printPlan(operation: ManifestOperation, plan: Plan, opts: Opts, all: bo
       request: describeRequest(plan.request),
       operation: operation.operationId,
       tier: operation.tier,
+      ...(operation.freeTrial === undefined ? {} : { free_trial: operation.freeTrial }),
       credits: operation.credits,
       ...(plan.request.body !== undefined ? { body: plan.request.body } : {}),
     },
   ];
   const perPage = operation.credits;
   const lookupCredits = plan.lookup?.credits ?? 0;
+  const surcharge = perPage > 0 ? 'Some responses add 1 credit per started 1,000 rows beyond the first 1,000.' : undefined;
   const estimate = all
     ? `${lookupCredits ? `${lookupCredits} + ` : ''}${perPage} × pages (the page count is known only during the walk)`
     : String(lookupCredits + perPage);
   if (asJson) {
-    emit(JSON.stringify({ dry_run: true, steps, all, credits_estimate: estimate }, null, opts.output === 'jsonl' ? undefined : 2));
+    emit(JSON.stringify({ dry_run: true, steps, all, credits_estimate: estimate, credits_estimate_basis: 'base', ...(surcharge ? { credits_estimate_note: surcharge } : {}) }, null, opts.output === 'jsonl' ? undefined : 2));
     return;
   }
-  const lines = steps.map(step => `${step.step}: ${step.request}\n  ${step.operation}${'tier' in step ? ` (${step.tier})` : ''} · ${step.credits} credit(s) per response${'body' in step ? `\n  body: ${JSON.stringify(step.body)}` : ''}`);
-  lines.push(`credits: ${estimate}${perPage > 0 ? ' (+1 per started 1,000 rows beyond the first 1,000 of a response)' : ''}`);
+  const lines = steps.map(step => `${step.step}: ${step.request}\n  ${step.operation}${'tier' in step ? ` (${accessLabel(operation)})` : ''} · ${creditLabel(step.credits)} base per response${'body' in step ? `\n  body: ${JSON.stringify(step.body)}` : ''}`);
+  lines.push(`base credits estimate: ${estimate}`);
+  if (surcharge) lines.push(surcharge);
   lines.push('dry run: no request was sent');
   emit(lines.join('\n'));
 }
@@ -636,7 +647,7 @@ async function resolveLookup(plan: Plan): Promise<Plan> {
   const row = isRecord(body) && Array.isArray(body.data) ? body.data[0] : undefined;
   const eventId = isRecord(row) && typeof row.event_id === 'string' ? row.event_id : undefined;
   if (!eventId) throw new Error(`No event for ${plan.lookup.company} ${plan.lookup.period} (GET /v1/events)`);
-  console.error(chalk.dim(`resolved ${plan.lookup.company} ${plan.lookup.period} → event ${eventId} (GET /v1/events, ${plan.lookup.credits} credit)`));
+  console.error(chalk.dim(`resolved ${plan.lookup.company} ${plan.lookup.period} → event ${eventId} (GET /v1/events, ${creditLabel(plan.lookup.credits)} base)`));
   return { request: { ...plan.request, path: plan.request.path.replace('{event_id}', encodeURIComponent(eventId)) } };
 }
 
@@ -849,7 +860,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   }
   const threshold = Number(getSetting('confirm_credits').value);
   if (all && Number.isFinite(threshold) && operation.credits >= threshold && threshold > 0) {
-    await confirmOrRefuse(`invd ${commandName(operation)} --all costs ${operation.credits} credits per page and may walk many pages. Continue?`, opts);
+    await confirmOrRefuse(`invd ${commandName(operation)} --all has a base cost of ${creditLabel(operation.credits)} per page. Page count and actual debit may vary. Continue?`, opts);
   }
   plan = await resolveLookup(plan);
   const columns = operation.group === 'macro' && operation.columns?.includes('reference_date')

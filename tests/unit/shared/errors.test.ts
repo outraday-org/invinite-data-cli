@@ -124,14 +124,26 @@ describe('Free trial and network refusals (Data API 17.0)', () => {
     const error = problem(429, 'free_ip_rate_limited', 'Free keys from this IP address are limited to 30 requests per minute in total. Retry after 42 seconds or upgrade.');
     const lines = linesOf(error);
     expect(lines[0]).toContain('limited to 30 requests per minute');
-    expect(lines[1]).toContain('Free keys share a per-IP limit; wait or upgrade: invd me show');
+    expect(lines[1]).toContain('Free keys share a per-IP limit. Wait before retrying.');
     expect(exitCodeFor(error)).toBe(EXIT.failure);
   });
 
-  it('the per-IP month budget: the worded hint, exit 6', async () => {
+  it('gives the wait from the Retry-After header for an ordinary or shared search cap', () => {
+    const error = new ApiError(429, 'Rate limited', 'Shared account cap reached.', 60000, 'rate_limited');
+    expect(linesOf(error)[1]).toContain('Retry after 60 seconds.');
+  });
+
+  it('the terminal Free network budget: no reset or purchase in the hint, exit 6', async () => {
     const { exitCodeFor } = await import('../../../src/shared/errors.js');
     const error = problem(429, 'free_ip_credits_exhausted', 'The Free plan allows 500 credits per month per IP address across all Free accounts; this address has used them.');
-    expect(linesOf(error)[1]).toContain('This network used its Free credits for this month. Wait for the reset, upgrade, or buy credits for Lite operations: invd me show');
+    expect(linesOf(error)[1]).toContain('The CLI will not retry this automatically.');
+    expect(linesOf(error)[1]).not.toMatch(/month|reset|buy|purchase/i);
     expect(exitCodeFor(error)).toBe(EXIT.credits);
+  });
+
+  it('preserves the candidate one-time trial exhaustion remedy without implying a reset or purchase', () => {
+    const error = problem(402, 'insufficient_credits', 'Free trial credits are exhausted. Subscribe to a paid plan to continue.');
+    expect(linesOf(error).join(' ')).toContain('Subscribe to a paid plan');
+    expect(linesOf(error).join(' ')).not.toMatch(/period|month|reset|buy|purchase/i);
   });
 });

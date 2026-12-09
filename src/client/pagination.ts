@@ -6,21 +6,23 @@ import { createSpinner } from '../shared/spinner.js';
 /**
  * How `--all` waits out a refused page instead of dropping the pages it already holds: a 429 (the API's admission
  * limit) or 503 is retried up to `retries` times, each after the answer's `Retry-After`, else `baseDelayMs * 2^n`,
- * never longer than `maxDelayMs`. Any other error, or the last refusal, ends the walk.
+ * only if the delay fits `maxDelayMs`. A longer Retry-After ends the walk rather than retrying early.
  */
 export const PAGE_RETRY = { retries: 5, baseDelayMs: 1_000, maxDelayMs: 30_000 } as const;
 
 /**
  * Whether a refused request is worth asking again: a 429 or 503 — never a `free_ip_credits_exhausted` 429, whose
- * `Retry-After` is the month's end (retrying it only delays the error). The one rule of `--all`, `alert-events tail`
+ * legacy `Retry-After` is not a transient request throttle. A one-time trial's `insufficient_credits` is a 402, so it
+ * is outside the retry policy as well. The one rule of `--all`, `alert-events tail`
  * and `--wait`.
  */
 export const isRetryable = (error: unknown): error is ApiError =>
   error instanceof ApiError && (error.statusCode === 429 || error.statusCode === 503) && error.code !== 'free_ip_credits_exhausted';
 
-/** The wait before retry number `retry` (0-based) of a refused page. */
-export function pageRetryDelayMs(error: ApiError, retry: number): number {
-  return Math.min(PAGE_RETRY.maxDelayMs, error.retryAfterMs ?? PAGE_RETRY.baseDelayMs * 2 ** retry);
+/** Delay before retry, or `undefined` if the server requested a wait beyond the CLI's retry budget. */
+export function pageRetryDelayMs(error: ApiError, retry: number): number | undefined {
+  if (error.retryAfterMs !== undefined) return error.retryAfterMs <= PAGE_RETRY.maxDelayMs ? error.retryAfterMs : undefined;
+  return Math.min(PAGE_RETRY.maxDelayMs, PAGE_RETRY.baseDelayMs * 2 ** retry);
 }
 
 const sleep = (ms: number) => new Promise<void>(done => setTimeout(done, ms));
@@ -78,6 +80,7 @@ async function fetchPage(request: RequestOptions, onWait: (seconds: number, retr
     } catch (error) {
       if (!isRetryable(error) || retry >= PAGE_RETRY.retries) throw error;
       const delay = pageRetryDelayMs(error, retry);
+      if (delay === undefined) throw error;
       onWait(Math.ceil(delay / 1000), retry + 1);
       await sleep(delay);
     }

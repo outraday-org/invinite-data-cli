@@ -65,8 +65,8 @@ async function apiErrorFrom(response: Response): Promise<ApiError> {
 }
 
 export interface CreditUsage {
-  /** `X-Credits-Charged`, summed over every request of this invocation (`--all` pages included). */
-  charged: number;
+  /** Sum of reported `X-Credits-Charged` values (`--all` pages included); `null` when no response reported a debit. */
+  charged: number | null;
   /** The last `X-Credits-Remaining` (included credits left in the period); `null` when no response carried it. */
   remaining: number | null;
   requests: number;
@@ -74,13 +74,20 @@ export interface CreditUsage {
 
 let creditUsage: CreditUsage | null = null;
 
+function readCreditHeader(response: Response, name: string): number | null {
+  const raw = response.headers.get(name);
+  if (raw === null || !/^\d+$/u.test(raw)) return null;
+  const amount = Number(raw);
+  return Number.isSafeInteger(amount) ? amount : null;
+}
+
 function recordCredits(response: Response): void {
-  const charged = response.headers?.get('X-Credits-Charged') ?? null;
-  const remaining = response.headers?.get('X-Credits-Remaining') ?? null;
+  const charged = readCreditHeader(response, 'X-Credits-Charged');
+  const remaining = readCreditHeader(response, 'X-Credits-Remaining');
   if (charged === null && remaining === null) return;
   creditUsage = {
-    charged: (creditUsage?.charged ?? 0) + (Number(charged) || 0),
-    remaining: remaining === null ? creditUsage?.remaining ?? null : Number(remaining) || 0,
+    charged: charged === null ? creditUsage?.charged ?? null : (creditUsage?.charged ?? 0) + charged,
+    remaining: remaining ?? creditUsage?.remaining ?? null,
     requests: (creditUsage?.requests ?? 0) + 1,
   };
 }
@@ -93,7 +100,7 @@ export function takeCreditUsage(): CreditUsage | null {
 }
 
 export function formatCreditUsage(usage: CreditUsage): string {
-  return `credits: ${usage.charged} · remaining: ${usage.remaining ?? '—'}`;
+  return `credits: ${usage.charged ?? '—'} · remaining: ${usage.remaining ?? '—'}`;
 }
 
 /** One request. A non-2xx answer throws `ApiError`; the body is parsed as JSON when there is one. */

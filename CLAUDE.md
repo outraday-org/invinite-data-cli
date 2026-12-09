@@ -230,9 +230,13 @@ Every plain command — one REST call, printed as a table, a key/value list or J
 - The program uses positional options: every data command carries its own output / paging / metering flags
   (`src/output/options.ts`: `--json [fields]`, `--output`, `--jq`, `--plain`, `--fields`, `--all`, `--dry-run`, `--yes`,
   `--no-input`, `--show-cost`), so an operation's own `--version` never meets the root's.
-- `--all` walks `next_cursor` / `Link rel="next"` (`src/client/pagination.ts`); a page refused with 429 / 503 is retried
-  after its `Retry-After` (`PAGE_RETRY`, bounded); a failure after written rows is exit 7 with the resume cursor, Ctrl-C
-  prints the same cursor (`resumeOnInterrupt`) and exits 130.
+- `--all` confirmation and `--dry-run` use base quotes from `x-credits`; `--show-cost` sums reported debits from
+  `X-Credits-Charged`, not estimates. Only specs that supply `x-free-trial` opt into the Free reach label in `--help`:
+  the absent per-operation marker then means excluded, independently of the tier or any delivery hold.
+- `--all` walks `next_cursor` / `Link rel="next"` (`src/client/pagination.ts`). A retryable 429 / 503 honors
+  `Retry-After`; if the delay exceeds `PAGE_RETRY`'s budget the walk stops instead of retrying early. Neither a
+  402 credit refusal nor the older `free_ip_credits_exhausted` 429 is retried. A failure after written rows exits 7
+  with the resume cursor; Ctrl-C prints the same cursor (`resumeOnInterrupt`) and exits 130.
 - An operation whose spec `security` is empty sends no key (`auth: false` in the manifest).
 
 ## The hand-written ROSTER
