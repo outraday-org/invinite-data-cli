@@ -179,6 +179,12 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
 - **Lineage**: `invd metrics explain "<fact_id>"`, `invd documents fact-places --fact <fact_id>`,
   `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` (`--period-start`,
   `--member` narrow it).
+- **Metrics history**: `invd metrics ratios`, `invd metrics growth`, `invd metrics cagr`, `invd segments list` and
+  `invd segments list-detailed` take `--as-of YYYY-MM-DD` or `--filing <accession>` (never both); `invd screen` and
+  `invd metrics matrix` take only `--as-of`.
+  Missing history is a gap (fewer companies, or `meta.coverage` `partial` / `pending`), never a current value: report
+  it, and do not fill it from an undated read. Example:
+  `invd metrics ratios AAPL -p annual --as-of 2025-01-31 --json`.
 - **Segments**: `invd segments list AMZN -p annual --segment-id seg_operating_income_business_segment --json`
   selects one of twelve catalog categories; `--metric` selects its statement metric instead. Without `--segment-id`,
   all categories remain eligible. Standard `list` carries currency; Pro `list-detailed` adds roles, reconciliation
@@ -320,6 +326,21 @@ Answer with the publisher, date and link of each item.
 - Keep `meta.coverage` in mind: `pending` / `partial` means the answer is incomplete.
 
 
+
+## IPO financial statements
+
+Find an offering ID with `invd ipos list --stage registered --json ipo_id,issuer_name,has_financials`.
+Use that exact ID, not a ticker, in `invd ipos financials <ipo-id> --statement income --json`. The statement filter is
+`income`, `balance` or `cash_flow`; omit it to read all statements. Omit `--filing` for the current publication, or
+pass a retained accession from that offering. Cite period dates and each source accession. This workflow covers
+structured S-1 and S-1/A statements separately from `invd financials`.
+
+`has_financials: false` is confirmed absence; null or a missing field is not. Pending or partial coverage with no
+periods is not confirmed absence. Exit 3 with problem `meta.reason: no_structured_statements` is a coverage refusal;
+503 `unavailable` is an outage. The `--json` problem is on stderr. When projecting on the server, use
+`--fields periods,meta,coverage_gaps` to keep known gaps and coverage; an omitted gap list does not prove complete
+coverage. Keep `undated_positions` as separately cited display evidence, even when it is all that is returned
+while coverage is pending. Do not assign those amounts a date, combine them with dated facts, or total them.
 
 ## Filed-row and IPO alerts
 
