@@ -617,7 +617,7 @@ export const REASON_LABELS: Readonly<Record<string, string>> = {
   fund_cusip_unknown: 'the fund\'s own CUSIP is not known yet, so its holders cannot be told apart from its trust\'s other funds',
   etn_cusip_unknown: 'the note\'s own CUSIP is not known yet',
   no_structured_statements: 'this offering or filing has no structured registration statements',
-  registration_form_not_supported: 'only S-1 and S-1/A filings are covered',
+  registration_form_not_supported: 'structured statements are not covered for this registration form',
   registration_publication_failed: 'the structured statements could not be published',
   registration_scope_unresolved: 'the filings covered by this offering have not been established',
   // A company export's `coverage.reason` (`invd bulk export-status`, Data API 12.2).

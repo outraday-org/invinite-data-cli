@@ -343,7 +343,8 @@ Find an offering ID with `invd ipos list --stage registered --json ipo_id,issuer
 Use that exact ID, not a ticker, in `invd ipos financials <ipo-id> --statement income --json`. The statement filter is
 `income`, `balance` or `cash_flow`; omit it to read all statements. Omit `--filing` for the current publication, or
 pass a retained accession from that offering. Cite period dates and each source accession. This workflow covers
-structured S-1 and S-1/A statements separately from `invd financials`.
+structured registration statements separately from `invd financials`; cite each period's `currency` (an ISO 4217
+code, not always USD) with its values.
 
 `has_financials: false` is confirmed absence; null or a missing field is not. Pending or partial coverage with no
 periods is not confirmed absence. Exit 3 with problem `meta.reason: no_structured_statements` is a coverage refusal;

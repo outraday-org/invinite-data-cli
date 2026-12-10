@@ -824,9 +824,10 @@ invd ipos financials r-0001234567-333-299903 --statement income --json
 invd ipos financials r-0001234567-333-299903 --statement balance --filing 0001234567-26-000001 --json
 ```
 
-The command serves structured S-1 and S-1/A statements as filed, with calendar period dates, source accessions
-and no fiscal labels. `period_kind` distinguishes an instant from a duration even when `period_start` is null.
-Keep missing dates and currency unknown rather than guessing them from the statement name or a raw `$` unit.
+The command serves structured registration statements as filed, with calendar period dates, source accessions and
+forms, and no fiscal labels. `period_kind` distinguishes an instant from a duration even when `period_start` is null.
+A non-null `currency` is the statement's own ISO 4217 reporting currency (not always USD); keep missing dates and
+currency unknown rather than guessing them from the statement name or a raw `$` unit.
 `--statement` takes `income`, `balance` or `cash_flow`; omit it to read all three. Without
 `--filing`, the offering's current publication is used; supply an exact accession to read a retained filing from
 the same offering. These periods are not part of `invd financials`.

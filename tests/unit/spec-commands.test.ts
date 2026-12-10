@@ -103,6 +103,22 @@ describe('generated IPO financials', () => {
     expect(err).toEqual([]);
   });
 
+  it.each([['F-1', 'CNY'], ['F-1/A', 'EUR']])('passes a foreign issuer %s period through in its %s reporting currency', async (form, currency) => {
+    const period = {
+      statement: 'income', period_kind: 'duration', period_start: '2025-01-01', period_end: '2025-06-30', duration_months: 6, currency,
+      source: { accession: filing, form, filed_at: '2026-04-03T00:00:00Z', kind: 'html' },
+      facts: [{
+        concept: 'ifrs-full:ProfitLoss', label: 'Loss for the period', value: '-4567.80', unit: currency,
+        metric_id: null, native_start: null, native_end: null,
+      }],
+    };
+    const answer = { periods: [period], meta: { coverage: { state: 'complete' } } };
+    vi.mocked(fetch).mockResolvedValueOnce(json(answer));
+    expect(await exitOf('ipos', 'financials', ipoId, '-s', 'income', '--json')).toBe(0);
+    expect(JSON.parse(out.join('\n'))).toEqual(answer);
+    expect(err).toEqual([]);
+  });
+
   it('omits filters for the current filing and preserves a duration with undisclosed start and currency', async () => {
     const period = {
       statement: 'cash_flow', period_kind: 'duration', period_start: null, period_end: '2025-12-31', duration_months: null, currency: null,
@@ -172,7 +188,7 @@ describe('generated IPO financials', () => {
 
   it.each([
     ['no_structured_statements', 'This offering or filing has no structured registration statements.'],
-    ['registration_form_not_supported', 'Structured registration statements are only covered for S-1 and S-1/A filings.'],
+    ['registration_form_not_supported', 'Structured registration statements are not covered for this registration form.'],
   ])('preserves %s on a structured 404 and points to the offering', async (reason, detail) => {
     const body = {
       title: 'Not covered', status: 404, code: 'not_covered', detail, meta: { reason },
