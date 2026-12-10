@@ -64,6 +64,10 @@ Start with the FREE field catalog: `call_api path=/v1/catalog/screen-fields quer
 They read prepared latest values for `ttm`, `annual` or `quarterly`. Price-dependent metrics are outside this
 catalog. Show each row's period end and currency alongside the catalog units, and keep missing values distinct
 from zero. Growth of 10% is `10` in Screen and Matrix and `0.10` on the growth endpoint.
+The catalog's fields of kind `debt` (debt maturing within 1, 3 and 5 years, as amounts and as shares of the total;
+TTM only) come from the newest debt maturity table a company filed. A missing value is never zero: that table does
+not prove the horizon, or no table was filed in the last 455 days. With `as_of` they use the tables filed before that
+date. Read the printed table with `/v1/financials/debt-schedules`.
 
 ### 1. Find technology stocks with TTM gross margins of at least 40%
 
@@ -223,3 +227,14 @@ retain their original qualified names. Page with every filter unchanged.
 
 Name the reason of each change when the data shows it: a restatement (a later filing states another value), a
 reclassification (the line moved), a stock split (`split_factor`), or a wording-only label change.
+
+## Debt maturity schedules
+
+- The debt maturity tables a company printed in its 10-K / 10-Q filings, newest report first, one row per filing:
+  `call_api` `path=/v1/financials/debt-schedules` `query={company: "AAPL", period: "annual"}` (1 credit).
+- `status` `ready` / `partial` / `no_disclosure` (no table printed); each table names its `scope` (which borrowings)
+  and `basis` (principal or cash payments), its rows keep the printed bucket labels (`2026`, `2027-2028`,
+  `Thereafter`). `amount` is an exact decimal string already multiplied by the printed scale; `null` with
+  `amount_status: dash` is a printed dash, not a zero.
+- `period_end.gte` / `period_end.lte` (at most 3,660 days; default the last 3,660), or `accession` for one filing.
+  An empty page with `meta.coverage.state` `pending` means no schedule is published for the window yet.

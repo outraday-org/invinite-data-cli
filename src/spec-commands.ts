@@ -9,6 +9,7 @@ import { exampleLines, positionsHelp } from './examples.js';
 import { JOB_WAITS, waitForJob } from './job-wait.js';
 import { pick } from './formatters/flatten.js';
 import { runJq } from './output/jq.js';
+import { DEBT_SCHEDULES_LIST } from './output/debt-schedules.js';
 import { isPositionsOperation, positionsColumns, positionsEmptyTableNote, positionsNotes, POSITIONS_LIST } from './output/insider-positions.js';
 import { addOutputOptions, resolveOutput, type OutputFlags } from './output/options.js';
 import {
@@ -42,7 +43,9 @@ import {
 /**
  * Registers the manifest's operations: `invd <group> <action>` (a group's `list` is its default, so
  * `invd filings AAPL` lists), one positional for the natural key, one flag per parameter, the output / paging /
- * metering flags, and `invd financials` as ONE command over its six operations (`--basis` × `--view`).
+ * metering flags, and `invd financials` as ONE command over its six operations (`--basis` × `--view`). A selector
+ * group's other operations are its subcommands (`invd financials debt-schedules AAPL`): commander dispatches a first
+ * word that names one, and every other first word stays the selector's positional (`invd financials AAPL`).
  */
 export function registerSpecCommands(program: Command, manifest: Manifest): void {
   const listEvents = manifest.operations.find(operation => operation.operationId === 'listEvents');
@@ -57,11 +60,12 @@ export function registerSpecCommands(program: Command, manifest: Manifest): void
     const operations = manifest.operations.filter(operation => operation.group === group.name);
     const groupCommand = program.command(group.name).description(group.description);
     const multi = operations.filter(operation => operation.action === '');
-    if (multi.length > 0) {
-      defineSelectorCommand(groupCommand, multi, { listEvents, waits });
-      continue;
-    }
-    for (const operation of operations) {
+    if (multi.length > 0) defineSelectorCommand(groupCommand, multi, { listEvents, waits });
+    for (const operation of operations.filter(candidate => candidate.action !== '')) {
+      // A selector group has no default subcommand: its own action runs for any other first word.
+      if (multi.length > 0 && operation.action === 'list') {
+        throw new Error(`invd ${group.name} list: a selector group cannot have a default list subcommand`);
+      }
       const command = groupCommand
         .command(operation.action, operation.action === 'list' ? { isDefault: true } : {})
         .description(operation.summary);
@@ -882,6 +886,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     ...(positionList ? { csvFields: operation.fields } : {}),
     ...(operation.operationId === 'listGuidance' ? { guidance: { metrics: operation.guidanceMetrics } } : {}),
     ...(operation.operationId === 'listCagr' && plan.request.query?.expand === 'calculations' ? { cagrCalculations: true } : {}),
+    ...(operation.operationId === DEBT_SCHEDULES_LIST ? { debtSchedules: true } : {}),
   };
   const first = await apiCall(plan.request);
   const coverageScope = coverageScopeOf(operation, plan.request);

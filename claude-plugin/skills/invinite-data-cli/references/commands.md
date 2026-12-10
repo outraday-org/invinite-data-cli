@@ -408,11 +408,14 @@ invd filings review-chain 0000320193-26-000026 --json
 
 ### financials
 
-Read standardized and as-reported financial statements in plain, detailed or presentation form
+Read standardized and as-reported financial statements in plain, detailed or presentation form, and the debt maturity schedules of 10-K / 10-Q filings (`financials debt-schedules`)
 
 ```bash
 # Standardized statements [--basis as-reported|standardized, --view summary|detailed|presentation] (optional: --statement, --fiscal-year, --fiscal-quarter, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --as-of, --filing, --sort, --metrics, --fields, --limit, --cursor, --all)
 invd financials AAPL -s income-statement --view detailed --json
+
+# List debt maturity schedules (optional: --accession, --period, --period-end-gte, --period-end-lte, --fields, --limit, --cursor, --all)
+invd financials debt-schedules AAPL -p annual --json
 ```
 
 ### funds

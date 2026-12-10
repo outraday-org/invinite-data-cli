@@ -3,11 +3,15 @@ import type { Command } from 'commander';
 import { createProgram, loadManifest } from '../../src/cli.js';
 import { HAND_WRITTEN_COMMANDS } from '../../src/hand-written-commands.js';
 
-/** Every leaf of the command tree as `group action` (a group with no subcommand is its own leaf). */
+/**
+ * Every leaf of the command tree as `group action` (a group with no subcommand is its own leaf). A group that takes
+ * arguments runs on its own beside its subcommands (`invd financials` and `invd financials debt-schedules`): both.
+ */
 function leaves(command: Command, prefix: string[] = []): string[] {
   return command.commands.flatMap(child => {
     const path = [...prefix, child.name()];
-    return child.commands.length > 0 ? leaves(child, path) : [path.join(' ')];
+    if (child.commands.length === 0) return [path.join(' ')];
+    return [...(child.registeredArguments.length > 0 ? [path.join(' ')] : []), ...leaves(child, path)];
   });
 }
 
@@ -55,11 +59,15 @@ describe('the hand-written roster', () => {
     expect(registered?.find(command => command.name() === 'position-observations')?.helpInformation()).toContain('--all');
   });
 
-  it('invd financials is one command over its six operations', () => {
+  it('invd financials is one command over its six operations, with debt-schedules as its one subcommand', () => {
     const financials = loadManifest().operations.filter(operation => operation.group === 'financials');
-    expect(financials).toHaveLength(6);
-    expect(new Set(financials.map(operation => JSON.stringify(operation.select))).size).toBe(6);
-    expect(leaves(createProgram()).filter(leaf => leaf.startsWith('financials'))).toEqual(['financials']);
+    const selector = financials.filter(operation => operation.action === '');
+    expect(selector).toHaveLength(6);
+    expect(new Set(selector.map(operation => JSON.stringify(operation.select))).size).toBe(6);
+    expect(financials.filter(operation => operation.action !== '').map(operation => [operation.action, operation.select])).toEqual([
+      ['debt-schedules', undefined],
+    ]);
+    expect(leaves(createProgram()).filter(leaf => leaf.startsWith('financials'))).toEqual(['financials', 'financials debt-schedules']);
   });
 
   it('the tree is the v2 groups plus the hand-written roster, no command twice', () => {
