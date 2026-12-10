@@ -25,6 +25,14 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 18.5.0 (foreign issuers' registration statements)
+
+`invd ipos financials <ipo-id>` also serves the structured statements of F-1 and F-1/A registration statements, the
+prospectuses of foreign private issuers, as filed: IFRS or US GAAP, in the reporting currency the statements state
+(`currency` is an ISO 4217 code such as CNY, EUR or CHF, never a convenience translation into US dollars; a bare `$`
+is never read as USD). `source.form` names the form of each period. `invd ipos list --json ipo_id,has_financials`
+now marks those offerings too.
+
 ## Changes in 18.4.0 (debt maturity schedules)
 
 `invd financials debt-schedules AAPL` lists the debt maturity tables one company printed in its 10-K and 10-Q filings,
