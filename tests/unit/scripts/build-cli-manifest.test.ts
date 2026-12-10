@@ -335,7 +335,7 @@ describe('runBuildCliManifest', () => {
       { name: 'alert-users', actions: ['batch', 'delete', 'get', 'list', 'pause', 'resume', 'update'], help: 'limits and usage' },
     ];
     expect(manifest.groups.find(group => group.name === 'financials')?.description).toBe(
-      'Read standardized and as-reported financial statements in plain, detailed or presentation form',
+      'Read standardized and as-reported financial statements in plain, detailed or presentation form, and the debt maturity schedules of 10-K / 10-Q filings (`financials debt-schedules`)',
     );
     for (const { name, actions, help } of cases) {
       expect(manifest.operations.filter(operation => operation.group === name).map(operation => operation.action).sort()).toEqual(actions);

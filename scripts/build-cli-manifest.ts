@@ -62,7 +62,7 @@ export const GROUP_DESCRIPTIONS: Readonly<Record<string, string>> = {
   dividends: 'Cash dividends of any instrument (a stock, an ETF, a closed-end fund, an ETN)',
   filers: 'Every SEC filer (13F managers, pre-IPO issuers, former registrants), listed or not, and a 13F manager\'s portfolio and its changes',
   filings: 'List and inspect SEC filings, read their facts, notes and holdings, follow review chains and browse dataset releases',
-  financials: 'Read standardized and as-reported financial statements in plain, detailed or presentation form',
+  financials: 'Read standardized and as-reported financial statements in plain, detailed or presentation form, and the debt maturity schedules of 10-K / 10-Q filings (`financials debt-schedules`)',
   holders: 'Who holds a stock or a fund: 13F managers, funds\' N-PORT reports or ETF issuer files (--source), and 13F changes',
   ipos: 'Offerings from registration to listing',
   market: 'US market holidays',
@@ -89,9 +89,10 @@ const VARIADIC: Readonly<Record<string, 'comma' | 'space'>> = { company: 'comma'
 
 /**
  * Operations whose subject takes ONE value: `symbol` of the Data API 7.0 holders, `company` of the filed values of one
- * fact (Data API 11.2 `metrics vintages`). Their positional is a single word.
+ * fact (Data API 11.2 `metrics vintages`) and of the debt maturity schedules (`financials debt-schedules`, one company
+ * per call). Their positional is a single word.
  */
-const SINGLE_SUBJECT: ReadonlySet<string> = new Set(['listHolders', 'listHolderChanges', 'listFinancialVintages']);
+const SINGLE_SUBJECT: ReadonlySet<string> = new Set(['listHolders', 'listHolderChanges', 'listFinancialVintages', 'listDebtSchedules']);
 
 const schemaSchema = z.object({
   type: z.unknown().optional(),

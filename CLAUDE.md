@@ -1,5 +1,15 @@
 # invinite-data-cli (`invd`)
 
+CLI 18.4.0 / plugin 0.48.0 (backend `tasks/debt-schedules/` task 6) adopt the Data API 18.4.0 contract, tag
+`data-sdk-v18.4.0` at `530feb2d0d2f02df0d8ebc30e22497cc347276d5`, spec SHA-256
+`97ed31ad1898af1dc65079502be57ef27fd7e4fbad32b0c9ef19aa2fa3bfaca9`; the reference bundle and the skills pin are API
+main `dd1ca305be8fced9dcba779701743ffe0af36297` (same spec, bundle producer revision
+`2637384fa3da8399beab5e004c2c398fdca1d94f`): `invd financials debt-schedules <company>` (`listDebtSchedules`, ONE company: `SINGLE_SUBJECT`) and
+the six debt maturity screen fields (no CLI code). Its human table is one line per printed bucket
+(`src/output/debt-schedules.ts`; JSON / CSV / `--jq` / `--fields` stay the raw rows). It is the first subcommand beside
+a selector: `registerSpecCommands` registers a selector group's non-selector operations as its subcommands, the
+reference export and the roster / doc tests count a group that takes arguments as a command of its own.
+
 CLI 18.3.0 / plugin 0.47.0 (backend `tasks/screener-market-dividend-ownership/` task 5) adopt the Data API 18.3.0
 contract, tag `data-sdk-v18.3.0` at `db147bbf8180ed8884e792206aa379d88c2fdaee`, spec SHA-256
 `9fbee8f3c0b48e77717564e6322af129ef0dd0de3bbe9d72ac81c4a2ecbfd24c` (bundle producer revision
@@ -244,13 +254,16 @@ Every plain command — one REST call, printed as a table, a key/value list or J
   `backend/tasks/data-api-v2/10-cli-v4.md`).
 - Flags are the parameter names, `_` / `.` → `-` (`filed_at.gte` → `--filed-at-gte`), booleans get `--x` / `--no-x`.
   `x-cli.positional` names the first positional: a company on company lists and a symbol on symbol lists (several
-  words → `company=A,B` / `symbol=A,B`; `SINGLE_SUBJECT` in the builder keeps `invd holders` at ONE symbol), `q` on
+  words → `company=A,B` / `symbol=A,B`; `SINGLE_SUBJECT` in the builder keeps `invd holders` at ONE symbol and `metrics vintages` / `financials debt-schedules`
+  at ONE company), `q` on
   searches (words joined by a space), the member id on member routes. A non-variadic positional refuses a second word
   (`allowExcessArguments(false)`), it is never dropped. Every `event_id` command also takes
   `<company> <YYYYQn>` and resolves the event through `GET /v1/events` (said on stderr). A group's `list` is its
   default subcommand (`invd filings AAPL` = `invd filings list AAPL`).
 - `x-cli.command` + `select` make ONE command over several operations: `invd financials` picks one of six by
-  `--basis` × `--view`; a flag only some of them have is refused on the others. `IMPLIED` in `src/spec-commands.ts`
+  `--basis` × `--view`; a flag only some of them have is refused on the others. The group's other operations are
+  subcommands beside it (`invd financials debt-schedules`): a first word naming one dispatches to it, any other first
+  word is the selector's positional; a selector group cannot have a default `list`. `IMPLIED` in `src/spec-commands.ts`
   fills the spec-required `period` there (proposal D10).
 - The program uses positional options: every data command carries its own output / paging / metering flags
   (`src/output/options.ts`: `--json [fields]`, `--output`, `--jq`, `--plain`, `--fields`, `--all`, `--dry-run`, `--yes`,

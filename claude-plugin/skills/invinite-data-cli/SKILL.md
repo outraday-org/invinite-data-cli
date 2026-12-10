@@ -32,6 +32,7 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | Fund profile, holdings, weights (ETFs, closed-end funds) | `get_fund` | `invd funds get\|holdings\|weights`, `invd funds list --type etf` |
 | Statements (standardized / as-reported; summary / detailed / presentation) | `get_financials` | `invd financials AAPL --basis … --view …` |
 | Selectable stored statement renderings | `search_endpoints` + `call_api` (`/v1/financials/filings`) | `invd filings financials AAPL --basis as_reported --period annual --all` |
+| Debt maturity schedules a company printed in its 10-K / 10-Q filings | `search_endpoints` + `call_api` (`/v1/financials/debt-schedules`) | `invd financials debt-schedules AAPL -p annual` |
 | Ratios, growth, CAGR, segments | `get_metrics` | `invd metrics ratios\|growth\|cagr`, `invd segments list\|list-detailed` |
 | Screen companies by latest metrics (5 base credits per page); the screen fields (every plan) | `screen_companies`; `call_api` (`/v1/catalog/screen-fields`) | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd catalog screen-fields --all` |
 | Latest metrics of named companies side by side | `search_endpoints` + `call_api` (`/v1/metrics/matrix`) | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
@@ -178,6 +179,13 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
   in JSON they are tree nodes with `dimensions` (presentation) or the `member_facts` list (summary, detailed), and
   `key` identifies a line across periods. Example:
   `invd financials FVAV --basis as-reported --view presentation -s income-statement --fiscal-year 2026 --fiscal-quarter 3 --json`.
+- **Debt maturity schedules**: `invd financials debt-schedules <company>` is a subcommand beside the statement selector,
+  for ONE company (a second one is a usage error). The table prints one line per printed bucket (report date, form,
+  status, table scope, row, bucket, exact amount, currency; a printed dash reads `printed dash`, never zero; a filer
+  subtotal row reads `(subtotal)`, so do not add it to its parts); `--json`
+  keeps each filing's `accession`, `source_url` and concepts. Narrow with `-p annual|quarterly`, `--period-end-gte` /
+  `--period-end-lte` (at most 3,660 days) or `--accession`. Example:
+  `invd financials debt-schedules AAPL --accession 0000320193-18-000145 --json`.
 - **Lineage**: `invd metrics explain "<fact_id>"`, `invd documents fact-places --fact <fact_id>`,
   `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` (`--period-start`,
   `--member` narrow it).

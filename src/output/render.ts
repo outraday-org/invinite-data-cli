@@ -4,6 +4,7 @@ import { getSetting } from '../config/config-manager.js';
 import { pick } from '../formatters/flatten.js';
 import { UsageError } from '../shared/errors.js';
 import { cagrTable } from './cagr.js';
+import { debtScheduleTable } from './debt-schedules.js';
 import { guidanceTable } from './guidance.js';
 import { runJq } from './jq.js';
 import type { FieldSelection, GuidanceMetrics } from '../spec-manifest.js';
@@ -38,6 +39,8 @@ export interface ShapeInfo {
   cagrCalculations?: boolean;
   /** Present on listGuidance; older producer specs do not have a vocabulary extension. */
   guidance?: { metrics?: GuidanceMetrics };
+  /** listDebtSchedules: the human table shows one line per printed maturity bucket. */
+  debtSchedules?: boolean;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -146,6 +149,10 @@ export function humanText(body: unknown, shape: ShapeInfo, settings: OutputSetti
     if (shape.guidance && list.length > 0 && (plain || settings.format === 'table') && !fields && !settings.order && !settings.jq) {
       const outlook = guidanceTable(list, shape.guidance.metrics);
       return plain ? plainText(outlook.rows, outlook.columns) : tableText(outlook.rows, outlook.columns);
+    }
+    if (shape.debtSchedules && (plain || settings.format === 'table') && !fields && !settings.order && !settings.jq) {
+      const buckets = debtScheduleTable(list);
+      return plain ? plainText(buckets.rows, buckets.columns) : tableText(buckets.rows, buckets.columns);
     }
     const rows = tableRows(list, columns);
     return plain ? plainText(rows, columns) : tableText(rows, columns);

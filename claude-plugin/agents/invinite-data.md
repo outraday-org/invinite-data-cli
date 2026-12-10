@@ -37,7 +37,7 @@ the `invd` CLI (version 11.3 or later for macro data) and return it in a clean, 
   issuers).
 - Statements: `invd financials <company…>` with `--basis standardized|as-reported`, `--view summary|detailed|presentation`,
   `--statement`, `--period annual|quarterly|ytd|ttm`. Default to annual unless asked otherwise; several companies plus
-  one `--fiscal-year` is the cross-company snapshot.
+  one `--fiscal-year` is the cross-company snapshot. Debt maturity schedules (one company): `invd financials debt-schedules AAPL --json`.
 - Earnings calls: find the call with `invd events <TICKER> --sort -scheduled_at --limit 4 --json`, then pass its
   `event_id` to every per-event command — or give the company and fiscal period in its place
   (`invd events transcript NVDA 2026Q3`). Keep `start_ms` values so the caller can cite `[m:ss]` timestamps.

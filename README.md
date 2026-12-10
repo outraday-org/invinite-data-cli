@@ -25,6 +25,19 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 18.4.0 (debt maturity schedules)
+
+`invd financials debt-schedules AAPL` lists the debt maturity tables one company printed in its 10-K and 10-Q filings,
+newest report first (1 credit per page). The table prints one line per printed bucket: report date, form, status,
+the table's scope, row, bucket label (`2027`, `2028-2029`, `Thereafter`), the exact amount (already multiplied by the
+printed scale) and its currency. A printed dash reads `printed dash`, never a zero; the filer's own subtotal rows read
+`(subtotal)`; a filing without a table keeps one `no_disclosure` line, and an unread `--accession` names its reason on
+stderr. `--json` keeps the whole answer with each filing's accession, source URL and XBRL concepts.
+It takes ONE company; `-p annual|quarterly`, `--period-end-gte` / `--period-end-lte` (at most 3,660 days) or
+`--accession` narrow it (flags go after `debt-schedules`). `invd financials AAPL` and its flags are unchanged: `debt-schedules` is a subcommand beside the
+statement selector. `invd catalog screen-fields` adds the six debt maturity fields (`debt_maturing_within_1y` / `3y` /
+`5y` and their `_pct` shares) for `invd screen list`.
+
 ## Changes in 18.3.0 (dividend summary and sourced screen fields)
 
 `invd dividends summary AAPL` prints one listing's trailing dividends per share, yields, confirmed dividend years and
@@ -409,7 +422,7 @@ Commands are noun-verb over the API's groups:
 | `funds` | ETFs and closed-end funds: list, profile, holdings (the freshest composition, the header names its source and as-of date), sector / country / asset-class weights |
 | `dividends`, `splits` | dividends and splits of any instrument (a stock, a fund, an ETN) |
 | `filers` | every SEC filer (13F managers, pre-IPO issuers, former registrants), listed or not; a 13F manager's portfolio (`filers holdings`) and its changes (`filers holding-changes`) |
-| `financials` | statements: standardized or as-reported, summary / detailed / presentation, point in time |
+| `financials` | statements: standardized or as-reported, summary / detailed / presentation, point in time; the debt maturity schedules of 10-K / 10-Q filings (`financials debt-schedules`) |
 | `metrics` | ratios, growth, CAGR, the latest metrics of named companies side by side (`metrics matrix`), the explanation of one standardized fact, and every filed value of one fact (`metrics vintages`) |
 | `screen` | screen operating companies by their latest metrics with repeated `--filter field:operator[:value]` |
 | `segments` | revenue/cost breakdowns and business operating income, D&A, assets, goodwill and capex |
@@ -564,6 +577,16 @@ periods, and the table output is unchanged.
 
 ```bash
 invd financials FVAV --basis as-reported --view presentation -s income-statement --fiscal-year 2026 --fiscal-quarter 3 --json
+```
+
+`invd financials debt-schedules` reads the debt maturity tables of ONE company's 10-K / 10-Q filings, one line per
+printed bucket (exact amounts in the table's currency; a printed dash is `printed dash`, not a zero). `--json` keeps
+the accession, source URL and XBRL concept of each value.
+
+```bash
+invd financials debt-schedules AAPL                          # the last 3,660 days, newest report first
+invd financials debt-schedules AAPL -p annual --period-end-gte 2016-01-01 --all
+invd financials debt-schedules AAPL --accession 0000320193-18-000145 --json
 ```
 
 ### Metrics and segments

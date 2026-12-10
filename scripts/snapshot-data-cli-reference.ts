@@ -90,7 +90,10 @@ try {
   ): Array<{ command: string } & Record<string, unknown>> =>
     command.commands.flatMap((child) => {
       const tokens = [...parents, child.name()];
-      if (child.commands.length) return collect(child, tokens);
+      // A group with subcommands is a command of its own only when it takes arguments: the selector `invd financials`
+      // beside its subcommand `invd financials debt-schedules`. A plain group (`invd companies`) is no command.
+      const nested = child.commands.length ? collect(child, tokens) : [];
+      if (child.commands.length && !child.registeredArguments.length) return nested;
       const name = tokens.join(' ');
       const manifestOperation = manifestOperations.find(
         (operation) => [operation.group, operation.action].filter(Boolean).join(' ') === name,
@@ -138,6 +141,7 @@ try {
           })),
           options: options(child),
         },
+        ...nested,
       ];
     });
   const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));

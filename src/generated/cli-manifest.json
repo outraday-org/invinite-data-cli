@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-04",
-  "specSha256": "9fbee8f3c0b48e77717564e6322af129ef0dd0de3bbe9d72ac81c4a2ecbfd24c",
+  "specSha256": "97ed31ad1898af1dc65079502be57ef27fd7e4fbad32b0c9ef19aa2fa3bfaca9",
   "groups": [
     {
       "name": "alert-events",
@@ -52,7 +52,7 @@
     },
     {
       "name": "financials",
-      "description": "Read standardized and as-reported financial statements in plain, detailed or presentation form"
+      "description": "Read standardized and as-reported financial statements in plain, detailed or presentation form, and the debt maturity schedules of 10-K / 10-Q filings (`financials debt-schedules`)"
     },
     {
       "name": "funds",
@@ -58175,6 +58175,214 @@
               "24"
             ]
           }
+        }
+      }
+    },
+    {
+      "operationId": "listDebtSchedules",
+      "group": "financials",
+      "action": "debt-schedules",
+      "method": "get",
+      "path": "/v1/financials/debt-schedules",
+      "auth": true,
+      "summary": "List debt maturity schedules",
+      "credits": 1,
+      "tier": "lite",
+      "freeTrial": true,
+      "params": [
+        {
+          "name": "company",
+          "in": "query",
+          "required": true,
+          "type": "string",
+          "example": "AAPL",
+          "description": "Ticker (`AAPL`) or CIK of ONE company (all digits, any padding). Required.",
+          "flag": "company"
+        },
+        {
+          "name": "accession",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^\\d{10}-\\d{2}-\\d{6}$",
+          "example": "0000320193-18-000145",
+          "description": "One 10-K / 10-Q filing (or its amendment) by accession; the date window is then optional",
+          "flag": "accession"
+        },
+        {
+          "name": "period",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "annual",
+            "quarterly"
+          ],
+          "example": "annual",
+          "description": "annual = 10-K and 10-K/A, quarterly = 10-Q and 10-Q/A; omitted = both",
+          "alias": "p",
+          "flag": "period"
+        },
+        {
+          "name": "period_end.gte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2016-01-01",
+          "description": "Reports whose period ended on or after this date (default: 3,659 days before the upper bound)",
+          "flag": "period-end-gte"
+        },
+        {
+          "name": "period_end.lte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2025-12-31",
+          "description": "Reports whose period ended on or before this date (default: today, New York; or 3,659 days after period_end.gte)",
+          "flag": "period-end-lte"
+        },
+        {
+          "name": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "fiscal_year,period_end",
+          "description": "Comma list of root-level fields to keep (R7)",
+          "flag": "fields"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": 10,
+          "example": 10,
+          "description": "Filings per page (default 10, max 50)",
+          "alias": "l",
+          "flag": "limit"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "eyJ2IjoyfQ",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+          "flag": "cursor"
+        }
+      ],
+      "positional": {
+        "name": "company",
+        "required": true
+      },
+      "exampleParams": [
+        "period"
+      ],
+      "list": true,
+      "view": "table",
+      "columns": [
+        "period_end",
+        "form",
+        "accession",
+        "status",
+        "filed_at"
+      ],
+      "fields": [
+        "accession",
+        "form",
+        "period_end",
+        "filed_at",
+        "status",
+        "reason",
+        "source_url",
+        "schedules"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "accession": "1",
+              "form": "2",
+              "period_end": "3",
+              "filed_at": "4",
+              "status": "5",
+              "reason": "6",
+              "source_url": "7",
+              "schedules": "8"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {
+            "items": "9"
+          },
+          "9": {
+            "variants": [
+              "10"
+            ]
+          },
+          "10": {
+            "properties": {
+              "scope": "11",
+              "basis": "12",
+              "currency": "13",
+              "as_of": "14",
+              "printed_scale": "15",
+              "rows": "16"
+            }
+          },
+          "11": {},
+          "12": {},
+          "13": {},
+          "14": {},
+          "15": {},
+          "16": {
+            "items": "17"
+          },
+          "17": {
+            "variants": [
+              "18"
+            ]
+          },
+          "18": {
+            "properties": {
+              "label": "19",
+              "kind": "20",
+              "parent_label": "21",
+              "buckets": "22"
+            }
+          },
+          "19": {},
+          "20": {},
+          "21": {},
+          "22": {
+            "items": "23"
+          },
+          "23": {
+            "variants": [
+              "24"
+            ]
+          },
+          "24": {
+            "properties": {
+              "label": "25",
+              "kind": "26",
+              "amount": "27",
+              "amount_status": "28",
+              "concept": "29"
+            }
+          },
+          "25": {},
+          "26": {},
+          "27": {},
+          "28": {},
+          "29": {}
         }
       }
     },

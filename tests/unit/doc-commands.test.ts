@@ -133,7 +133,8 @@ function problems(program: Command, line: string): string[] {
       command = child;
       continue;
     }
-    if (command.commands.length > 0) {
+    // A group that takes arguments (the selector `invd financials`) keeps every other word as its own positional.
+    if (command.commands.length > 0 && command.registeredArguments.length === 0) {
       const fallback = defaultChild(command);
       if (!fallback || command === program) {
         found.push(`unknown command ${token} under \`${command === program ? 'invd' : command.name()}\``);
@@ -182,5 +183,8 @@ describe('invd command spellings in the docs', () => {
     expect(problems(program, 'invd metrics ratios\\|growth\\|cagr')).toEqual([]);
     expect(problems(program, 'invd metrics ratios\\|gross')).toEqual(['unknown command gross under `metrics`']);
     expect(problems(program, 'invd financials AAPL MSFT --fiscal-year 2026 --json # comment --nope')).toEqual([]);
+    expect(problems(program, 'invd financials debt-schedules AAPL -p annual --json')).toEqual([]);
+    expect(problems(program, 'invd financials debt-schedules AAPL MSFT')).toEqual(['unexpected argument MSFT']);
+    expect(problems(program, 'invd financials debt-schedules AAPL --view detailed')).toEqual(['unknown flag --view']);
   });
 });
