@@ -1,14 +1,14 @@
 # invinite-data-cli (`invd`)
 
-CLI 18.4.0 / plugin 0.48.0 (backend `tasks/debt-schedules/` task 6; not yet published) adopt the Data API debt
-schedules contract: `invd financials debt-schedules <company>` (`listDebtSchedules`, ONE company: `SINGLE_SUBJECT`) and
+CLI 18.4.0 / plugin 0.48.0 (backend `tasks/debt-schedules/` task 6) adopt the Data API 18.4.0 contract, tag
+`data-sdk-v18.4.0` at `530feb2d0d2f02df0d8ebc30e22497cc347276d5`, spec SHA-256
+`97ed31ad1898af1dc65079502be57ef27fd7e4fbad32b0c9ef19aa2fa3bfaca9`; the reference bundle and the skills pin are API
+main `dd1ca305be8fced9dcba779701743ffe0af36297` (same spec, bundle producer revision
+`2637384fa3da8399beab5e004c2c398fdca1d94f`): `invd financials debt-schedules <company>` (`listDebtSchedules`, ONE company: `SINGLE_SUBJECT`) and
 the six debt maturity screen fields (no CLI code). Its human table is one line per printed bucket
 (`src/output/debt-schedules.ts`; JSON / CSV / `--jq` / `--fields` stay the raw rows). It is the first subcommand beside
 a selector: `registerSpecCommands` registers a selector group's non-selector operations as its subcommands, the
-reference export and the roster / doc tests count a group that takes arguments as a command of its own. The bundle
-and the vendored skills are pinned PROVISIONALLY to the API branch `feat/debt-schedules` at
-`a5650ed9f9683d3d9d341ffc7e20688b43477b88` (bundle producer revision `34a4662a64b22b15ad9f2d73078242b1b2e4deef`);
-re-adopt the released bundle and re-import the skills before publishing.
+reference export and the roster / doc tests count a group that takes arguments as a command of its own.
 
 CLI 18.3.0 / plugin 0.47.0 (backend `tasks/screener-market-dividend-ownership/` task 5) adopt the Data API 18.3.0
 contract, tag `data-sdk-v18.3.0` at `db147bbf8180ed8884e792206aa379d88c2fdaee`, spec SHA-256
