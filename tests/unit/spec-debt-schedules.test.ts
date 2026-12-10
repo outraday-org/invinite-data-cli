@@ -143,6 +143,14 @@ describe('invd financials debt-schedules', () => {
     await run('debt-schedules', 'AAPL', '--output', 'table');
     expect(errors.join('\n')).toContain('coverage: pending');
   });
+
+  it('a pending page names debt_schedule_publication_missing in words, not as the raw code', async () => {
+    queue({ data: [], has_more: false, next_cursor: null, meta: { coverage: { state: 'pending', reason: 'debt_schedule_publication_missing' } } });
+    await run('debt-schedules', 'AAPL', '--accession', '0000320193-18-000145', '--output', 'table');
+    expect(errors.join('\n')).toContain(
+      'reason: no published schedule for this company or filing (coverage: a limited set of large US companies) (debt_schedule_publication_missing)',
+    );
+  });
 });
 
 describe('invd financials stays the statement selector', () => {
