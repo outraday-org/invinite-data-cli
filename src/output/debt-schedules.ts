@@ -77,8 +77,13 @@ function filingLines(filing: Record<string, unknown>): DebtScheduleLine[] {
   return lines.length > 0 ? lines : [{ ...head, Table: null, Row: null, Bucket: null, Amount: null, Unit: null }];
 }
 
-/** The door's reasons an exact `--accession` read answers with an empty page (`meta.coverage.reason`), as words. */
+/**
+ * The door's reasons an empty page names (`meta.coverage.reason`: an exact `--accession` read, or a window without a
+ * published filing), as words.
+ */
 export const DEBT_SCHEDULE_REASONS: Readonly<Record<string, string>> = {
+  debt_schedule_publication_missing:
+    'no published schedule for this company or filing (coverage: a limited set of large US companies)',
   debt_schedule_projection_failed: 'the filing\'s maturity table could not be read',
   debt_schedule_projection_unsupported: 'the filing\'s maturity table could not be read in full',
   debt_schedule_projection_pending: 'the filing has not been read yet',
