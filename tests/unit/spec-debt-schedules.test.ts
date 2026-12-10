@@ -122,6 +122,22 @@ describe('invd financials debt-schedules', () => {
     expect(out.join('\n').split('\n').filter(line => line.includes('2018-'))).toHaveLength(4);
   });
 
+  it('an unread --accession names its reason on stderr, in every format', async () => {
+    const unread = { data: [], has_more: false, next_cursor: null, meta: { coverage: { state: 'partial', reason: 'debt_schedule_projection_unsupported' } } };
+    queue(unread, unread);
+    await run('debt-schedules', 'AAPL', '--accession', '0000320193-18-000145', '--output', 'table');
+    expect(errors.join('\n')).toContain('reason: the filing\'s maturity table could not be read in full (debt_schedule_projection_unsupported)');
+    errors = [];
+    await run('debt-schedules', 'AAPL', '--accession', '0000320193-18-000145', '--all', '--json');
+    expect(errors.join('\n')).toContain('(debt_schedule_projection_unsupported)');
+  });
+
+  it('refuses a selector flag placed before the subcommand instead of dropping it', async () => {
+    await expect(run('-p', 'annual', 'debt-schedules', 'AAPL')).rejects.toThrow(/-p|--period/);
+    expect(errors.join('\n')).toContain('put the flags after `invd financials debt-schedules <company>`');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('a pending window prints its coverage note on stderr', async () => {
     queue({ data: [], has_more: false, next_cursor: null, meta: { coverage: { state: 'pending' } } });
     await run('debt-schedules', 'AAPL', '--output', 'table');
@@ -156,16 +172,32 @@ describe('debtScheduleTable', () => {
     expect(groupDigits('n/a')).toBe('n/a');
   });
 
+  it('keeps a partial filing\'s reason on every bucket line and marks the filer\'s subtotal', () => {
+    const { rows } = debtScheduleTable([{
+      period_end: '2025-12-31', form: '10-K', status: 'partial', reason: 'unproved_schedule',
+      schedules: [{
+        scope: 'aggregate_debt', basis: 'principal', currency: 'USD', rows: [
+          { label: 'Notes', kind: 'reported_category', parent_label: null, buckets: [{ label: '2026', amount: '100', amount_status: 'reported' }] },
+          { label: null, kind: 'reported_subtotal', parent_label: null, buckets: [{ label: '2026', amount: '100', amount_status: 'reported' }] },
+        ],
+      }],
+    }]);
+    expect(rows.map(row => [row.Status, row.Row])).toEqual([
+      ['partial (unproved_schedule)', 'Notes'],
+      ['partial (unproved_schedule)', 'Total (subtotal)'],
+    ]);
+  });
+
   it('names a nested row by its parent and a cash-payment basis in the unit', () => {
     const { rows } = debtScheduleTable([{
-      period_end: '2025-12-31', form: '10-K', status: 'partial', reason: 'partial_read',
+      period_end: '2025-12-31', form: '10-K', status: 'ready', reason: null,
       schedules: [{
         scope: 'aggregate_debt', basis: 'expected_cash_payments_excluding_noncash_debt', currency: 'EUR',
         rows: [{ label: 'Fixed-rate', parent_label: 'Notes', buckets: [{ label: '2027-2028', amount: '0', amount_status: 'reported' }] }],
       }],
     }]);
     expect(rows).toEqual([{
-      'Report date': '2025-12-31', Form: '10-K', Status: 'partial', Table: 'aggregate_debt', Row: 'Notes › Fixed-rate',
+      'Report date': '2025-12-31', Form: '10-K', Status: 'ready', Table: 'aggregate_debt', Row: 'Notes › Fixed-rate',
       Bucket: '2027-2028', Amount: '0', Unit: 'EUR, expected cash payments',
     }]);
   });

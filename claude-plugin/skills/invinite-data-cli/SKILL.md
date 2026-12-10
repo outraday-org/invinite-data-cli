@@ -181,7 +181,8 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
   `invd financials FVAV --basis as-reported --view presentation -s income-statement --fiscal-year 2026 --fiscal-quarter 3 --json`.
 - **Debt maturity schedules**: `invd financials debt-schedules <company>` is a subcommand beside the statement selector,
   for ONE company (a second one is a usage error). The table prints one line per printed bucket (report date, form,
-  status, table scope, row, bucket, exact amount, currency; a printed dash reads `printed dash`, never zero); `--json`
+  status, table scope, row, bucket, exact amount, currency; a printed dash reads `printed dash`, never zero; a filer
+  subtotal row reads `(subtotal)`, so do not add it to its parts); `--json`
   keeps each filing's `accession`, `source_url` and concepts. Narrow with `-p annual|quarterly`, `--period-end-gte` /
   `--period-end-lte` (at most 3,660 days) or `--accession`. Example:
   `invd financials debt-schedules AAPL --accession 0000320193-18-000145 --json`.

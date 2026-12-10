@@ -45,19 +45,25 @@ function unitCell(schedule: Record<string, unknown>): string | null {
   return note ? [currency, note].filter(Boolean).join(', ') : currency;
 }
 
-/** A nested row's label names its printed parent (`Notes › Fixed-rate`); null for a table's one unlabelled row. */
+/**
+ * A nested row's label names its printed parent (`Notes › Fixed-rate`); null for a table's one unlabelled row. The
+ * filer's own subtotal is marked, so a reader summing the Amount column does not count its rows twice.
+ */
 function rowLabel(row: Record<string, unknown>): string | null {
   const label = text(row.label);
   const parent = text(row.parent_label);
-  return label !== null && parent !== null ? `${parent} › ${label}` : label;
+  const named = label !== null && parent !== null ? `${parent} › ${label}` : label;
+  return row.kind === 'reported_subtotal' ? `${named ?? 'Total'} (subtotal)` : named;
 }
 
-/** One filing's lines: a line per bucket, else one line carrying its status (and the reason it has no buckets). */
+/** One filing's lines: a line per bucket, else one line; each carries the status and its reason (`partial (…)`). */
 function filingLines(filing: Record<string, unknown>): DebtScheduleLine[] {
+  const status = text(filing.status);
+  const reason = text(filing.reason);
   const head = {
     'Report date': text(filing.period_end),
     Form: text(filing.form),
-    Status: text(filing.status),
+    Status: status !== null && reason !== null ? `${status} (${reason})` : status,
   };
   const lines = records(filing.schedules).flatMap(schedule => records(schedule.rows).flatMap(row =>
     records(row.buckets).map(bucket => ({
@@ -68,9 +74,31 @@ function filingLines(filing: Record<string, unknown>): DebtScheduleLine[] {
       Amount: amountCell(bucket),
       Unit: unitCell(schedule),
     }))));
-  if (lines.length > 0) return lines;
-  const reason = text(filing.reason);
-  return [{ ...head, Status: reason !== null && head.Status !== null ? `${head.Status} (${reason})` : head.Status, Table: null, Row: null, Bucket: null, Amount: null, Unit: null }];
+  return lines.length > 0 ? lines : [{ ...head, Table: null, Row: null, Bucket: null, Amount: null, Unit: null }];
+}
+
+/** The door's reasons an exact `--accession` read answers with an empty page (`meta.coverage.reason`), as words. */
+export const DEBT_SCHEDULE_REASONS: Readonly<Record<string, string>> = {
+  debt_schedule_projection_failed: 'the filing\'s maturity table could not be read',
+  debt_schedule_projection_unsupported: 'the filing\'s maturity table could not be read in full',
+  debt_schedule_projection_pending: 'the filing has not been read yet',
+  debt_schedule_source_missing: 'the filing\'s document is not in the store yet',
+  unproved_schedule: 'the printed table could not be proved to be a debt maturity schedule',
+  primary_missing: 'the filing has no primary document',
+  primary_too_large: 'the filing\'s primary document is too large to read',
+  primary_unreadable: 'the filing\'s primary document could not be read',
+  projection_pending: 'the filing has not been read yet',
+};
+
+/**
+ * The stderr line naming why a debt-schedules answer is incomplete (`meta.coverage.reason`, an empty page of an
+ * exact `--accession` read); `undefined` for a complete answer or one without a reason.
+ */
+export function debtScheduleReasonNote(body: unknown): string | undefined {
+  const coverage = isRecord(body) && isRecord(body.meta) ? body.meta.coverage : undefined;
+  if (!isRecord(coverage) || coverage.state === 'complete') return undefined;
+  const reason = text(coverage.reason);
+  return reason === null ? undefined : `reason: ${DEBT_SCHEDULE_REASONS[reason] ?? reason} (${reason})`;
 }
 
 /** The page's filings as bucket lines, in the order the API returned them (newest report first). */

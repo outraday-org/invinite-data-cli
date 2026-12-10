@@ -30,10 +30,11 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 `invd financials debt-schedules AAPL` lists the debt maturity tables one company printed in its 10-K and 10-Q filings,
 newest report first (1 credit per page). The table prints one line per printed bucket: report date, form, status,
 the table's scope, row, bucket label (`2027`, `2028-2029`, `Thereafter`), the exact amount (already multiplied by the
-printed scale) and its currency. A printed dash reads `printed dash`, never a zero; a filing without a table keeps one
-`no_disclosure` line. `--json` keeps the whole answer with each filing's accession, source URL and XBRL concepts.
+printed scale) and its currency. A printed dash reads `printed dash`, never a zero; the filer's own subtotal rows read
+`(subtotal)`; a filing without a table keeps one `no_disclosure` line, and an unread `--accession` names its reason on
+stderr. `--json` keeps the whole answer with each filing's accession, source URL and XBRL concepts.
 It takes ONE company; `-p annual|quarterly`, `--period-end-gte` / `--period-end-lte` (at most 3,660 days) or
-`--accession` narrow it. `invd financials AAPL` and its flags are unchanged: `debt-schedules` is a subcommand beside the
+`--accession` narrow it (flags go after `debt-schedules`). `invd financials AAPL` and its flags are unchanged: `debt-schedules` is a subcommand beside the
 statement selector. `invd catalog screen-fields` adds the six debt maturity fields (`debt_maturing_within_1y` / `3y` /
 `5y` and their `_pct` shares) for `invd screen list`.
 

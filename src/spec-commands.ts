@@ -9,7 +9,7 @@ import { exampleLines, positionsHelp } from './examples.js';
 import { JOB_WAITS, waitForJob } from './job-wait.js';
 import { pick } from './formatters/flatten.js';
 import { runJq } from './output/jq.js';
-import { DEBT_SCHEDULES_LIST } from './output/debt-schedules.js';
+import { DEBT_SCHEDULES_LIST, debtScheduleReasonNote } from './output/debt-schedules.js';
 import { isPositionsOperation, positionsColumns, positionsEmptyTableNote, positionsNotes, POSITIONS_LIST } from './output/insider-positions.js';
 import { addOutputOptions, resolveOutput, type OutputFlags } from './output/options.js';
 import {
@@ -323,6 +323,14 @@ function defineSelectorCommand(command: Command, operations: ManifestOperation[]
   const [, second] = exampleLines(detailed ?? primary, { implied: impliedFor(primary), extra: detailed ? ['--view detailed'] : [] });
   command.addHelpText('before', helpExamples([first, second]));
   command.addHelpText('after', helpFooter(operations));
+  // A selector flag before a subcommand's name (`invd financials -p annual debt-schedules AAPL`) would be parsed by the
+  // selector and silently dropped: refused, naming where it goes.
+  command.hook('preSubcommand', (selector, subcommand) => {
+    const given = selector.options.filter(option => selector.getOptionValueSource(option.attributeName()) === 'cli');
+    if (given.length > 0) {
+      selector.error(`${given.map(option => option.long ?? option.flags).join(', ')} before \`${subcommand.name()}\` belongs to \`invd ${selector.name()}\`: put the flags after \`invd ${selector.name()} ${subcommand.name()} <${subcommand.registeredArguments[0]?.name() ?? 'args'}>\``, { code: 'invd.selectorFlagBeforeSubcommand', exitCode: 2 });
+    }
+  });
   command.action(withErrorHandling(async (...args: unknown[]) => {
     const invoked = args[args.length - 1] as Command;
     const opts = invoked.opts<Opts>();
@@ -806,6 +814,8 @@ async function streamAll(
       const note = coverageNote(page.body, coverageScope);
       incompleteManagerQuarter ||= hasIncompleteManagerQuarter(page.body, coverageScope);
       if (note) console.error(chalk.yellow(note));
+      const debtReason = operationId === DEBT_SCHEDULES_LIST ? debtScheduleReasonNote(page.body) : undefined;
+      if (debtReason) console.error(chalk.yellow(debtReason));
       if (settings.jq) {
         const lines = runJq(settings.jq, page.body);
         const output = lines.join('\n');
@@ -896,6 +906,8 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   }
   const note = coverageNote(first.body, coverageScope);
   if (note) console.error(chalk.yellow(note));
+  const debtReason = operation.operationId === DEBT_SCHEDULES_LIST ? debtScheduleReasonNote(first.body) : undefined;
+  if (debtReason) console.error(chalk.yellow(debtReason));
   const periods = periodsNote(first.body);
   if (periods) console.error(chalk.yellow(periods));
   const header = sourceNote(first.body);
