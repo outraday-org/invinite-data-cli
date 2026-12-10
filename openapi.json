@@ -11251,7 +11251,7 @@
           },
           "currency": {
             "type": "string",
-            "description": "Evidenced reporting currency when available, otherwise null.",
+            "description": "The statement's reporting currency (ISO 4217, for example USD, EUR or CNY) as stated in the filing; never a convenience translation, and a bare $ is never read as USD. Null when the currency is not established.",
             "nullable": true
           },
           "source": {
@@ -11302,7 +11302,9 @@
             "description": "Registration form.",
             "enum": [
               "S-1",
-              "S-1/A"
+              "S-1/A",
+              "F-1",
+              "F-1/A"
             ]
           },
           "filed_at": {
@@ -74536,7 +74538,7 @@
         "tags": [
           "Offerings"
         ],
-        "description": "Get the structured financial statements as filed for one S-1 offering.\n\nPeriods are stated by date, not by fiscal label. Amendments replace earlier statements where available. To read a retained filing from the same offering, pass its exact `filing` accession. These periods do not appear in `/v1/financials/*`.\n\nCoverage is limited to S-1 and S-1/A filings with admissible structured statements. A listing-only offering or a filing shown not to contain structured statements returns `not_covered` with `meta.reason` `no_structured_statements`. An unresolved publication returns pending or partial coverage, not a claim of absence.",
+        "description": "Get the structured financial statements as filed in one offering's registration statement.\n\nPeriods are stated by date, not by fiscal label. Amendments replace earlier statements where available. To read a retained filing from the same offering, pass its exact `filing` accession. These periods do not appear in `/v1/financials/*`.\n\nCoverage is limited to registration statements with admissible structured statements; an offering on a registration form that is not covered returns `not_covered` with `meta.reason` `registration_form_not_supported`. Values are in the statement's own reporting currency (`currency`), which need not be USD.\n\nA listing-only offering or a filing shown not to contain structured statements returns `not_covered` with `meta.reason` `no_structured_statements`. An unresolved publication returns pending or partial coverage, not a claim of absence.",
         "parameters": [
           {
             "schema": {

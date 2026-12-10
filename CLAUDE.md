@@ -1,5 +1,12 @@
 # invinite-data-cli (`invd`)
 
+CLI 18.5.0 / plugin 0.49.0 (not yet published; backend `tasks/financialdatasets-parity/9-pre-ipo-automation/` task 5)
+adopt a CANDIDATE Data API bundle (branch `f1-registration-financials`, reference producer revision
+`dd1ca305be8fced9dcba779701743ffe0af36297`): `invd ipos financials` periods may cite `F-1` / `F-1/A` and any ISO 4217
+`currency` (no CLI code; JSON passes through); the `registration_form_not_supported` label names no forms (true
+while the backend `REGISTRATION_FINANCIALS_F1_ENABLED` is off). Re-adopt the bundle of the RELEASED API commit before
+publishing (`openapi.json` + `api-contract.json`, `cli:manifest`, the producer pin in `spec-guidance.test.ts`).
+
 CLI 18.4.0 / plugin 0.48.0 (backend `tasks/debt-schedules/` task 6) adopt the Data API 18.4.0 contract, tag
 `data-sdk-v18.4.0` at `530feb2d0d2f02df0d8ebc30e22497cc347276d5`, spec SHA-256
 `97ed31ad1898af1dc65079502be57ef27fd7e4fbad32b0c9ef19aa2fa3bfaca9`; the reference bundle and the skills pin are API
