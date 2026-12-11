@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-04",
-  "specSha256": "1f8f28e94ca2745f0579199888b713419db0bbfb9540ae91872297fc124ab10a",
+  "specSha256": "9cdb385fe799c59f90e3bbc17168c61c3e04a9e802b432eaaaa7a498b5c1ff92",
   "groups": [
     {
       "name": "alert-events",
@@ -56418,7 +56418,7 @@
           ],
           "default": "as_filed",
           "example": "as_filed",
-          "description": "as_filed (default) or re-apply the cash-flow credit-balance negation",
+          "description": "as_filed (default) or re-apply the cash-flow credit-balance negation; `calculation` weights follow the served signs",
           "flag": "display-sign"
         }
       ],
@@ -56516,14 +56516,14 @@
           "20": {
             "properties": {
               "income_statement": "21",
-              "balance_sheet": "96",
-              "cash_flow": "100"
+              "balance_sheet": "101",
+              "cash_flow": "105"
             }
           },
           "21": {
             "properties": {
               "facts": "22",
-              "member_facts": "55"
+              "member_facts": "60"
             }
           },
           "22": {
@@ -56547,14 +56547,15 @@
               "company_label": "29",
               "decimals": "30",
               "formula": "31",
-              "accession": "47",
-              "html_tag_id": "48",
-              "original_value": "49",
-              "original_label": "50",
-              "original_filing_date": "51",
-              "original_accession": "52",
-              "value_as_reported": "53",
-              "split_factor": "54"
+              "calculation": "47",
+              "accession": "52",
+              "html_tag_id": "53",
+              "original_value": "54",
+              "original_label": "55",
+              "original_filing_date": "56",
+              "original_accession": "57",
+              "value_as_reported": "58",
+              "split_factor": "59"
             }
           },
           "26": {},
@@ -56605,39 +56606,28 @@
           "44": {},
           "45": {},
           "46": {},
-          "47": {},
-          "48": {},
-          "49": {},
+          "47": {
+            "items": "48"
+          },
+          "48": {
+            "variants": [
+              "49"
+            ]
+          },
+          "49": {
+            "properties": {
+              "concept": "50",
+              "weight": "51"
+            }
+          },
           "50": {},
           "51": {},
           "52": {},
           "53": {},
           "54": {},
-          "55": {
-            "items": "56"
-          },
-          "56": {
-            "variants": [
-              "57"
-            ]
-          },
-          "57": {
-            "properties": {
-              "key": "58",
-              "concept": "59",
-              "dimensions": "60",
-              "value": "65",
-              "derived": "66",
-              "label": "67",
-              "company_label": "68",
-              "decimals": "69",
-              "formula": "70",
-              "accession": "92",
-              "html_tag_id": "93",
-              "value_as_reported": "94",
-              "split_factor": "95"
-            }
-          },
+          "55": {},
+          "56": {},
+          "57": {},
           "58": {},
           "59": {},
           "60": {
@@ -56650,116 +56640,143 @@
           },
           "62": {
             "properties": {
-              "axis": "63",
-              "member": "64"
+              "key": "63",
+              "concept": "64",
+              "dimensions": "65",
+              "value": "70",
+              "derived": "71",
+              "label": "72",
+              "company_label": "73",
+              "decimals": "74",
+              "formula": "75",
+              "accession": "97",
+              "html_tag_id": "98",
+              "value_as_reported": "99",
+              "split_factor": "100"
             }
           },
           "63": {},
           "64": {},
-          "65": {},
-          "66": {},
-          "67": {},
+          "65": {
+            "items": "66"
+          },
+          "66": {
+            "variants": [
+              "67"
+            ]
+          },
+          "67": {
+            "properties": {
+              "axis": "68",
+              "member": "69"
+            }
+          },
           "68": {},
           "69": {},
-          "70": {
-            "variants": [
-              "71"
-            ]
-          },
-          "71": {
-            "properties": {
-              "formula_str": "72",
-              "members": "73"
-            }
-          },
+          "70": {},
+          "71": {},
           "72": {},
-          "73": {
-            "items": "74"
-          },
-          "74": {
+          "73": {},
+          "74": {},
+          "75": {
             "variants": [
-              "75"
+              "76"
             ]
           },
-          "75": {
+          "76": {
             "properties": {
-              "type": "76",
-              "value": "77",
-              "split_execution_dates": "78",
-              "fact_id": "80",
-              "accession": "81",
-              "html_tag_id": "82",
-              "concept": "83",
-              "start_date": "84",
-              "end_date": "85",
-              "instant_date": "86",
-              "segment": "87",
-              "fiscal_period_type": "88",
-              "metric_id": "89",
-              "fiscal_year": "90",
-              "fiscal_quarter": "91"
+              "formula_str": "77",
+              "members": "78"
             }
           },
-          "76": {},
           "77": {},
           "78": {
             "items": "79"
           },
-          "79": {},
-          "80": {},
+          "79": {
+            "variants": [
+              "80"
+            ]
+          },
+          "80": {
+            "properties": {
+              "type": "81",
+              "value": "82",
+              "split_execution_dates": "83",
+              "fact_id": "85",
+              "accession": "86",
+              "html_tag_id": "87",
+              "concept": "88",
+              "start_date": "89",
+              "end_date": "90",
+              "instant_date": "91",
+              "segment": "92",
+              "fiscal_period_type": "93",
+              "metric_id": "94",
+              "fiscal_year": "95",
+              "fiscal_quarter": "96"
+            }
+          },
           "81": {},
           "82": {},
-          "83": {},
+          "83": {
+            "items": "84"
+          },
           "84": {},
           "85": {},
           "86": {},
-          "87": {
-            "additional": true
-          },
+          "87": {},
           "88": {},
           "89": {},
           "90": {},
           "91": {},
-          "92": {},
+          "92": {
+            "additional": true
+          },
           "93": {},
           "94": {},
           "95": {},
-          "96": {
-            "properties": {
-              "facts": "97",
-              "member_facts": "98"
-            }
-          },
-          "97": {
-            "variants": [
-              "23"
-            ]
-          },
-          "98": {
-            "items": "99"
-          },
-          "99": {
-            "variants": [
-              "57"
-            ]
-          },
-          "100": {
-            "properties": {
-              "facts": "101",
-              "member_facts": "102"
-            }
-          },
+          "96": {},
+          "97": {},
+          "98": {},
+          "99": {},
+          "100": {},
           "101": {
-            "variants": [
-              "23"
-            ]
+            "properties": {
+              "facts": "102",
+              "member_facts": "103"
+            }
           },
           "102": {
-            "items": "103"
+            "variants": [
+              "23"
+            ]
           },
           "103": {
+            "items": "104"
+          },
+          "104": {
             "variants": [
-              "57"
+              "62"
+            ]
+          },
+          "105": {
+            "properties": {
+              "facts": "106",
+              "member_facts": "107"
+            }
+          },
+          "106": {
+            "variants": [
+              "23"
+            ]
+          },
+          "107": {
+            "items": "108"
+          },
+          "108": {
+            "variants": [
+              "62"
             ]
           }
         }
@@ -56961,7 +56978,7 @@
           ],
           "default": "as_filed",
           "example": "as_filed",
-          "description": "as_filed (default) or re-apply the cash-flow credit-balance negation",
+          "description": "as_filed (default) or re-apply the cash-flow credit-balance negation; `calculation` weights follow the served signs",
           "flag": "display-sign"
         }
       ],
@@ -57059,8 +57076,8 @@
           "20": {
             "properties": {
               "income_statement": "21",
-              "balance_sheet": "42",
-              "cash_flow": "45"
+              "balance_sheet": "47",
+              "cash_flow": "50"
             }
           },
           "21": {
@@ -57083,13 +57100,14 @@
               "value": "27",
               "derived": "28",
               "company_label": "29",
-              "depth": "30",
-              "is_total": "31",
-              "children": "32",
-              "key": "34",
-              "dimensions": "35",
-              "accession": "40",
-              "html_tag_id": "41"
+              "calculation": "30",
+              "depth": "35",
+              "is_total": "36",
+              "children": "37",
+              "key": "39",
+              "dimensions": "40",
+              "accession": "45",
+              "html_tag_id": "46"
             }
           },
           "25": {},
@@ -57097,57 +57115,73 @@
           "27": {},
           "28": {},
           "29": {},
-          "30": {},
-          "31": {},
-          "32": {
-            "items": "33"
+          "30": {
+            "items": "31"
           },
-          "33": {
+          "31": {
+            "variants": [
+              "32"
+            ]
+          },
+          "32": {
+            "properties": {
+              "concept": "33",
+              "weight": "34"
+            }
+          },
+          "33": {},
+          "34": {},
+          "35": {},
+          "36": {},
+          "37": {
+            "items": "38"
+          },
+          "38": {
             "variants": [
               "24"
             ]
           },
-          "34": {},
-          "35": {
-            "items": "36"
+          "39": {},
+          "40": {
+            "items": "41"
           },
-          "36": {
+          "41": {
             "variants": [
-              "37"
+              "42"
             ]
           },
-          "37": {
-            "properties": {
-              "axis": "38",
-              "member": "39"
-            }
-          },
-          "38": {},
-          "39": {},
-          "40": {},
-          "41": {},
           "42": {
             "properties": {
-              "facts": "43"
+              "axis": "43",
+              "member": "44"
             }
           },
-          "43": {
-            "items": "44"
+          "43": {},
+          "44": {},
+          "45": {},
+          "46": {},
+          "47": {
+            "properties": {
+              "facts": "48"
+            }
           },
-          "44": {
+          "48": {
+            "items": "49"
+          },
+          "49": {
             "variants": [
               "24"
             ]
           },
-          "45": {
+          "50": {
             "properties": {
-              "facts": "46"
+              "facts": "51"
             }
           },
-          "46": {
-            "items": "47"
+          "51": {
+            "items": "52"
           },
-          "47": {
+          "52": {
             "variants": [
               "24"
             ]
@@ -57736,8 +57770,8 @@
           "20": {
             "properties": {
               "income_statement": "21",
-              "balance_sheet": "50",
-              "cash_flow": "52"
+              "balance_sheet": "55",
+              "cash_flow": "57"
             }
           },
           "21": {
@@ -57767,8 +57801,9 @@
               "accession": "45",
               "html_tag_id": "46",
               "parent_id": "47",
-              "value_as_reported": "48",
-              "split_factor": "49"
+              "calculation": "48",
+              "value_as_reported": "53",
+              "split_factor": "54"
             }
           },
           "26": {},
@@ -57820,24 +57855,40 @@
           "45": {},
           "46": {},
           "47": {},
-          "48": {},
-          "49": {},
+          "48": {
+            "items": "49"
+          },
+          "49": {
+            "variants": [
+              "50"
+            ]
+          },
           "50": {
             "properties": {
-              "facts": "51"
+              "metric_id": "51",
+              "weight": "52"
             }
           },
-          "51": {
+          "51": {},
+          "52": {},
+          "53": {},
+          "54": {},
+          "55": {
+            "properties": {
+              "facts": "56"
+            }
+          },
+          "56": {
             "variants": [
               "23"
             ]
           },
-          "52": {
+          "57": {
             "properties": {
-              "facts": "53"
+              "facts": "58"
             }
           },
-          "53": {
+          "58": {
             "variants": [
               "23"
             ]
@@ -58115,8 +58166,8 @@
           "20": {
             "properties": {
               "income_statement": "21",
-              "balance_sheet": "29",
-              "cash_flow": "32"
+              "balance_sheet": "34",
+              "cash_flow": "37"
             }
           },
           "21": {
@@ -58136,7 +58187,8 @@
             "properties": {
               "metric_id": "25",
               "value": "26",
-              "children": "27"
+              "calculation": "27",
+              "children": "32"
             }
           },
           "25": {},
@@ -58146,31 +58198,47 @@
           },
           "28": {
             "variants": [
-              "24"
+              "29"
             ]
           },
           "29": {
             "properties": {
-              "facts": "30"
+              "metric_id": "30",
+              "weight": "31"
             }
           },
-          "30": {
-            "items": "31"
+          "30": {},
+          "31": {},
+          "32": {
+            "items": "33"
           },
-          "31": {
+          "33": {
             "variants": [
               "24"
             ]
           },
-          "32": {
+          "34": {
             "properties": {
-              "facts": "33"
+              "facts": "35"
             }
           },
-          "33": {
-            "items": "34"
+          "35": {
+            "items": "36"
           },
-          "34": {
+          "36": {
+            "variants": [
+              "24"
+            ]
+          },
+          "37": {
+            "properties": {
+              "facts": "38"
+            }
+          },
+          "38": {
+            "items": "39"
+          },
+          "39": {
             "variants": [
               "24"
             ]

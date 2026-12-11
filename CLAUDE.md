@@ -1,5 +1,13 @@
 # invinite-data-cli (`invd`)
 
+CLI 18.6.0 (backend `tasks/statement-sankey/` task 3; candidate until the Data API 18.6.0 release) adopts the Data API
+18.6.0 contract (additive: the optional `calculation` on the detailed / presentation financials,
+`AsReportedCalculationTerm` / `StandardizedCalculationTerm`): no command, flag or column change (JSON passes the lists
+through; table / CSV JSON-stringify nested values). Plugin 0.50.0 comes with the vendored `invinite-financial-data` skill's
+`calculation` paragraph: `skills:import` from the committed API revision, bump `plugin.json`, commit, then
+`reference:export` (the plugin snapshot refuses uncommitted plugin edits). Before publishing, re-copy the
+RELEASED bundle (tag `data-sdk-v18.6.0`) and re-export if it differs from the candidate.
+
 CLI 18.5.0 / plugin 0.49.0 (backend `tasks/financialdatasets-parity/9-pre-ipo-automation/` task 5) adopt the Data API
 18.5.0 contract, tag `data-sdk-v18.5.0` at `5de95c5159421c0c5e89d8f636252979041f637f` (Fly v283), spec SHA-256
 `1f8f28e94ca2745f0579199888b713419db0bbfb9540ae91872297fc124ab10a`; the reference bundle (byte-identical to the candidate

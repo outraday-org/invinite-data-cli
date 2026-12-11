@@ -25,6 +25,14 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 18.6.0 (statement calculation)
+
+`invd financials AAPL --view detailed --json` and `--view presentation` carry `calculation` on a line that is the sum of
+other lines: `[{concept, weight}]` from the filer's own calculation linkbase on the as-reported basis,
+`[{metric_id, weight}]` from the catalog on the standardized basis. As reported, `value = Σ weight × term value` up to
+rounding (weights follow `--display-sign`); a standardized total the filer reported can differ from its catalog terms. A term can name a line the answer leaves out (`--metrics`, `--reported-only`). No command or flag
+changed; the table and CSV views keep their columns.
+
 ## Changes in 18.5.0 (foreign issuers' registration statements)
 
 `invd ipos financials <ipo-id>` also serves the structured statements of F-1 and F-1/A registration statements, the
