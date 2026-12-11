@@ -42,6 +42,11 @@ export function loadManifest(): Manifest {
   return manifest;
 }
 
+/** `invd holders --source` values from the manifest (the spec's enum), so a new source needs no edit here. */
+const holderSources = (): string =>
+  loadManifest().operations.find(operation => operation.operationId === 'listHolders')
+    ?.params.find(param => param.name === 'source')?.enum?.join(', ') ?? '';
+
 /** The eight commands `invd --help` lists first. */
 export const TOP_COMMANDS: ReadonlyArray<[string, string]> = [
   ['invd instruments get TQQQ', 'what a ticker is (stock, ETF, closed-end fund, ETN) and what is served for it'],
@@ -50,7 +55,7 @@ export const TOP_COMMANDS: ReadonlyArray<[string, string]> = [
   ['invd filings AAPL --form 10-K', 'SEC filings'],
   ['invd events transcript AAPL 2026Q3', 'a call transcript by fiscal period'],
   ['invd funds holdings SPY', 'a fund\'s holdings (also weights)'],
-  ['invd holders NVDA --source 13f', 'who holds a stock or a fund (13f, nport, issuer_file)'],
+  ['invd holders NVDA --source 13f', `who holds a stock or a fund (${holderSources()})`],
   ['invd search filings "supply chain risk" --symbol AAPL', 'full-text search (also transcripts, news)'],
 ];
 

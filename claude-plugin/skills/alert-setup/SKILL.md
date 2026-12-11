@@ -50,7 +50,9 @@ Pick the alert `type` from the request:
   alert with `form_categories: ["insider_trade"]` only announces Form 3/4/5 arrival.
 - Ownership amendments default on. For `crossing: "up" | "down"`, supply `min_percent_of_class`; crossing requires
   a known matched prior for the same reporting person/class. Downward crossing replaces the ordinary minimum.
-  Co-owners are never summed. A Form 144 notice describes an intention, not an executed trade.
+  Co-owners are never summed. A Form 144 notice describes an intention, not an executed trade. The predecessor in
+  fired details (`supersedes_accession`, `replaces_accession`) may be a stated or registry filing the API does not
+  serve as a 13D / 13G or Form 144 row (no previous percent then).
 - IPO stages exclude trading, which remains a separate held source message. A SPAC filter needs known SPAC
   state. For an issuer without a listed symbol, use its CIK or a market-wide rule; an unresolved proposed symbol
   is not an accepted company filter. Known delisted subjects are refused.

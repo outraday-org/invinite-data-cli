@@ -13,7 +13,8 @@ routing guide; read a file under `references/` when the question goes deep into 
 
 - A ticker or name you are not certain of: `search_instruments` with `symbol=` (one exact ticker, active or delisted)
   or `q=` (ticker prefix or name). Use the symbol it returns. Lists (`q=`) show symbols listed today;
-  `is_active=all` adds delisted ones. A delisted stock has no company profile.
+  `is_active=all` adds delisted ones. A delisted stock has no company profile. A CUSIP or a US ISIN:
+  `search_instruments cusip=` / `isin=` (a share class's own CUSIP included).
 - A delisted company’s eligible history is named by `search_instruments symbol=`; read only those datasets using its CIK or
   an unambiguous ticker no listed instrument holds today. Families absent from its datasets are refused. A ticker
   several delisted companies held answers with their CIKs: use one.

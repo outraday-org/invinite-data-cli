@@ -1,6 +1,6 @@
 {
-  "specVersion": "2026-12-04",
-  "specSha256": "9cdb385fe799c59f90e3bbc17168c61c3e04a9e802b432eaaaa7a498b5c1ff92",
+  "specVersion": "2026-12-11",
+  "specSha256": "5165a081c829e25093e0c729c70d787788b2af7e03f93170038672839905d4fd",
   "groups": [
     {
       "name": "alert-events",
@@ -64,7 +64,7 @@
     },
     {
       "name": "holders",
-      "description": "Who holds a stock or a fund: 13F managers, funds' N-PORT reports or ETF issuer files (--source), and 13F changes"
+      "description": "Who holds a stock or a fund: 13F managers, funds' N-PORT reports, ETF issuer files or 13D / 13G holders above 5 % (--source), and 13F changes"
     },
     {
       "name": "insider-trades",
@@ -108,7 +108,7 @@
     },
     {
       "name": "ownership",
-      "description": "Schedule 13D (activist) / 13G (passive) filings of holders above 5 % and Form 144 notices of planned insider sales"
+      "description": "Schedule 13D (activist) / 13G (passive) filings of holders above 5 % and Form 144 notices of planned insider sales, by company, by person or market-wide (one week)"
     },
     {
       "name": "people",
@@ -54143,6 +54143,8 @@
         "period_end",
         "prior_period_end",
         "filing_date",
+        "accepted_at",
+        "acceptance_precision",
         "accession_number",
         "shares",
         "shares_prior",
@@ -54166,15 +54168,17 @@
               "period_end": "24",
               "prior_period_end": "25",
               "filing_date": "26",
-              "accession_number": "27",
-              "shares": "28",
-              "shares_prior": "29",
-              "shares_change": "30",
-              "shares_change_pct": "31",
-              "shares_type": "32",
-              "value_usd": "33",
-              "value_change_usd": "34",
-              "put_call": "35"
+              "accepted_at": "27",
+              "acceptance_precision": "28",
+              "accession_number": "29",
+              "shares": "30",
+              "shares_prior": "31",
+              "shares_change": "32",
+              "shares_change_pct": "33",
+              "shares_type": "34",
+              "value_usd": "35",
+              "value_change_usd": "36",
+              "put_call": "37"
             }
           },
           "1": {
@@ -54237,7 +54241,9 @@
           "32": {},
           "33": {},
           "34": {},
-          "35": {}
+          "35": {},
+          "36": {},
+          "37": {}
         }
       }
     },
@@ -54366,6 +54372,8 @@
         "source",
         "as_of",
         "filing_date",
+        "accepted_at",
+        "acceptance_precision",
         "accession_number",
         "filing_url",
         "shares",
@@ -54387,16 +54395,18 @@
               "source": "21",
               "as_of": "22",
               "filing_date": "23",
-              "accession_number": "24",
-              "filing_url": "25",
-              "shares": "26",
-              "shares_type": "27",
-              "value_usd": "28",
-              "weight_pct": "29",
-              "asset_cat": "30",
-              "put_call": "31",
-              "investment_discretion": "32",
-              "voting_authority": "33"
+              "accepted_at": "24",
+              "acceptance_precision": "25",
+              "accession_number": "26",
+              "filing_url": "27",
+              "shares": "28",
+              "shares_type": "29",
+              "value_usd": "30",
+              "weight_pct": "31",
+              "asset_cat": "32",
+              "put_call": "33",
+              "investment_discretion": "34",
+              "voting_authority": "35"
             }
           },
           "1": {
@@ -54457,16 +54467,18 @@
           "30": {},
           "31": {},
           "32": {},
-          "33": {
+          "33": {},
+          "34": {},
+          "35": {
             "properties": {
-              "sole": "34",
-              "shared": "35",
-              "none": "36"
+              "sole": "36",
+              "shared": "37",
+              "none": "38"
             }
           },
-          "34": {},
-          "35": {},
-          "36": {}
+          "36": {},
+          "37": {},
+          "38": {}
         }
       }
     },
@@ -55215,6 +55227,8 @@
         "source",
         "as_of",
         "filing_date",
+        "accepted_at",
+        "acceptance_precision",
         "accession_number",
         "filing_url",
         "shares",
@@ -55236,16 +55250,18 @@
               "source": "21",
               "as_of": "22",
               "filing_date": "23",
-              "accession_number": "24",
-              "filing_url": "25",
-              "shares": "26",
-              "shares_type": "27",
-              "value_usd": "28",
-              "weight_pct": "29",
-              "asset_cat": "30",
-              "put_call": "31",
-              "investment_discretion": "32",
-              "voting_authority": "33"
+              "accepted_at": "24",
+              "acceptance_precision": "25",
+              "accession_number": "26",
+              "filing_url": "27",
+              "shares": "28",
+              "shares_type": "29",
+              "value_usd": "30",
+              "weight_pct": "31",
+              "asset_cat": "32",
+              "put_call": "33",
+              "investment_discretion": "34",
+              "voting_authority": "35"
             }
           },
           "1": {
@@ -55306,16 +55322,18 @@
           "30": {},
           "31": {},
           "32": {},
-          "33": {
+          "33": {},
+          "34": {},
+          "35": {
             "properties": {
-              "sole": "34",
-              "shared": "35",
-              "none": "36"
+              "sole": "36",
+              "shared": "37",
+              "none": "38"
             }
           },
-          "34": {},
-          "35": {},
-          "36": {}
+          "36": {},
+          "37": {},
+          "38": {}
         }
       }
     },
@@ -60478,6 +60496,8 @@
         "period_end",
         "prior_period_end",
         "filing_date",
+        "accepted_at",
+        "acceptance_precision",
         "accession_number",
         "shares",
         "shares_prior",
@@ -60501,15 +60521,17 @@
               "period_end": "24",
               "prior_period_end": "25",
               "filing_date": "26",
-              "accession_number": "27",
-              "shares": "28",
-              "shares_prior": "29",
-              "shares_change": "30",
-              "shares_change_pct": "31",
-              "shares_type": "32",
-              "value_usd": "33",
-              "value_change_usd": "34",
-              "put_call": "35"
+              "accepted_at": "27",
+              "acceptance_precision": "28",
+              "accession_number": "29",
+              "shares": "30",
+              "shares_prior": "31",
+              "shares_change": "32",
+              "shares_change_pct": "33",
+              "shares_type": "34",
+              "value_usd": "35",
+              "value_change_usd": "36",
+              "put_call": "37"
             }
           },
           "1": {
@@ -60572,7 +60594,9 @@
           "32": {},
           "33": {},
           "34": {},
-          "35": {}
+          "35": {},
+          "36": {},
+          "37": {}
         }
       }
     },
@@ -60605,10 +60629,11 @@
           "enum": [
             "13f",
             "nport",
-            "issuer_file"
+            "issuer_file",
+            "13dg"
           ],
           "example": "13f",
-          "description": "One source: `13f`, `nport` or `issuer_file` (its full list, paged); without it the overview of all three",
+          "description": "One source: `13f`, `nport`, `issuer_file` or `13dg` (its full list, paged); without it the overview of every source",
           "alias": "s",
           "flag": "source"
         },
@@ -60618,7 +60643,7 @@
           "required": false,
           "type": "string",
           "example": "2026-06-30",
-          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); not with period_end.gte / period_end.lte",
+          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); not with period_end.gte / period_end.lte, source=issuer_file or source=13dg",
           "alias": "p",
           "flag": "period-end"
         },
@@ -60720,6 +60745,8 @@
         "source",
         "as_of",
         "filing_date",
+        "accepted_at",
+        "acceptance_precision",
         "accession_number",
         "filing_url",
         "shares",
@@ -60729,71 +60756,86 @@
         "asset_cat",
         "put_call",
         "investment_discretion",
-        "voting_authority"
+        "voting_authority",
+        "group_size",
+        "schedule",
+        "percent_of_class",
+        "details"
       ],
       "fieldSelection": {
         "root": "0",
         "nodes": {
           "0": {
-            "properties": {
-              "holder": "1",
-              "security": "13",
-              "source": "21",
-              "as_of": "22",
-              "filing_date": "23",
-              "accession_number": "24",
-              "filing_url": "25",
-              "shares": "26",
-              "shares_type": "27",
-              "value_usd": "28",
-              "weight_pct": "29",
-              "asset_cat": "30",
-              "put_call": "31",
-              "investment_discretion": "32",
-              "voting_authority": "33"
-            }
+            "variants": [
+              "1",
+              "41"
+            ]
           },
           "1": {
+            "variants": [
+              "2"
+            ]
+          },
+          "2": {
             "properties": {
-              "type": "2",
-              "name": "3",
-              "cik": "4",
-              "registrant_name": "5",
-              "fund_key": "6",
-              "series_id": "7",
-              "class_tickers": "8",
-              "symbols": "10",
-              "issuer_file_as_of": "12"
+              "holder": "3",
+              "security": "15",
+              "source": "23",
+              "as_of": "24",
+              "filing_date": "25",
+              "accepted_at": "26",
+              "acceptance_precision": "27",
+              "accession_number": "28",
+              "filing_url": "29",
+              "shares": "30",
+              "shares_type": "31",
+              "value_usd": "32",
+              "weight_pct": "33",
+              "asset_cat": "34",
+              "put_call": "35",
+              "investment_discretion": "36",
+              "voting_authority": "37"
             }
           },
-          "2": {},
-          "3": {},
+          "3": {
+            "properties": {
+              "type": "4",
+              "name": "5",
+              "cik": "6",
+              "registrant_name": "7",
+              "fund_key": "8",
+              "series_id": "9",
+              "class_tickers": "10",
+              "symbols": "12",
+              "issuer_file_as_of": "14"
+            }
+          },
           "4": {},
           "5": {},
           "6": {},
           "7": {},
-          "8": {
-            "items": "9"
-          },
+          "8": {},
           "9": {},
           "10": {
             "items": "11"
           },
           "11": {},
-          "12": {},
-          "13": {
+          "12": {
+            "items": "13"
+          },
+          "13": {},
+          "14": {},
+          "15": {
             "properties": {
-              "symbol": "14",
-              "name": "15",
-              "cik": "16",
-              "cusip": "17",
-              "isin": "18",
-              "fund_key": "19",
-              "resolution": "20"
+              "symbol": "16",
+              "name": "17",
+              "cik": "18",
+              "cusip": "19",
+              "isin": "20",
+              "fund_key": "21",
+              "resolution": "22"
             }
           },
-          "14": {},
-          "15": {},
           "16": {},
           "17": {},
           "18": {},
@@ -60811,18 +60853,68 @@
           "30": {},
           "31": {},
           "32": {},
-          "33": {
-            "properties": {
-              "sole": "34",
-              "shared": "35",
-              "none": "36"
-            }
-          },
+          "33": {},
           "34": {},
           "35": {},
-          "36": {}
+          "36": {},
+          "37": {
+            "properties": {
+              "sole": "38",
+              "shared": "39",
+              "none": "40"
+            }
+          },
+          "38": {},
+          "39": {},
+          "40": {},
+          "41": {
+            "variants": [
+              "42"
+            ]
+          },
+          "42": {
+            "properties": {
+              "holder": "43",
+              "source": "46",
+              "group_size": "47",
+              "schedule": "48",
+              "percent_of_class": "49",
+              "shares": "50",
+              "as_of": "51",
+              "filing_date": "52",
+              "accepted_at": "53",
+              "accession_number": "54",
+              "filing_url": "55",
+              "details": "56"
+            }
+          },
+          "43": {
+            "properties": {
+              "name": "44",
+              "cik": "45"
+            }
+          },
+          "44": {},
+          "45": {},
+          "46": {},
+          "47": {},
+          "48": {},
+          "49": {},
+          "50": {},
+          "51": {},
+          "52": {},
+          "53": {},
+          "54": {},
+          "55": {},
+          "56": {}
         }
-      }
+      },
+      "discriminatorValues": [
+        "13f",
+        "nport",
+        "issuer_file",
+        "13dg"
+      ]
     },
     {
       "operationId": "getInsiderTrade",
@@ -63013,6 +63105,7 @@
       "fields": [
         "symbol",
         "name",
+        "cusip",
         "type",
         "structure",
         "exchange",
@@ -63032,17 +63125,18 @@
             "properties": {
               "symbol": "1",
               "name": "2",
-              "type": "3",
-              "structure": "4",
-              "exchange": "5",
-              "country_code": "6",
-              "currency": "7",
-              "is_active": "8",
-              "list_date": "9",
-              "logo_url": "10",
-              "company": "11",
-              "fund": "13",
-              "datasets": "17"
+              "cusip": "3",
+              "type": "4",
+              "structure": "5",
+              "exchange": "6",
+              "country_code": "7",
+              "currency": "8",
+              "is_active": "9",
+              "list_date": "10",
+              "logo_url": "11",
+              "company": "12",
+              "fund": "14",
+              "datasets": "18"
             }
           },
           "1": {},
@@ -63055,26 +63149,27 @@
           "8": {},
           "9": {},
           "10": {},
-          "11": {
+          "11": {},
+          "12": {
             "properties": {
-              "cik": "12"
+              "cik": "13"
             }
           },
-          "12": {},
-          "13": {
+          "13": {},
+          "14": {
             "properties": {
-              "fund_key": "14",
-              "series_id": "15",
-              "registrant_cik": "16"
+              "fund_key": "15",
+              "series_id": "16",
+              "registrant_cik": "17"
             }
           },
-          "14": {},
           "15": {},
           "16": {},
-          "17": {
-            "items": "18"
+          "17": {},
+          "18": {
+            "items": "19"
           },
-          "18": {}
+          "19": {}
         }
       }
     },
@@ -63099,6 +63194,26 @@
           "description": "Ticker prefix or a part of the name (case-insensitive)",
           "alias": "q",
           "flag": "q"
+        },
+        {
+          "name": "cusip",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^[0-9A-Za-z*@#]{9}$",
+          "example": "543518104",
+          "description": "9-character CUSIP with its check digit (case-insensitive); not with `isin`",
+          "flag": "cusip"
+        },
+        {
+          "name": "isin",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^[A-Za-z]{2}[0-9A-Za-z]{9}[0-9]$",
+          "example": "US5435181046",
+          "description": "12-character US ISIN with its check digit (case-insensitive); not with `cusip`",
+          "flag": "isin"
         },
         {
           "name": "type",
@@ -63207,6 +63322,7 @@
       "fields": [
         "symbol",
         "name",
+        "cusip",
         "type",
         "structure",
         "exchange",
@@ -63226,17 +63342,18 @@
             "properties": {
               "symbol": "1",
               "name": "2",
-              "type": "3",
-              "structure": "4",
-              "exchange": "5",
-              "country_code": "6",
-              "currency": "7",
-              "is_active": "8",
-              "list_date": "9",
-              "logo_url": "10",
-              "company": "11",
-              "fund": "13",
-              "datasets": "17"
+              "cusip": "3",
+              "type": "4",
+              "structure": "5",
+              "exchange": "6",
+              "country_code": "7",
+              "currency": "8",
+              "is_active": "9",
+              "list_date": "10",
+              "logo_url": "11",
+              "company": "12",
+              "fund": "14",
+              "datasets": "18"
             }
           },
           "1": {},
@@ -63249,26 +63366,27 @@
           "8": {},
           "9": {},
           "10": {},
-          "11": {
+          "11": {},
+          "12": {
             "properties": {
-              "cik": "12"
+              "cik": "13"
             }
           },
-          "12": {},
-          "13": {
+          "13": {},
+          "14": {
             "properties": {
-              "fund_key": "14",
-              "series_id": "15",
-              "registrant_cik": "16"
+              "fund_key": "15",
+              "series_id": "16",
+              "registrant_cik": "17"
             }
           },
-          "14": {},
           "15": {},
           "16": {},
-          "17": {
-            "items": "18"
+          "17": {},
+          "18": {
+            "items": "19"
           },
-          "18": {}
+          "19": {}
         }
       }
     },
@@ -69496,7 +69614,7 @@
           "type": "string",
           "pattern": "^[0-9]{1,10}(,[0-9]{1,10}){0,49}$",
           "example": "0000102909",
-          "description": "Reporting-person CIK (all digits, any padding): that person's filings across companies; a comma list of 1–50 reads several persons. One of `company` / `filer` is required; both = the persons' filings on those companies",
+          "description": "Reporting-person CIK (all digits, any padding): that person's filings across companies; a comma list of 1–50 reads several persons. With `company` too = the persons' filings on those companies; without `company` and `filer` = every company's filings of a filed window of at most 7 days",
           "alias": "f",
           "flag": "filer"
         },
@@ -69530,7 +69648,7 @@
           "required": false,
           "type": "string",
           "example": "2025-01-01",
-          "description": "`filed_at` on or after this date (the filing date)",
+          "description": "`filed_at` on or after this date (the filing date). Without a company and a person: the window's first day (default 6 days before the upper bound), the window spans at most 7 days",
           "flag": "filed-at-gte"
         },
         {
@@ -69548,7 +69666,7 @@
           "required": false,
           "type": "string",
           "example": "2025-01-01",
-          "description": "`filed_at` on or before this date (the filing date)",
+          "description": "`filed_at` on or before this date (the filing date). Without a company and a person: the window's last day (default open, today)",
           "flag": "filed-at-lte"
         },
         {
@@ -69635,6 +69753,8 @@
         "class_title",
         "cusip",
         "supersedes_accession",
+        "supersedes_note",
+        "superseded_by",
         "is_current",
         "holders",
         "purpose",
@@ -69660,12 +69780,14 @@
               "class_title": "14",
               "cusip": "15",
               "supersedes_accession": "16",
-              "is_current": "17",
-              "holders": "18",
-              "purpose": "33",
-              "parse_state": "34",
-              "filing_url": "35",
-              "source_url": "36"
+              "supersedes_note": "17",
+              "superseded_by": "18",
+              "is_current": "19",
+              "holders": "20",
+              "purpose": "35",
+              "parse_state": "36",
+              "filing_url": "37",
+              "source_url": "38"
             }
           },
           "1": {},
@@ -69694,32 +69816,32 @@
           "15": {},
           "16": {},
           "17": {},
-          "18": {
-            "items": "19"
+          "18": {},
+          "19": {},
+          "20": {
+            "items": "21"
           },
-          "19": {
+          "21": {
             "variants": [
-              "20"
+              "22"
             ]
           },
-          "20": {
+          "22": {
             "properties": {
-              "filer_cik": "21",
-              "name": "22",
-              "type_of_person": "23",
-              "citizenship": "24",
-              "sole_voting_power": "25",
-              "shared_voting_power": "26",
-              "sole_dispositive_power": "27",
-              "shared_dispositive_power": "28",
-              "aggregate_amount": "29",
-              "percent_of_class": "30",
-              "source_of_funds": "31",
-              "is_group_member": "32"
+              "filer_cik": "23",
+              "name": "24",
+              "type_of_person": "25",
+              "citizenship": "26",
+              "sole_voting_power": "27",
+              "shared_voting_power": "28",
+              "sole_dispositive_power": "29",
+              "shared_dispositive_power": "30",
+              "aggregate_amount": "31",
+              "percent_of_class": "32",
+              "source_of_funds": "33",
+              "is_group_member": "34"
             }
           },
-          "21": {},
-          "22": {},
           "23": {},
           "24": {},
           "25": {},
@@ -69733,7 +69855,9 @@
           "33": {},
           "34": {},
           "35": {},
-          "36": {}
+          "36": {},
+          "37": {},
+          "38": {}
         }
       }
     },
@@ -69765,7 +69889,7 @@
           "type": "string",
           "pattern": "^[0-9]{1,10}(,[0-9]{1,10}){0,49}$",
           "example": "0001214156",
-          "description": "Seller CIK (all digits, any padding): that person's notices across issuers; a comma list of 1–50 reads several sellers. One of `company` / `owner` is required; both = the sellers' notices on those companies",
+          "description": "Seller CIK (all digits, any padding): that person's notices across issuers; a comma list of 1–50 reads several sellers. With `company` too = the sellers' notices on those companies; without `company` and `owner` = every issuer's notices of a filed window of at most 7 days",
           "alias": "o",
           "flag": "owner"
         },
@@ -69775,7 +69899,7 @@
           "required": false,
           "type": "string",
           "example": "2025-01-01",
-          "description": "`filed_at` on or after this date (the filing date)",
+          "description": "`filed_at` on or after this date (the filing date). Without a company and a person: the window's first day (default 6 days before the upper bound), the window spans at most 7 days",
           "flag": "filed-at-gte"
         },
         {
@@ -69793,7 +69917,7 @@
           "required": false,
           "type": "string",
           "example": "2025-01-01",
-          "description": "`filed_at` on or before this date (the filing date)",
+          "description": "`filed_at` on or before this date (the filing date). Without a company and a person: the window's last day (default open, today)",
           "flag": "filed-at-lte"
         },
         {
@@ -69878,6 +70002,7 @@
         "filed_at",
         "accepted_at",
         "replaces_accession",
+        "replaces_note",
         "replaced_by",
         "plan_adoption_dates",
         "nothing_sold_past_3_months",
@@ -69885,6 +70010,8 @@
         "securities",
         "acquisitions",
         "sales_past_3_months",
+        "executed_trades",
+        "executed_trades_match",
         "parse_state",
         "filing_url",
         "source_url"
@@ -69905,16 +70032,19 @@
               "filed_at": "16",
               "accepted_at": "17",
               "replaces_accession": "18",
-              "replaced_by": "19",
-              "plan_adoption_dates": "20",
-              "nothing_sold_past_3_months": "22",
-              "remarks": "23",
-              "securities": "24",
-              "acquisitions": "34",
-              "sales_past_3_months": "46",
-              "parse_state": "54",
-              "filing_url": "55",
-              "source_url": "56"
+              "replaces_note": "19",
+              "replaced_by": "20",
+              "plan_adoption_dates": "21",
+              "nothing_sold_past_3_months": "23",
+              "remarks": "24",
+              "securities": "25",
+              "acquisitions": "35",
+              "sales_past_3_months": "47",
+              "executed_trades": "55",
+              "executed_trades_match": "64",
+              "parse_state": "65",
+              "filing_url": "66",
+              "source_url": "67"
             }
           },
           "1": {},
@@ -69956,60 +70086,60 @@
           "17": {},
           "18": {},
           "19": {},
-          "20": {
-            "items": "21"
+          "20": {},
+          "21": {
+            "items": "22"
           },
-          "21": {},
           "22": {},
           "23": {},
-          "24": {
-            "items": "25"
-          },
+          "24": {},
           "25": {
-            "variants": [
-              "26"
-            ]
+            "items": "26"
           },
           "26": {
+            "variants": [
+              "27"
+            ]
+          },
+          "27": {
             "properties": {
-              "class_title": "27",
-              "broker": "28",
-              "shares_to_sell": "29",
-              "market_value": "30",
-              "shares_outstanding": "31",
-              "approximate_sale_date": "32",
-              "exchange": "33"
+              "class_title": "28",
+              "broker": "29",
+              "shares_to_sell": "30",
+              "market_value": "31",
+              "shares_outstanding": "32",
+              "approximate_sale_date": "33",
+              "exchange": "34"
             }
           },
-          "27": {},
           "28": {},
           "29": {},
           "30": {},
           "31": {},
           "32": {},
           "33": {},
-          "34": {
-            "items": "35"
-          },
+          "34": {},
           "35": {
-            "variants": [
-              "36"
-            ]
+            "items": "36"
           },
           "36": {
+            "variants": [
+              "37"
+            ]
+          },
+          "37": {
             "properties": {
-              "class_title": "37",
-              "acquired_date": "38",
-              "nature_of_acquisition": "39",
-              "acquired_from": "40",
-              "is_gift": "41",
-              "donor_acquired_date": "42",
-              "amount_acquired": "43",
-              "payment_date": "44",
-              "nature_of_payment": "45"
+              "class_title": "38",
+              "acquired_date": "39",
+              "nature_of_acquisition": "40",
+              "acquired_from": "41",
+              "is_gift": "42",
+              "donor_acquired_date": "43",
+              "amount_acquired": "44",
+              "payment_date": "45",
+              "nature_of_payment": "46"
             }
           },
-          "37": {},
           "38": {},
           "39": {},
           "40": {},
@@ -70018,31 +70148,57 @@
           "43": {},
           "44": {},
           "45": {},
-          "46": {
-            "items": "47"
-          },
+          "46": {},
           "47": {
-            "variants": [
-              "48"
-            ]
+            "items": "48"
           },
           "48": {
+            "variants": [
+              "49"
+            ]
+          },
+          "49": {
             "properties": {
-              "seller_name": "49",
-              "class_title": "50",
-              "sale_date": "51",
-              "amount_sold": "52",
-              "gross_proceeds": "53"
+              "seller_name": "50",
+              "class_title": "51",
+              "sale_date": "52",
+              "amount_sold": "53",
+              "gross_proceeds": "54"
             }
           },
-          "49": {},
           "50": {},
           "51": {},
           "52": {},
           "53": {},
           "54": {},
-          "55": {},
-          "56": {}
+          "55": {
+            "items": "56"
+          },
+          "56": {
+            "variants": [
+              "57"
+            ]
+          },
+          "57": {
+            "properties": {
+              "id": "58",
+              "accession_number": "59",
+              "transaction_date": "60",
+              "shares": "61",
+              "price": "62",
+              "value": "63"
+            }
+          },
+          "58": {},
+          "59": {},
+          "60": {},
+          "61": {},
+          "62": {},
+          "63": {},
+          "64": {},
+          "65": {},
+          "66": {},
+          "67": {}
         }
       }
     },
@@ -71493,6 +71649,16 @@
           "example": "1A",
           "description": "Section ids, comma list",
           "flag": "item"
+        },
+        {
+          "name": "exhibit_type",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^[A-Za-z0-9 ._-]{1,30}(,[A-Za-z0-9 ._-]{1,30}){0,19}$",
+          "example": "EX-21.1",
+          "description": "Exhibit document types, comma list of up to 20 (`EX-21.1` subsidiaries, `EX-10.1` a material contract; case-insensitive); only those exhibits are searched",
+          "flag": "exhibit-type"
         },
         {
           "name": "filed_at.gte",

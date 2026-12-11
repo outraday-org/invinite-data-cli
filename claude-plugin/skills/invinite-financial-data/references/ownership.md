@@ -6,15 +6,20 @@ insiders bought, sold or hold.
 ## Who holds an instrument: `get_holders`
 
 - `symbol` is ONE stock, ETF, closed-end fund or ETN (or a company CIK, or a fund key such as `S000024908`).
-- Three sources, each with its own date, never merged:
+- Four sources, each with its own date, never merged:
   - `source=13f`: 13F managers. Positions are as of the quarter end (`period_end` picks the quarter) and are filed up
-    to 45 days later. Keep the quarter end and the filing date apart.
+    to 45 days later. Keep the quarter end and the filing date apart. `accepted_at` is when EDGAR accepted the filing;
+    it is null with `acceptance_precision: filing_date_only` when only the filing date is known.
   - `source=nport`: funds' N-PORT reports (listed funds holding it, as a % of their net assets); each fund's latest
     report, about 60 days after its quarter end.
   - `source=issuer_file`: ETFs whose own daily or monthly holdings file holds it.
+  - `source=13dg`: holders of 5 % or more of a stock or a closed-end fund by their current Schedule 13D / 13G filings,
+    largest `percent_of_class` first; one row per filing (a group of reporting persons is one row, its members are
+    never added), `as_of` = the event date, `details` = the filings on `/v1/beneficial-ownership`. An ETF or an ETN has
+    no 13dg section (`not_covered`).
 - Without `source`: an overview, each source's top rows with its state, as-of date and total (`meta.sections`), no
   paging. The sources overlap (a manager's 13F contains its funds' N-PORT positions; an ETF's issuer file repeats its
-  N-PORT report): never add them up. Pick one `source` for a full, paged list.
+  N-PORT report; a 13G holder is often a 13F manager too): never add them up. Pick one `source` for a full, paged list.
 - Keep value and share count apart; `instruments=all` (13F) adds options and principal amounts to shares.
 - `changes=true`: quarter-over-quarter 13F changes in the symbol, `type` any of `new`, `added`, `reduced`,
   `sold_out`, `unchanged` (without `type`: every change but `unchanged`); `prior_period_end` picks the quarter to
@@ -105,17 +110,30 @@ If a pin expires and returns `restart_required`, restart the list; do not append
 across companies): one row per filing with every reporting person of its cover pages (shares with sole and shared
 voting and dispositive power, aggregate amount, percent of class). 13D = activist, 13G = passive (`type`). By default
 only the latest filing per company, primary reporting person and class (`current: true`); `current: false` returns
-the amendment chain, newest first, linked by `supersedes_accession`. A 13G is not a portfolio position: a
-manager's positions are the 13F holders. Structured filings since 2024-12-18, listed companies only. Standard, 1
-credit.
+the amendment chain, newest first, linked by `supersedes_accession` (back) and `superseded_by` (forward).
+`supersedes_note` says how the predecessor is known: `chain` (the previous filing served here), `stated` (the
+amendment names it), `registry` (the SEC's latest earlier filing of the same holder), `ambiguous:<n>` or `none`; a
+`stated` / `registry` predecessor may be a filing this API does not serve. A 13G is not a portfolio position: a
+manager's positions are the 13F holders; the current holders by percent are `get_holders source=13dg`. Structured
+filings since 2024-12-18, listed companies only. Standard, 1 credit.
+
+Without `company` and `filer` the call lists every company's filings of a filed window of at most 7 days
+(`filed_at.gte` / `filed_at.lte`, default the last 7 days), newest first: what was filed this week across the market.
+Page a window with explicit dates; a longer window is refused (400). `meta.coverage.state` is `partial` while filings
+of the scope are not loaded yet, and `meta.coverage_start` names the first filing date from which they all are: state
+it, never read an empty page as "no 5 % holder".
 
 ## Planned insider sales (Form 144)
 
 `call_api path=/v1/insider-sale-notices query={company: "AAPL"}` (or `owner: "<cik>"`): notices of a proposed sale
 of restricted or control securities, with the securities to be sold, how they were acquired and the seller's sales
 of the past three months. A notice is a proposed sale, not an executed one; a 144/A names the notice it replaces in
-`replaces_accession` and the replaced notice names it in `replaced_by`. Electronic notices since 2023-04-13, listed
-issuers only. Standard, 1 credit.
+`replaces_accession` (how it is known: `replaces_note`) and the replaced notice names it in `replaced_by`.
+`executed_trades` lists the seller's Form 4 open-market sales of the issuer from the notice date to 90 days after
+(`executed_trades_match: issuer_owner_window`): a match by issuer, seller and date, not a link the filer states; each
+`id` reads the trade on `/v1/insider-trades/{id}`. Without `company` and `owner`: every issuer's notices of a filed
+window of at most 7 days, as for 13D / 13G. Electronic notices since 2023-04-13, listed issuers only; check
+`meta.coverage` as above. Standard, 1 credit.
 
 ## Presenting ownership
 

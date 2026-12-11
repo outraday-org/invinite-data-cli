@@ -456,7 +456,7 @@ invd guidance non-gaap AAPL --json
 
 ### holders
 
-Who holds a stock or a fund: 13F managers, funds' N-PORT reports or ETF issuer files (--source), and 13F changes
+Who holds a stock or a fund: 13F managers, funds' N-PORT reports, ETF issuer files or 13D / 13G holders above 5 % (--source), and 13F changes
 
 ```bash
 # List 13F position changes in a stock or a fund (optional: --filer, --period-end, --prior-period-end, --comparison, --period-end-gte, --period-end-lte, --type, --fields, --limit, --cursor, --all)
@@ -498,7 +498,7 @@ Everything exchange-traded: stocks, funds and ETNs, one type each
 # Get an instrument (optional: --fields)
 invd instruments get TQQQ --json
 
-# List instruments (optional: --q, --type, --structure, --exchange, --is-active, --sort, --fields, --limit, --cursor, --all)
+# List instruments (optional: --q, --cusip, --isin, --type, --structure, --exchange, --is-active, --sort, --fields, --limit, --cursor, --all)
 invd instruments list -q TQQ --json
 ```
 
@@ -645,7 +645,7 @@ invd offerings list 0001991882 --json
 
 ### ownership
 
-Schedule 13D (activist) / 13G (passive) filings of holders above 5 % and Form 144 notices of planned insider sales
+Schedule 13D (activist) / 13G (passive) filings of holders above 5 % and Form 144 notices of planned insider sales, by company, by person or market-wide (one week)
 
 ```bash
 # List beneficial ownership filings (13D / 13G) (optional: --filer, --type, --current, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --sort, --fields, --limit, --cursor, --all)
@@ -731,7 +731,7 @@ invd scripts upload ema-cross.chart --script scr_01JD2Q4X7Y8Z9A0B1C2D3E4F5G   # 
 Full-text search over SEC filings, transcripts, investor documents and news
 
 ```bash
-# Search filings (optional: --mode, --case-sensitive, --symbol, --form, --item, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --limit, --cursor, --all)
+# Search filings (optional: --mode, --case-sensitive, --symbol, --form, --item, --exhibit-type, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --limit, --cursor, --all)
 invd search filings "supply chain risk" -s AAPL --json
 
 # Search investor documents (optional: --company, --kind, --mode, --limit, --cursor, --all)

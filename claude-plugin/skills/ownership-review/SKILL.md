@@ -26,14 +26,18 @@ description: Use when the user asks who owns a company or a fund, which institut
    position's change history. Read `meta.periods`: a `quarter_unavailable` quarter is a gap in the store, not a sale.
    Each page is billed as one call. 13F history is still being loaded (to 8 quarters): a quarter not loaded yet reads
    `quarter_unavailable`, so keep the range to the quarters you need.
-7. **Holders above 5 % and activists**: `call_api path=/v1/beneficial-ownership query={company: "AAPL"}` for the
-   latest Schedule 13D (activist) and 13G (passive) filing of each holder and class, with shares and percent of
-   class per reporting person; `type: "activist"` for 13D only, `current: false` for the whole amendment chain
-   (each filing names the one it supersedes in `supersedes_accession`), `filer: "<cik>"` for one holder across
-   companies.
+7. **Holders above 5 % and activists**: `get_holders symbol=AAPL source=13dg` for the current holders of 5 % or more
+   by percent of class (one row per Schedule 13D / 13G filing, a group is one row), then `call_api
+   path=/v1/beneficial-ownership query={company: "AAPL"}` for those filings in full, with shares and percent of class
+   per reporting person; `type: "activist"` for 13D only, `current: false` for the whole amendment chain (each filing
+   names its predecessor in `supersedes_accession`, how it is known in `supersedes_note`, and its successor in
+   `superseded_by`), `filer: "<cik>"` for one holder across companies. Without `company` and `filer`: the whole
+   market's filings of the last 7 days. If `meta.coverage.state` is `partial`, say that older filings are still being
+   loaded (from `meta.coverage_start` on they are complete); never read an empty page as "no activist".
 8. **Planned insider sales**: `call_api path=/v1/insider-sale-notices query={company: "AAPL"}` for Form 144 notices
    (shares to sell, broker, approximate sale date, the seller's sales of the past three months; `owner: "<cik>"` for
-   one seller). A notice is a proposed sale; the executed trade appears later as a Form 4 in `get_insider_trades`.
+   one seller). A notice is a proposed sale; `executed_trades` lists the seller's Form 4 sales of the issuer within 90
+   days that match it (a match, not a filed link), and `get_insider_trades` reads every executed trade.
 
 ## Present it
 

@@ -48,7 +48,8 @@ what the filing states from your reading of it, and say when a section is missin
 - One call across filing documents returns cited passages (accession, form, date, document version and block),
   never a prose answer. Do not list and read filings one by one to find a topic.
 - It costs **2 base credits per call**, waived only when there are no hits and no indexed filings. Narrow for relevance: `symbol` (comma list of up to 50), `form`, `item`
-  (`1A` = risk factors), `filed_from` / `filed_to`.
+  (`1A` = risk factors), `exhibit_type` (exhibit documents only: `EX-21.1` subsidiaries, `EX-10.1` a material
+  contract), `filed_from` / `filed_to`. A search narrowed by `item` or `exhibit_type` is never capped.
 - `mode=lexical` (default) ranks words; `mode=literal` matches an exact string (`FY2027`, `10b5-1`, a product name).
 - To read one known filing use `read_filing`, never `search_filings`.
 
