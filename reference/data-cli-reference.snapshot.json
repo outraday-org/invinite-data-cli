@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "18.6.0",
+    "version": "19.0.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -11,13 +11,13 @@
     },
     "verifiedOn": "2026-12-11",
     "sourceHashes": {
-      "api-contract.json": "cb5eac8d4e1e325d1f2d3611862573c1ad50fc22c7b303147cba5b005c9b214a",
-      "openapi.json": "9cdb385fe799c59f90e3bbc17168c61c3e04a9e802b432eaaaa7a498b5c1ff92",
-      "package.json": "28593ba9a604695d43288c0e1b6048b658c0585315ac50cbb1d1e70562aaaa44",
+      "api-contract.json": "1528036b57a4ea30826585a3f83ccb31a15cb7147d06da069360dd92e74398a8",
+      "openapi.json": "2c03ac74cde111a81b53616f598e66b8621f657e7af3b83570dec556a99b5a62",
+      "package.json": "692ced95adff7becd843526a449b48369ace61a14eeb1c06e3d96205ab47ee08",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "0e28aa4353a4f001f9907aa9a864c54274d21c90d6a86bcc5eb244b6bc503871",
-      "src/cli.ts": "402e1b47b249af3901c26433cab3823becedcbb4479187000c958fe7b8314765",
+      "src/cli.ts": "258ca65625bd82ca3adfcaf7fa33927b4974dd01fe301550008beeee3329a732",
       "src/client/api-client.ts": "88879913651892ca0c1fd88003843e2869f93c53b815dc9cbb678f04eb68ffc1",
       "src/client/download.ts": "1e58359b0dd6b171b04f5722404c69622e5903ca24fde9a0c0b96535f5a6e2ab",
       "src/client/pagination.ts": "16a163db31f78fed8a0fb7895431557f2214b54bc4edb0844be0e94519eab83e",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "66bb7bd8b13c07ef15c35f012d0e315ea648347f59100c24ccd5031961ee7f7d",
+      "src/generated/cli-manifest.json": "264fa03f0bd836a6688a36c45f8d62b1ad44bc5d328b254a6e7f9c6cb02e747d",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -53,14 +53,14 @@
       "src/shared/signals.ts": "7b4db91d55781e926ded99dfe46c84b2cbd56adf8489b8091f6475333a39ceb6",
       "src/shared/spinner.ts": "62e25b34f62faaaa298fbe4664cb0b1eb52fd62b4c82f498718bd14e608d0d87",
       "src/spec-body.ts": "3da1520a38b582bcdbd20221f727ea4e952b48e5d2455ad176a4a3a57d7ff7db",
-      "src/spec-commands.ts": "680d1db9ead8fb49a03d2ae6a8ad2d97e38e319a75bb5e9fa8be77310d5ff0bb",
+      "src/spec-commands.ts": "0598c1cdc084df593a49a25da8953d8035a2958932f0f2e48c2b235dd4a57551",
       "src/spec-flags.ts": "0fa10d6d64534de9c10ba418ad8622edd7a4b504f1a7218b96016ebc3366e9cb",
       "src/spec-manifest.ts": "e4130631e1b12936cc4e579bf959c3c8ce1072077a5b14f21e11490941f8d6b2",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "9cdb385fe799c59f90e3bbc17168c61c3e04a9e802b432eaaaa7a498b5c1ff92",
-    "revision": "5d83da9103cf08e3592dc8cc7f94ce54e3c5154c",
-    "fingerprint": "9c78063cc645b0936f348ebc769b88f90a108c7e2239d36e79a5828a8eab8d10"
+    "specSha256": "2c03ac74cde111a81b53616f598e66b8621f657e7af3b83570dec556a99b5a62",
+    "revision": "5f7bb443043eae83e3953acb97dee758941a8224",
+    "fingerprint": "5013f3ee994823d1bf17df93f17d6ef53aa7770ea728fe78a8b98dfc49ba19bb"
   },
   "globalOptions": [
     {
@@ -152,7 +152,7 @@
     },
     {
       "id": "holders",
-      "description": "Who holds a stock or a fund: 13F managers, funds' N-PORT reports or ETF issuer files (--source), and 13F changes"
+      "description": "Who holds a stock or a fund: 13F managers, funds' N-PORT reports, ETF issuer files or 13D / 13G holders above 5 % (--source), and 13F changes"
     },
     {
       "id": "insider-trades",
@@ -196,7 +196,7 @@
     },
     {
       "id": "ownership",
-      "description": "Schedule 13D (activist) / 13G (passive) filings of holders above 5 % and Form 144 notices of planned insider sales"
+      "description": "Schedule 13D (activist) / 13G (passive) filings of holders above 5 % and Form 144 notices of planned insider sales, by company, by person or market-wide (one week)"
     },
     {
       "id": "people",
@@ -10884,17 +10884,18 @@
       "options": [
         {
           "flags": "-s, --source <value>",
-          "description": "One source: `13f`, `nport` or `issuer_file` (its full list, paged); without it the overview of all three (e.g. 13f)",
+          "description": "One source: `13f`, `nport`, `issuer_file` or `13dg` (its full list, paged); without it the overview of every source (e.g. 13f)",
           "required": false,
           "choices": [
             "13f",
             "nport",
-            "issuer_file"
+            "issuer_file",
+            "13dg"
           ]
         },
         {
           "flags": "-p, --period-end <value>",
-          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); not with period_end.gte / period_end.lte (e.g. 2026-06-30)",
+          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); not with period_end.gte / period_end.lte, source=issuer_file or source=13dg (e.g. 2026-06-30)",
           "required": false
         },
         {
@@ -11750,6 +11751,16 @@
         {
           "flags": "-q, --q <value>",
           "description": "Ticker prefix or a part of the name (case-insensitive) (e.g. TQQ)",
+          "required": false
+        },
+        {
+          "flags": "--cusip <value>",
+          "description": "9-character CUSIP with its check digit (case-insensitive); not with `isin` (e.g. 543518104)",
+          "required": false
+        },
+        {
+          "flags": "--isin <value>",
+          "description": "12-character US ISIN with its check digit (case-insensitive); not with `cusip` (e.g. US5435181046)",
           "required": false
         },
         {
@@ -15116,14 +15127,14 @@
       "arguments": [
         {
           "name": "company",
-          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required. (one or more; sent as a comma list)",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: without `company` and the person filter (`filer` / `owner`), the list reads every company's filings of a filed window of at most 7 days (`filed_at.*`, default the last 7 days). (one or more; sent as a comma list)",
           "required": false
         }
       ],
       "options": [
         {
           "flags": "-f, --filer <value>",
-          "description": "Reporting-person CIK (all digits, any padding): that person's filings across companies; a comma list of 1–50 reads several persons. One of `company` / `filer` is required; both = the persons' filings on those companies (e.g. 0000102909)",
+          "description": "Reporting-person CIK (all digits, any padding): that person's filings across companies; a comma list of 1–50 reads several persons. With `company` too = the persons' filings on those companies; without `company` and `filer` = every company's filings of a filed window of at most 7 days (e.g. 0000102909)",
           "required": false
         },
         {
@@ -15147,7 +15158,7 @@
         },
         {
           "flags": "--filed-at-gte <value>",
-          "description": "`filed_at` on or after this date (the filing date) (e.g. 2025-01-01)",
+          "description": "`filed_at` on or after this date (the filing date). Without a company and a person: the window's first day (default 6 days before the upper bound), the window spans at most 7 days (e.g. 2025-01-01)",
           "required": false
         },
         {
@@ -15157,7 +15168,7 @@
         },
         {
           "flags": "--filed-at-lte <value>",
-          "description": "`filed_at` on or before this date (the filing date) (e.g. 2025-01-01)",
+          "description": "`filed_at` on or before this date (the filing date). Without a company and a person: the window's last day (default open, today) (e.g. 2025-01-01)",
           "required": false
         },
         {
@@ -15257,19 +15268,19 @@
       "arguments": [
         {
           "name": "company",
-          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required. (one or more; sent as a comma list)",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: without `company` and the person filter (`filer` / `owner`), the list reads every company's filings of a filed window of at most 7 days (`filed_at.*`, default the last 7 days). (one or more; sent as a comma list)",
           "required": false
         }
       ],
       "options": [
         {
           "flags": "-o, --owner <value>",
-          "description": "Seller CIK (all digits, any padding): that person's notices across issuers; a comma list of 1–50 reads several sellers. One of `company` / `owner` is required; both = the sellers' notices on those companies (e.g. 0001214156)",
+          "description": "Seller CIK (all digits, any padding): that person's notices across issuers; a comma list of 1–50 reads several sellers. With `company` too = the sellers' notices on those companies; without `company` and `owner` = every issuer's notices of a filed window of at most 7 days (e.g. 0001214156)",
           "required": false
         },
         {
           "flags": "--filed-at-gte <value>",
-          "description": "`filed_at` on or after this date (the filing date) (e.g. 2025-01-01)",
+          "description": "`filed_at` on or after this date (the filing date). Without a company and a person: the window's first day (default 6 days before the upper bound), the window spans at most 7 days (e.g. 2025-01-01)",
           "required": false
         },
         {
@@ -15279,7 +15290,7 @@
         },
         {
           "flags": "--filed-at-lte <value>",
-          "description": "`filed_at` on or before this date (the filing date) (e.g. 2025-01-01)",
+          "description": "`filed_at` on or before this date (the filing date). Without a company and a person: the window's last day (default open, today) (e.g. 2025-01-01)",
           "required": false
         },
         {
@@ -16508,6 +16519,11 @@
         {
           "flags": "--item <value>",
           "description": "Section ids, comma list (e.g. 1A)",
+          "required": false
+        },
+        {
+          "flags": "--exhibit-type <value>",
+          "description": "Exhibit document types, comma list of up to 20 (`EX-21.1` subsidiaries, `EX-10.1` a material contract; case-insensitive); only those exhibits are searched (e.g. EX-21.1)",
           "required": false
         },
         {

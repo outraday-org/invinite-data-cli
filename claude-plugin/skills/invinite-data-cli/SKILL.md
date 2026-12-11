@@ -27,7 +27,7 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | Data need | MCP tool (v2 roster) | CLI |
 |---|---|---|
 | US inflation, GDP and income, employment, weekly claims or Treasury yields | `search_endpoints` with `q=macro`, then `call_api` | `invd macro series`, `invd macro inflation --series cpi_all_sa`, `invd macro gdp-snapshot`, `invd macro labor --series initial_claims_sa`, `invd macro yield-curve-snapshot` |
-| What a ticker is (stock, ETF, closed-end fund, ETN) and what is served for it; find an instrument or filer | `search_instruments` | `invd instruments get TQQQ`, `invd instruments list -q apple`, `invd filers list -q berkshire` |
+| What a ticker is (stock, ETF, closed-end fund, ETN) and what is served for it; find an instrument (also by CUSIP / ISIN) or filer | `search_instruments` | `invd instruments get TQQQ`, `invd instruments list -q apple`, `invd instruments list --cusip 543518104`, `invd filers list -q berkshire` |
 | Company profile, fiscal periods, dividends, splits | `get_company` | `invd companies get\|fiscal-periods`, `invd dividends`, `invd dividends summary`, `invd splits` |
 | Fund profile, holdings, weights (ETFs, closed-end funds) | `get_fund` | `invd funds get\|holdings\|weights`, `invd funds list --type etf` |
 | Statements (standardized / as-reported; summary / detailed / presentation) | `get_financials` | `invd financials AAPL --basis … --view …` |
@@ -41,12 +41,12 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | SEC filings of a stock or a fund | `list_filings` | `invd filings list` |
 | Read a filing or document version | `read_filing` | `invd filings get`, `invd documents get\|sections\|figure` |
 | Full-text search of filings (2 base credits) | `search_filings` | `invd search filings` |
-| Who holds a stock or a fund (13F, N-PORT, issuer files), 13F changes, a manager's portfolio | `get_holders` | `invd holders list\|changes`, `invd filers holdings\|holding-changes`, `invd filings holdings` |
+| Who holds a stock or a fund (13F, N-PORT, issuer files, 13D / 13G holders above 5 %), 13F changes, a manager's portfolio | `get_holders` | `invd holders list\|changes`, `--source 13dg`, `invd filers holdings\|holding-changes`, `invd filings holdings` |
 | Form 4 insider trades, one insider across issuers | `get_insider_trades` (`company` or `owner`) | `invd insider-trades list\|get`, `--owner <cik>` |
 | Form 3/4/5 insider holdings (by company or by insider) | `search_endpoints` + `call_api` (`/v1/insider-holdings`) | `invd insider-trades holdings`, `--owner <cik>` |
 | Latest reported insider positions and observations | `search_endpoints` + `call_api` (`/v1/insider-positions`) | `invd insider-trades positions AAPL` |
-| Holders above 5 % (Schedule 13D activist / 13G passive), the amendment chain | `search_endpoints` + `call_api` (`/v1/beneficial-ownership`) | `invd ownership beneficial`, `--filer <cik>`, `--type`, `--no-current` |
-| Planned insider sales (Form 144) | `search_endpoints` + `call_api` (`/v1/insider-sale-notices`) | `invd ownership sale-notices`, `--owner <cik>` |
+| Holders above 5 % (Schedule 13D activist / 13G passive), the amendment chain, the market's filings of one week | `search_endpoints` + `call_api` (`/v1/beneficial-ownership`) | `invd ownership beneficial`, `--filer <cik>`, `--type`, `--no-current`; without a company or `--filer`: the last 7 days |
+| Planned insider sales (Form 144) and the Form 4 sales matching them (`executed_trades`) | `search_endpoints` + `call_api` (`/v1/insider-sale-notices`) | `invd ownership sale-notices`, `--owner <cik>`; without a company or `--owner`: the last 7 days |
 | Earnings-call calendar and history | `list_events` | `invd events list` |
 | One event: transcript, Q&A, stats, comparison, press release, slides … | `get_event` | `invd events get\|transcript\|transcript-text\|qa\|stats\|comparison\|press-release\|slides\|price-attribution` |
 | Search transcripts and investor documents | `search_transcripts` | `invd search transcripts`, `invd search investor-documents` |
@@ -127,7 +127,9 @@ incomplete instead of "nothing found".
 
 `Latest processed filing` is a maximum successful filing date, not a complete-through guarantee. It can appear on
 complete answers too. The holders overview labels it only for its 13F section; that coverage can describe the whole
-quarter. Changes omit comparisons without reliable current/prior snapshots or amounts. Ending pagination does not
+quarter. A 13D / 13G or Form 144 answer (`ownership beneficial|sale-notices`, `holders --source 13dg`, the overview's
+13D / 13G section) that is still loading prints `Complete from: <date>` (`meta.coverage_start`): older filings may be
+missing. Changes omit comparisons without reliable current/prior snapshots or amounts. Ending pagination does not
 make partial coverage complete, and future arrivals are uncertain.
 
 13F history: `--period-end-gte` / `--period-end-lte` (quarter ends) on `holders --source 13f`, `holders changes` (one
@@ -270,6 +272,7 @@ invd financials AAPL --period quarterly --limit 1 --json
 
 ```bash
 invd holders AAPL --source 13f --limit 50 --json
+invd holders AAPL --source 13dg --json
 invd holders changes AAPL --type new,added --json
 ```
 

@@ -63,13 +63,13 @@ export const GROUP_DESCRIPTIONS: Readonly<Record<string, string>> = {
   filers: 'Every SEC filer (13F managers, pre-IPO issuers, former registrants), listed or not, and a 13F manager\'s portfolio and its changes',
   filings: 'List and inspect SEC filings, read their facts, notes and holdings, follow review chains and browse dataset releases',
   financials: 'Read standardized and as-reported financial statements in plain, detailed or presentation form, and the debt maturity schedules of 10-K / 10-Q filings (`financials debt-schedules`)',
-  holders: 'Who holds a stock or a fund: 13F managers, funds\' N-PORT reports or ETF issuer files (--source), and 13F changes',
+  holders: 'Who holds a stock or a fund: 13F managers, funds\' N-PORT reports, ETF issuer files or 13D / 13G holders above 5 % (--source), and 13F changes',
   ipos: 'Offerings from registration to listing',
   market: 'US market holidays',
   me: 'Inspect your account and usage, or read and update the defaults for your alert end users',
   metrics: 'Ratios, growth, CAGR, the metrics matrix of named companies, the explanation of one standardized fact and the filed values (vintages) of one concept',
   offerings: 'Form D private offerings (Regulation D exemptions), amendments folded per offering',
-  ownership: 'Schedule 13D (activist) / 13G (passive) filings of holders above 5 % and Form 144 notices of planned insider sales',
+  ownership: 'Schedule 13D (activist) / 13G (passive) filings of holders above 5 % and Form 144 notices of planned insider sales, by company, by person or market-wide (one week)',
   people: 'Executives and analysts, and who took part in which event',
   'script-versions': 'The versions of one hosted chartlang script: compile status, diagnostics and alert ids',
   scripts: 'Hosted chartlang scripts for `script` alerts: upload (`upload` reads a .chart file), list, get, delete',
@@ -93,6 +93,13 @@ const VARIADIC: Readonly<Record<string, 'comma' | 'space'>> = { company: 'comma'
  * per call). Their positional is a single word.
  */
 const SINGLE_SUBJECT: ReadonlySet<string> = new Set(['listHolders', 'listHolderChanges', 'listFinancialVintages', 'listDebtSchedules']);
+
+/**
+ * Lists whose row is a union of row KINDS (insider positions; Data API 19.0 holders: a 13f / nport / issuer_file position
+ * or a 13dg 5 % holder): `fields` (`--help`, the unknown-field message, the positions CSV) names every branch's field, not
+ * the intersection other response unions use. `fieldSelection` keeps the branches either way.
+ */
+const ROW_UNION_FIELDS: ReadonlySet<string> = new Set(['listInsiderPositions', 'listHolders']);
 
 const schemaSchema = z.object({
   type: z.unknown().optional(),
@@ -455,7 +462,7 @@ export function buildManifest(rawSpec: unknown, specText: string): Manifest {
       const successProps = success ? propertiesOf(spec, success) : {};
       const list = 'next_cursor' in successProps && 'data' in successProps;
       const row = list ? resolveSchema(spec, successProps.data?.items) : (success ?? {});
-      const fields = operation.operationId === 'listInsiderPositions' && Array.isArray(row.oneOf)
+      const fields = ROW_UNION_FIELDS.has(operation.operationId) && Array.isArray(row.oneOf)
         ? [...new Set(row.oneOf.flatMap(branch => Object.keys(propertiesOf(spec, resolveSchema(spec, branch)))))]
         : Object.keys(propertiesOf(spec, row));
 

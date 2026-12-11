@@ -25,6 +25,32 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 19.0.0 (5 % holders, market-wide ownership reads, identifier lookup)
+
+CLI 19.0.0 adopts the Data API 19.0.0 contract. Breaking: a `holders` row is one of two kinds, told apart by `source`.
+
+- `invd holders <symbol> --source 13dg`: the holders of 5 % or more of a stock or a closed-end fund by their current
+  Schedule 13D / 13G filing, largest `percent_of_class` first, one row per filing (a group of reporting persons is one
+  row; `group_size` counts them). Its table shows `schedule`, `percent_of_class`, `shares`, `group_size`, the event date
+  (`as_of`) and the filing date; `details` is the path of the filings on `invd ownership beneficial`. The overview
+  (`invd holders <symbol>`) ends with this section and adds a `percent_of_class` column. A 13dg row has no
+  `value_usd`, `weight_pct` or `security`; never add it to a 13F, N-PORT or issuer-file position.
+- 13F rows (`holders --source 13f`, `filers holdings`, `filers holding-changes`, `holders changes`, `filings holdings`)
+  carry `accepted_at` (when EDGAR accepted the filing) and `acceptance_precision` (`filing_date_only` when only the
+  filing date is known).
+- `invd ownership beneficial` and `invd ownership sale-notices` without a company, `--filer` or `--owner` list the whole
+  market's filings of a filed window of at most 7 days (`--filed-at-gte` / `--filed-at-lte`, default the last 7 days).
+  Beneficial-ownership rows name their predecessor's source in `supersedes_note` and their successor in `superseded_by`;
+  a sale notice names how its predecessor is known in `replaces_note` and lists the seller's matching Form 4 sales in
+  `executed_trades` (a match by issuer, seller and a 90-day window, `executed_trades_match`, not a filed link).
+  `meta.coverage.state` is computed from the loaded filings: while it is `partial` the stderr note names the first
+  filing date from which every filing is served (`Complete from:`, `meta.coverage_start`).
+- `invd instruments list --cusip 543518104` / `--isin US5435181046`: look a security up by its identifier (one of the
+  two; a malformed value or a wrong check digit is a usage error from the API).
+- `invd search filings ... --exhibit-type EX-21.1`: search only exhibit documents of those types (a comma list).
+- Plugin 0.51.0 vendors the Data API 19.0.0 skills (`ownership-review` reads the 13dg holders first, the ownership
+  guide covers the market-wide reads, `executed_trades` and the computed coverage).
+
 ## Changes in 18.6.0 (statement calculation)
 
 `invd financials AAPL --view detailed --json` and `--view presentation` carry `calculation` on a line that is the sum of
@@ -340,7 +366,7 @@ CLI 11.5.0 and plugin 0.23.0 adopt Data API 11.5 (additive, no command removed o
 
 - `invd ownership beneficial <company>` (Standard): Schedule 13D (activist) and 13G (passive) filings of holders above
   5 % of a class, one row per filing with its reporting persons. `--filer` / `-f <cik>` reads one reporting person
-  across companies (one of company / `--filer` is required), `--type activist|passive`, and `--no-current` lists the
+  across companies, `--type activist|passive`, and `--no-current` lists the
   whole amendment chain instead of the latest filing per holder and class.
 - `invd ownership sale-notices <company>` (Standard): Form 144 notices of a planned insider sale (a proposed sale, not
   an executed one; the executed trade is a Form 4 in `invd insider-trades`). `--owner` / `-o <cik>` reads one seller;
@@ -448,9 +474,9 @@ Commands are noun-verb over the API's groups:
 | `events` | earnings calls and other corporate events: transcripts, Q&A, slides, audio, call analytics |
 | `guidance` | guidance items (numeric and statements), KPI mentions, KPI series (`guidance kpi-series`) and reported non-GAAP figures with their reconciliation (`guidance non-gaap`) |
 | `people` | executives and analysts, and who took part in which event |
-| `holders` | who holds ONE stock or fund: `--source 13f` (13F managers), `nport` (funds' N-PORT reports), `issuer_file` (ETF issuer files), or without `--source` an overview of all three; `holders changes` = 13F quarter-over-quarter changes |
+| `holders` | who holds ONE stock or fund: `--source 13f` (13F managers), `nport` (funds' N-PORT reports), `issuer_file` (ETF issuer files), `13dg` (current 13D / 13G holders above 5 %), or without `--source` an overview with one section per source; `holders changes` = 13F quarter-over-quarter changes |
 | `insider-trades` | Form 4 transactions (trade date, owner CIK, derivative and 10b5-1 flags where the SEC Form 3/4/5 dataset has them), historical Form 3/4/5 holdings (`insider-trades holdings`), and latest reported positions (`insider-trades positions`), by company or insider (`--owner`) |
-| `ownership` | Schedule 13D / 13G filings of holders above 5 % (`ownership beneficial`, by company or by reporting person with `--filer`) and Form 144 notices of planned insider sales (`ownership sale-notices`, by company or by seller with `--owner`) |
+| `ownership` | Schedule 13D / 13G filings of holders above 5 % (`ownership beneficial`, by company, by reporting person with `--filer`, or the whole market's filings of one week) and Form 144 notices of planned insider sales with their matching Form 4 sales (`ownership sale-notices`, by company, by seller with `--owner`, or market-wide for one week) |
 | `investor-documents` | company-published documents (annual reports, decks, letters) |
 | `news` | news from SEC filings and the companies' own newsrooms, with attribution |
 | `search` | full-text search over filings, transcripts, investor documents and news |
@@ -542,6 +568,7 @@ invd filers get 0000102909
 ```bash
 invd instruments get TQQQ                           # type, structure and datasets first
 invd instruments list -q ultra -t etf -e XNAS       # ETFs on Nasdaq whose name or ticker matches
+invd instruments list --cusip 543518104             # a security by its CUSIP (or --isin US5435181046)
 invd funds list --type etf
 invd funds get SPY                                  # net assets, expense ratio, advisers, share classes
 invd funds holdings SPY                             # the freshest composition (header: source · as of)
@@ -690,6 +717,7 @@ invd documents get <version_id> --blocks b12-b40 --footnotes
 invd documents get <version_id> --pages 1-3
 invd documents figure <version_id> --block-id b57
 invd search filings "supply chain risk" --symbol AAPL --form 10-K --item 1A
+invd search filings "Apple Operations" --symbol AAPL --exhibit-type EX-21.1   # only the subsidiaries exhibit
 ```
 
 ### SEC bulk data (Enterprise)
@@ -750,6 +778,7 @@ invd holders NVDA --source 13f                      # 13F managers (quarter end)
 invd holders AAPL --source 13f --period-end 2026-06-30 --instruments all
 invd holders NVDA --source nport                    # funds holding it (each fund's latest N-PORT report)
 invd holders NVDA --source issuer_file              # ETFs whose own holdings file holds it
+invd holders LOOP --source 13dg                     # holders above 5 % by their current 13D / 13G filing
 invd holders SPY --source 13f                       # who holds a fund
 invd holders changes AAPL --type new,sold_out       # 13F changes quarter over quarter
 invd filers holdings 0000102909                     # one 13F manager's portfolio
@@ -772,6 +801,8 @@ invd ownership beneficial AAPL --filer 0000102909 --no-current   # one holder's 
 invd ownership beneficial --filer 0001517137 --type activist     # one holder's activist filings across companies
 invd ownership sale-notices AAPL --filed-at-gte 2026-01-01       # Form 144 notices of planned insider sales
 invd ownership sale-notices --owner 0001214156                   # one seller's notices across issuers
+invd ownership beneficial                                         # every company's 13D / 13G filings of the last 7 days
+invd ownership sale-notices --filed-at-gte 2026-12-01 --filed-at-lte 2026-12-07   # market-wide, one week
 ```
 
 ### Latest reported insider positions

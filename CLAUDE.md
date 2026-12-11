@@ -1,5 +1,16 @@
 # invinite-data-cli (`invd`)
 
+CLI 19.0.0 / plugin 0.51.0 (backend `tasks/1-sec-api-gap-build/` task 7; published 2026-12-11, tag `v19.0.0`) adopt the
+Data API 19.0.0 contract (tag `data-sdk-v19.0.0` at `c9e2d101`; bundle producer revision `4e430ad3`, spec SHA-256
+`2c03ac74…`; skills pinned to `c9e2d101`). Breaking: `Holder` is a union discriminated by `source` (`13f` / `nport` /
+`issuer_file` positions, the slim `13dg` 5 % holder row). `ROW_UNION_FIELDS` in the manifest builder lists every
+branch's field for `listHolders` (as for insider positions); `holdersColumns` in `src/spec-commands.ts` gives `--source
+13dg` its own table and the overview a `percent_of_class` column. The holders `--source` list in `invd --help`
+(`TOP_COMMANDS`) is read from the manifest. Market-wide `ownership beneficial` / `sale-notices` (no subject = a filed
+window of ≤ 7 days) need no CLI code (the positional was already optional); a partial 13D / 13G or Form 144 scope
+prints `Complete from: <meta.coverage_start>` (also the overview's 13dg section). `instruments list --cusip|--isin`
+and `search filings --exhibit-type` are generated flags.
+
 CLI 18.6.0 / plugin 0.50.0 (backend `tasks/statement-sankey/` task 3; published 2026-12-11, tag `v18.6.0`) adopts the Data API
 18.6.0 contract (tag `data-sdk-v18.6.0` at `e438d7b6`, Fly v285; bundle producer revision `f234fcb7`) (additive: the optional `calculation` on the detailed / presentation financials,
 `AsReportedCalculationTerm` / `StandardizedCalculationTerm`): no command, flag or column change (JSON passes the lists

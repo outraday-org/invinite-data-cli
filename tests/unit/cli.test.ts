@@ -76,6 +76,8 @@ describe('--show-cost', () => {
 describe('help', () => {
   it('lists the eight most-used commands first and every one of them resolves', () => {
     expect(TOP_COMMANDS).toHaveLength(8);
+    // the holders sources come from the spec's enum (Data API 19.0 added 13dg)
+    expect(TOP_COMMANDS.find(([command]) => command.startsWith('invd holders'))?.[1]).toBe('who holds a stock or a fund (13f, nport, issuer_file, 13dg)');
     const help = createProgram().helpInformation();
     expect(help).toContain('financials');
     const program = createProgram();

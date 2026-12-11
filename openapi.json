@@ -3,7 +3,7 @@
   "info": {
     "title": "Invinite API",
     "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md); a paid Data plan is required. `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits. Each account logs up to 1000 (LITE), 10000 (STANDARD) or 50000 (PRO) matches per UTC day, or its Enterprise contract value; later matches are neither logged nor delivered (one `account.fire_cap_reached` per day). Delivery attempts per day are 3 times that. At most 60 fires per alert per rolling hour (beyond: counted in the next fire's `suppressed_since_last`). An end user's `max_fires_per_day` caps that user: beyond it `delivery_skipped: alert_user_fire_cap`.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk Data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
-    "version": "2026-12-04"
+    "version": "2026-12-11"
   },
   "components": {
     "securitySchemes": {
@@ -394,6 +394,7 @@
         "required": [
           "symbol",
           "name",
+          "cusip",
           "type",
           "structure",
           "exchange",
@@ -415,6 +416,12 @@
           "name": {
             "type": "string",
             "description": "Name",
+            "nullable": true
+          },
+          "cusip": {
+            "type": "string",
+            "description": "The listing's CUSIP: a fund's or ETN's own stored CUSIP, a stock's share-class CUSIP when exactly one is known; null otherwise (`cusip=` also finds a company by its registrant CUSIP)",
+            "example": "037833100",
             "nullable": true
           },
           "type": {
@@ -6682,12 +6689,14 @@
       },
       "FiledHolding": {
         "type": "object",
-        "description": "One reported line of one 13F-HR or NPORT-P filing, as filed (no issuer resolution). Same fields as `Holder`, so a filing's lines read like the holder lists",
+        "description": "One reported line of one 13F-HR or NPORT-P filing, as filed (no issuer resolution). The same fields as a `HolderPosition`, so a filing's lines read like the holder lists",
         "required": [
           "holder",
           "security",
           "source",
           "as_of",
+          "accepted_at",
+          "acceptance_precision",
           "accession_number",
           "shares",
           "value_usd",
@@ -6828,6 +6837,22 @@
             "format": "date",
             "description": "Filing date of the report (13F, N-PORT); null for an issuer file",
             "nullable": true
+          },
+          "accepted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "13F: when EDGAR accepted the filing; null when it is not known (see `acceptance_precision`) and on NPORT-P lines",
+            "example": "2026-08-07T16:32:05Z",
+            "nullable": true
+          },
+          "acceptance_precision": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "filing_date_only"
+            ],
+            "description": "stated = `accepted_at` is EDGAR's stated acceptance time; filing_date_only = no acceptance time is known (a 13F loaded from the SEC data set states its filing date only, N-PORT and issuer-file rows) and `accepted_at` is null",
+            "example": "stated"
           },
           "accession_number": {
             "type": "string",
@@ -8038,13 +8063,34 @@
         "title": "FactPlace"
       },
       "Holder": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/HolderPosition"
+          },
+          {
+            "$ref": "#/components/schemas/BeneficialHolder"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "source",
+          "mapping": {
+            "13f": "#/components/schemas/HolderPosition",
+            "nport": "#/components/schemas/HolderPosition",
+            "issuer_file": "#/components/schemas/HolderPosition",
+            "13dg": "#/components/schemas/BeneficialHolder"
+          }
+        }
+      },
+      "HolderPosition": {
         "type": "object",
-        "description": "One position of one holder in one security, as one source reports it (13F manager, N-PORT fund, ETF issuer file). The same row answers who holds a security (GET /v1/holders) and what a manager holds (GET /v1/filers/{cik}/holdings); rows are never summed across holders or sources",
+        "description": "One position of one holder in one security, as a 13F manager, an N-PORT fund or an ETF issuer file reports it. The same row answers who holds a security (GET /v1/holders, sources 13f / nport / issuer_file) and what a manager holds (GET /v1/filers/{cik}/holdings); rows are never summed across holders or sources",
         "required": [
           "holder",
           "security",
           "source",
           "as_of",
+          "accepted_at",
+          "acceptance_precision",
           "accession_number",
           "shares",
           "value_usd",
@@ -8186,6 +8232,22 @@
             "description": "Filing date of the report: 13F the base filing of the effective snapshot, N-PORT the NPORT-P's SEC filing date; null for an issuer file",
             "nullable": true
           },
+          "accepted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "13F: when EDGAR accepted the filing the row comes from (the base filing of the effective snapshot); null when only its filing date is known (see `acceptance_precision`) and on N-PORT and issuer-file rows",
+            "example": "2026-08-07T16:32:05Z",
+            "nullable": true
+          },
+          "acceptance_precision": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "filing_date_only"
+            ],
+            "description": "stated = `accepted_at` is EDGAR's stated acceptance time; filing_date_only = no acceptance time is known (a 13F loaded from the SEC data set states its filing date only, N-PORT and issuer-file rows) and `accepted_at` is null",
+            "example": "stated"
+          },
           "accession_number": {
             "type": "string",
             "nullable": true,
@@ -8259,7 +8321,112 @@
             }
           }
         },
-        "title": "Holder"
+        "title": "HolderPosition"
+      },
+      "BeneficialHolder": {
+        "type": "object",
+        "description": "A holder of 5 % or more of a class of the security by its current Schedule 13D / 13G filing (GET /v1/holders, source 13dg): one row per filing, a group of reporting persons is one row. The filing itself is on GET /v1/beneficial-ownership (`details`)",
+        "required": [
+          "holder",
+          "source",
+          "group_size",
+          "schedule",
+          "percent_of_class",
+          "shares",
+          "as_of",
+          "filing_date",
+          "accepted_at",
+          "accession_number",
+          "filing_url",
+          "details"
+        ],
+        "properties": {
+          "holder": {
+            "type": "object",
+            "description": "The first reporting person of the filing's cover pages (for a group, its first member)",
+            "required": [
+              "name",
+              "cik"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "nullable": true,
+                "description": "The reporting person's name as filed",
+                "example": "VANGUARD GROUP INC"
+              },
+              "cik": {
+                "type": "string",
+                "nullable": true,
+                "description": "The reporting person's CIK, 10 digits; null for a person without an EDGAR CIK",
+                "example": "0000102909"
+              }
+            }
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "13dg"
+            ],
+            "description": "13dg = a current Schedule 13D / 13G filing"
+          },
+          "group_size": {
+            "type": "integer",
+            "description": "How many reporting persons the cover pages name (1 for a single holder)",
+            "example": 1
+          },
+          "schedule": {
+            "type": "string",
+            "enum": [
+              "13D",
+              "13G"
+            ],
+            "description": "13D = activist (the holder may seek to influence the company); 13G = passive"
+          },
+          "percent_of_class": {
+            "type": "number",
+            "nullable": true,
+            "description": "Percent of the class held: the largest percent any reporting person of the cover states (a group's members state the group's holding, so they are never added)",
+            "example": 9.92
+          },
+          "shares": {
+            "type": "number",
+            "nullable": true,
+            "description": "Aggregate amount of that reporting person (shares of the class)",
+            "example": 153451954
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The event date of the filing (crossing 5 %, a change); null when not stated"
+          },
+          "filing_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Filing date"
+          },
+          "accepted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When EDGAR accepted the filing; null when not known"
+          },
+          "accession_number": {
+            "type": "string",
+            "description": "Accession of the filing"
+          },
+          "filing_url": {
+            "type": "string",
+            "description": "The filing's EDGAR index page"
+          },
+          "details": {
+            "type": "string",
+            "description": "Path of the holder's current filings on the company with every reporting person and item (GET /v1/beneficial-ownership with `company` and `filer`); when the holder has no CIK, `company` only, which lists every current filing on the company",
+            "example": "/v1/beneficial-ownership?company=0000320193&filer=0000102909"
+          }
+        },
+        "title": "BeneficialHolder"
       },
       "MetaPeriod": {
         "type": "object",
@@ -8299,6 +8466,8 @@
           "security",
           "type",
           "as_of",
+          "accepted_at",
+          "acceptance_precision",
           "prior_as_of",
           "shares",
           "shares_prior",
@@ -8460,6 +8629,22 @@
             "format": "date",
             "description": "Filing date of the current 13F report; null when the store does not state it",
             "nullable": true
+          },
+          "accepted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When EDGAR accepted the current quarter's filing (`filing_date` / `accession_number`); null when only its filing date is known or the position has no current report (sold out), see `acceptance_precision`",
+            "example": "2026-08-07T16:32:05Z",
+            "nullable": true
+          },
+          "acceptance_precision": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "filing_date_only"
+            ],
+            "description": "stated = `accepted_at` is EDGAR's stated acceptance time; filing_date_only = no acceptance time is known (a 13F loaded from the SEC data set states its filing date only) and `accepted_at` is null",
+            "example": "stated"
           },
           "accession_number": {
             "type": "string",
@@ -10086,6 +10271,8 @@
           "class_title",
           "cusip",
           "supersedes_accession",
+          "supersedes_note",
+          "superseded_by",
           "is_current",
           "holders",
           "purpose",
@@ -10167,8 +10354,19 @@
           },
           "supersedes_accession": {
             "type": "string",
-            "description": "The previous filing of the same company, primary reporting person and class (the amendment chain); null for the first filing of the chain",
+            "description": "The filing this one follows (`supersedes_note` says how it is known): the previous filing of the same company, primary reporting person and class, or an amendment's stated or registry predecessor, which may be a filing this API does not serve; null when none is known",
             "example": "0000102909-24-000877",
+            "nullable": true
+          },
+          "supersedes_note": {
+            "type": "string",
+            "description": "How `supersedes_accession` is known: chain = the previous served filing of the same company, primary reporting person and class; stated = the previous accession the amendment states; registry = the one latest earlier SEC filing of the same schedule naming the company and the primary reporting person; ambiguous:<n> = n candidates, none chosen; none = no predecessor (an original filing)",
+            "example": "chain"
+          },
+          "superseded_by": {
+            "type": "string",
+            "description": "The next served filing of the same company, primary reporting person and class; null for the latest filing of the chain",
+            "example": "0000102909-26-000101",
             "nullable": true
           },
           "is_current": {
@@ -10319,6 +10517,7 @@
           "filed_at",
           "accepted_at",
           "replaces_accession",
+          "replaces_note",
           "replaced_by",
           "plan_adoption_dates",
           "nothing_sold_past_3_months",
@@ -10326,6 +10525,8 @@
           "securities",
           "acquisitions",
           "sales_past_3_months",
+          "executed_trades",
+          "executed_trades_match",
           "parse_state",
           "filing_url",
           "source_url"
@@ -10395,7 +10596,13 @@
           },
           "replaces_accession": {
             "type": "string",
-            "description": "On an amendment: the notice it replaces; null when none is named or the reference is ambiguous",
+            "description": "On an amendment: the notice it replaces (`replaces_note` says how it is known), which may be a notice this API does not serve; null when none is known or the reference is ambiguous",
+            "nullable": true
+          },
+          "replaces_note": {
+            "type": "string",
+            "description": "On an amendment, how `replaces_accession` is known: stated = the previous accession the amendment states; matched = the nearest earlier served notice of the same seller and class; registry = the one latest earlier SEC Form 144 of the same issuer and seller; ambiguous:<n> = n candidates, none chosen; none = no predecessor found. null on an original notice",
+            "example": "stated",
             "nullable": true
           },
           "replaced_by": {
@@ -10445,6 +10652,21 @@
             "items": {
               "$ref": "#/components/schemas/InsiderSaleNoticeSale"
             }
+          },
+          "executed_trades": {
+            "type": "array",
+            "description": "The Form 4 open-market sales that match the notice (see `executed_trades_match`): the seller's non-derivative sales of the issuer's securities with a transaction date from the notice date (else the filing date) to 90 days after, oldest first, at most 20; [] without a seller CIK or a match. A hint, not a link the filer states",
+            "items": {
+              "$ref": "#/components/schemas/InsiderSaleNoticeTrade"
+            }
+          },
+          "executed_trades_match": {
+            "type": "string",
+            "enum": [
+              "issuer_owner_window"
+            ],
+            "description": "How `executed_trades` were matched: issuer_owner_window = same issuer, the seller is the Form 4 reporting owner, transaction date within 90 days of the notice",
+            "example": "issuer_owner_window"
           },
           "parse_state": {
             "type": "string",
@@ -10669,6 +10891,56 @@
           }
         },
         "title": "InsiderSaleNoticeSale"
+      },
+      "InsiderSaleNoticeTrade": {
+        "type": "object",
+        "description": "A Form 4 sale matched to a Form 144 notice (GET /v1/insider-trades/{id} reads the trade)",
+        "required": [
+          "id",
+          "accession_number",
+          "transaction_date",
+          "shares",
+          "price",
+          "value"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The insider trade's id (GET /v1/insider-trades/{id})",
+            "example": "a5bb573e79089a2ada1ba1ac1418d291:fefc0d0e43e4a3453f1e:0"
+          },
+          "accession_number": {
+            "type": "string",
+            "description": "Accession of the Form 4",
+            "example": "0001140361-26-043484"
+          },
+          "transaction_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date of the sale",
+            "example": "2026-11-10",
+            "nullable": true
+          },
+          "shares": {
+            "type": "number",
+            "description": "Shares sold",
+            "example": 2399,
+            "nullable": true
+          },
+          "price": {
+            "type": "number",
+            "description": "Price per share in USD",
+            "example": 351.36,
+            "nullable": true
+          },
+          "value": {
+            "type": "number",
+            "description": "Value of the sale in USD as reported",
+            "example": 842913,
+            "nullable": true
+          }
+        },
+        "title": "InsiderSaleNoticeTrade"
       },
       "Ipo": {
         "type": "object",
@@ -46774,7 +47046,7 @@
         "tags": [
           "Instruments"
         ],
-        "description": "List US stocks, ETFs, closed-end funds and ETNs.\n\nSearch by ticker prefix or part of a name with `q`. Results are symbols listed today, in ticker order. Use `is_active=all` to include delisted symbols, `is_active=false` for delisted ones only.\n\nEach instrument identifies its eligible datasets. Delisted rows name only the historical families served for their verified identity; their current instrument record remains available. A stock points to its company and a fund to its fund profile.",
+        "description": "List US stocks, ETFs, closed-end funds and ETNs.\n\nSearch by ticker prefix or part of a name with `q`, or look a security up by its identifier with `cusip` or `isin` (one of the two; a US ISIN is `US` + the CUSIP + a check digit). Results are symbols listed today, in ticker order. Use `is_active=all` to include delisted symbols, `is_active=false` for delisted ones only.\n\nEach instrument identifies its eligible datasets. Delisted rows name only the historical families served for their verified identity; their current instrument record remains available. A stock points to its company and a fund to its fund profile.\n\nAn identifier is matched in this order, and the first source that names a listed instrument answers: the CUSIP stored on a fund's or ETN's own listing; a share class's CUSIP (its ticker, else its company's primary listing); the CUSIP of the SEC registrant (its primary listing). An identifier without a match returns an empty page; a malformed one or a wrong check digit is a 400.",
         "parameters": [
           {
             "schema": {
@@ -46785,6 +47057,28 @@
             "required": false,
             "description": "Ticker prefix or a part of the name (case-insensitive)",
             "example": "TQQ"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z*@#]{9}$"
+            },
+            "in": "query",
+            "name": "cusip",
+            "required": false,
+            "description": "9-character CUSIP with its check digit (case-insensitive); not with `isin`",
+            "example": "543518104"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}[0-9A-Za-z]{9}[0-9]$"
+            },
+            "in": "query",
+            "name": "isin",
+            "required": false,
+            "description": "12-character US ISIN with its check digit (case-insensitive); not with `cusip`",
+            "example": "US5435181046"
           },
           {
             "schema": {
@@ -46981,6 +47275,7 @@
                     {
                       "symbol": "TQQQ",
                       "name": "ProShares  UltraPro QQQ",
+                      "cusip": "74347X831",
                       "type": "etf",
                       "structure": "registered_fund",
                       "exchange": "XNAS",
@@ -47160,6 +47455,7 @@
                 "example": {
                   "symbol": "TQQQ",
                   "name": "ProShares  UltraPro QQQ",
+                  "cusip": "74347X831",
                   "type": "etf",
                   "structure": "registered_fund",
                   "exchange": "XNAS",
@@ -66801,7 +67097,7 @@
         "tags": [
           "Filings"
         ],
-        "description": "Search SEC filing passages and get citations for matches.\n\nUse `mode=lexical` for ranked keywords and quoted phrases or `mode=literal` for exact characters. Narrow the search with `symbol`, `form`, `item` or a filing date range. Company and market-wide searches return up to 50 hits per page.\n\nEach hit cites a document version and source. For a search across issuers, check `meta.index.matches.cap` and the narrowing hint if the match set was capped.\n\nAn empty result with complete index coverage means no match. Check `meta.index` for partial coverage or forms outside the index. If `lexical` is null or `lexical.indexed` is zero and the page is empty, no document was searched.",
+        "description": "Search SEC filing passages and get citations for matches.\n\nUse `mode=lexical` for ranked keywords and quoted phrases or `mode=literal` for exact characters. Narrow the search with `symbol`, `form`, `item`, `exhibit_type` (exhibit documents such as `EX-21.1`) or a filing date range. Company and market-wide searches return up to 50 hits per page.\n\nEach hit cites a document version and source. For a search across issuers, check `meta.index.matches.cap` and the narrowing hint if the match set was capped. A search narrowed by `item` or `exhibit_type` is never capped: those filters bound the documents searched.\n\nAn empty result with complete index coverage means no match. Check `meta.index` for partial coverage or forms outside the index. If `lexical` is null or `lexical.indexed` is zero and the page is empty, no document was searched.",
         "parameters": [
           {
             "schema": {
@@ -66870,6 +67166,17 @@
             "required": false,
             "description": "Section ids, comma list",
             "example": "1A"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9 ._-]{1,30}(,[A-Za-z0-9 ._-]{1,30}){0,19}$"
+            },
+            "in": "query",
+            "name": "exhibit_type",
+            "required": false,
+            "description": "Exhibit document types, comma list of up to 20 (`EX-21.1` subsidiaries, `EX-10.1` a material contract; case-insensitive); only those exhibits are searched",
+            "example": "EX-21.1"
           },
           {
             "schema": {
@@ -67596,6 +67903,8 @@
                       "source": "13f",
                       "as_of": "2026-06-30",
                       "filing_date": "2026-08-07",
+                      "accepted_at": null,
+                      "acceptance_precision": "filing_date_only",
                       "accession_number": "0002012383-26-003238",
                       "filing_url": "https://www.sec.gov/Archives/edgar/data/2012383/000201238326003238/0002012383-26-003238-index.htm",
                       "shares": 451400,
@@ -67616,9 +67925,7 @@
                   "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsIjEzMTQxNDYyMSIsMjUsMCwwXSwiZiI6IjZjYmFjOTMwNjI4ZTk2NzEifQ",
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null
+                      "state": "complete"
                     },
                     "source": {
                       "accession": "0002012383-26-003238",
@@ -69806,7 +70113,7 @@
         "tags": [
           "Holders"
         ],
-        "description": "List the managers and funds that hold a security.\n\nLook up a stock, fund or ETN with `symbol`. The overview gives each source its own section ordered by position value. Check `meta.sections` for each section's date and whether more rows are available. Choose one `source` to page through it.\n\n`13f` shows managers at quarter end. `nport` uses each fund's latest public report on or before `period_end`. `issuer_file` uses the newest ETF holdings file. The same underlying position can appear in more than one source, so adding their totals can double-count it.\n\nFor 13F history pass `source=13f` with `period_end.gte` and / or `period_end.lte` instead of `period_end`: the rows of every quarter in the range, newest quarter first, and `meta.periods` with each quarter's availability. A quarter the store does not hold is listed as `quarter_unavailable`, never skipped.",
+        "description": "List the managers, funds and 5 % holders that hold a security.\n\nLook up a stock, fund or ETN with `symbol`. The overview gives each source its own section in order: 13F managers, N-PORT funds and ETF issuer files by position value, then 13D / 13G holders by percent of class. Check `meta.sections` for each section's date and whether more rows are available. Choose one `source` to page through it.\n\n`13f` shows managers at quarter end. `nport` uses each fund's latest public report on or before `period_end`. `issuer_file` uses the newest ETF holdings file. `13dg` lists a stock's or closed-end fund's current Schedule 13D / 13G filings of 5 % or more. One position can appear in several sources, so adding their totals can double-count it.\n\nFor 13F history pass `source=13f` with `period_end.gte` and / or `period_end.lte` instead of `period_end`: the rows of every quarter in the range, newest quarter first, and `meta.periods` with each quarter's availability.",
         "parameters": [
           {
             "schema": {
@@ -69825,13 +70132,14 @@
               "enum": [
                 "13f",
                 "nport",
-                "issuer_file"
+                "issuer_file",
+                "13dg"
               ]
             },
             "in": "query",
             "name": "source",
             "required": false,
-            "description": "One source: `13f`, `nport` or `issuer_file` (its full list, paged); without it the overview of all three",
+            "description": "One source: `13f`, `nport`, `issuer_file` or `13dg` (its full list, paged); without it the overview of every source",
             "example": "13f"
           },
           {
@@ -69842,7 +70150,7 @@
             "in": "query",
             "name": "period_end",
             "required": false,
-            "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); not with period_end.gte / period_end.lte",
+            "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); not with period_end.gte / period_end.lte, source=issuer_file or source=13dg",
             "example": "2026-06-30"
           },
           {
@@ -69982,7 +70290,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "A page of Holder rows (the list envelope, R3)",
+                  "description": "A page of Holder rows (the list envelope, R3; one row type per source, discriminated by `source`)",
                   "type": "object",
                   "required": [
                     "data",
@@ -70019,7 +70327,8 @@
                           "enum": [
                             "13f",
                             "nport",
-                            "issuer_file"
+                            "issuer_file",
+                            "13dg"
                           ],
                           "nullable": true,
                           "description": "The source of every row (source=); null for the overview (each section names its own)"
@@ -70029,6 +70338,12 @@
                           "format": "date-time",
                           "nullable": true,
                           "description": "The research snapshot the page reads"
+                        },
+                        "coverage_start": {
+                          "type": "string",
+                          "format": "date",
+                          "nullable": true,
+                          "description": "source=13dg only: the first filing date from which every Schedule 13D / 13G filing on the company is served"
                         },
                         "counting": {
                           "type": "string",
@@ -70071,9 +70386,10 @@
                                 "enum": [
                                   "13f",
                                   "nport",
-                                  "issuer_file"
+                                  "issuer_file",
+                                  "13dg"
                                 ],
-                                "description": "13f, nport or issuer_file"
+                                "description": "13f, nport, issuer_file or 13dg"
                               },
                               "state": {
                                 "type": "string",
@@ -70084,7 +70400,7 @@
                                   "not_covered",
                                   "unavailable"
                                 ],
-                                "description": "complete / partial / pending as `meta.coverage.state`; not_covered = this source knows no holder of the security (or cannot tell it apart, see `reason`); unavailable = the source is switched off or out (retry later)"
+                                "description": "complete / partial / pending as `meta.coverage.state`; not_covered = this source knows no holder of the security (or cannot tell it apart, see `reason`; 13dg: an ETF or an ETN has no Schedule 13D / 13G section); unavailable = the source is switched off or out (retry later)"
                               },
                               "reason": {
                                 "type": "string",
@@ -70094,13 +70410,13 @@
                               "as_of": {
                                 "type": "string",
                                 "format": "date",
-                                "description": "The newest date of this source's rows (13F: the quarter read; N-PORT: the newest report; issuer file: the newest file)",
+                                "description": "The newest date of this source's rows (13F: the quarter read; N-PORT: the newest report; issuer file: the newest file; 13dg: the newest event date)",
                                 "nullable": true
                               },
                               "total": {
                                 "type": "integer",
                                 "nullable": true,
-                                "description": "How many rows this source's whole list has (13F positions, N-PORT funds, ETFs with an issuer file), as the source counts them; null when it could not count"
+                                "description": "How many rows this source's whole list has (13F positions, N-PORT funds, ETFs with an issuer file, 13D / 13G holders), as the source counts them; null when it could not count"
                               },
                               "rows": {
                                 "type": "integer",
@@ -70115,6 +70431,12 @@
                                 "format": "date",
                                 "nullable": true,
                                 "description": "The answered 13F section only: latest processed filing date in its reporting-quarter coverage scope, not its as_of quarter or a completeness boundary. Absent on refused sections and other sources."
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date",
+                                "nullable": true,
+                                "description": "The answered 13dg section only: the first filing date from which every Schedule 13D / 13G filing on the company is served. Absent on other sections"
                               }
                             }
                           }
@@ -70134,58 +70456,42 @@
                   "data": [
                     {
                       "holder": {
-                        "type": "institution",
-                        "name": "BlackRock, Inc.",
-                        "cik": "0002012383",
-                        "registrant_name": null,
-                        "fund_key": null,
-                        "series_id": null,
-                        "class_tickers": [],
-                        "symbols": [],
-                        "issuer_file_as_of": null
+                        "name": "Viking Capital Corp./ON",
+                        "cik": "0002169621"
                       },
-                      "security": {
-                        "symbol": "NVDA",
-                        "name": "NVIDIA CORP",
-                        "cik": "0001045810",
-                        "cusip": "67066G104",
-                        "isin": null,
-                        "fund_key": null,
-                        "resolution": null
-                      },
-                      "source": "13f",
-                      "as_of": "2026-09-30",
-                      "filing_date": "2026-11-13",
-                      "accession_number": "0002012383-26-003985",
-                      "filing_url": "https://www.sec.gov/Archives/edgar/data/2012383/000201238326003985/0002012383-26-003985-index.htm",
-                      "shares": 1940885915,
-                      "shares_type": "SH",
-                      "value_usd": 443259525419,
-                      "weight_pct": null,
-                      "asset_cat": null,
-                      "put_call": null,
-                      "investment_discretion": "SOLE",
-                      "voting_authority": {
-                        "sole": 1754986398,
-                        "shared": 0,
-                        "none": 185899518
-                      }
+                      "source": "13dg",
+                      "group_size": 1,
+                      "schedule": "13G",
+                      "percent_of_class": 22.9,
+                      "shares": 20009097,
+                      "as_of": "2026-11-25",
+                      "filing_date": "2026-12-10",
+                      "accepted_at": "2026-12-10T16:42:28Z",
+                      "accession_number": "0002169621-26-000001",
+                      "filing_url": "https://www.sec.gov/Archives/edgar/data/1504678/000216962126000001/0002169621-26-000001-index.htm",
+                      "details": "/v1/beneficial-ownership?company=0001504678&filer=0002169621"
                     }
                   ],
-                  "has_more": true,
-                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsImV5SjJJam94TENKeElqb2lPRFV3T1RZM1pXWXhNVEpoTkdZNFlUWXhNVFEzTW1aaElpd2ljQ0k2SWpJd01qWXRNVEV0TWpsVU1UVTZNRGM2TURFdU9UUTNOelF6S3pBd09qQXdJaXdpYXlJNld5SXpOamt3TmpnNU9ESXpJaXdpTnpJd05qY3lJaXdpTmpjd05qWkhNVEEwZkhCdmMybDBh…",
+                  "has_more": false,
+                  "next_cursor": null,
                   "meta": {
                     "coverage": {
-                      "state": "partial",
-                      "latest_processed_filing_date": "2026-11-25"
+                      "state": "complete"
                     },
-                    "source": "13f",
-                    "pinned_at": "2026-11-29T15:07:01.947Z",
-                    "counting": "One row per manager and position as that manager reported it in its effective 13F snapshot (amendments applied); rows are never summed across managers",
+                    "source": "13dg",
+                    "pinned_at": "2026-12-11T17:02:00.366Z",
+                    "coverage_start": "2024-12-18",
+                    "counting": "One row per current Schedule 13D / 13G filing of 5 % or more, its largest stated percent of class; a group of reporting persons is one row, rows are never summed across filings",
                     "funds_with_issuer_file": null,
-                    "reason": "coverage_partial",
+                    "reason": null,
                     "snapshot_changed": null,
-                    "sections": null
+                    "sections": null,
+                    "periods": [
+                      {
+                        "period_end": "2026-09-30",
+                        "availability": "complete"
+                      }
+                    ]
                   }
                 }
               }
@@ -70479,8 +70785,8 @@
                     {
                       "holder": {
                         "type": "institution",
-                        "name": "SUN LIFE FINANCIAL INC",
-                        "cik": "0001097362",
+                        "name": "SANDLER CAPITAL MANAGEMENT",
+                        "cik": "0001000742",
                         "registrant_name": null,
                         "fund_key": null,
                         "series_id": null,
@@ -70500,25 +70806,37 @@
                       "type": "new",
                       "as_of": "2026-09-30",
                       "prior_as_of": "2026-06-30",
-                      "filing_date": "2026-11-13",
-                      "accession_number": "0001104659-26-126705",
-                      "shares": 169140,
+                      "filing_date": "2026-11-17",
+                      "accepted_at": "2026-11-17T21:51:34Z",
+                      "acceptance_precision": "stated",
+                      "accession_number": "0001140361-26-044535",
+                      "shares": 14360,
                       "shares_prior": 0,
-                      "shares_change": 169140,
+                      "shares_change": 14360,
                       "shares_change_pct": 1,
                       "shares_type": "SH",
-                      "value_usd": 38628000,
-                      "value_change_usd": 38628000,
-                      "put_call": null
+                      "value_usd": 3279537,
+                      "value_change_usd": 3279537,
+                      "put_call": null,
+                      "period_end": "2026-11-12",
+                      "prior_period_end": "2026-11-12"
                     }
                   ],
-                  "has_more": false,
-                  "next_cursor": null,
+                  "has_more": true,
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsIiIsMjUsMjUsMjAwXSwiZiI6IjljYjc0ZTA1NDZjYWM2ZGQifQ",
                   "meta": {
                     "coverage": {
                       "state": "partial",
-                      "latest_processed_filing_date": "2026-11-25"
-                    }
+                      "latest_processed_filing_date": "2026-12-11"
+                    },
+                    "periods": [
+                      {
+                        "period_end": "2026-09-30",
+                        "prior_period_end": "2026-06-30",
+                        "availability": "complete",
+                        "prior_availability": "complete"
+                      }
+                    ]
                   }
                 }
               }
@@ -70751,7 +71069,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "A page of Holder rows (the list envelope, R3)",
+                  "description": "A page of HolderPosition rows (the list envelope, R3)",
                   "type": "object",
                   "required": [
                     "data",
@@ -70764,7 +71082,7 @@
                       "type": "array",
                       "description": "The rows of this page",
                       "items": {
-                        "$ref": "#/components/schemas/Holder"
+                        "$ref": "#/components/schemas/HolderPosition"
                       }
                     },
                     "has_more": {
@@ -70831,6 +71149,8 @@
                       "source": "13f",
                       "as_of": "2026-09-30",
                       "filing_date": "2026-11-13",
+                      "accepted_at": "2026-11-13T20:52:08Z",
+                      "acceptance_precision": "stated",
                       "accession_number": "0002012383-26-003985",
                       "filing_url": "https://www.sec.gov/Archives/edgar/data/2012383/000201238326003985/0002012383-26-003985-index.htm",
                       "shares": 1940885915,
@@ -70848,14 +71168,20 @@
                     }
                   ],
                   "has_more": true,
-                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsImV5SjJJam94TENKeElqb2laamt3TVdNek0yTmlPRFZoTVRrNE1qSTFPVFUyTURVMklpd2ljQ0k2SWpJd01qWXRNVEV0TWpsVU1UVTZNRGM2TURVdU9EQXpNRFU0S3pBd09qQXdJaXdpYXlJNld5SXpOak16T0RJNE1EQTFNeUlzSWpJd01USXpPRE1pTENJMU56WXpObEV4TURSOGNHOXph…",
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsImV5SjJJam94TENKeElqb2laamt3TVdNek0yTmlPRFZoTVRrNE1qSTFPVFUyTURVMklpd2ljQ0k2SWpJd01qWXRNVEl0TVRGVU1UYzZNREU2TVRndU1EUTBNemcyS3pBd09qQXdJaXdpYXlJNld5SXpOak16T0RJNE1EQTFNeUlzSWpJd01USXpPRE1pTENJMU56WXpObEV4TURSOGNHOXph…",
                   "meta": {
                     "coverage": {
-                      "state": "partial",
-                      "latest_processed_filing_date": "2026-11-25"
+                      "state": "complete",
+                      "latest_processed_filing_date": "2026-12-11"
                     },
-                    "pinned_at": "2026-11-29T15:07:05.803Z",
-                    "counting": "One row per manager and position as that manager reported it in its effective 13F snapshot (amendments applied); rows are never summed across managers"
+                    "pinned_at": "2026-12-11T17:01:18.044Z",
+                    "counting": "One row per manager and position as that manager reported it in its effective 13F snapshot (amendments applied); rows are never summed across managers",
+                    "periods": [
+                      {
+                        "period_end": "2026-09-30",
+                        "availability": "complete"
+                      }
+                    ]
                   }
                 }
               }
@@ -71156,6 +71482,8 @@
                       "as_of": "2026-09-30",
                       "prior_as_of": "2026-06-30",
                       "filing_date": "2026-11-13",
+                      "accepted_at": "2026-11-13T20:52:08Z",
+                      "acceptance_precision": "stated",
                       "accession_number": "0002012383-26-003985",
                       "shares": 10328096,
                       "shares_prior": 0,
@@ -71164,7 +71492,9 @@
                       "shares_type": "SH",
                       "value_usd": 185079471,
                       "value_change_usd": 185079471,
-                      "put_call": null
+                      "put_call": null,
+                      "period_end": "2026-11-12",
+                      "prior_period_end": "2026-11-12"
                     }
                   ],
                   "has_more": true,
@@ -71172,8 +71502,16 @@
                   "meta": {
                     "coverage": {
                       "state": "partial",
-                      "latest_processed_filing_date": "2026-11-25"
-                    }
+                      "latest_processed_filing_date": "2026-12-11"
+                    },
+                    "periods": [
+                      {
+                        "period_end": "2026-09-30",
+                        "prior_period_end": "2026-06-30",
+                        "availability": "complete",
+                        "prior_availability": "complete"
+                      }
+                    ]
                   }
                 }
               }
@@ -73320,7 +73658,7 @@
         "tags": [
           "Ownership"
         ],
-        "description": "List the Schedule 13D and 13G filings of holders above 5 % of a class of a listed company.\n\nSchedule 13D is the activist form: the holder may seek to influence the company. Schedule 13G is the passive form. A 13G is a cover filing of one holder above 5 % of one class, not a portfolio position; for a manager's positions use GET /v1/holders (13F). Each row is one filing with every reporting person of its cover pages.\n\nUse `company` for the filings on a company or `filer` for one reporting person's filings across companies; one of the two is required. `current=true` (the default) lists only the latest filing per company, primary reporting person and class; `current=false` lists the whole amendment chain, linked by `supersedes_accession`. Rows run from the newest filing to the oldest.\n\nWith several companies or persons, results follow the requested order, newest filings first within each. Coverage: structured filings since 2024-12-18 (the first day of mandatory XML), for listed subject companies only; older filings are not served.",
+        "description": "List the Schedule 13D and 13G filings of holders above 5 % of a class of a listed company.\n\nSchedule 13D is the activist form: the holder may seek to influence the company. Schedule 13G is the passive form. A 13G is a cover filing of one holder above 5 % of one class, not a portfolio position; for a manager's positions use GET /v1/holders (13F). Each row is one filing with every reporting person of its cover pages.\n\nUse `company` for the filings on a company or `filer` for one reporting person's filings across companies; without either, every company's filings of a filed window of at most 7 days (`filed_at.*`, default the last 7 days). `current=true` (the default) lists the latest filing per company, primary reporting person and class; `current=false` the whole chain (`supersedes_accession`, `superseded_by`).\n\nRows run from the newest filing to the oldest, scope by scope in the requested order. Coverage: listed subject companies, from the first structured filing day (2024-12-18); `meta.coverage.state` says whether every filing of the requested scope is loaded and `meta.coverage_start` from which filing date on.",
         "parameters": [
           {
             "schema": {
@@ -73330,7 +73668,7 @@
             "in": "query",
             "name": "company",
             "required": false,
-            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required.",
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: without `company` and the person filter (`filer` / `owner`), the list reads every company's filings of a filed window of at most 7 days (`filed_at.*`, default the last 7 days).",
             "example": "AAPL"
           },
           {
@@ -73341,7 +73679,7 @@
             "in": "query",
             "name": "filer",
             "required": false,
-            "description": "Reporting-person CIK (all digits, any padding): that person's filings across companies; a comma list of 1–50 reads several persons. One of `company` / `filer` is required; both = the persons' filings on those companies",
+            "description": "Reporting-person CIK (all digits, any padding): that person's filings across companies; a comma list of 1–50 reads several persons. With `company` too = the persons' filings on those companies; without `company` and `filer` = every company's filings of a filed window of at most 7 days",
             "example": "0000102909"
           },
           {
@@ -73377,7 +73715,7 @@
             "in": "query",
             "name": "filed_at.gte",
             "required": false,
-            "description": "`filed_at` on or after this date (the filing date)",
+            "description": "`filed_at` on or after this date (the filing date). Without a company and a person: the window's first day (default 6 days before the upper bound), the window spans at most 7 days",
             "example": "2025-01-01"
           },
           {
@@ -73399,7 +73737,7 @@
             "in": "query",
             "name": "filed_at.lte",
             "required": false,
-            "description": "`filed_at` on or before this date (the filing date)",
+            "description": "`filed_at` on or before this date (the filing date). Without a company and a person: the window's last day (default open, today)",
             "example": "2025-01-01"
           },
           {
@@ -73553,7 +73891,7 @@
                         },
                         "coverage_start": {
                           "type": "string",
-                          "description": "First filing date of the structured history (2024-12-18)",
+                          "description": "First filing date from which every filing of the requested scope is served (the first structured day when none is missing); with several scopes the latest of theirs",
                           "format": "date",
                           "nullable": true
                         }
@@ -73564,42 +73902,44 @@
                 "example": {
                   "data": [
                     {
-                      "accession_number": "0000950157-26-001110",
+                      "accession_number": "0001167557-26-000270",
                       "company": {
                         "cik": "0001632127",
                         "ticker": "CABO"
                       },
                       "company_name": "Cable One, Inc.",
-                      "form": "SCHEDULE 13D/A",
-                      "schedule": "13D",
-                      "is_amendment": true,
-                      "amendment_no": 7,
-                      "event_date": "2026-10-16",
-                      "filed_at": "2026-10-19",
-                      "accepted_at": "2026-10-20T01:48:39Z",
-                      "class_title": "Common Stock, par value $0.01 per share",
+                      "form": "SCHEDULE 13G",
+                      "schedule": "13G",
+                      "is_amendment": false,
+                      "amendment_no": null,
+                      "event_date": "2026-09-30",
+                      "filed_at": "2026-11-13",
+                      "accepted_at": "2026-11-13T14:43:04Z",
+                      "class_title": "Common Stock, par value $0.01",
                       "cusip": "12685J105",
-                      "supersedes_accession": "0000950157-26-001101",
+                      "supersedes_accession": null,
+                      "supersedes_note": "none",
+                      "superseded_by": null,
                       "is_current": true,
                       "holders": [
                         {
-                          "filer_cik": "0001018401",
-                          "name": "Donald E. Graham",
-                          "type_of_person": "IN",
+                          "filer_cik": "0001167557",
+                          "name": "AQR Capital Management, LLC",
+                          "type_of_person": "IA",
                           "citizenship": "X1",
-                          "sole_voting_power": 55811,
-                          "shared_voting_power": 227071,
-                          "sole_dispositive_power": 55811,
-                          "shared_dispositive_power": 227071,
-                          "aggregate_amount": 282882,
-                          "percent_of_class": 4.99,
-                          "source_of_funds": "OO",
-                          "is_group_member": false
+                          "sole_voting_power": 0,
+                          "shared_voting_power": 307738,
+                          "sole_dispositive_power": 0,
+                          "shared_dispositive_power": 307738,
+                          "aggregate_amount": 307738,
+                          "percent_of_class": 5.42,
+                          "source_of_funds": null,
+                          "is_group_member": null
                         }
                       ],
                       "purpose": null,
                       "parse_state": "parsed",
-                      "filing_url": "https://www.sec.gov/Archives/edgar/data/1632127/000095015726001110/0000950157-26-001110-index.htm",
+                      "filing_url": "https://www.sec.gov/Archives/edgar/data/1632127/000116755726000270/0001167557-26-000270-index.htm",
                       "source_url": null
                     }
                   ],
@@ -73607,13 +73947,10 @@
                   "next_cursor": null,
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null,
-                      "reason": "period_not_computed"
+                      "state": "partial"
                     },
-                    "pinned_at": "2026-11-26T06:48:11.734Z",
-                    "coverage_start": "2024-12-18"
+                    "pinned_at": "2026-12-11T17:01:22.103Z",
+                    "coverage_start": "2026-08-15"
                   }
                 }
               }
@@ -73682,7 +74019,7 @@
         "tags": [
           "Ownership"
         ],
-        "description": "List the Form 144 notices of a proposed sale of restricted or control securities of a listed company.\n\nA notice is a proposed sale, not an executed one: the seller may sell less or nothing. Executed trades are reported on Form 4 (GET /v1/insider-trades). Each row is one notice with the securities to be sold, how they were acquired and the seller's sales of the past three months.\n\nAn amendment (144/A) names the notice it replaces in `replaces_accession`, and the replaced notice names its newest replacement in `replaced_by`.\n\nUse `company` for an issuer's notices or `owner` for one seller's notices across issuers (one of the two is required). Rows run from the newest filing to the oldest; with several companies or sellers, results follow the requested order, newest notices first within each. Coverage: electronic notices since 2023-04-13, for listed issuers only.",
+        "description": "List the Form 144 notices of a proposed sale of restricted or control securities of a listed company.\n\nA notice is a proposed sale, not an executed one: the seller may sell less or nothing. Executed trades are reported on Form 4 (GET /v1/insider-trades); `executed_trades` lists the seller's Form 4 sales that match a notice. Each row is one notice with the securities to be sold, how they were acquired and the seller's sales of the past three months.\n\nAn amendment (144/A) names the notice it replaces in `replaces_accession` (how it is known: `replaces_note`), and the replaced notice names its newest replacement in `replaced_by`.\n\nUse `company` for an issuer's notices or `owner` for one seller's notices across issuers. Without either, the notices on every issuer of a filed window of at most 7 days are listed (`filed_at.*`, default the last 7 days). Rows run newest filing first, scope by scope in the requested order. Coverage: listed issuers, from the first electronic notice day (2023-04-13); see `meta.coverage`.",
         "parameters": [
           {
             "schema": {
@@ -73692,7 +74029,7 @@
             "in": "query",
             "name": "company",
             "required": false,
-            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required.",
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: without `company` and the person filter (`filer` / `owner`), the list reads every company's filings of a filed window of at most 7 days (`filed_at.*`, default the last 7 days).",
             "example": "AAPL"
           },
           {
@@ -73703,7 +74040,7 @@
             "in": "query",
             "name": "owner",
             "required": false,
-            "description": "Seller CIK (all digits, any padding): that person's notices across issuers; a comma list of 1–50 reads several sellers. One of `company` / `owner` is required; both = the sellers' notices on those companies",
+            "description": "Seller CIK (all digits, any padding): that person's notices across issuers; a comma list of 1–50 reads several sellers. With `company` too = the sellers' notices on those companies; without `company` and `owner` = every issuer's notices of a filed window of at most 7 days",
             "example": "0001214156"
           },
           {
@@ -73714,7 +74051,7 @@
             "in": "query",
             "name": "filed_at.gte",
             "required": false,
-            "description": "`filed_at` on or after this date (the filing date)",
+            "description": "`filed_at` on or after this date (the filing date). Without a company and a person: the window's first day (default 6 days before the upper bound), the window spans at most 7 days",
             "example": "2025-01-01"
           },
           {
@@ -73736,7 +74073,7 @@
             "in": "query",
             "name": "filed_at.lte",
             "required": false,
-            "description": "`filed_at` on or before this date (the filing date)",
+            "description": "`filed_at` on or before this date (the filing date). Without a company and a person: the window's last day (default open, today)",
             "example": "2025-01-01"
           },
           {
@@ -73890,7 +74227,7 @@
                         },
                         "coverage_start": {
                           "type": "string",
-                          "description": "First filing date of the electronic history (2023-04-13)",
+                          "description": "First filing date from which every filing of the requested scope is served (the first structured day when none is missing); with several scopes the latest of theirs",
                           "format": "date",
                           "nullable": true
                         }
@@ -73901,64 +74238,76 @@
                 "example": {
                   "data": [
                     {
-                      "accession_number": "0000080424-26-000259",
+                      "accession_number": "0000080424-26-000274",
                       "company": {
                         "cik": "0000080424",
                         "ticker": "PG"
                       },
                       "company_name": "PROCTER & GAMBLE Co",
                       "filer": {
-                        "cik": "0002110932",
-                        "name": "Gama Paul"
+                        "cik": "0002134647",
+                        "name": "Abd El Hak Hesham"
                       },
                       "relationships": [
                         "Officer"
                       ],
                       "form": "144",
                       "is_amendment": false,
-                      "notice_date": "2026-10-22",
-                      "filed_at": "2026-10-22",
-                      "accepted_at": "2026-10-22T21:04:11Z",
+                      "notice_date": "2026-11-09",
+                      "filed_at": "2026-11-09",
+                      "accepted_at": "2026-11-09T19:08:45Z",
                       "replaces_accession": null,
+                      "replaces_note": null,
                       "replaced_by": null,
                       "plan_adoption_dates": [],
                       "nothing_sold_past_3_months": false,
-                      "remarks": "1) Aggregate market value based on average of high and low price on October 21, 2026.",
+                      "remarks": "1) Aggregate market value based on average of high and low price on November 6, 2026.",
                       "securities": [
                         {
                           "class_title": "Common Stock",
                           "broker": "Morgan Stanley Smith Barney LLC Executive Financial Services",
-                          "shares_to_sell": 14623,
-                          "market_value": 2306558.91,
-                          "shares_outstanding": 2324433060,
-                          "approximate_sale_date": "2026-10-23",
+                          "shares_to_sell": 2250,
+                          "market_value": 370080,
+                          "shares_outstanding": 2317783143,
+                          "approximate_sale_date": "2026-11-10",
                           "exchange": "NYSE"
                         }
                       ],
                       "acquisitions": [
                         {
                           "class_title": "Common Stock",
-                          "acquired_date": "2026-10-01",
-                          "nature_of_acquisition": "Restricted Stock Unit Award",
+                          "acquired_date": "2025-08-18",
+                          "nature_of_acquisition": "Performance Stock Program Award",
                           "acquired_from": "The Procter & Gamble Company",
                           "is_gift": false,
                           "donor_acquired_date": null,
-                          "amount_acquired": 12517,
-                          "payment_date": "2026-10-01",
+                          "amount_acquired": 10731,
+                          "payment_date": "2025-08-18",
                           "nature_of_payment": "NA"
                         }
                       ],
                       "sales_past_3_months": [
                         {
-                          "seller_name": "Paul Gama",
+                          "seller_name": "Hesham Abd El Hak",
                           "class_title": "Common Stock",
-                          "sale_date": "2026-10-05",
-                          "amount_sold": 2225,
-                          "gross_proceeds": 323381.56
+                          "sale_date": "2026-08-20",
+                          "amount_sold": 1936,
+                          "gross_proceeds": 278377.44
                         }
                       ],
+                      "executed_trades": [
+                        {
+                          "id": "e16fc430cfa7c6de090343539a4aab64:898ca6e0634f4f5f1591:0",
+                          "accession_number": "0000080424-26-000275",
+                          "transaction_date": "2026-11-12",
+                          "shares": 2250,
+                          "price": 168.47,
+                          "value": 379058
+                        }
+                      ],
+                      "executed_trades_match": "issuer_owner_window",
                       "parse_state": "parsed",
-                      "filing_url": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000259/0000080424-26-000259-index.htm",
+                      "filing_url": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000274/0000080424-26-000274-index.htm",
                       "source_url": null
                     }
                   ],
@@ -73966,12 +74315,9 @@
                   "next_cursor": null,
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null,
-                      "reason": "period_not_computed"
+                      "state": "complete"
                     },
-                    "pinned_at": "2026-11-26T06:48:11.960Z",
+                    "pinned_at": "2026-12-11T17:01:24.218Z",
                     "coverage_start": "2023-04-13"
                   }
                 }

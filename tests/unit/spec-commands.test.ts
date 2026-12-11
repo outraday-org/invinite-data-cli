@@ -1146,6 +1146,89 @@ describe('output', () => {
     expect(out.join('\n')).toContain('NVDA');
   });
 
+  // Data API 19.0: `Holder` is a union by `source`; a 13dg row is a 5 % holder (percent of class, no value or weight).
+  const loopHolder = {
+    holder: { name: 'Global Value Investment Corp.', cik: '0001517137' }, source: '13dg', group_size: 6, schedule: '13D',
+    percent_of_class: 22.86, shares: 10_870_520, as_of: '2026-11-03', filing_date: '2026-11-05',
+    accepted_at: '2026-11-05T16:02:11Z', accession_number: '0001517137-26-000012', filing_url: 'https://www.sec.gov/x',
+    details: '/v1/beneficial-ownership?company=LOOP&filer=0001517137',
+  };
+
+  it('invd holders LOOP --source 13dg prints the 5 % holder table: schedule and percent of class, not value or weight', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(page([loopHolder], null, { coverage: { state: 'complete' }, source: '13dg', coverage_start: '2024-12-18' }));
+    await run('holders', 'LOOP', '--source', '13dg', '--output', 'table');
+    expect(new URL(calls()[0]?.url ?? '').searchParams.get('source')).toBe('13dg');
+    const [header, , row] = out.join('\n').split('\n');
+    expect(header?.split(/\s+/).filter(Boolean)).toEqual(['holder.name', 'schedule', 'percent_of_class', 'shares', 'group_size', 'as_of', 'filing_date']);
+    expect(row).toContain('Global Value Investment Corp.');
+    expect(row).toContain('22.86');
+    expect(row).toContain('13D');
+    expect(err.join('\n')).toContain('source: current Schedule 13D / 13G filings (5 % holders)');
+    // a complete scope states no coverage start
+    expect(err.join('\n')).not.toContain('Complete from');
+  });
+
+  it('the holders overview adds the percent column and notes only a loading 13D / 13G section', async () => {
+    const position = { holder: { name: 'VANGUARD GROUP INC' }, source: '13f', shares: 5_000_000, value_usd: 1e8, weight_pct: 0.1, as_of: '2026-09-30' };
+    const sections = (state: string) => [
+      { source: '13f', state: 'complete', as_of: '2026-09-30', total: 1, rows: 1, has_more: false },
+      { source: '13dg', state, as_of: '2026-11-03', total: 1, rows: 1, has_more: false, coverage_start: '2025-06-02' },
+    ];
+    vi.mocked(fetch).mockResolvedValueOnce(page([position, loopHolder], null, { coverage: { state: 'partial' }, sections: sections('partial') }));
+    await run('holders', 'LOOP', '--output', 'table');
+    expect(out.join('\n').split('\n')[0]?.split(/\s+/).filter(Boolean)).toEqual(['holder.name', 'source', 'shares', 'value_usd', 'weight_pct', 'as_of', 'percent_of_class']);
+    expect(out.join('\n')).toContain('22.86');
+    expect(err.join('\n')).toContain('13D / 13G coverage: partial');
+    expect(err.join('\n')).toContain('13D / 13G complete from: 2025-06-02');
+    err = [];
+    // an ETF's 13dg section is not_covered by design: no note
+    vi.mocked(fetch).mockResolvedValueOnce(page([position], null, { coverage: { state: 'complete' }, sections: sections('not_covered') }));
+    await run('holders', 'SPY', '--output', 'table');
+    expect(err.join('\n')).not.toContain('13D / 13G');
+  });
+
+  it('a holders field of either row kind is selectable and listed in --help', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(page([loopHolder], null, { source: '13dg' }));
+    await run('holders', 'LOOP', '--source', '13dg', '--json', 'holder.name,percent_of_class,schedule');
+    expect(JSON.parse(out.join('\n')).data).toEqual([{ 'holder.name': 'Global Value Investment Corp.', percent_of_class: 22.86, schedule: '13D' }]);
+    vi.mocked(fetch).mockResolvedValueOnce(page([], null, { source: '13f' }));
+    await run('holders', 'NVDA', '--source', '13f', '--json', 'value_usd,weight_pct,accepted_at,acceptance_precision');
+    const fields = loadManifest().operations.find(operation => operation.operationId === 'listHolders')?.fields ?? [];
+    for (const field of ['value_usd', 'weight_pct', 'accepted_at', 'percent_of_class', 'schedule', 'group_size', 'details']) {
+      expect(fields).toContain(field);
+    }
+  });
+
+  it.each([
+    ['beneficial', '/v1/beneficial-ownership'],
+    ['sale-notices', '/v1/insider-sale-notices'],
+  ])('invd ownership %s without a subject reads the market-wide week and states a partial scope\'s coverage start', async (action, path) => {
+    vi.mocked(fetch).mockResolvedValueOnce(page([], null, { coverage: { state: 'partial' }, coverage_start: '2025-02-03' }));
+    await run('ownership', action, '--filed-at-gte', '2026-12-01', '--filed-at-lte', '2026-12-07', '--json');
+    const url = new URL(calls()[0]?.url ?? '');
+    expect(url.pathname).toBe(path);
+    expect([...url.searchParams.keys()].sort()).toEqual(['filed_at.gte', 'filed_at.lte']);
+    expect(err.join('\n')).toContain('coverage: partial');
+    expect(err.join('\n')).toContain('Complete from: 2025-02-03 (earlier filings are still being loaded)');
+    expect(coverageNote({ meta: { coverage: { state: 'complete' }, coverage_start: '2024-12-18' } })).toBeUndefined();
+  });
+
+  it('invd instruments list --cusip / --isin and invd search filings --exhibit-type send the Data API 19.0 parameters', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(page([{ symbol: 'LOOP', cusip: '543518104' }]))
+      .mockResolvedValueOnce(page([]))
+      .mockResolvedValueOnce(page([]));
+    await run('instruments', 'list', '--cusip', '543518104', '--json');
+    await run('instruments', 'list', '--isin', 'US5435181046', '--json');
+    await run('search', 'filings', 'Apple Operations', '--symbol', 'AAPL', '--exhibit-type', 'EX-21.1', '--json');
+    const [cusip, isin, search] = calls().map(call => new URL(call.url));
+    expect(cusip?.searchParams.get('cusip')).toBe('543518104');
+    expect(isin?.searchParams.get('isin')).toBe('US5435181046');
+    expect(search?.pathname).toBe('/v1/search/filings');
+    expect(search?.searchParams.get('exhibit_type')).toBe('EX-21.1');
+    expect(search?.searchParams.get('q')).toBe('Apple Operations');
+  });
+
   it('invd funds weights SPY --dimension sector sends the dimension; --json keeps the header off stderr', async () => {
     const meta = { coverage: { state: 'complete' }, source: 'issuer_monthly', as_of: '2026-10-31' };
     vi.mocked(fetch).mockResolvedValueOnce(page([{ dimension: 'sector', bucket: 'Information Technology', weight_pct: 31.2, positions: 68, basis: 'issuer_stated' }], null, meta));

@@ -489,9 +489,12 @@ function filingDay(value: unknown): string | undefined {
   return Number.isFinite(day.valueOf()) && day.toISOString().slice(0, 10) === value ? value : undefined;
 }
 
-function coverageLines(value: unknown, research: boolean, section = false, latest = true): string[] {
+/** An overview section's label (`meta.sections[].source`): the 13F one and, since Data API 19.0, the 13D / 13G one. */
+type SectionLabel = '13F' | '13D / 13G';
+
+function coverageLines(value: unknown, research: boolean, section?: SectionLabel, latest = true): string[] {
   if (!isRecord(value) || typeof value.state !== 'string') return [];
-  const label = section ? '13F coverage' : 'coverage';
+  const label = section ? `${section} coverage` : 'coverage';
   const lines: string[] = [];
   if (value.state !== 'complete') {
     const retry = typeof value.retry_after_s === 'number' ? `; retry in ${value.retry_after_s}s` : '';
@@ -508,9 +511,19 @@ function coverageLines(value: unknown, research: boolean, section = false, lates
   if (!research && typeof value.through === 'string') lines.push(`Complete through: ${value.through}`);
   const date = latest ? filingDay(value.latest_processed_filing_date) : undefined;
   if (date && (!section || value.state === 'complete' || value.state === 'partial')) {
-    lines.push(`${section ? '13F latest' : 'Latest'} processed filing: ${date}`);
+    lines.push(`${section ? `${section} latest` : 'Latest'} processed filing: ${date}`);
   }
   return lines;
+}
+
+/**
+ * While a 13D / 13G or Form 144 scope is not complete (Data API 19.0 computes it from the loaded filings), the first
+ * filing date from which every filing of it is served (`coverage_start`); nothing on a complete one.
+ */
+function coverageStartLines(state: unknown, start: unknown, section?: SectionLabel): string[] {
+  const date = filingDay(start);
+  if (!date || (state !== 'partial' && state !== 'pending')) return [];
+  return [`${section ? `${section} complete` : 'Complete'} from: ${date} (earlier filings are still being loaded)`];
 }
 
 type CoverageScope = 'manager-quarter' | 'research' | 'overview';
@@ -520,10 +533,15 @@ export function coverageNote(body: unknown, scope?: CoverageScope): string | und
   const sections = pick(body, 'meta.sections');
   const overview = scope === 'overview'
     || (Array.isArray(sections) && sections.some(section => isRecord(section) && section.source === '13f'));
-  const lines = coverageLines(pick(body, 'meta.coverage'), scope !== undefined || overview, false, !overview && !Array.isArray(sections));
+  const lines = coverageLines(pick(body, 'meta.coverage'), scope !== undefined || overview, undefined, !overview && !Array.isArray(sections));
+  lines.push(...coverageStartLines(pick(body, 'meta.coverage.state'), pick(body, 'meta.coverage_start')));
   if (Array.isArray(sections)) {
     for (const section of sections) {
-      if (isRecord(section) && section.source === '13f') lines.push(...coverageLines(section, true, true));
+      if (isRecord(section) && section.source === '13f') lines.push(...coverageLines(section, true, '13F'));
+      // An ETF's or ETN's 13dg section is `not_covered` by design (no 13D / 13G subject): only a loading one is noted.
+      if (isRecord(section) && section.source === '13dg' && (section.state === 'partial' || section.state === 'pending')) {
+        lines.push(...coverageLines(section, true, '13D / 13G'), ...coverageStartLines(section.state, section.coverage_start, '13D / 13G'));
+      }
     }
   }
   return lines.length ? lines.join('\n') : undefined;
@@ -595,6 +613,7 @@ export function periodsNote(body: unknown): string | undefined {
 }
 
 const SOURCE_LABELS: Readonly<Record<string, string>> = {
+  '13dg': 'current Schedule 13D / 13G filings (5 % holders)',
   issuer_daily: 'issuer file (daily)',
   issuer_monthly: 'issuer file (monthly)',
   nport: 'SEC N-PORT report',
@@ -860,6 +879,21 @@ async function streamAll(
   }
 }
 
+/** The table of `invd holders --source 13dg` (Data API 19.0 `BeneficialHolder`: a percent of class, no value or weight). */
+export const HOLDERS_13DG_COLUMNS: readonly string[] = [
+  'holder.name', 'schedule', 'percent_of_class', 'shares', 'group_size', 'as_of', 'filing_date',
+];
+
+/**
+ * `invd holders` table columns by source: the spec's columns describe a position (13f / nport / issuer_file); a 13dg
+ * list gets its own, and the overview, which ends with the 13dg section, adds its percent of class.
+ */
+function holdersColumns(operation: ManifestOperation, request: RequestOptions): string[] | undefined {
+  if (operation.operationId !== 'listHolders' || !operation.columns) return undefined;
+  if (request.query?.source === '13dg') return [...HOLDERS_13DG_COLUMNS];
+  return request.query?.source === undefined ? [...operation.columns, 'percent_of_class'] : undefined;
+}
+
 async function runOperation(operation: ManifestOperation, positionals: unknown[], opts: Opts, context: Context): Promise<void> {
   const fieldsParam = operation.params.some(param => param.name === 'fields');
   const settings = resolveOutput(opts, { knownFields: operation.fields, fieldSelection: operation.fieldSelection, fieldsParam, list: operation.list });
@@ -888,7 +922,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   plan = await resolveLookup(plan);
   const columns = operation.group === 'macro' && operation.columns?.includes('reference_date')
     ? [...operation.columns, operation.action.startsWith('inflation') ? 'change_1m_pct' : 'change_prior']
-    : positionsColumns(operation.operationId) ?? operation.columns;
+    : positionsColumns(operation.operationId) ?? holdersColumns(operation, plan.request) ?? operation.columns;
   const positionList = operation.operationId === POSITIONS_LIST;
   const positions = isPositionsOperation(operation.operationId);
   const shape: ShapeInfo = {
