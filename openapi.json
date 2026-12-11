@@ -47269,6 +47269,52 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "symbol": "TQQQ",
+                      "name": "ProShares  UltraPro QQQ",
+                      "cusip": "74347X831",
+                      "type": "etf",
+                      "structure": "registered_fund",
+                      "exchange": "XNAS",
+                      "country_code": "US",
+                      "currency": "USD",
+                      "is_active": true,
+                      "list_date": "2010-02-09",
+                      "logo_url": null,
+                      "company": null,
+                      "fund": {
+                        "fund_key": "S000024908",
+                        "series_id": "S000024908",
+                        "registrant_cik": "0001174610"
+                      },
+                      "datasets": [
+                        "profile",
+                        "filings",
+                        "dividends",
+                        "splits",
+                        "holders",
+                        "fund_holdings",
+                        "fund_weights",
+                        "alerts"
+                      ]
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null,
+                  "meta": {
+                    "coverage": {
+                      "state": "complete"
+                    },
+                    "source": {
+                      "dataset_release": null,
+                      "version_id": null,
+                      "accession": null,
+                      "fetched_at": null
+                    }
+                  }
                 }
               }
             }
@@ -47405,6 +47451,35 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Instrument"
+                },
+                "example": {
+                  "symbol": "TQQQ",
+                  "name": "ProShares  UltraPro QQQ",
+                  "cusip": "74347X831",
+                  "type": "etf",
+                  "structure": "registered_fund",
+                  "exchange": "XNAS",
+                  "country_code": "US",
+                  "currency": "USD",
+                  "is_active": true,
+                  "list_date": "2010-02-09",
+                  "logo_url": null,
+                  "company": null,
+                  "fund": {
+                    "fund_key": "S000024908",
+                    "series_id": "S000024908",
+                    "registrant_cik": "0001174610"
+                  },
+                  "datasets": [
+                    "profile",
+                    "filings",
+                    "dividends",
+                    "splits",
+                    "holders",
+                    "fund_holdings",
+                    "fund_weights",
+                    "alerts"
+                  ]
                 }
               }
             }
@@ -67801,6 +67876,66 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "holder": {
+                        "type": "institution",
+                        "name": null,
+                        "cik": "0002012383",
+                        "registrant_name": null,
+                        "fund_key": null,
+                        "series_id": null,
+                        "class_tickers": [],
+                        "symbols": [],
+                        "issuer_file_as_of": null
+                      },
+                      "security": {
+                        "symbol": null,
+                        "name": "ABBVIE INC",
+                        "cik": null,
+                        "cusip": "00287Y109",
+                        "isin": null,
+                        "fund_key": null,
+                        "resolution": null
+                      },
+                      "source": "13f",
+                      "as_of": "2026-06-30",
+                      "filing_date": "2026-08-07",
+                      "accepted_at": null,
+                      "acceptance_precision": "filing_date_only",
+                      "accession_number": "0002012383-26-003238",
+                      "filing_url": "https://www.sec.gov/Archives/edgar/data/2012383/000201238326003238/0002012383-26-003238-index.htm",
+                      "shares": 451400,
+                      "shares_type": "SH",
+                      "value_usd": 113590399,
+                      "weight_pct": null,
+                      "asset_cat": null,
+                      "put_call": null,
+                      "investment_discretion": "SOLE",
+                      "voting_authority": {
+                        "sole": 0,
+                        "shared": 0,
+                        "none": 451400
+                      }
+                    }
+                  ],
+                  "has_more": true,
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsIjEzMTQxNDYyMSIsMjUsMCwwXSwiZiI6IjZjYmFjOTMwNjI4ZTk2NzEifQ",
+                  "meta": {
+                    "coverage": {
+                      "state": "complete"
+                    },
+                    "source": {
+                      "accession": "0002012383-26-003238",
+                      "dataset_release": "2026q3",
+                      "version_id": null,
+                      "fetched_at": null
+                    },
+                    "family": "13f",
+                    "counting": "One row per information-table line of this filing, as filed"
+                  }
                 }
               }
             }
@@ -70316,6 +70451,48 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "holder": {
+                        "name": "Viking Capital Corp./ON",
+                        "cik": "0002169621"
+                      },
+                      "source": "13dg",
+                      "group_size": 1,
+                      "schedule": "13G",
+                      "percent_of_class": 22.9,
+                      "shares": 20009097,
+                      "as_of": "2026-11-25",
+                      "filing_date": "2026-12-10",
+                      "accepted_at": "2026-12-10T16:42:28Z",
+                      "accession_number": "0002169621-26-000001",
+                      "filing_url": "https://www.sec.gov/Archives/edgar/data/1504678/000216962126000001/0002169621-26-000001-index.htm",
+                      "details": "/v1/beneficial-ownership?company=0001504678&filer=0002169621"
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null,
+                  "meta": {
+                    "coverage": {
+                      "state": "complete"
+                    },
+                    "source": "13dg",
+                    "pinned_at": "2026-12-11T17:02:00.366Z",
+                    "coverage_start": "2024-12-18",
+                    "counting": "One row per current Schedule 13D / 13G filing of 5 % or more, its largest stated percent of class; a group of reporting persons is one row, rows are never summed across filings",
+                    "funds_with_issuer_file": null,
+                    "reason": null,
+                    "snapshot_changed": null,
+                    "sections": null,
+                    "periods": [
+                      {
+                        "period_end": "2026-09-30",
+                        "availability": "complete"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -70602,6 +70779,65 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "holder": {
+                        "type": "institution",
+                        "name": "SANDLER CAPITAL MANAGEMENT",
+                        "cik": "0001000742",
+                        "registrant_name": null,
+                        "fund_key": null,
+                        "series_id": null,
+                        "class_tickers": [],
+                        "symbols": [],
+                        "issuer_file_as_of": null
+                      },
+                      "security": {
+                        "symbol": "NVDA",
+                        "name": "NVIDIA CORP",
+                        "cik": "0001045810",
+                        "cusip": "67066G104",
+                        "isin": null,
+                        "fund_key": null,
+                        "resolution": null
+                      },
+                      "type": "new",
+                      "as_of": "2026-09-30",
+                      "prior_as_of": "2026-06-30",
+                      "filing_date": "2026-11-17",
+                      "accepted_at": "2026-11-17T21:51:34Z",
+                      "acceptance_precision": "stated",
+                      "accession_number": "0001140361-26-044535",
+                      "shares": 14360,
+                      "shares_prior": 0,
+                      "shares_change": 14360,
+                      "shares_change_pct": 1,
+                      "shares_type": "SH",
+                      "value_usd": 3279537,
+                      "value_change_usd": 3279537,
+                      "put_call": null,
+                      "period_end": "2026-11-12",
+                      "prior_period_end": "2026-11-12"
+                    }
+                  ],
+                  "has_more": true,
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsIiIsMjUsMjUsMjAwXSwiZiI6IjljYjc0ZTA1NDZjYWM2ZGQifQ",
+                  "meta": {
+                    "coverage": {
+                      "state": "partial",
+                      "latest_processed_filing_date": "2026-12-11"
+                    },
+                    "periods": [
+                      {
+                        "period_end": "2026-09-30",
+                        "prior_period_end": "2026-06-30",
+                        "availability": "complete",
+                        "prior_availability": "complete"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -70886,6 +71122,67 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "holder": {
+                        "type": "institution",
+                        "name": "BlackRock, Inc.",
+                        "cik": "0002012383",
+                        "registrant_name": null,
+                        "fund_key": null,
+                        "series_id": null,
+                        "class_tickers": [],
+                        "symbols": [],
+                        "issuer_file_as_of": null
+                      },
+                      "security": {
+                        "symbol": "NVDA",
+                        "name": "NVIDIA CORPORATION",
+                        "cik": "0001045810",
+                        "cusip": "67066G104",
+                        "isin": null,
+                        "fund_key": null,
+                        "resolution": null
+                      },
+                      "source": "13f",
+                      "as_of": "2026-09-30",
+                      "filing_date": "2026-11-13",
+                      "accepted_at": "2026-11-13T20:52:08Z",
+                      "acceptance_precision": "stated",
+                      "accession_number": "0002012383-26-003985",
+                      "filing_url": "https://www.sec.gov/Archives/edgar/data/2012383/000201238326003985/0002012383-26-003985-index.htm",
+                      "shares": 1940885915,
+                      "shares_type": "SH",
+                      "value_usd": 443259525419,
+                      "weight_pct": null,
+                      "asset_cat": null,
+                      "put_call": null,
+                      "investment_discretion": "SOLE",
+                      "voting_authority": {
+                        "sole": 1754986398,
+                        "shared": 0,
+                        "none": 185899518
+                      }
+                    }
+                  ],
+                  "has_more": true,
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsImV5SjJJam94TENKeElqb2laamt3TVdNek0yTmlPRFZoTVRrNE1qSTFPVFUyTURVMklpd2ljQ0k2SWpJd01qWXRNVEl0TVRGVU1UYzZNREU2TVRndU1EUTBNemcyS3pBd09qQXdJaXdpYXlJNld5SXpOak16T0RJNE1EQTFNeUlzSWpJd01USXpPRE1pTENJMU56WXpObEV4TURSOGNHOXph…",
+                  "meta": {
+                    "coverage": {
+                      "state": "complete",
+                      "latest_processed_filing_date": "2026-12-11"
+                    },
+                    "pinned_at": "2026-12-11T17:01:18.044Z",
+                    "counting": "One row per manager and position as that manager reported it in its effective 13F snapshot (amendments applied); rows are never summed across managers",
+                    "periods": [
+                      {
+                        "period_end": "2026-09-30",
+                        "availability": "complete"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -71156,6 +71453,65 @@
                         }
                       }
                     }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "holder": {
+                        "type": "institution",
+                        "name": "BlackRock, Inc.",
+                        "cik": "0002012383",
+                        "registrant_name": null,
+                        "fund_key": null,
+                        "series_id": null,
+                        "class_tickers": [],
+                        "symbols": [],
+                        "issuer_file_as_of": null
+                      },
+                      "security": {
+                        "symbol": "ADIG",
+                        "name": "ADI GLOBAL DISTR INC",
+                        "cik": "0002105139",
+                        "cusip": "001026103",
+                        "isin": null,
+                        "fund_key": null,
+                        "resolution": null
+                      },
+                      "type": "new",
+                      "as_of": "2026-09-30",
+                      "prior_as_of": "2026-06-30",
+                      "filing_date": "2026-11-13",
+                      "accepted_at": "2026-11-13T20:52:08Z",
+                      "acceptance_precision": "stated",
+                      "accession_number": "0002012383-26-003985",
+                      "shares": 10328096,
+                      "shares_prior": 0,
+                      "shares_change": 10328096,
+                      "shares_change_pct": 1,
+                      "shares_type": "SH",
+                      "value_usd": 185079471,
+                      "value_change_usd": 185079471,
+                      "put_call": null,
+                      "period_end": "2026-11-12",
+                      "prior_period_end": "2026-11-12"
+                    }
+                  ],
+                  "has_more": true,
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsIiIsMjUsMjUsMjAwXSwiZiI6IjRhYjUzNmJmZDVlNzBkMGYifQ",
+                  "meta": {
+                    "coverage": {
+                      "state": "partial",
+                      "latest_processed_filing_date": "2026-12-11"
+                    },
+                    "periods": [
+                      {
+                        "period_end": "2026-09-30",
+                        "prior_period_end": "2026-06-30",
+                        "availability": "complete",
+                        "prior_availability": "complete"
+                      }
+                    ]
                   }
                 }
               }
@@ -73312,7 +73668,7 @@
             "in": "query",
             "name": "company",
             "required": false,
-            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required.",
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: without `company` and the person filter (`filer` / `owner`), the list reads every company's filings of a filed window of at most 7 days (`filed_at.*`, default the last 7 days).",
             "example": "AAPL"
           },
           {
@@ -73542,6 +73898,60 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "accession_number": "0001167557-26-000270",
+                      "company": {
+                        "cik": "0001632127",
+                        "ticker": "CABO"
+                      },
+                      "company_name": "Cable One, Inc.",
+                      "form": "SCHEDULE 13G",
+                      "schedule": "13G",
+                      "is_amendment": false,
+                      "amendment_no": null,
+                      "event_date": "2026-09-30",
+                      "filed_at": "2026-11-13",
+                      "accepted_at": "2026-11-13T14:43:04Z",
+                      "class_title": "Common Stock, par value $0.01",
+                      "cusip": "12685J105",
+                      "supersedes_accession": null,
+                      "supersedes_note": "none",
+                      "superseded_by": null,
+                      "is_current": true,
+                      "holders": [
+                        {
+                          "filer_cik": "0001167557",
+                          "name": "AQR Capital Management, LLC",
+                          "type_of_person": "IA",
+                          "citizenship": "X1",
+                          "sole_voting_power": 0,
+                          "shared_voting_power": 307738,
+                          "sole_dispositive_power": 0,
+                          "shared_dispositive_power": 307738,
+                          "aggregate_amount": 307738,
+                          "percent_of_class": 5.42,
+                          "source_of_funds": null,
+                          "is_group_member": null
+                        }
+                      ],
+                      "purpose": null,
+                      "parse_state": "parsed",
+                      "filing_url": "https://www.sec.gov/Archives/edgar/data/1632127/000116755726000270/0001167557-26-000270-index.htm",
+                      "source_url": null
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null,
+                  "meta": {
+                    "coverage": {
+                      "state": "partial"
+                    },
+                    "pinned_at": "2026-12-11T17:01:22.103Z",
+                    "coverage_start": "2026-08-15"
+                  }
                 }
               }
             }
@@ -73619,7 +74029,7 @@
             "in": "query",
             "name": "company",
             "required": false,
-            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required.",
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: without `company` and the person filter (`filer` / `owner`), the list reads every company's filings of a filed window of at most 7 days (`filed_at.*`, default the last 7 days).",
             "example": "AAPL"
           },
           {
@@ -73823,6 +74233,92 @@
                         }
                       }
                     }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "accession_number": "0000080424-26-000274",
+                      "company": {
+                        "cik": "0000080424",
+                        "ticker": "PG"
+                      },
+                      "company_name": "PROCTER & GAMBLE Co",
+                      "filer": {
+                        "cik": "0002134647",
+                        "name": "Abd El Hak Hesham"
+                      },
+                      "relationships": [
+                        "Officer"
+                      ],
+                      "form": "144",
+                      "is_amendment": false,
+                      "notice_date": "2026-11-09",
+                      "filed_at": "2026-11-09",
+                      "accepted_at": "2026-11-09T19:08:45Z",
+                      "replaces_accession": null,
+                      "replaces_note": null,
+                      "replaced_by": null,
+                      "plan_adoption_dates": [],
+                      "nothing_sold_past_3_months": false,
+                      "remarks": "1) Aggregate market value based on average of high and low price on November 6, 2026.",
+                      "securities": [
+                        {
+                          "class_title": "Common Stock",
+                          "broker": "Morgan Stanley Smith Barney LLC Executive Financial Services",
+                          "shares_to_sell": 2250,
+                          "market_value": 370080,
+                          "shares_outstanding": 2317783143,
+                          "approximate_sale_date": "2026-11-10",
+                          "exchange": "NYSE"
+                        }
+                      ],
+                      "acquisitions": [
+                        {
+                          "class_title": "Common Stock",
+                          "acquired_date": "2025-08-18",
+                          "nature_of_acquisition": "Performance Stock Program Award",
+                          "acquired_from": "The Procter & Gamble Company",
+                          "is_gift": false,
+                          "donor_acquired_date": null,
+                          "amount_acquired": 10731,
+                          "payment_date": "2025-08-18",
+                          "nature_of_payment": "NA"
+                        }
+                      ],
+                      "sales_past_3_months": [
+                        {
+                          "seller_name": "Hesham Abd El Hak",
+                          "class_title": "Common Stock",
+                          "sale_date": "2026-08-20",
+                          "amount_sold": 1936,
+                          "gross_proceeds": 278377.44
+                        }
+                      ],
+                      "executed_trades": [
+                        {
+                          "id": "e16fc430cfa7c6de090343539a4aab64:898ca6e0634f4f5f1591:0",
+                          "accession_number": "0000080424-26-000275",
+                          "transaction_date": "2026-11-12",
+                          "shares": 2250,
+                          "price": 168.47,
+                          "value": 379058
+                        }
+                      ],
+                      "executed_trades_match": "issuer_owner_window",
+                      "parse_state": "parsed",
+                      "filing_url": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000274/0000080424-26-000274-index.htm",
+                      "source_url": null
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null,
+                  "meta": {
+                    "coverage": {
+                      "state": "complete"
+                    },
+                    "pinned_at": "2026-12-11T17:01:24.218Z",
+                    "coverage_start": "2023-04-13"
                   }
                 }
               }
