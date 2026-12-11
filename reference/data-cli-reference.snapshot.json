@@ -11,8 +11,8 @@
     },
     "verifiedOn": "2026-12-11",
     "sourceHashes": {
-      "api-contract.json": "dd635e546a5e622775c8b5ab32ea3ee50591874b3bf568740a8587cc0ff4179f",
-      "openapi.json": "5165a081c829e25093e0c729c70d787788b2af7e03f93170038672839905d4fd",
+      "api-contract.json": "1528036b57a4ea30826585a3f83ccb31a15cb7147d06da069360dd92e74398a8",
+      "openapi.json": "2c03ac74cde111a81b53616f598e66b8621f657e7af3b83570dec556a99b5a62",
       "package.json": "692ced95adff7becd843526a449b48369ace61a14eeb1c06e3d96205ab47ee08",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "61f65b8190ff4a846806574fc5d28c7a6783f8b67a3bba40907edc20dff76468",
+      "src/generated/cli-manifest.json": "264fa03f0bd836a6688a36c45f8d62b1ad44bc5d328b254a6e7f9c6cb02e747d",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -58,9 +58,9 @@
       "src/spec-manifest.ts": "e4130631e1b12936cc4e579bf959c3c8ce1072077a5b14f21e11490941f8d6b2",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "5165a081c829e25093e0c729c70d787788b2af7e03f93170038672839905d4fd",
-    "revision": "e796d3949220239dc61eded7d13e919e5c93052a",
-    "fingerprint": "e46a0987b64c1eade12d376be76ae578a555178a1f4c3c0cd1c98e2d424b3f6d"
+    "specSha256": "2c03ac74cde111a81b53616f598e66b8621f657e7af3b83570dec556a99b5a62",
+    "revision": "5f7bb443043eae83e3953acb97dee758941a8224",
+    "fingerprint": "5013f3ee994823d1bf17df93f17d6ef53aa7770ea728fe78a8b98dfc49ba19bb"
   },
   "globalOptions": [
     {
@@ -15127,7 +15127,7 @@
       "arguments": [
         {
           "name": "company",
-          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required. (one or more; sent as a comma list)",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: without `company` and the person filter (`filer` / `owner`), the list reads every company's filings of a filed window of at most 7 days (`filed_at.*`, default the last 7 days). (one or more; sent as a comma list)",
           "required": false
         }
       ],
@@ -15268,7 +15268,7 @@
       "arguments": [
         {
           "name": "company",
-          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required. (one or more; sent as a comma list)",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: without `company` and the person filter (`filer` / `owner`), the list reads every company's filings of a filed window of at most 7 days (`filed_at.*`, default the last 7 days). (one or more; sent as a comma list)",
           "required": false
         }
       ],
