@@ -28,6 +28,14 @@ number comes from, or how it changed since it was first filed. Companies only: a
   (`response_format=detailed`). Use that row's `accession` with `read_filing` and locate the original HTML element
   by `html_tag_id` when present. A derived member has no source cell of its own. Use its detailed formula to trace
   reported operands.
+- Which lines add up to a total: in `view=detailed` and `view=presentation` (JSON, `response_format=detailed`) a line
+  can carry `calculation`, a list of `{concept, weight}` (as reported: the filer's own calculation linkbase) or
+  `{metric_id, weight}` (standardized: the catalog's children). As reported, `value = Σ weight × term value` up to
+  rounding when every term has a value (weight 1 adds, -1 subtracts; weights follow `display_sign`). Standardized, a
+  total the filer reported can differ from its catalog terms (unstated or unclassified parts): show the difference as
+  a remainder. Use it to reconcile a total or to build a flow (Sankey) diagram. A term can name a line the response
+  leaves out (`metrics`, `reported_only`, or no value that period): show that gap, never invent the value. `formula` is different: it says how Invinite derived a value. A line without
+  `calculation`, or an older point-in-time rendering, has no stated relation.
 - Point in time: `as_of=YYYY-MM-DD` returns the newest rendering filed on or before that day (what an investor could
   have known). `filing=<accession>` returns exactly that filing's rendering. The selected version determines
   both the consolidated lines and the available member rows.
