@@ -204,6 +204,9 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
   components stay separate. New metrics are business-only; assets/goodwill are period-end, never TTM/YTD.
   Following-only `source_row_id` is a derived segment-row ID, not a raw fact citation; combine it with target
   dimensions and retain `source_member`/`via_link` when pivoting.
+  `--fiscal-quarter 1-4` reads one quarter, only with `--fiscal-year-gte` = `--fiscal-year-lte` and `-p quarterly`,
+  `ytd` or `ttm` (else 400):
+  `invd segments list AAPL -p quarterly --fiscal-year-gte 2026 --fiscal-year-lte 2026 --fiscal-quarter 4 --json`.
 - **Filings**: `invd filings get <accession> --expand documents` gives each document's `version_id`;
   `invd documents sections <version_id>` lists its sections and blocks; `invd documents get <version_id> --blocks b12-b40`
   reads them.

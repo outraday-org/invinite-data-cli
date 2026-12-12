@@ -4489,7 +4489,7 @@
           },
           "calculation": {
             "type": "array",
-            "description": "The lines the filer's calculation linkbase sums into this line, as filed: `value` = Σ `weight` × the term's `value`, up to rounding, when every term has a value this period. Weights follow `display_sign`. A term may name a line that is not in this response (`metrics`, `reported_only`, or no value this period). Absent when the filer states no calculation for the line or the rendering predates the field",
+            "description": "The lines the filer's calculation linkbase sums into this line, as filed: `value` = Σ `weight` × the term's `value` when every term has a value this period, as the filer states it (an inconsistent linkbase or a restated term can leave a difference). Weights follow `display_sign`. A term may name a line that is not in this response (`metrics`, `reported_only`, or no value this period). Absent when the filer states no calculation for the line or the rendering predates the field",
             "items": {
               "$ref": "#/components/schemas/AsReportedCalculationTerm"
             }
@@ -4920,7 +4920,7 @@
           },
           "calculation": {
             "type": "array",
-            "description": "Set with `value`: the lines the filer's calculation linkbase sums into this line, as filed: `value` = Σ `weight` × the term's `value`, up to rounding, when every term has a value this period. Weights follow `display_sign`. A term may name a line that is not in this response (`metrics`, `reported_only`, or no value this period). Absent when the filer states no calculation for the line or the rendering predates the field",
+            "description": "Set with `value`: the lines the filer's calculation linkbase sums into this line, as filed: `value` = Σ `weight` × the term's `value` when every term has a value this period, as the filer states it (an inconsistent linkbase or a restated term can leave a difference). Weights follow `display_sign`. A term may name a line that is not in this response (`metrics`, `reported_only`, or no value this period). Absent when the filer states no calculation for the line or the rendering predates the field",
             "items": {
               "$ref": "#/components/schemas/AsReportedCalculationTerm"
             }
@@ -64061,7 +64061,7 @@
         "tags": [
           "Financials"
         ],
-        "description": "List financial values by business or geographic segment.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal.\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
+        "description": "List financial values by business or geographic segment.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal. fiscal_quarter picks one quarter of a single fiscal year (quarterly, ytd or ttm).\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
         "parameters": [
           {
             "schema": {
@@ -64170,6 +64170,18 @@
             "required": false,
             "description": "`fiscal_year` before this value",
             "example": 2020
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "in": "query",
+            "name": "fiscal_quarter",
+            "required": false,
+            "description": "Fiscal quarter (1-4) of ONE fiscal year: send `fiscal_year.gte` and `fiscal_year.lte` with the same year, and `period` `quarterly`, `ytd` or `ttm`. Without a single year, or with `period=annual`, it is a 400 `invalid_parameter`.",
+            "example": 4
           },
           {
             "schema": {
@@ -64467,7 +64479,7 @@
         "tags": [
           "Financials"
         ],
-        "description": "List segment values with their source filing and XBRL tag.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal.\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
+        "description": "List segment values with their source filing and XBRL tag.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal. fiscal_quarter picks one quarter of a single fiscal year (quarterly, ytd or ttm).\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
         "parameters": [
           {
             "schema": {
@@ -64576,6 +64588,18 @@
             "required": false,
             "description": "`fiscal_year` before this value",
             "example": 2020
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "in": "query",
+            "name": "fiscal_quarter",
+            "required": false,
+            "description": "Fiscal quarter (1-4) of ONE fiscal year: send `fiscal_year.gte` and `fiscal_year.lte` with the same year, and `period` `quarterly`, `ytd` or `ttm`. Without a single year, or with `period=annual`, it is a 400 `invalid_parameter`.",
+            "example": 4
           },
           {
             "schema": {

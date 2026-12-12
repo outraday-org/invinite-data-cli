@@ -1,5 +1,12 @@
 # invinite-data-cli (`invd`)
 
+CLI 19.1.0 / plugin 0.52.0 (backend `tasks/X-statement-sankey/` task 7; not yet published) adopt the Data API 19.1.0
+contract (tag `data-sdk-v19.1.0` at `0b765e22`, Fly v289; bundle producer revision `6b31c608`, spec SHA-256 `06c2ea13…`;
+skills pinned to `0b765e22`). Additive: the optional `fiscal_quarter` (1-4) on `listSegments` / `listSegmentsDetailed`
+(only with `fiscal_year.gte` = `fiscal_year.lte` and `period` quarterly / ytd / ttm, else 400) → the generated
+`--fiscal-quarter` flag on `segments list|list-detailed`; no CLI code. Plugin 0.52.0 carries the vendored
+`invinite-financial-data` financials reference (quarter filter, as-reported `currency` sentence).
+
 CLI 19.0.0 / plugin 0.51.0 (backend `tasks/1-sec-api-gap-build/` task 7; published 2026-12-11, tag `v19.0.0`) adopt the
 Data API 19.0.0 contract (tag `data-sdk-v19.0.0` at `c9e2d101`; bundle producer revision `4e430ad3`, spec SHA-256
 `2c03ac74…`; skills pinned to `c9e2d101`). Breaking: `Holder` is a union discriminated by `source` (`13f` / `nport` /

@@ -25,6 +25,18 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 19.1.0 (one quarter of segments)
+
+CLI 19.1.0 adopts the additive Data API 19.1.0 contract. `invd segments list` and `invd segments list-detailed` take
+`--fiscal-quarter 1-4`: the rows of one quarter of ONE fiscal year. Send `--fiscal-year-gte` and `--fiscal-year-lte`
+with the same year and `-p quarterly`, `ytd` or `ttm`; without a single year, or with `-p annual`, the API answers
+400 `invalid_parameter` (exit 2). No other command, flag or column changed. Plugin 0.52.0 vendors the matching
+`invinite-financial-data` skill (the quarter filter on `get_metrics kind=segments`, the as-reported `currency`).
+
+```bash
+invd segments list AAPL -p quarterly --fiscal-year-gte 2026 --fiscal-year-lte 2026 --fiscal-quarter 4 --segment-id seg_revenue_product --json
+```
+
 ## Changes in 19.0.0 (5 % holders, market-wide ownership reads, identifier lookup)
 
 CLI 19.0.0 adopts the Data API 19.0.0 contract. Breaking: a `holders` row is one of two kinds, told apart by `source`.
@@ -692,6 +704,9 @@ invd segments list AMZN -p annual --segment-id seg_operating_income_business_seg
 invd segments list AMZN -p quarterly --segment-id seg_total_assets_business_segment --json
 invd segments list-detailed AMZN -p annual --segment-id seg_revenue_product --follow-links --json
 ```
+
+One quarter of one fiscal year: `--fiscal-quarter` with `--fiscal-year-gte` = `--fiscal-year-lte` and `-p quarterly`,
+`ytd` or `ttm` (`invd segments list AAPL -p quarterly --fiscal-year-gte 2026 --fiscal-year-lte 2026 --fiscal-quarter 4`).
 
 `--follow-links` is opt-in; `--no-follow-links` keeps the default. It adds earlier rename/merge predecessor rows;
 splits are described but never followed. Keep merger components separate, without silently summing them.

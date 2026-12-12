@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-11",
-  "specSha256": "2c03ac74cde111a81b53616f598e66b8621f657e7af3b83570dec556a99b5a62",
+  "specSha256": "06c2ea1306ed42d6a89814282579c3debf1c7824b13825c045206820355d5b8d",
   "groups": [
     {
       "name": "alert-events",
@@ -72703,6 +72703,15 @@
           "flag": "fiscal-year-lt"
         },
         {
+          "name": "fiscal_quarter",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "example": 4,
+          "description": "Fiscal quarter (1-4) of ONE fiscal year: send `fiscal_year.gte` and `fiscal_year.lte` with the same year, and `period` `quarterly`, `ytd` or `ttm`. Without a single year, or with `period=annual`, it is a 400 `invalid_parameter`.",
+          "flag": "fiscal-quarter"
+        },
+        {
           "name": "sort",
           "in": "query",
           "required": false,
@@ -72999,6 +73008,15 @@
           "example": 2020,
           "description": "`fiscal_year` before this value",
           "flag": "fiscal-year-lt"
+        },
+        {
+          "name": "fiscal_quarter",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "example": 4,
+          "description": "Fiscal quarter (1-4) of ONE fiscal year: send `fiscal_year.gte` and `fiscal_year.lte` with the same year, and `period` `quarterly`, `ytd` or `ttm`. Without a single year, or with `period=annual`, it is a 400 `invalid_parameter`.",
+          "flag": "fiscal-quarter"
         },
         {
           "name": "sort",

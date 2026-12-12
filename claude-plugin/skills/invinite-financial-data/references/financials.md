@@ -30,8 +30,9 @@ number comes from, or how it changed since it was first filed. Companies only: a
   reported operands.
 - Which lines add up to a total: in `view=detailed` and `view=presentation` (JSON, `response_format=detailed`) a line
   can carry `calculation`, a list of `{concept, weight}` (as reported: the filer's own calculation linkbase) or
-  `{metric_id, weight}` (standardized: the catalog's children). As reported, `value = Σ weight × term value` up to
-  rounding when every term has a value (weight 1 adds, -1 subtracts; weights follow `display_sign`). Standardized, a
+  `{metric_id, weight}` (standardized: the catalog's children). As reported, `value = Σ weight × term value` when
+  every term has a value, as the filer states it: an inconsistent linkbase or a restated term can leave a difference
+  (weight 1 adds, -1 subtracts; weights follow `display_sign`). Standardized, a
   total the filer reported can differ from its catalog terms (unstated or unclassified parts): show the difference as
   a remainder. Use it to reconcile a total or to build a flow (Sankey) diagram. A term can name a line the response
   leaves out (`metrics`, `reported_only`, or no value that period): show that gap, never invent the value. `formula` is different: it says how Invinite derived a value. A line without
@@ -46,7 +47,9 @@ number comes from, or how it changed since it was first filed. Companies only: a
   `/v1/financials/as-reported` with XBRL concepts in `metrics`, and `display_sign: "cash_flow_direction"` to show cash
   outflows negative).
 
-State the unit the table gives for each value. Per-share values follow later stock splits (the detailed as-reported view
+State the unit the table gives for each value. As reported, the period's `currency` is the reporting currency of the
+monetary and per-share lines (null when the statements mix currencies); a line has no unit field of its own, so tell
+share counts and per-share values apart by the concept. Per-share values follow later stock splits (the detailed as-reported view
 also shows the value as filed and the `split_factor`). Never mix annual and quarterly values in one column without
 labelling them.
 
@@ -140,7 +143,8 @@ the comparison.
 - `kind=segments` (Standard): choose a catalog category with `segment_id` (comma list), a standardized statement
   metric with `metric`, or an XBRL `axis` such as `srt:StatementGeographicalAxis`. The filters intersect; no
   `segment_id` means all categories. Unknown catalog ids return 400. `detailed=true` adds lineage, roles,
-  reconciliation and member-link evidence.
+  reconciliation and member-link evidence. `fiscal_quarter` (1-4) picks one quarter, only with
+  `fiscal_year_from` = `fiscal_year_to` and a quarterly, ytd or ttm `period` (otherwise 400).
 - `company` takes a comma list here too; `period`, `fiscal_year_from` / `fiscal_year_to` as for statements.
 
 A ratio or growth value is computed by Invinite from the standardized facts; name it as such, and cite the

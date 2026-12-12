@@ -749,10 +749,10 @@ invd search transcripts "gross margin" -c AAPL --json
 Segment revenue, expenses, operating income, assets and capex. Detailed results include lineage.
 
 ```bash
-# List segment values (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
+# List segment values (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --fiscal-quarter, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
 invd segments list AAPL -p annual --segment-id seg_operating_income_business_segment --follow-links --json
 
-# List segment values with lineage (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
+# List segment values with lineage (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --fiscal-quarter, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
 invd segments list-detailed AAPL -p annual --segment-id seg_operating_income_business_segment --follow-links --json
 ```
 
