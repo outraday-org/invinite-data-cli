@@ -1,7 +1,15 @@
 # invinite-data-cli (`invd`)
 
-CLI 19.1.0 / plugin 0.52.0 (backend `tasks/X-statement-sankey/` task 7; not yet published) adopt the Data API 19.1.0
-contract (tag `data-sdk-v19.1.0` at `0b765e22`, Fly v289; bundle producer revision `6b31c608`, spec SHA-256 `06c2ea13…`;
+CLI **19.1.1 / plugin 0.52.1**, published 2026-12-12, deliver the task 8 guidance clarification
+(backend `tasks/old/X-statement-sankey/`; tag `v19.1.1`, merge `8e24ab3d11d00e774a9fb74ca06415a1b82b7eb8`).
+The API producer is `1ef6e15ae775ad830561edb8434bf1b64ad80a22`, spec SHA-256
+`0eff60df5ba4b5e99a74999f462e343575bc752ac54b6eee6cee85d409723355`.
+The immutable plugin source/download is `7dafb7a530c30a3f6a08c72987e1b286c5201e0f`; CLI references were exported at
+`81eca99e61eb18bd93cf839c1c486378d652bd61`. Registry bytes and a fresh isolated install were verified.
+This guidance/reference update changes no command, parser or financial rendering behavior.
+
+The preceding **19.1.0 / plugin 0.52.0 source update** (task 7), superseded by the published 19.1.1 / 0.52.1 pair,
+adopted the Data API 19.1.0 contract (tag `data-sdk-v19.1.0` at `0b765e22`, Fly v289; bundle producer revision `6b31c608`, spec SHA-256 `06c2ea13…`;
 skills pinned to `0b765e22`). Additive: the optional `fiscal_quarter` (1-4) on `listSegments` / `listSegmentsDetailed`
 (only with `fiscal_year.gte` = `fiscal_year.lte` and `period` quarterly / ytd / ttm, else 400) → the generated
 `--fiscal-quarter` flag on `segments list|list-detailed`; no CLI code. Plugin 0.52.0 carries the vendored
@@ -18,7 +26,7 @@ window of ≤ 7 days) need no CLI code (the positional was already optional); a 
 prints `Complete from: <meta.coverage_start>` (also the overview's 13dg section). `instruments list --cusip|--isin`
 and `search filings --exhibit-type` are generated flags.
 
-CLI 18.6.0 / plugin 0.50.0 (backend `tasks/statement-sankey/` task 3; published 2026-12-11, tag `v18.6.0`) adopts the Data API
+CLI 18.6.0 / plugin 0.50.0 (backend `tasks/old/X-statement-sankey/` task 3; published 2026-12-11, tag `v18.6.0`) adopts the Data API
 18.6.0 contract (tag `data-sdk-v18.6.0` at `e438d7b6`, Fly v285; bundle producer revision `f234fcb7`) (additive: the optional `calculation` on the detailed / presentation financials,
 `AsReportedCalculationTerm` / `StandardizedCalculationTerm`): no command, flag or column change (JSON passes the lists
 through; table / CSV JSON-stringify nested values). Plugin 0.50.0 carries the vendored `invinite-financial-data` skill's `calculation` paragraph.
