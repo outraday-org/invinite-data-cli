@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "19.0.0",
+    "version": "19.1.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -9,11 +9,11 @@
     "engines": {
       "node": ">=20"
     },
-    "verifiedOn": "2026-12-11",
+    "verifiedOn": "2026-12-12",
     "sourceHashes": {
-      "api-contract.json": "1528036b57a4ea30826585a3f83ccb31a15cb7147d06da069360dd92e74398a8",
-      "openapi.json": "2c03ac74cde111a81b53616f598e66b8621f657e7af3b83570dec556a99b5a62",
-      "package.json": "692ced95adff7becd843526a449b48369ace61a14eeb1c06e3d96205ab47ee08",
+      "api-contract.json": "df25fdaf61c662bc257a93ac76d672ed2ff313d8bd1399f9e64bca73c7979159",
+      "openapi.json": "06c2ea1306ed42d6a89814282579c3debf1c7824b13825c045206820355d5b8d",
+      "package.json": "daf64c6f11b8cc1d6526c7ae75679935be57e182796c74c7c0bc472a31d4d6a1",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "0e28aa4353a4f001f9907aa9a864c54274d21c90d6a86bcc5eb244b6bc503871",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "264fa03f0bd836a6688a36c45f8d62b1ad44bc5d328b254a6e7f9c6cb02e747d",
+      "src/generated/cli-manifest.json": "553b0e8c2f5155696b31b8dcd833fe7111a39840c1d4c74f6ee685095eae2c25",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -58,9 +58,9 @@
       "src/spec-manifest.ts": "e4130631e1b12936cc4e579bf959c3c8ce1072077a5b14f21e11490941f8d6b2",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "2c03ac74cde111a81b53616f598e66b8621f657e7af3b83570dec556a99b5a62",
-    "revision": "5f7bb443043eae83e3953acb97dee758941a8224",
-    "fingerprint": "5013f3ee994823d1bf17df93f17d6ef53aa7770ea728fe78a8b98dfc49ba19bb"
+    "specSha256": "06c2ea1306ed42d6a89814282579c3debf1c7824b13825c045206820355d5b8d",
+    "revision": "a1b99cabca7c1c8f42682921124b21e8a6997cd3",
+    "fingerprint": "8e5ad1d4754cca2e2016e72e45e3fd9bb098f8494521f31428a265ea99af7a04"
   },
   "globalOptions": [
     {
@@ -17067,6 +17067,11 @@
           "required": false
         },
         {
+          "flags": "--fiscal-quarter <value>",
+          "description": "Fiscal quarter (1-4) of ONE fiscal year: send `fiscal_year.gte` and `fiscal_year.lte` with the same year, and `period` `quarterly`, `ytd` or `ttm`. Without a single year, or with `period=annual`, it is a 400 `invalid_parameter`. (e.g. 4)",
+          "required": false
+        },
+        {
           "flags": "--sort <value>",
           "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `-period_end` (default: \"-period_end\"; e.g. -period_end)",
           "required": false,
@@ -17228,6 +17233,11 @@
         {
           "flags": "--fiscal-year-lt <value>",
           "description": "`fiscal_year` before this value (e.g. 2020)",
+          "required": false
+        },
+        {
+          "flags": "--fiscal-quarter <value>",
+          "description": "Fiscal quarter (1-4) of ONE fiscal year: send `fiscal_year.gte` and `fiscal_year.lte` with the same year, and `period` `quarterly`, `ytd` or `ttm`. Without a single year, or with `period=annual`, it is a 400 `invalid_parameter`. (e.g. 4)",
           "required": false
         },
         {
