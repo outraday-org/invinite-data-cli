@@ -953,6 +953,7 @@ invd script-versions list <script-id>
 invd alerts create --body '{"type":"script","condition":{"symbol":"AAPL","interval":"5m","script_version_id":"<version-id>"},"trigger":{"mode":"every_time"}}'
 invd alert-templates list
 invd alerts create --body '{"type":"indicator","condition":{"symbol":"SPY","interval":"5m","template":{"key":"rsi-cross","inputs":{"level":30,"direction":"below"}}},"trigger":{"mode":"every_time"}}'
+invd alerts create --validate-only --body '{"type":"indicator","condition":{"symbol":"AAPL","interval":"1d","evaluation":{"kind":"bar_close"},"condition":{"lhs":{"kind":"price","source":"close"},"comparator":"entering","rhs":{"kind":"indicator","indicator_id":"autoSr","series_key":"support-1-band","params":{"lookback":252,"leftBars":5,"rightBars":5,"atrLength":14,"minTouches":3,"touchSpacing":8,"minSpan":40,"maxZones":6,"correctionBars":128,"minWidthAtr":0.5,"breakBufferAtr":0.05,"mode":"atr","toleranceAtr":1}}}}'
 ```
 
 `invd scripts upload <file>` sends the file (≤ 200 KB; the only import allowed is `@invinite-org/chartlang-core`) to
@@ -963,7 +964,9 @@ one `file:line:column severity message` line per diagnostic. A compile error is 
 `--json` prints the API's answer. A script holds at most 20 versions and an existing alert keeps its version. A
 `script` alert takes the script's `inputs` and a `frequency` (`once_per_bar_close` default); an `indicator` alert
 takes a `template` (`key` + `inputs` from `invd alert-templates list`) or a structured `condition` (`lhs`,
-`comparator`, `rhs`) with optional `filters`. Both watch `symbol` (+ `asset_class` for crypto) at `interval` (the
+`comparator`, `rhs`) with optional `filters`. The last line checks a close entering the live first support band of
+the automatic Support & Resistance Zones indicator (`autoSr`, `support-1-band`; bands take `entering` / `exiting`, the
+`-upper` / `-lower` edges take crossings, bar close only); drop `--validate-only` to create it. Both watch `symbol` (+ `asset_class` for crypto) at `interval` (the
 plan's shortest: LITE and pay as you go 1h, STANDARD 5m, PRO 1m; FREE has no alerts).
 
 ## Output
