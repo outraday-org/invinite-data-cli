@@ -5329,11 +5329,39 @@
               }
             }
           },
+          "unavailable": {
+            "type": "object",
+            "description": "`{metric_id: {reason, category}}` of the ratios of this period that are not meaningful; omitted when there is none",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RatioUnavailable"
+            }
+          },
           "source": {
             "$ref": "#/components/schemas/DerivedFilingSource"
           }
         },
         "title": "RatioPeriod"
+      },
+      "RatioUnavailable": {
+        "type": "object",
+        "description": "Why one ratio of the period has no value",
+        "required": [
+          "reason",
+          "category"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Why the ratio is not meaningful for this period. Known values: `negative_earnings`, `negative_cash_flow`, `negative_equity`, `negative_ebitda`, `negative_enterprise_value`, `negative_revenue`, `negative_interest_expense`, `unusable_tax_rate`, `not_applicable_financial_sector`. New values may be added; treat an unknown value as not meaningful.",
+            "example": "negative_earnings"
+          },
+          "category": {
+            "type": "string",
+            "description": "The ratio's category, as in `ratios`",
+            "example": "valuation"
+          }
+        },
+        "title": "RatioUnavailable"
       },
       "DerivedFilingSource": {
         "type": "object",
@@ -63280,7 +63308,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "List a company's financial ratios by fiscal period.\n\nSelect an annual, quarterly, year-to-date or trailing twelve-month `period`. Use `category` to request groups such as profitability, liquidity or efficiency (turnover and days ratios), and a `fiscal_year` range to narrow the history. The newest periods appear first.\n\nUse `as_of` or `filing` (not both) for the latest rendering of each period at that cutoff, using today's calculation rules; only covered companies contribute rows. A missing closing price omits valuation ratios (reason `missing_price`).",
+        "description": "List a company's financial ratios by fiscal period.\n\nSelect an annual, quarterly, year-to-date or trailing twelve-month `period`. Use `category` to request groups such as profitability, liquidity or efficiency (turnover and days ratios), and a `fiscal_year` range to narrow the history. The newest periods appear first.\n\nUse `as_of` or `filing` (not both) for the latest rendering of each period at that cutoff, using today's calculation rules; only covered companies contribute rows. A missing closing price omits valuation ratios (reason `missing_price`).\n\nA ratio that is not meaningful for a period, for example the price-to-earnings ratio of a loss-making period, is left out of `ratios` and named in `unavailable` with its reason (`negative_earnings`). A ratio is never in both; a ratio in neither has no stated reason.",
         "parameters": [
           {
             "schema": {

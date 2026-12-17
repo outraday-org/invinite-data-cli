@@ -153,6 +153,16 @@ the comparison.
 A ratio or growth value is computed by Invinite from the standardized facts; name it as such, and cite the
 underlying statement values when a conclusion rests on one number.
 
+### Why a ratio has no number
+
+A ratio is left out when its denominator makes it meaningless: P/E or cash conversion on a loss, P/B or debt to
+equity on negative equity, EV/EBITDA on negative EBITDA or enterprise value, margins and P/S on negative revenue,
+P/OCF on negative operating cash flow, interest coverage on net interest income, ROIC above a 100 % tax rate,
+EV/EBITDA of a financial-sector company. `get_metrics kind=ratios` shows `n/m (negative_earnings)` in that cell (the
+JSON names it in the period's `unavailable`). Say "not meaningful" and give the reason; never fill in a number or
+an older period's value. A ratio with neither a value nor a reason has no stated reason (for example a missing input
+or closing price).
+
 ### Why a CAGR cell has no number
 
 Use `get_metrics company=AAPL kind=cagr period=annual horizon=3 expand=calculations` to request typed outcomes.

@@ -1,6 +1,12 @@
 # invinite-data-cli (`invd`)
 
-CLI **19.1.1 / plugin 0.52.1**, published 2026-12-12, deliver the task 8 guidance clarification
+CLI **19.3.0 / plugin 0.53.0** (published 2026-12-17, tag `v19.3.0`) adopt the Data API 19.3.0 contract (tag
+`data-sdk-v19.3.0` at `681fdc27`; skills pinned there; backend `tasks/screener-valuation-parity/` task 8). Additive:
+every `RatioPeriod` may carry `unavailable: {metric_id: {reason, category}}` for a ratio that is not meaningful
+(`negative_earnings` …); no flag, no CLI code (JSON output carries it). The vendored `invinite-financial-data`
+financials reference explains the reasons. Also ships the unreleased fixes since 19.1.1 (FU2870, FU3293, FU2705).
+
+The preceding CLI **19.1.1 / plugin 0.52.1**, published 2026-12-12, deliver the task 8 guidance clarification
 (backend `tasks/old/X-statement-sankey/`; tag `v19.1.1`, merge `8e24ab3d11d00e774a9fb74ca06415a1b82b7eb8`).
 The API producer is `1ef6e15ae775ad830561edb8434bf1b64ad80a22`, spec SHA-256
 `0eff60df5ba4b5e99a74999f462e343575bc752ac54b6eee6cee85d409723355`.
