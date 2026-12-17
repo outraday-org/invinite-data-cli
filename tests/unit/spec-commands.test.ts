@@ -1552,4 +1552,48 @@ describe('US macro generated commands', () => {
     vi.mocked(fetch).mockResolvedValueOnce(json({type:'about:blank',title:'Access denied',status:403,code:'plan_required',detail:'This read requires Lite.'},403));
     expect(await exitOf('macro','yield-curve-snapshot','--json')).not.toBe(0);
   });
+
+  it('refuses excess positional arguments on commands without a positional (invd funds SPY / invd companies dividends AAPL)', async () => {
+    const program1 = createProgram();
+    program1.exitOverride();
+    program1.configureOutput({ writeOut: () => undefined, writeErr: () => undefined });
+    await expect(program1.parseAsync(['funds', 'SPY'], { from: 'user' })).rejects.toMatchObject({
+      code: 'commander.excessArguments',
+    });
+
+    const program2 = createProgram();
+    program2.exitOverride();
+    program2.configureOutput({ writeOut: () => undefined, writeErr: () => undefined });
+    await expect(program2.parseAsync(['companies', 'dividends', 'AAPL'], { from: 'user' })).rejects.toMatchObject({
+      code: 'commander.excessArguments',
+    });
+
+    expect(calls()).toHaveLength(0);
+  });
+
+  it('prints per-section total, state and reason in sourceNote for holders overview', () => {
+    const note = sourceNote({
+      meta: {
+        source: null,
+        sections: [
+          { source: '13f', state: 'partial', reason: null, rows: 2, total: 3078 },
+          { source: 'nport', state: 'complete', reason: null, rows: 2, total: 2 },
+          { source: 'issuer_file', state: 'not_covered', reason: 'no_etf_holders', rows: 0, total: 0 },
+          { source: '13dg', state: 'not_covered', reason: null, rows: 0, total: null },
+        ],
+      },
+    });
+    expect(note).toBe(
+      'sections: 13f: 2/3078 · partial | nport: 2 | issuer_file: 0 · not_covered · no ETF issuer file holds it | 13dg: 0 · not_covered',
+    );
+  });
+
+  it('renders the structure column on invd funds list', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(page([
+      { symbol: 'GLD', name: 'SPDR Gold Trust', type: 'etf', structure: 'exchange_traded_trust', exchange: 'ARCX', is_active: true, net_assets_usd: 75_000_000_000 },
+    ]));
+    await run('funds', 'list', '--plain');
+    expect(out.at(-1)).toContain('structure');
+    expect(out.at(-1)).toContain('exchange_traded_trust');
+  });
 });

@@ -212,12 +212,17 @@ function helpFooter(operations: readonly ManifestOperation[]): string {
 
 function addPositionals(command: Command, operation: ManifestOperation): void {
   const positional = operation.positional;
-  if (!positional) return;
+  if (!positional) {
+    // Commands without a positional refuse stray arguments (e.g. `invd funds SPY` never silently runs `funds list`).
+    command.allowExcessArguments(false);
+    return;
+  }
   const param = operation.params.find(candidate => candidate.name === positional.name);
   const description = param?.description ?? positional.name;
   if (positional.name === 'event_id') {
     command.argument('<event_id>', `${description}; or a company followed by a fiscal period (NVDA 2026Q3)`);
     command.argument('[fiscal_period]', 'With a company in place of the event id: the fiscal period (2026Q3), resolved through GET /v1/events');
+    command.allowExcessArguments(false);
     return;
   }
   if (operation.group === 'macro' && positional.name === 'series') {
@@ -678,6 +683,27 @@ export function sourceNote(body: unknown): string | undefined {
     ...(typeof asOf === 'string' ? [`as of ${asOf}`] : []),
     ...(typeof reason === 'string' ? [REASON_LABELS[reason] ?? reason] : []),
   ];
+  const sections = pick(body, 'meta.sections');
+  if (Array.isArray(sections)) {
+    const sectionParts = sections
+      .filter(isRecord)
+      .filter(section => typeof section.source === 'string')
+      .map(section => {
+        const name = String(section.source);
+        const state = typeof section.state === 'string' ? section.state : undefined;
+        const rows = typeof section.rows === 'number' ? section.rows : undefined;
+        const total = typeof section.total === 'number' ? section.total : undefined;
+        const sectionReason = typeof section.reason === 'string' ? (REASON_LABELS[section.reason] ?? section.reason) : undefined;
+        const details: string[] = [];
+        if (rows !== undefined && total !== undefined) details.push(rows < total ? `${rows}/${total}` : String(total));
+        else if (total !== undefined) details.push(String(total));
+        else if (rows !== undefined) details.push(String(rows));
+        if (state && state !== 'complete') details.push(state);
+        if (sectionReason) details.push(sectionReason);
+        return details.length > 0 ? `${name}: ${details.join(' · ')}` : name;
+      });
+    if (sectionParts.length > 0) parts.push(`sections: ${sectionParts.join(' | ')}`);
+  }
   return parts.length > 0 ? parts.join(' · ') : undefined;
 }
 
@@ -894,6 +920,15 @@ function holdersColumns(operation: ManifestOperation, request: RequestOptions): 
   return request.query?.source === undefined ? [...operation.columns, 'percent_of_class'] : undefined;
 }
 
+/** Ensure `invd funds list` always displays the `structure` column after `type`. */
+function fundsColumns(operation: ManifestOperation): string[] | undefined {
+  if (operation.operationId !== 'listFunds' || !operation.columns || operation.columns.includes('structure')) return undefined;
+  const typeIndex = operation.columns.indexOf('type');
+  return typeIndex === -1
+    ? [...operation.columns, 'structure']
+    : [...operation.columns.slice(0, typeIndex + 1), 'structure', ...operation.columns.slice(typeIndex + 1)];
+}
+
 async function runOperation(operation: ManifestOperation, positionals: unknown[], opts: Opts, context: Context): Promise<void> {
   const fieldsParam = operation.params.some(param => param.name === 'fields');
   const settings = resolveOutput(opts, { knownFields: operation.fields, fieldSelection: operation.fieldSelection, fieldsParam, list: operation.list });
@@ -922,7 +957,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   plan = await resolveLookup(plan);
   const columns = operation.group === 'macro' && operation.columns?.includes('reference_date')
     ? [...operation.columns, operation.action.startsWith('inflation') ? 'change_1m_pct' : 'change_prior']
-    : positionsColumns(operation.operationId) ?? holdersColumns(operation, plan.request) ?? operation.columns;
+    : positionsColumns(operation.operationId) ?? holdersColumns(operation, plan.request) ?? fundsColumns(operation) ?? operation.columns;
   const positionList = operation.operationId === POSITIONS_LIST;
   const positions = isPositionsOperation(operation.operationId);
   const shape: ShapeInfo = {
