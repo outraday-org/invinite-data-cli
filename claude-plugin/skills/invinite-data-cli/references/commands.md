@@ -808,4 +808,13 @@ invd alerts create --type insider_trade --symbols AAPL --sides buy --min-value-u
 invd alerts create --type beneficial_ownership --symbols AAPL --min-percent-of-class 5 --crossing up --dry-run
 invd alerts create --type ipo_stage --stages registered,priced --dry-run
 ```
+
+Automatic Support & Resistance Zones (`autoSr`) are an `indicator` alert's right-hand operand: a band
+(`support-1-band` … `resistance-8-band`) takes `entering` / `exiting` against the close, its `-upper` / `-lower` edges
+take crossings, bar close only. The selector is live (the nearest zone of that rank when each bar closes), not a
+frozen price range.
+
+```bash
+invd alerts create --validate-only --body '{"type":"indicator","condition":{"symbol":"AAPL","interval":"1d","evaluation":{"kind":"bar_close"},"condition":{"lhs":{"kind":"price","source":"close"},"comparator":"entering","rhs":{"kind":"indicator","indicator_id":"autoSr","series_key":"support-1-band","params":{"lookback":252,"leftBars":5,"rightBars":5,"atrLength":14,"minTouches":3,"touchSpacing":8,"minSpan":40,"maxZones":6,"correctionBars":128,"minWidthAtr":0.5,"breakBufferAtr":0.05,"mode":"atr","toleranceAtr":1}}}}'
+```
 <!-- /invd:hand:alerts create -->
