@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-11",
-  "specSha256": "0eff60df5ba4b5e99a74999f462e343575bc752ac54b6eee6cee85d409723355",
+  "specSha256": "d2494d35d2ed6d277c6a0b0733a17b60dcc527f432b7e72d72a9e3d4aa509d18",
   "groups": [
     {
       "name": "alert-events",
@@ -49384,7 +49384,10 @@
         "series_keys",
         "params",
         "eligible",
-        "reason"
+        "reason",
+        "outputs",
+        "warmup",
+        "limitations"
       ],
       "fieldSelection": {
         "root": "0",
@@ -49396,8 +49399,11 @@
               "group": "3",
               "series_keys": "4",
               "params": "6",
-              "eligible": "17",
-              "reason": "18"
+              "eligible": "22",
+              "reason": "23",
+              "outputs": "24",
+              "warmup": "38",
+              "limitations": "42"
             }
           },
           "1": {},
@@ -49423,7 +49429,9 @@
               "minimum": "12",
               "maximum": "13",
               "options": "14",
-              "description": "16"
+              "description": "16",
+              "unit": "17",
+              "applies_when": "18"
             }
           },
           "9": {},
@@ -49439,7 +49447,70 @@
           "15": {},
           "16": {},
           "17": {},
-          "18": {}
+          "18": {
+            "properties": {
+              "parameter": "19",
+              "values": "20"
+            }
+          },
+          "19": {},
+          "20": {
+            "items": "21"
+          },
+          "21": {},
+          "22": {},
+          "23": {},
+          "24": {
+            "items": "25"
+          },
+          "25": {
+            "variants": [
+              "26"
+            ]
+          },
+          "26": {
+            "properties": {
+              "series_key": "27",
+              "label": "28",
+              "capability": "29",
+              "positions": "30",
+              "comparators": "32",
+              "filter_eligible": "34",
+              "scalar_feed_eligible": "35",
+              "evaluation_policies": "36"
+            }
+          },
+          "27": {},
+          "28": {},
+          "29": {},
+          "30": {
+            "items": "31"
+          },
+          "31": {},
+          "32": {
+            "items": "33"
+          },
+          "33": {},
+          "34": {},
+          "35": {},
+          "36": {
+            "items": "37"
+          },
+          "37": {},
+          "38": {
+            "properties": {
+              "default_bars": "39",
+              "comparison_bars": "40",
+              "description": "41"
+            }
+          },
+          "39": {},
+          "40": {},
+          "41": {},
+          "42": {
+            "items": "43"
+          },
+          "43": {}
         }
       }
     },

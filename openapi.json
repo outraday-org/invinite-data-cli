@@ -22493,7 +22493,7 @@
       },
       "IndicatorCondition": {
         "title": "IndicatorCondition",
-        "description": "A structured trigger `lhs <comparator> rhs`, evaluated at each bar close. The crossings take any right side but a zone; `entering` / `exiting` only a rectangle zone (`indicator_id: rectangle`, `series_key: band`).",
+        "description": "A structured trigger `lhs <comparator> rhs`, evaluated at each bar close. Entering/exiting requires a band output (rectangle band or automatic support/resistance selector band). Guarded automatic zone edges accept crossing/crossing_up/crossing_down only. Automatic bands and guarded edges are RHS-only against close/final-bar last, bar_close only, never filters or scalar script feeds; first observation, selector replacement and expiry are silent. Discover output capabilities, mode-specific algorithm options and warmup limits at GET /v1/catalog/indicators.",
         "type": "object",
         "properties": {
           "lhs": {
@@ -29365,7 +29365,7 @@
       },
       "IndicatorConditionInput": {
         "title": "IndicatorConditionInput",
-        "description": "A structured trigger `lhs <comparator> rhs`, evaluated at each bar close. The crossings take any right side but a zone; `entering` / `exiting` only a rectangle zone (`indicator_id: rectangle`, `series_key: band`).",
+        "description": "A structured trigger `lhs <comparator> rhs`, evaluated at each bar close. Entering/exiting requires a band output (rectangle band or automatic support/resistance selector band). Guarded automatic zone edges accept crossing/crossing_up/crossing_down only. Automatic bands and guarded edges are RHS-only against close/final-bar last, bar_close only, never filters or scalar script feeds; first observation, selector replacement and expiry are silent. Discover output capabilities, mode-specific algorithm options and warmup limits at GET /v1/catalog/indicators.",
         "type": "object",
         "properties": {
           "lhs": {
@@ -42326,6 +42326,43 @@
             "type": "string",
             "nullable": true,
             "description": "Why a condition cannot use the indicator; null when eligible."
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IndicatorCatalogOutput"
+            },
+            "description": "Output-specific semantic capability, legal operand positions, comparators, evaluation policies and scalar-feed restrictions."
+          },
+          "warmup": {
+            "type": "object",
+            "required": [
+              "default_bars",
+              "comparison_bars",
+              "description"
+            ],
+            "properties": {
+              "default_bars": {
+                "type": "integer",
+                "description": "Algorithm warmup at default options."
+              },
+              "comparison_bars": {
+                "type": "integer",
+                "description": "Additional prior comparison bars."
+              },
+              "description": {
+                "type": "string",
+                "description": "Formula and observable insufficient-history behavior."
+              }
+            },
+            "description": "History requirements for lifecycle-aware indicators; ready with no zone is not insufficient history."
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Lifecycle, serialization and signal-versus-display limitations."
           }
         },
         "title": "IndicatorCatalogEntry"
@@ -42379,9 +42416,102 @@
           "description": {
             "type": "string",
             "description": "What the parameter does."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Parameter unit; percentage values are percentage points, not fractions."
+          },
+          "applies_when": {
+            "type": "object",
+            "required": [
+              "parameter",
+              "values"
+            ],
+            "properties": {
+              "parameter": {
+                "type": "string",
+                "description": "The controlling parameter name."
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Values for which this option is active."
+              }
+            },
+            "description": "Structured mode applicability; keep inactive UI drafts locally but omit inactive options on save."
           }
         },
         "title": "IndicatorCatalogParam"
+      },
+      "IndicatorCatalogOutput": {
+        "type": "object",
+        "required": [
+          "series_key",
+          "label",
+          "capability",
+          "positions",
+          "comparators",
+          "filter_eligible",
+          "scalar_feed_eligible",
+          "evaluation_policies"
+        ],
+        "properties": {
+          "series_key": {
+            "type": "string",
+            "description": "Catalogued output key, not a price or pinned historical zone."
+          },
+          "label": {
+            "type": "string",
+            "description": "Readable output/selector label."
+          },
+          "capability": {
+            "type": "string",
+            "enum": [
+              "scalar",
+              "staticBand",
+              "dynamicBand",
+              "guardedEdge"
+            ],
+            "description": "Semantic output class; do not infer it from key names."
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "lhs",
+                "rhs"
+              ]
+            },
+            "description": "Legal trigger operand positions."
+          },
+          "comparators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Supported trigger comparators."
+          },
+          "filter_eligible": {
+            "type": "boolean",
+            "description": "May appear in state filters."
+          },
+          "scalar_feed_eligible": {
+            "type": "boolean",
+            "description": "May feed builtin_indicator scalar script inputs; lifecycle-aware outputs cannot."
+          },
+          "evaluation_policies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Supported evaluation.kind values; dynamic bands/guarded edges are bar_close only."
+          }
+        },
+        "description": "One selectable signal output, independent of chart styling.",
+        "title": "IndicatorCatalogOutput"
       },
       "FinancialFiling": {
         "type": "object",
@@ -52824,7 +52954,7 @@
         "tags": [
           "Catalog"
         ],
-        "description": "List the chart indicators an indicator alert condition can name, with their series keys and parameters.\n\nEach row lists every parameter a condition accepts (type, bounds, default and meaning), including ones a chart does not show: offset on donchian and rollingLowest / rollingHighest / rollingOffset on the generic series.\n\nRows with eligible false name what a condition cannot use and why: a second symbol, automatic support / resistance, or a custom script (the script alert type).\n\nA condition compares one series with another series or a number and has no arithmetic between operands; use an indicator that computes the quantity instead.",
+        "description": "List the chart indicators an indicator alert condition can name, with their series keys and parameters.\n\nEach row lists every parameter a condition accepts (type, bounds, default and meaning), including ones a chart does not show: offset on donchian and rollingLowest / rollingHighest / rollingOffset on the generic series.\n\nRows with eligible false name what a condition cannot use and why: a second symbol, seasonality, or a custom script (the script alert type). A condition compares one series with another series or a number and has no arithmetic between operands; use an indicator that computes the quantity instead.\n\nAutomatic support/resistance publishes live support/resistance rank selectors as dynamic bands and guarded edges. These are right-side confirmed-close transitions only, not scalar script feeds or state filters. Output metadata states supported policies; typed algorithm options state structured mode applicability and history limits.",
         "parameters": [
           {
             "schema": {
