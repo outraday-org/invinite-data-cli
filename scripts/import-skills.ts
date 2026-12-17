@@ -78,6 +78,23 @@ export function vendoredBytes(file: string, source: Buffer): Buffer {
   return Buffer.from(`${text.endsWith('\n') ? text : `${text}\n`}\n${FOOTER}\n`, 'utf8');
 }
 
+/** Validate every path segment and assert the resolved target stays strictly inside `skillsRoot`. */
+export function assertSafeSkillPath(skillsRoot: string, key: string): string {
+  const segments = key.split('/');
+  if (segments.length < 2) throw new Error(`${key} is outside a skill folder`);
+  for (const segment of segments) {
+    if (segment === '' || segment === '.' || segment === '..' || segment.startsWith('.')) {
+      throw new Error(`${key} contains an invalid path segment "${segment}"`);
+    }
+  }
+  const root = resolve(skillsRoot);
+  const target = resolve(root, key);
+  if (!target.startsWith(`${root}${sep}`)) {
+    throw new Error(`${key} escapes ${SKILLS_DIR}`);
+  }
+  return target;
+}
+
 /** The skill files of `rev` in `from`, keyed `<skill>/<path>`; a symlink, submodule or a folder without SKILL.md fails. */
 export function readSkillsAt(from: string, rev: string): { revision: string; files: Map<string, Buffer> } {
   const revision = git(from, ['rev-parse', '--verify', `${rev}^{commit}`]).toString('utf8').trim();
@@ -94,6 +111,7 @@ export function readSkillsAt(from: string, rev: string): { revision: string; fil
       throw new Error(`${path} at ${revision} is not a regular file (mode ${mode}, ${type}): skills hold real files only`);
     if (!key.includes('/')) throw new Error(`${path} at ${revision} is outside a skill folder`);
     if (IGNORED.has(key.split('/').pop() ?? '')) continue;
+    assertSafeSkillPath(SKILLS_DIR, key);
     files.set(key, git(from, ['show', `${revision}:${path}`]));
   }
   const skills = [...new Set([...files.keys()].map(key => key.split('/')[0] ?? ''))];
@@ -125,11 +143,12 @@ export function importSkills(options: { from: string; rev: string; root?: string
   for (const skill of new Set([...previous, ...skills])) {
     if (skill !== CLI_SKILL) rmSync(join(root, SKILLS_DIR, skill), { recursive: true, force: true });
   }
+  const skillsRoot = resolve(root, SKILLS_DIR);
   const pinned: Record<string, PinnedFile> = {};
   for (const key of [...files.keys()].sort()) {
     const source = files.get(key) ?? Buffer.alloc(0);
     const written = vendoredBytes(key, source);
-    const target = join(root, SKILLS_DIR, key);
+    const target = assertSafeSkillPath(skillsRoot, key);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, written);
     pinned[key] = { source: sha256(source), written: sha256(written) };
@@ -159,12 +178,15 @@ export function checkSkills(root: string = REPO_ROOT): string[] {
       problems.push(`${SKILLS_DIR}/${entry.name} is neither a pinned skill nor ${CLI_SKILL}`);
   }
   for (const [key, hashes] of Object.entries(pin.files)) {
-    const path = join(skillsRoot, key);
+    const path = assertSafeSkillPath(skillsRoot, key);
     if (!existsSync(path)) problems.push(`${SKILLS_DIR}/${key} is missing`);
     else if (sha256(readFileSync(path)) !== hashes.written)
       problems.push(`${SKILLS_DIR}/${key} differs from the pinned import (vendored files are written only by pnpm skills:import)`);
   }
   for (const skill of pin.skills) {
+    if (!(`${skill}/SKILL.md` in pin.files)) {
+      problems.push(`${PIN_PATH}: pinned skill ${skill} is missing ${skill}/SKILL.md in files`);
+    }
     for (const file of walk(join(skillsRoot, skill))) {
       const key = relative(skillsRoot, file).split(sep).join('/');
       if (!(key in pin.files)) problems.push(`${SKILLS_DIR}/${key} is not in ${PIN_PATH}`);

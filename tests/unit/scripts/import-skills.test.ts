@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  assertSafeSkillPath,
   checkSkills,
   CLI_SKILL,
   FOOTER,
@@ -152,6 +153,26 @@ describe('pnpm skills:import', () => {
     expect(vendoredBytes('a/references/x.md', Buffer.from('x')).toString()).toBe('x');
     expect(vendoredBytes('a/SKILL.md', Buffer.from('x')).toString()).toBe(`x\n\n${FOOTER}\n`);
     expect(FOOTER).not.toMatch(/`invd [^`]/u);
+  });
+
+  it('rejects dot, dot-dot, empty and dotfile path segments and containment escapes', () => {
+    const root = join(plugin, SKILLS_DIR);
+    for (const bad of ['workflow/../escape.md', 'workflow/./SKILL.md', 'workflow//SKILL.md', 'workflow/.hidden', '.hidden/SKILL.md']) {
+      expect(() => assertSafeSkillPath(root, bad), bad).toThrow('invalid path segment');
+    }
+    write(join(source, 'src/skills/workflow/.secret'), 'x\n');
+    commit('dotfile in skill');
+    expect(() => importSkills({ from: source, rev: 'HEAD', root: plugin })).toThrow('invalid path segment');
+  });
+
+  it('--check fails when a pinned skill has no <skill>/SKILL.md entry in pin.files', () => {
+    commit('skills');
+    const pin = importSkills({ from: source, rev: 'HEAD', root: plugin });
+    const filesWithoutWorkflow = Object.fromEntries(Object.entries(pin.files).filter(([key]) => key !== 'workflow/SKILL.md'));
+    rmSync(join(plugin, SKILLS_DIR, 'workflow'), { recursive: true, force: true });
+    writeFileSync(join(plugin, PIN_PATH), JSON.stringify({ ...pin, files: filesWithoutWorkflow }));
+
+    expect(checkSkills(plugin)).toContain(`${PIN_PATH}: pinned skill workflow is missing workflow/SKILL.md in files`);
   });
 });
 

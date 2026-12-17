@@ -146,4 +146,22 @@ describe('Free trial and network refusals (Data API 17.0)', () => {
     expect(linesOf(error).join(' ')).toContain('Subscribe to a paid plan');
     expect(linesOf(error).join(' ')).not.toMatch(/period|month|reset|buy|purchase/i);
   });
+
+  it('prefers the API remedy over the generic company hint on ETF not_covered refusals', () => {
+    const remedy = 'Read this ETF via GET /v1/funds/TQQQ or its holdings via GET /v1/funds/TQQQ/holdings.';
+    const etfRefusal = new ApiError(404, 'Not covered', 'TQQQ is one series of a multi-series trust: financials exist only for companies.', undefined, 'not_covered', {
+      status: 404,
+      code: 'not_covered',
+      detail: 'TQQQ is one series of a multi-series trust: financials exist only for companies.',
+      remedy,
+    });
+    expect(linesOf(etfRefusal)[1]).toBe(`  ${remedy}`);
+
+    const bareRefusal = new ApiError(404, 'Not covered', 'Unknown symbol.', undefined, 'not_covered', {
+      status: 404,
+      code: 'not_covered',
+      detail: 'Unknown symbol.',
+    });
+    expect(linesOf(bareRefusal)[1]).toBe('  Find the company: invd companies list --q <name>');
+  });
 });
