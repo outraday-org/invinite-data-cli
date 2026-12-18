@@ -108,6 +108,8 @@ const CODE_EXIT: Readonly<Record<string, number>> = {
   invalid_parameter: EXIT.usage,
   unknown_parameter: EXIT.usage,
   cursor_mismatch: EXIT.usage,
+  // A person name that fits several people (409, Data API 19.6): the caller must pick one of the listed ids.
+  ambiguous_name: EXIT.usage,
   restart_required: EXIT.failure,
   not_found: EXIT.notFound,
   not_covered: EXIT.notFound,
@@ -212,6 +214,22 @@ function issuesOf(body: unknown): Array<{ code?: string; detail: string }> {
   });
 }
 
+/** Most `candidates` of an `ambiguous_name` answer printed (the API sends at most 10). */
+const MAX_CANDIDATES = 10;
+
+/** The `candidates` of a 409 `ambiguous_name` body as `id  name  (detail)` lines. */
+function candidateLines(body: unknown): string[] {
+  const items = property(body, 'candidates');
+  if (!Array.isArray(items)) return [];
+  return items.slice(0, MAX_CANDIDATES).flatMap((item: unknown) => {
+    const id = field(item, 'id');
+    if (!id) return [];
+    const name = field(item, 'name');
+    const detail = field(item, 'detail');
+    return [`    ${id}${name ? `  ${name}` : ''}${detail ? chalk.dim(`  (${detail})`) : ''}`];
+  });
+}
+
 /**
  * An API error in at most three parts (C2): what failed (`✗ <detail>` with the `code`; one line per `errors[]` item
  * when there are several), what to do (the `invd` hint, else the body's `remedy`), then the request id and the docs
@@ -226,6 +244,7 @@ function apiErrorLines(error: ApiError): string[] {
   if (issues.length > MAX_ISSUES) lines.push(chalk.red(`  … and ${issues.length - MAX_ISSUES} more`));
   const remedy = apiErrorHint(error) ?? field(error.body, 'remedy');
   if (remedy) lines.push(`  ${remedy}`);
+  if (error.code === 'ambiguous_name') lines.push(...candidateLines(error.body));
   const reference = [field(error.body, 'request_id'), field(error.body, 'docs_url')].filter(Boolean).join('  ·  ');
   if (reference) lines.push(chalk.dim(`  ${reference}`));
   return lines;

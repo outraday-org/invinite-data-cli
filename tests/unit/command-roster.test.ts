@@ -48,10 +48,10 @@ describe('the hand-written roster', () => {
     }
   });
 
-  it('generates the three new insider-position commands inside the historical group', () => {
+  it('generates the insider-position and the insider-profile commands inside the historical group', () => {
     const commands = loadManifest().operations.filter(operation => operation.group === 'insider-trades');
     expect(commands.map(operation => operation.action).sort()).toEqual([
-      'get', 'holdings', 'list', 'position', 'position-observations', 'positions',
+      'changes', 'get', 'holdings', 'insider', 'insiders', 'list', 'performance', 'portfolio', 'position', 'position-observations', 'positions',
     ]);
     const registered = createProgram().commands.find(command => command.name() === 'insider-trades')?.commands;
     expect(registered?.find(command => command.name() === 'positions')?.helpInformation()).toContain('--include-unresolved');
@@ -76,7 +76,7 @@ describe('the hand-written roster', () => {
       'agent-setup', 'alert-events', 'alert-templates', 'alert-users', 'alerts', 'api', 'auth', 'bulk', 'catalog', 'companies',
       'completion', 'config', 'dividends', 'documents', 'events', 'filers', 'filings', 'financials',
       'funds', 'guidance', 'holders', 'insider-trades', 'instruments', 'investor-documents', 'ipos', 'macro', 'market', 'me',
-      'metrics', 'news', 'offerings', 'ownership', 'people', 'plugin', 'screen', 'script-versions', 'scripts', 'search', 'segments', 'splits', 'webhooks',
+      'metrics', 'news', 'offerings', 'ownership', 'people', 'plugin', 'politicians', 'screen', 'script-versions', 'scripts', 'search', 'segments', 'splits', 'webhooks',
     ]);
     const tree = leaves(createProgram());
     expect(new Set(tree).size).toBe(tree.length);

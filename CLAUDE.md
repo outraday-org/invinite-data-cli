@@ -1,6 +1,15 @@
 # invinite-data-cli (`invd`)
 
-CLI **19.5.0 / plugin 0.55.0** (publishing 2026-12-18, tag `v19.5.0`) adopt the Data API 19.5.0 contract
+CLI **19.6.0 / plugin 0.56.0** (source update, not yet published; backend `tasks/2-politician-trades-and-insider-portfolios/`
+task 7) adopt the Data API 19.6.0 contract (the version is the lead's to confirm at publish): tag `Politicians` (group
+`politicians`: `list`, `get`, `trades`, `portfolio`, `performance`) and five new `insider-trades` actions (`insiders`,
+`insider`, `portfolio`, `changes`, `performance`), 179 operations. Rendering: `src/output/portfolio.ts` (positions with
+weight bars, change rows one per position, the stderr notes with the estimate label) through `ShapeInfo.portfolio`;
+`ambiguous_name` (409, `candidates`) exits 2 and prints the candidates (`src/shared/errors.ts`); examples
+`peopleHelp` in `src/examples.ts`. The return columns of the trade tables come from the contract's `x-cli.columns`
+(not extended here; `--json` shows `returns_after`). No `meta.reason` is new, so `REASON_LABELS` is unchanged.
+
+CLI **19.5.0 / plugin 0.55.0** (published 2026-12-18, tag `v19.5.0`) adopt the Data API 19.5.0 contract
 (backend `tasks/2-screener-company-fields/` task 4; API commit `3fde468b`, Fly v307, SDK 19.5.0 published; bundle producer
 revision `794cf363`, spec SHA-256 `ea1368ca…`; skills pinned to `3fde468b`). `invd screen --filter` is typed from the
 contract: the API's `x-cli-screen-identity` table (field, `value_type` text|boolean|date, operators) rides on the

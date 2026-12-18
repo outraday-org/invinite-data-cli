@@ -45,6 +45,8 @@ serves the earlier roster; use whatever tools it lists, or the CLI.
 | Form 4 insider trades, one insider across issuers | `get_insider_trades` (`company` or `owner`) | `invd insider-trades list\|get`, `--owner <cik>` |
 | Form 3/4/5 insider holdings (by company or by insider) | `search_endpoints` + `call_api` (`/v1/insider-holdings`) | `invd insider-trades holdings`, `--owner <cik>` |
 | Latest reported insider positions and observations | `search_endpoints` + `call_api` (`/v1/insider-positions`) | `invd insider-trades positions AAPL` |
+| Find an insider by name; an insider's valued portfolio, its changes and time-weighted performance | `get_insider` | `invd insider-trades insiders jobs`, `insider-trades portfolio <cik\|name> --as-of`, `insider-trades changes`, `insider-trades performance` |
+| Trades of members of Congress (STOCK Act), their estimated portfolios and performance | `get_politician_trades`, `get_politician` | `invd politicians trades P000197`, `politicians portfolio nancy-pelosi --as-of 2026-01-02`, `politicians performance` |
 | Holders above 5 % (Schedule 13D activist / 13G passive), the amendment chain, the market's filings of one week | `search_endpoints` + `call_api` (`/v1/beneficial-ownership`) | `invd ownership beneficial`, `--filer <cik>`, `--type`, `--no-current`; without a company or `--filer`: the last 7 days |
 | Planned insider sales (Form 144) and the Form 4 sales matching them (`executed_trades`) | `search_endpoints` + `call_api` (`/v1/insider-sale-notices`) | `invd ownership sale-notices`, `--owner <cik>`; without a company or `--owner`: the last 7 days |
 | Earnings-call calendar and history | `list_events` | `invd events list` |

@@ -94,7 +94,7 @@ invd alerts backtest-script alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --body '{"bar_time":"
 # Change alerts in bulk (optional: --body, --body-file)
 invd alerts batch --body '{"items":[{"op":"upsert","client_reference_id":"watchlist-msft-div","type":"dividend","condition":{"symbols":["AAPL"],"kinds":["declared"]}},{"op":"pause","client_reference_id":"watchlist-aapl-8k"}]}' --json
 
-# Create an alert (optional: --validate-only, --idempotency-key, --type, --ciks, --symbols, --form-types, --form-categories, --include-amendments, --items, --stage, --trigger-mode, --cooldown-seconds, --max-fires, --expires-at, --delete-on-expiry, --activate-at, --pause-until, --active-window, --webhook-ids, --client-reference-id, --external-user-id, --metadata, --keywords, --match, --scope, --sources, --kinds, --earnings-only, --events, --speaker-roles, --min-mentions, --mention-delta-rule, --amount-change, --dividend-types, --yield-rule, --statuses, --reason-codes, --cik, --symbol, --rules, --report-kinds, --yoy-rules, --event, --days-before, --offsets-days, --minutes-before, --time-of-day-minutes, --timezone, --notify-on-date-change, --asset-class, --operator, --level, --rearm, --rearm-distance-pct, --direction, --pct, --baseline, --window-minutes, --condition-mode, --interval, --multiple, --threshold, --lookback-bars, --baseline-mode, --price-direction, --frequency, --at, --weekday, --days, --template, --condition, --filters, --evaluation, --cooldown-bars, --script-version-id, --inputs, --series-inputs, --nodes, --alert-ids, --macro-events, --macro-families, --macro-series-ids, --macro-threshold, --sides, --codes, --roles, --min-value-usd, --include-derivatives, --owners, --managers, --min-change-pct, --stages, --is-spac, --schedule, --min-percent-of-class, --crossing, --min-market-value-usd, --relationships, --body, --body-file)
+# Create an alert (optional: --validate-only, --idempotency-key, --type, --ciks, --symbols, --form-types, --form-categories, --include-amendments, --items, --stage, --trigger-mode, --cooldown-seconds, --max-fires, --expires-at, --delete-on-expiry, --activate-at, --pause-until, --active-window, --webhook-ids, --client-reference-id, --external-user-id, --metadata, --keywords, --match, --scope, --sources, --kinds, --earnings-only, --events, --speaker-roles, --min-mentions, --mention-delta-rule, --amount-change, --dividend-types, --yield-rule, --statuses, --reason-codes, --cik, --symbol, --rules, --report-kinds, --yoy-rules, --event, --days-before, --offsets-days, --minutes-before, --time-of-day-minutes, --timezone, --notify-on-date-change, --asset-class, --operator, --level, --rearm, --rearm-distance-pct, --direction, --pct, --baseline, --window-minutes, --condition-mode, --interval, --multiple, --threshold, --lookback-bars, --baseline-mode, --price-direction, --frequency, --at, --weekday, --days, --template, --condition, --filters, --evaluation, --cooldown-bars, --script-version-id, --inputs, --series-inputs, --nodes, --alert-ids, --macro-events, --macro-families, --macro-series-ids, --macro-threshold, --sides, --codes, --roles, --min-value-usd, --include-derivatives, --owners, --managers, --min-change-pct, --stages, --is-spac, --schedule, --min-percent-of-class, --crossing, --min-market-value-usd, --relationships, --politicians, --amount-gte, --body, --body-file)
 invd alerts create --body '{"type":"filing","condition":{"symbols":["AAPL"],"items":["2.02"],"stage":"processed"},"client_reference_id":"watchlist-aapl-8k"}' --json
 
 # Delete an alert
@@ -136,7 +136,7 @@ invd alerts resume alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 # Send a test event
 invd alerts test alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 
-# Update an alert (optional: --type, --ciks, --symbols, --form-types, --form-categories, --include-amendments, --items, --stage, --trigger-mode, --cooldown-seconds, --max-fires, --expires-at, --delete-on-expiry, --activate-at, --pause-until, --active-window, --webhook-ids, --client-reference-id, --external-user-id, --metadata, --version, --keywords, --match, --scope, --sources, --kinds, --earnings-only, --events, --speaker-roles, --min-mentions, --mention-delta-rule, --amount-change, --dividend-types, --yield-rule, --statuses, --reason-codes, --cik, --symbol, --rules, --report-kinds, --yoy-rules, --event, --days-before, --offsets-days, --minutes-before, --time-of-day-minutes, --timezone, --notify-on-date-change, --asset-class, --operator, --level, --rearm, --rearm-distance-pct, --direction, --pct, --baseline, --window-minutes, --condition-mode, --interval, --multiple, --threshold, --lookback-bars, --baseline-mode, --price-direction, --frequency, --at, --weekday, --days, --template, --condition, --filters, --evaluation, --cooldown-bars, --script-version-id, --inputs, --series-inputs, --nodes, --alert-ids, --macro-events, --macro-families, --macro-series-ids, --macro-threshold, --sides, --codes, --roles, --min-value-usd, --include-derivatives, --owners, --managers, --min-change-pct, --stages, --is-spac, --schedule, --min-percent-of-class, --crossing, --min-market-value-usd, --relationships, --body, --body-file)
+# Update an alert (optional: --type, --ciks, --symbols, --form-types, --form-categories, --include-amendments, --items, --stage, --trigger-mode, --cooldown-seconds, --max-fires, --expires-at, --delete-on-expiry, --activate-at, --pause-until, --active-window, --webhook-ids, --client-reference-id, --external-user-id, --metadata, --version, --keywords, --match, --scope, --sources, --kinds, --earnings-only, --events, --speaker-roles, --min-mentions, --mention-delta-rule, --amount-change, --dividend-types, --yield-rule, --statuses, --reason-codes, --cik, --symbol, --rules, --report-kinds, --yoy-rules, --event, --days-before, --offsets-days, --minutes-before, --time-of-day-minutes, --timezone, --notify-on-date-change, --asset-class, --operator, --level, --rearm, --rearm-distance-pct, --direction, --pct, --baseline, --window-minutes, --condition-mode, --interval, --multiple, --threshold, --lookback-bars, --baseline-mode, --price-direction, --frequency, --at, --weekday, --days, --template, --condition, --filters, --evaluation, --cooldown-bars, --script-version-id, --inputs, --series-inputs, --nodes, --alert-ids, --macro-events, --macro-families, --macro-series-ids, --macro-threshold, --sides, --codes, --roles, --min-value-usd, --include-derivatives, --owners, --managers, --min-change-pct, --stages, --is-spac, --schedule, --min-percent-of-class, --crossing, --min-market-value-usd, --relationships, --politicians, --amount-gte, --body, --body-file)
 invd alerts update alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --body '{"type":"filing","condition":{"symbols":["AAPL"],"items":["2.02"],"stage":"processed"},"version":1}' --json
 ```
 
@@ -470,17 +470,32 @@ invd holders list NVDA -s 13f --json
 
 ### insider-trades
 
-Form 4 transactions and Form 3/4/5 holdings, by company or by insider
+Insider trades (Forms 3, 4, 5), positions and sale notices; find insiders and their valued portfolios, changes and performance
 
 ```bash
+# List an insider's portfolio changes (optional: --company, --change, --date-gte, --date-lte, --fields, --limit, --cursor, --all)
+invd insider-trades changes 0001007844 --json
+
 # Get an insider trade (optional: --fields)
 invd insider-trades get 0001127602-26-012345:1 --json
 
 # List insider holdings (optional: --owner, --as-of-gte, --as-of-gt, --as-of-lte, --as-of-lt, --is-derivative, --sort, --fields, --limit, --cursor, --all)
 invd insider-trades holdings AAPL --json
 
+# Get an insider (optional: --fields)
+invd insider-trades insider 0001007844 --json
+
+# List insiders (optional: --company, --role, --active, --entity-kind, --side, --min-trades, --sort, --fields, --limit, --cursor, --all)
+invd insider-trades insiders "steven jobs" --json
+
 # List insider trades (optional: --owner, --side, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --transaction-date-gte, --transaction-date-lte, --is-derivative, --sort, --fields, --limit, --cursor, --all)
 invd insider-trades list AAPL --json
+
+# Get an insider's performance (optional: --from, --to, --fields)
+invd insider-trades performance 0001007844 --json
+
+# Get an insider's portfolio (optional: --as-of, --fields)
+invd insider-trades portfolio 0001007844 --json
 
 # Get a reported position or unresolved issue (optional: --snapshot)
 invd insider-trades position opaque-position-id --snapshot opaque-signed-snapshot --json
@@ -682,13 +697,34 @@ invd plugin uninstall --all --global
 ```
 <!-- /invd:hand:plugin -->
 
+### politicians
+
+Trades and estimated portfolios of members of Congress (STOCK Act)
+
+```bash
+# Get a politician (optional: --fields)
+invd politicians get P000197 --json
+
+# List politicians (optional: --chamber, --party, --state, --in-office, --side, --min-trades, --sort, --fields, --limit, --cursor, --all)
+invd politicians list pelosi --json
+
+# Get a politician's performance (optional: --from, --to, --fields)
+invd politicians performance P000197 --json
+
+# Get a politician's portfolio (optional: --as-of, --fields)
+invd politicians portfolio P000197 --json
+
+# List politician trades (optional: --company, --chamber, --party, --state, --side, --asset-type, --owner, --transaction-date-gte, --transaction-date-lte, --filed-at-gte, --filed-at-lte, --amount-gte, --sort, --fields, --limit, --cursor, --all)
+invd politicians trades P000197 --json
+```
+
 ### screen
 
 Screen operating companies and discover the fields available for screening.
 
 ```bash
 # Screen operating companies (optional: --fields, --limit, --cursor, --basis, --filter, --columns, --sort, --include-delisted, --max-period-age-months, --as-of, --body, --body-file, --all)
-invd screen list --body '{"basis":"ttm","filters":[{"field":"sector","op":"in","value":["Technology"]},{"field":"ratio_gross_margin_pct","op":"gte","value":40},{"field":"growth_total_revenue:yoy","op":"gt","value":10}],"columns":["is_total_revenue","ratio_gross_margin_pct"],"sort":"-is_total_revenue"}' --json
+invd screen list --body '{"basis":"ttm","filters":[{"field":"sector","op":"in","value":["Technology"]},{"field":"country_code","op":"in","value":["US"]},{"field":"ratio_gross_margin_pct","op":"gte","value":40},{"field":"growth_total_revenue:yoy","op":"gt","value":10}],"columns":["is_total_revenue","ratio_gross_margin_pct"],"sort":"-is_total_revenue"}' --json
 ```
 
 ### script-versions

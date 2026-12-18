@@ -6,11 +6,12 @@ import { apiCall, buildUrl, type HttpMethod, type QueryValue, type RequestOption
 import { DownloadStatusError, exists, safeFileName, saveVerified } from './client/download.js';
 import { nextCursorOf, positionsPin, rowsOf, walkPages } from './client/pagination.js';
 import { getSetting } from './config/config-manager.js';
-import { exampleLines, positionsHelp } from './examples.js';
+import { exampleLines, peopleHelp, positionsHelp } from './examples.js';
 import { JOB_WAITS, waitForJob } from './job-wait.js';
 import { pick } from './formatters/flatten.js';
 import { runJq } from './output/jq.js';
 import { DEBT_SCHEDULES_LIST, debtScheduleReasonNote } from './output/debt-schedules.js';
+import { portfolioKindOf, portfolioNotes } from './output/portfolio.js';
 import { isPositionsOperation, positionsColumns, positionsEmptyTableNote, positionsNotes, POSITIONS_LIST } from './output/insider-positions.js';
 import { addOutputOptions, resolveOutput, type OutputFlags } from './output/options.js';
 import {
@@ -328,6 +329,8 @@ function defineOperationCommand(command: Command, operation: ManifestOperation, 
   command.addHelpText('after', helpFooter([operation]));
   const positions = positionsHelp(operation.operationId);
   if (positions) command.addHelpText('after', positions);
+  const people = peopleHelp(operation.operationId);
+  if (people) command.addHelpText('after', people);
   command.action(withErrorHandling(async (...args: unknown[]) => {
     const invoked = args[args.length - 1] as Command;
     await runOperation(operation, invoked.processedArgs, invoked.opts<Opts>(), context);
@@ -997,6 +1000,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     ...(operation.operationId === 'listGuidance' ? { guidance: { metrics: operation.guidanceMetrics } } : {}),
     ...(operation.operationId === 'listCagr' && plan.request.query?.expand === 'calculations' ? { cagrCalculations: true } : {}),
     ...(operation.operationId === DEBT_SCHEDULES_LIST ? { debtSchedules: true } : {}),
+    ...(portfolioKindOf(operation.operationId) ? { portfolio: portfolioKindOf(operation.operationId)! } : {}),
   };
   const first = await apiCall(plan.request);
   const coverageScope = coverageScopeOf(operation, plan.request);
@@ -1027,6 +1031,9 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   const human = !settings.jq && (settings.format === 'table' || settings.format === 'plain');
   if (positions) {
     for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(chalk.cyan(note));
+  }
+  if (human && portfolioKindOf(operation.operationId) === 'positions') {
+    for (const note of portfolioNotes(first.body)) console.error(chalk.cyan(note));
   }
   let body: unknown = first.body;
   if (target) body = await saveDownload(operation, body, target, async () => (await apiCall(plan.request)).body);

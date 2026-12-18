@@ -91,3 +91,68 @@ If the snapshot expires, start the Positions list again.
   }
   return undefined;
 }
+
+/**
+ * Notes and examples of the politician / insider-profile commands (Data API 19.6): a person is an id or a name (case,
+ * spaces, `-` and `_` do not matter); a name that fits several people exits 2 with the candidates listed.
+ */
+export function peopleHelp(operationId: string): string | undefined {
+  switch (operationId) {
+    case 'listPoliticians':
+      return `
+A member of the House or Senate (STOCK Act). --sort -excess_m3_filed with --min-trades ranks by the return of a follower.
+
+  $ invd politicians list pelosi
+  $ invd politicians list --sort -excess_m3_filed --min-trades 5
+`;
+    case 'listPoliticianTrades':
+      return `
+Trades as filed (amount ranges, up to 45 days after the trade). Without a politician: the newest across Congress.
+returns_after holds the price returns from the trade date and from the filing date, with the excess over SPY.
+
+  $ invd politicians trades P000197
+  $ invd politicians trades nancy-pelosi --company NVDA --json
+`;
+    case 'getPoliticianPortfolio':
+      return `
+Estimated from disclosed ranges (method politician-portfolio-v1), not exact holdings. --as-of reads any date.
+
+  $ invd politicians portfolio nancy-pelosi --as-of 2026-01-02
+`;
+    case 'getPoliticianPerformance':
+      return `
+A daily index from the estimated weights and our closes; labelled estimated.
+
+  $ invd politicians performance nancy-pelosi --from 2025-01-01
+`;
+    case 'listInsiders':
+      return `
+Find an insider by name; the directory lists the companies each one reports for. Covers the issuers we ingest.
+
+  $ invd insider-trades insiders jobs
+  $ invd insider-trades insiders --sort -excess_m3_filed --min-trades 5
+`;
+    case 'getInsiderPortfolio':
+      return `
+Exact share counts from Forms 3, 4 and 5 (non-derivative), valued at the close of --as-of; weights sum to 1.
+
+  $ invd insider-trades portfolio 0001214156
+  $ invd insider-trades portfolio steven-jobs --as-of 2011-09-30
+`;
+    case 'listInsiderPortfolioChanges':
+      return `
+One row per changed position with the shares and weights before and after.
+
+  $ invd insider-trades changes 0001214156 --change increased
+`;
+    case 'getInsiderPerformance':
+      return `
+A time-weighted index: grants, exercises, tax withholding, buys and sells only reset the weights. positions_count 1 means
+the curve is that one stock.
+
+  $ invd insider-trades performance 0001214156
+`;
+    default:
+      return undefined;
+  }
+}

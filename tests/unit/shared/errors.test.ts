@@ -53,7 +53,7 @@ describe('exit codes', () => {
       problem_codes: Array<{ code: string }>;
     };
     const expected: Record<string, number> = {
-      invalid_parameter: EXIT.usage, unknown_parameter: EXIT.usage, cursor_mismatch: EXIT.usage,
+      invalid_parameter: EXIT.usage, unknown_parameter: EXIT.usage, cursor_mismatch: EXIT.usage, ambiguous_name: EXIT.usage,
       not_found: EXIT.notFound, not_covered: EXIT.notFound,
       unauthorized: EXIT.auth, forbidden: EXIT.auth,
       plan_required: EXIT.credits, insufficient_credits: EXIT.credits,

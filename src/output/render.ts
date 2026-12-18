@@ -5,6 +5,7 @@ import { pick } from '../formatters/flatten.js';
 import { UsageError } from '../shared/errors.js';
 import { cagrTable } from './cagr.js';
 import { debtScheduleTable } from './debt-schedules.js';
+import { CHANGE_COLUMNS, POSITION_COLUMNS, portfolioChangeRows, portfolioRows } from './portfolio.js';
 import { guidanceTable } from './guidance.js';
 import { runJq } from './jq.js';
 import type { FieldSelection, GuidanceMetrics } from '../spec-manifest.js';
@@ -41,6 +42,8 @@ export interface ShapeInfo {
   guidance?: { metrics?: GuidanceMetrics };
   /** listDebtSchedules: the human table shows one line per printed maturity bucket. */
   debtSchedules?: boolean;
+  /** The valued portfolio / its change records: the human table has weight bars (`src/output/portfolio.ts`). */
+  portfolio?: 'positions' | 'changes';
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -140,6 +143,12 @@ export function humanText(body: unknown, shape: ShapeInfo, settings: OutputSetti
   const fields = settings.select ?? settings.prune;
   const columns = fields ?? settings.order ?? shape.columns;
   const plain = settings.format === 'plain';
+  if (shape.portfolio && (plain || settings.format === 'table') && !fields && !settings.order && !settings.jq) {
+    const table = shape.portfolio === 'positions'
+      ? { rows: portfolioRows(body), columns: [...POSITION_COLUMNS] }
+      : { rows: portfolioChangeRows(bodyRows(body, shape)), columns: [...CHANGE_COLUMNS] };
+    return plain ? plainText(table.rows, table.columns) : tableText(table.rows, table.columns);
+  }
   if (shape.list) {
     if (shape.cagrCalculations && settings.format === 'table' && !fields && !settings.order && !settings.jq) {
       const expanded = cagrTable(bodyRows(body, shape), shape.columns);

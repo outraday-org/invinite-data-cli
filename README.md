@@ -25,6 +25,18 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 19.6.0 (politician trades, insider profiles and portfolios)
+
+CLI 19.6.0 adopts the additive Data API 19.6.0 contract. New group `invd politicians` (`list`, `get`, `trades`,
+`portfolio`, `performance`: the STOCK Act disclosures of members of the House and Senate, their estimated portfolios
+and performance) and new `invd insider-trades` actions `insiders`, `insider`, `portfolio`, `changes` and `performance`
+(find an insider by name, the exact valued portfolio at any `--as-of` date, before / after changes, a time-weighted
+index). A person is an id (bioguide id, reporting-owner CIK) or a name (`nancy-pelosi`, `steven-jobs`; case, spaces,
+`-` and `_` do not matter); a name that fits several people exits 2 and lists the candidates. `invd insider-trades list`
+without a company or `--owner` is the newest-trades feed; every trade row carries `returns_after` (`--json`).
+`politicians list` / `insider-trades insiders` take `--sort -excess_m3_filed --min-trades 5`. Politician portfolios are
+estimates from filed ranges and say so on stderr. `invd alerts create --type politician_trade` is the new alert type.
+
 ## Changes in 19.4.0 (price alert defaults)
 
 CLI 19.4.0 adopts the additive Data API 19.4.0 contract. A `price` or `price_move` alert in `every_time` mode that
@@ -514,6 +526,7 @@ Commands are noun-verb over the API's groups:
 | `people` | executives and analysts, and who took part in which event |
 | `holders` | who holds ONE stock or fund: `--source 13f` (13F managers), `nport` (funds' N-PORT reports), `issuer_file` (ETF issuer files), `13dg` (current 13D / 13G holders above 5 %), or without `--source` an overview with one section per source; `holders changes` = 13F quarter-over-quarter changes |
 | `insider-trades` | Form 4 transactions (trade date, owner CIK, derivative and 10b5-1 flags where the SEC Form 3/4/5 dataset has them), historical Form 3/4/5 holdings (`insider-trades holdings`), and latest reported positions (`insider-trades positions`), by company or insider (`--owner`) |
+| `politicians` | members of Congress (STOCK Act): `politicians list`, `get`, `trades` (the newest across Congress without a politician), `portfolio --as-of` (estimated from filed ranges) and `performance` (estimated index); each trade row has `returns_after` |
 | `ownership` | Schedule 13D / 13G filings of holders above 5 % (`ownership beneficial`, by company, by reporting person with `--filer`, or the whole market's filings of one week) and Form 144 notices of planned insider sales with their matching Form 4 sales (`ownership sale-notices`, by company, by seller with `--owner`, or market-wide for one week) |
 | `investor-documents` | company-published documents (annual reports, decks, letters) |
 | `news` | news from SEC filings and the companies' own newsrooms, with attribution |
@@ -837,6 +850,15 @@ invd insider-trades get 0001127602-26-012345:1
 invd insider-trades list --owner 0001214156          # one insider's trades across every issuer
 invd insider-trades holdings AAPL                   # Form 3/4/5 holdings (latest first)
 invd insider-trades holdings --owner 0001214156 --as-of-gte 2026-01-01
+invd insider-trades insiders jobs                   # find an insider by name (roles per company)
+invd insider-trades portfolio 0001214156            # the valued portfolio (exact shares, weights, sectors)
+invd insider-trades portfolio steven-jobs --as-of 2011-09-30
+invd insider-trades changes 0001214156 --change increased
+invd insider-trades performance 0001214156          # time-weighted index
+invd politicians list pelosi
+invd politicians trades P000197
+invd politicians portfolio nancy-pelosi --as-of 2026-01-02
+invd politicians performance nancy-pelosi
 invd ownership beneficial AAPL                      # latest 13D / 13G filing per holder and class
 invd ownership beneficial AAPL --filer 0000102909 --no-current   # one holder's 13G amendment chain
 invd ownership beneficial --filer 0001517137 --type activist     # one holder's activist filings across companies
