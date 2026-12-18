@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "19.5.0",
+    "version": "19.6.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -11,9 +11,9 @@
     },
     "verifiedOn": "2026-12-18",
     "sourceHashes": {
-      "api-contract.json": "4d7cbfe4dd2bc86aae8556e213e7f83cc9e151028cce57a8e8480874649ff30b",
-      "openapi.json": "ea1368cab3ae688a31d5e8714da006c679d5d947b51f8fd58a7c50bae2d1a9de",
-      "package.json": "0eedcfede90654e8d6230ddd59f8c2b911c032626df807bed5af71825fba722f",
+      "api-contract.json": "57c12defe393538584ade941fc4bea2353257aa6947e1611c572e15bc19d8795",
+      "openapi.json": "2bfad1d532f4e72779a6ad0748574fa6169484c9c673cb973340d4ec3af4f915",
+      "package.json": "6bf23a2d826c7ca845d048c66f7d7fa1790d5bc76602fc56f8991a9108cf84ef",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "0e28aa4353a4f001f9907aa9a864c54274d21c90d6a86bcc5eb244b6bc503871",
@@ -32,9 +32,9 @@
       "src/config/auth.ts": "23ade6f5f4a2feb427b8554651a55a30ba1fc026d5488fada70b9a90e838086a",
       "src/config/config-manager.ts": "e5f89c8be2c63e0ceae36b1e95c80d4518e4d818d77453bf1f03a0d113c4766f",
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
-      "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
+      "src/examples.ts": "861b6fd689b40e7bf567a019950faaa50628fca048c14e54813cb1fe45a6eabf",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "c9c7b6260e7e738edc76f371ccae54b12c714057fcba142fae30fbc99a594554",
+      "src/generated/cli-manifest.json": "b9596db2cea9826d3ed1bcbe68495f8732cf2a83a5ab5c55dbde76cb7089fd09",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -44,23 +44,24 @@
       "src/output/insider-positions.ts": "9f00882fb9c348ed23ad5f361335f566a99ad8879a3e2b28e531bb4fec0db169",
       "src/output/jq.ts": "632f1daef36cd74ab35938bf7d816fcd53062f8cf622c4240e8520152d02665b",
       "src/output/options.ts": "7c3ebeabb7415dbe28c3841c4fc5a9d669d119acb45b3043b59a145e24d451a3",
-      "src/output/render.ts": "98182f747a9959a880f4253b69e562b812ae464b0107b3128e46d6ed6ef1da77",
-      "src/screen-filter.ts": "1cae0d86f354199fc5d6c5b64a1ae1a76b64db53d5369241114b34819c4befc7",
-      "src/shared/errors.ts": "617b788d4f6155f2b6e95acc17121b793def4accd468295b5edfe1cc536ed71d",
+      "src/output/portfolio.ts": "ec5f2ca65abcdd47a7d592b653b30c1120347697bbd72f0d42d0ae9a7eb238fa",
+      "src/output/render.ts": "671496e1622dbd4831982113145409feff0e705acc869554820191b490569942",
+      "src/screen-filter.ts": "0acb06435bce1b4de6e5a071b71dc973a9c22096014417c875242f6ec1a722e5",
+      "src/shared/errors.ts": "1053e7113a4b65cc53063f14296a02c0b444b0438a9c77e1c89149726318283d",
       "src/shared/json-mode.ts": "24d4b4a71475ba6301d0c8fe79d70d9304b058d9bb145203bdc545a51e84a85a",
       "src/shared/options.ts": "6783cfa83b301857903bbde46edc238cd7adf80f05f0f33a7a883136de8a27b8",
       "src/shared/prompt.ts": "7736cb146f84382ff17badbabcdf69add6673c4a3695c38759486601f3c87d99",
       "src/shared/signals.ts": "7b4db91d55781e926ded99dfe46c84b2cbd56adf8489b8091f6475333a39ceb6",
       "src/shared/spinner.ts": "62e25b34f62faaaa298fbe4664cb0b1eb52fd62b4c82f498718bd14e608d0d87",
       "src/spec-body.ts": "ab266440edc7b9a449fe9c3067bfb65a58e9180654ac63c2050713003fcb384a",
-      "src/spec-commands.ts": "5567aedcdfe4f67cffba554b06831ef8029a941356392f1bffdcd06984a505ec",
+      "src/spec-commands.ts": "b3ba00549c5246215c6e32db454f9b8a337c4a88a9a7f511afc92473c59c07d4",
       "src/spec-flags.ts": "0fa10d6d64534de9c10ba418ad8622edd7a4b504f1a7218b96016ebc3366e9cb",
       "src/spec-manifest.ts": "e7f7ed2c8dff49286804d1f6991da81f07c7fd73df437a85b7b51daf5f399788",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "ea1368cab3ae688a31d5e8714da006c679d5d947b51f8fd58a7c50bae2d1a9de",
-    "revision": "1f45e08ddfbb5d5410bf591170b105ee379c9906",
-    "fingerprint": "0aaa12e18aba616ec3605750e3e268a6d85fb6a7df8f537157e4d51b31d1dcbb"
+    "specSha256": "2bfad1d532f4e72779a6ad0748574fa6169484c9c673cb973340d4ec3af4f915",
+    "revision": "31d2f3d01ebb144ac00a541e93772319b29b65f6",
+    "fingerprint": "ab2b2c4d5828b131ddebb1100c3b06ecc257394964de8a4d6dd217be22f75eed"
   },
   "globalOptions": [
     {
@@ -156,7 +157,7 @@
     },
     {
       "id": "insider-trades",
-      "description": "Form 4 transactions and Form 3/4/5 holdings, by company or by insider"
+      "description": "Insider trades (Forms 3, 4, 5), positions and sale notices; find insiders and their valued portfolios, changes and performance"
     },
     {
       "id": "instruments",
@@ -205,6 +206,10 @@
     {
       "id": "plugin",
       "description": "Install or uninstall AI coding tool plugins"
+    },
+    {
+      "id": "politicians",
+      "description": "Trades and estimated portfolios of members of Congress (STOCK Act)"
     },
     {
       "id": "screen",
@@ -1825,7 +1830,7 @@
         },
         {
           "flags": "--owners <list>",
-          "description": "(body condition.owners)",
+          "description": "Whose trade: the member, the spouse, joint, a dependent child or unknown. (body condition.owners)",
           "required": false
         },
         {
@@ -1876,6 +1881,16 @@
         {
           "flags": "--relationships <list>",
           "description": "(body condition.relationships)",
+          "required": false
+        },
+        {
+          "flags": "--politicians <list>",
+          "description": "(body condition.politicians)",
+          "required": false
+        },
+        {
+          "flags": "--amount-gte <value>",
+          "description": "The low end of the filed amount range is at least this many USD. (body condition.amount_gte)",
           "required": false
         },
         {
@@ -2706,7 +2721,8 @@
             "holder_change",
             "ipo_stage",
             "beneficial_ownership",
-            "insider_sale_notice"
+            "insider_sale_notice",
+            "politician_trade"
           ]
         },
         {
@@ -3595,7 +3611,7 @@
         },
         {
           "flags": "--owners <list>",
-          "description": "(body condition.owners)",
+          "description": "Whose trade: the member, the spouse, joint, a dependent child or unknown. (body condition.owners)",
           "required": false
         },
         {
@@ -3646,6 +3662,16 @@
         {
           "flags": "--relationships <list>",
           "description": "(body condition.relationships)",
+          "required": false
+        },
+        {
+          "flags": "--politicians <list>",
+          "description": "(body condition.politicians)",
+          "required": false
+        },
+        {
+          "flags": "--amount-gte <value>",
+          "description": "The low end of the filed amount range is at least this many USD. (body condition.amount_gte)",
           "required": false
         },
         {
@@ -10995,6 +11021,122 @@
       ]
     },
     {
+      "command": "insider-trades changes",
+      "group": "insider-trades",
+      "origin": "spec",
+      "description": "List an insider's portfolio changes",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/insiders/{owner}/portfolio-changes"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "owner",
+          "description": "Reporting-owner CIK (any padding) or the insider's name. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-c, --company <value>",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: narrows the list to these companies. (e.g. AAPL)",
+          "required": false
+        },
+        {
+          "flags": "-g, --change <value>",
+          "description": "Kind of change (e.g. increased)",
+          "required": false,
+          "choices": [
+            "new",
+            "closed",
+            "increased",
+            "decreased",
+            "unchanged"
+          ]
+        },
+        {
+          "flags": "--date-gte <value>",
+          "description": "`date` on or after this value (e.g. 2025-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--date-lte <value>",
+          "description": "`date` on or before this value (e.g. 2025-01-01)",
+          "required": false
+        },
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
       "command": "insider-trades get",
       "group": "insider-trades",
       "origin": "spec",
@@ -11090,7 +11232,7 @@
       "options": [
         {
           "flags": "-o, --owner <value>",
-          "description": "Reporting-owner CIK (all digits, any padding): the insider's own rows across every issuer; a comma list of 1–50 reads several owners. One of `company` / `owner` is required (e.g. 0001214156)",
+          "description": "Reporting-owner CIK (all digits, any padding) or the insider's name: the insider's own rows across every issuer; a comma list of 1–50 reads several owners. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates. One of `company` / `owner` is required (e.g. 0001214156)",
           "required": false
         },
         {
@@ -11202,6 +11344,261 @@
       ]
     },
     {
+      "command": "insider-trades insider",
+      "group": "insider-trades",
+      "origin": "spec",
+      "description": "Get an insider",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/insiders/{owner}"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "owner",
+          "description": "Reporting-owner CIK (any padding) or the insider's name. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "insider-trades insiders",
+      "group": "insider-trades",
+      "origin": "spec",
+      "description": "List insiders",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/insiders"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "q",
+          "description": "Search by name (at least 2 characters): matches regardless of case, spaces, `-` and `_`",
+          "required": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-c, --company <value>",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: narrows the list to these companies. (e.g. AAPL)",
+          "required": false
+        },
+        {
+          "flags": "-r, --role <value>",
+          "description": "Relationship to the issuer (needs `company`, or any issuer without it) (e.g. officer)",
+          "required": false,
+          "choices": [
+            "director",
+            "officer",
+            "ten_percent_owner",
+            "other"
+          ]
+        },
+        {
+          "flags": "--active",
+          "description": "true = only current relationships (filed within 24 months and still holding shares); with `company`, the issuer's current insiders (e.g. true) (sends true)",
+          "required": false
+        },
+        {
+          "flags": "--no-active",
+          "description": "Sends active=false",
+          "required": false
+        },
+        {
+          "flags": "--entity-kind <value>",
+          "description": "person or entity (a fund, trust or company) (e.g. person)",
+          "required": false,
+          "choices": [
+            "person",
+            "entity"
+          ]
+        },
+        {
+          "flags": "--side <value>",
+          "description": "Side the ranking sorts count: purchase (default) or sale. Only used with a ranking sort (default: \"purchase\"; e.g. purchase)",
+          "required": false,
+          "choices": [
+            "purchase",
+            "sale"
+          ]
+        },
+        {
+          "flags": "--min-trades <value>",
+          "description": "Smallest number of trades behind a ranking value, so one lucky trade does not top the list (default 5). Only used with a ranking sort (default: 5; e.g. 5)",
+          "required": false
+        },
+        {
+          "flags": "--sort <value>",
+          "description": "Sort field (`-` = descending). Ranking sorts: `excess_<m1|m3|m6|y1>_<filed|trade>` (mean return minus SPY) and `hit_rate_<m1|m3|m6|y1>_<filed|trade>`, for the `side` given; `filed` measures from the filing date (what a follower could earn), `trade` from the trade date. The id tiebreaker is always appended. Default `name` (default: \"name\"; e.g. -excess_m3_filed)",
+          "required": false,
+          "choices": [
+            "name",
+            "-name",
+            "last_filed_at",
+            "-last_filed_at",
+            "excess_m1_filed",
+            "-excess_m1_filed",
+            "excess_m1_trade",
+            "-excess_m1_trade",
+            "excess_m3_filed",
+            "-excess_m3_filed",
+            "excess_m3_trade",
+            "-excess_m3_trade",
+            "excess_m6_filed",
+            "-excess_m6_filed",
+            "excess_m6_trade",
+            "-excess_m6_trade",
+            "excess_y1_filed",
+            "-excess_y1_filed",
+            "excess_y1_trade",
+            "-excess_y1_trade",
+            "hit_rate_m1_filed",
+            "-hit_rate_m1_filed",
+            "hit_rate_m1_trade",
+            "-hit_rate_m1_trade",
+            "hit_rate_m3_filed",
+            "-hit_rate_m3_filed",
+            "hit_rate_m3_trade",
+            "-hit_rate_m3_trade",
+            "hit_rate_m6_filed",
+            "-hit_rate_m6_filed",
+            "hit_rate_m6_trade",
+            "-hit_rate_m6_trade",
+            "hit_rate_y1_filed",
+            "-hit_rate_y1_filed",
+            "hit_rate_y1_trade",
+            "-hit_rate_y1_trade"
+          ]
+        },
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
       "command": "insider-trades list",
       "group": "insider-trades",
       "origin": "spec",
@@ -11216,14 +11613,14 @@
       "arguments": [
         {
           "name": "company",
-          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required. (one or more; sent as a comma list)",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: narrows the list to these companies. (one or more; sent as a comma list)",
           "required": false
         }
       ],
       "options": [
         {
           "flags": "-o, --owner <value>",
-          "description": "Reporting-owner CIK (all digits, any padding): the insider's own rows across every issuer; a comma list of 1–50 reads several owners. One of `company` / `owner` is required (e.g. 0001214156)",
+          "description": "Reporting-owner CIK (all digits, any padding) or the insider's name: the insider's own rows across every issuer; a comma list of 1–50 reads several owners. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates. Without `company` and `owner` the newest rows across every covered company are listed (e.g. 0001214156)",
           "required": false
         },
         {
@@ -11329,6 +11726,169 @@
         {
           "flags": "--all",
           "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "insider-trades performance",
+      "group": "insider-trades",
+      "origin": "spec",
+      "description": "Get an insider's performance",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/insiders/{owner}/performance"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "owner",
+          "description": "Reporting-owner CIK (any padding) or the insider's name. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-f, --from <value>",
+          "description": "First day of the series (default the start of the index) (e.g. 2024-01-01)",
+          "required": false
+        },
+        {
+          "flags": "-t, --to <value>",
+          "description": "Last day of the series (default the latest) (e.g. 2025-12-31)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "insider-trades portfolio",
+      "group": "insider-trades",
+      "origin": "spec",
+      "description": "Get an insider's portfolio",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/insiders/{owner}/portfolio"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "owner",
+          "description": "Reporting-owner CIK (any padding) or the insider's name. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-a, --as-of <value>",
+          "description": "Value the portfolio at this date (any date within the insider data); default the latest (e.g. 2025-06-30)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
           "required": false
         },
         {
@@ -11548,7 +12108,7 @@
       "options": [
         {
           "flags": "-o, --owner <value>",
-          "description": "Reporting owner's CIK. Separate up to 50 reporting owners with commas. When company is omitted, the API checks every issuer in the selected snapshot. It returns 403 if any is ineligible. Supply company, owner, or both. (e.g. 0001214156)",
+          "description": "Reporting owner's CIK. Separate up to 50 reporting owners with commas. When company is omitted, the API checks every issuer in the selected snapshot. It returns 403 if any is ineligible. Supply company, owner, or both. Each value may be the CIK or the person's name. Case, spaces, `-` and `_` do not matter; a name that fits several people answers 409 `ambiguous_name` with the candidates. (e.g. 0001214156)",
           "required": false
         },
         {
@@ -15275,7 +15835,7 @@
       "options": [
         {
           "flags": "-o, --owner <value>",
-          "description": "Seller CIK (all digits, any padding): that person's notices across issuers; a comma list of 1–50 reads several sellers. With `company` too = the sellers' notices on those companies; without `company` and `owner` = every issuer's notices of a filed window of at most 7 days (e.g. 0001214156)",
+          "description": "Seller CIK (all digits, any padding): that person's notices across issuers; a comma list of 1–50 reads several sellers. With `company` too = the sellers' notices on those companies; without `company` and `owner` = every issuer's notices of a filed window of at most 7 days Each value may be the CIK or the person's name. Case, spaces, `-` and `_` do not matter; a name that fits several people answers 409 `ambiguous_name` with the candidates. (e.g. 0001214156)",
           "required": false
         },
         {
@@ -15782,6 +16342,603 @@
         {
           "flags": "--no-input",
           "description": "Never prompt (missing runtimes or scope fail with exit 2 instead)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "politicians get",
+      "group": "politicians",
+      "origin": "spec",
+      "description": "Get a politician",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/politicians/{politician}"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "politician",
+          "description": "Bioguide id (`P000197`) or the member's name. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "politicians list",
+      "group": "politicians",
+      "origin": "spec",
+      "description": "List politicians",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/politicians"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "q",
+          "description": "Search by name (at least 2 characters): matches regardless of case, spaces, `-` and `_`",
+          "required": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-c, --chamber <value>",
+          "description": "Chamber of the latest term (e.g. house)",
+          "required": false,
+          "choices": [
+            "house",
+            "senate"
+          ]
+        },
+        {
+          "flags": "-p, --party <value>",
+          "description": "Party of the latest term, e.g. Democrat, Republican, Independent (e.g. Democrat)",
+          "required": false
+        },
+        {
+          "flags": "-s, --state <value>",
+          "description": "Two-letter state of the latest term (e.g. CA)",
+          "required": false
+        },
+        {
+          "flags": "--in-office",
+          "description": "true = members holding a seat now; false = former members (e.g. true) (sends true)",
+          "required": false
+        },
+        {
+          "flags": "--no-in-office",
+          "description": "Sends in_office=false",
+          "required": false
+        },
+        {
+          "flags": "--side <value>",
+          "description": "Side the ranking sorts count: purchase (default) or sale. Only used with a ranking sort (default: \"purchase\"; e.g. purchase)",
+          "required": false,
+          "choices": [
+            "purchase",
+            "sale"
+          ]
+        },
+        {
+          "flags": "--min-trades <value>",
+          "description": "Smallest number of trades behind a ranking value, so one lucky trade does not top the list (default 5). Only used with a ranking sort (default: 5; e.g. 5)",
+          "required": false
+        },
+        {
+          "flags": "--sort <value>",
+          "description": "Sort field (`-` = descending). Ranking sorts: `excess_<m1|m3|m6|y1>_<filed|trade>` (mean return minus SPY) and `hit_rate_<m1|m3|m6|y1>_<filed|trade>`, for the `side` given; `filed` measures from the filing date (what a follower could earn), `trade` from the trade date. The id tiebreaker is always appended. Default `name` (default: \"name\"; e.g. -excess_m3_filed)",
+          "required": false,
+          "choices": [
+            "name",
+            "-name",
+            "excess_m1_filed",
+            "-excess_m1_filed",
+            "excess_m1_trade",
+            "-excess_m1_trade",
+            "excess_m3_filed",
+            "-excess_m3_filed",
+            "excess_m3_trade",
+            "-excess_m3_trade",
+            "excess_m6_filed",
+            "-excess_m6_filed",
+            "excess_m6_trade",
+            "-excess_m6_trade",
+            "excess_y1_filed",
+            "-excess_y1_filed",
+            "excess_y1_trade",
+            "-excess_y1_trade",
+            "hit_rate_m1_filed",
+            "-hit_rate_m1_filed",
+            "hit_rate_m1_trade",
+            "-hit_rate_m1_trade",
+            "hit_rate_m3_filed",
+            "-hit_rate_m3_filed",
+            "hit_rate_m3_trade",
+            "-hit_rate_m3_trade",
+            "hit_rate_m6_filed",
+            "-hit_rate_m6_filed",
+            "hit_rate_m6_trade",
+            "-hit_rate_m6_trade",
+            "hit_rate_y1_filed",
+            "-hit_rate_y1_filed",
+            "hit_rate_y1_trade",
+            "-hit_rate_y1_trade"
+          ]
+        },
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "politicians performance",
+      "group": "politicians",
+      "origin": "spec",
+      "description": "Get a politician's performance",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/politicians/{politician}/performance"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "politician",
+          "description": "Bioguide id (`P000197`) or the member's name. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-f, --from <value>",
+          "description": "First day of the series (default the start of the index) (e.g. 2024-01-01)",
+          "required": false
+        },
+        {
+          "flags": "-t, --to <value>",
+          "description": "Last day of the series (default the latest) (e.g. 2025-12-31)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "politicians portfolio",
+      "group": "politicians",
+      "origin": "spec",
+      "description": "Get a politician's portfolio",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/politicians/{politician}/portfolio"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "politician",
+          "description": "Bioguide id (`P000197`) or the member's name. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-a, --as-of <value>",
+          "description": "Value the portfolio at this date (any date on or after the first disclosure); default the latest (e.g. 2025-06-30)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "politicians trades",
+      "group": "politicians",
+      "origin": "spec",
+      "description": "List politician trades",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/politician-trades"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "politician",
+          "description": "Bioguide id or name of a member; a comma list of 1–50 reads several. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
+          "required": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-c, --company <value>",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: narrows the list to these companies. (e.g. AAPL)",
+          "required": false
+        },
+        {
+          "flags": "--chamber <value>",
+          "description": "Chamber (e.g. house)",
+          "required": false,
+          "choices": [
+            "house",
+            "senate"
+          ]
+        },
+        {
+          "flags": "--party <value>",
+          "description": "Party of the member's latest term (e.g. Democrat)",
+          "required": false
+        },
+        {
+          "flags": "--state <value>",
+          "description": "Two-letter state of the member's latest term (e.g. CA)",
+          "required": false
+        },
+        {
+          "flags": "-s, --side <value>",
+          "description": "Side of the trade (e.g. purchase)",
+          "required": false,
+          "choices": [
+            "purchase",
+            "sale",
+            "sale_partial",
+            "exchange"
+          ]
+        },
+        {
+          "flags": "--asset-type <value>",
+          "description": "Asset type (e.g. stock)",
+          "required": false,
+          "choices": [
+            "stock",
+            "option",
+            "etf",
+            "mutual_fund",
+            "bond",
+            "treasury",
+            "crypto",
+            "private",
+            "cash",
+            "other"
+          ]
+        },
+        {
+          "flags": "--owner <value>",
+          "description": "Whose trade (e.g. spouse)",
+          "required": false,
+          "choices": [
+            "self",
+            "spouse",
+            "joint",
+            "dependent",
+            "unknown"
+          ]
+        },
+        {
+          "flags": "--transaction-date-gte <value>",
+          "description": "`transaction_date` on or after this value (e.g. 2025-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--transaction-date-lte <value>",
+          "description": "`transaction_date` on or before this value (e.g. 2025-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--filed-at-gte <value>",
+          "description": "`filed_at` on or after this value (e.g. 2025-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--filed-at-lte <value>",
+          "description": "`filed_at` on or before this value (e.g. 2025-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--amount-gte <value>",
+          "description": "Filed range whose low end is at least this many USD (e.g. 1000001)",
+          "required": false
+        },
+        {
+          "flags": "--sort <value>",
+          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `-filed_at` (default: \"-filed_at\"; e.g. -filed_at)",
+          "required": false,
+          "choices": [
+            "filed_at",
+            "-filed_at"
+          ]
+        },
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print JSON; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page (streams JSONL, or CSV with --output csv)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Do not ask before a costly --all walk or a delete",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
           "required": false
         }
       ]
