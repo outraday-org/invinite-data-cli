@@ -16,6 +16,7 @@ Pick the alert `type` from the request:
 |---|---|---|
 | a new filing (8-K, 10-K, Form 4 …) | `filing` | `{symbols: ["AAPL"], form_types: ["8-K"]}` |
 | an insider buys or sells matching shares | `insider_trade` | `{symbols: ["AAPL"], sides: ["buy"], roles: ["officer"], min_value_usd: 10000, include_derivatives: false}` |
+| a member of Congress files a trade (STOCK Act) | `politician_trade` | `{symbols: ["NVDA"], politicians: ["P000197"], sides: ["purchase"], amount_gte: 15001}` |
 | a manager changes its holdings of a company or ETF | `holder_change` | `{symbols: ["AAPL"], kinds: ["new", "increased"], min_change_pct: 10}` (issuer subjects required) |
 | IPO registrations, pricing or withdrawals | `ipo_stage` | `{stages: ["registered", "priced", "withdrawn"]}` (omit subjects for the whole market) |
 | a Schedule 13D / 13G ownership filing | `beneficial_ownership` | `{symbols: ["AAPL"], schedule: "13G", min_percent_of_class: 5, include_amendments: true}` |
@@ -48,6 +49,9 @@ Pick the alert `type` from the request:
 - Insider side follows acquired A = buy and disposed D = sell. All row filters must match the same transaction.
   Value is absolute shares × price; unknown price cannot meet a threshold. Derivatives default off. A `filing`
   alert with `form_categories: ["insider_trade"]` only announces Form 3/4/5 arrival.
+- `politician_trade` matches each trade row of a Periodic Transaction Report: the subject is the company (a row of
+  an asset with no company, such as a bond or a private fund, matches only an alert without subjects), conditions are `politicians` (bioguide
+  ids), `sides`, `owners` (self, spouse, ...) and `amount_gte` (the low end of the filed range). Amounts are filed ranges; filings come up to 45 days after the trade.
 - Ownership amendments default on. For `crossing: "up" | "down"`, supply `min_percent_of_class`; crossing requires
   a known matched prior for the same reporting person/class. Downward crossing replaces the ordinary minimum.
   Co-owners are never summed. A Form 144 notice describes an intention, not an executed trade. The predecessor in

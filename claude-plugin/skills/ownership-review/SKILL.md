@@ -15,7 +15,13 @@ description: Use when the user asks who owns a company or a fund, which institut
    (`side=buy` / `sell`; `is_derivative=false` for share trades only). For latest reported positions, use
    `call_api path=/v1/insider-positions query={company: "AAPL"}`. For historical holding-only lines, use
    `call_api path=/v1/insider-holdings query={company: "AAPL"}`.
-5. **One insider across issuers**: take the `owner_cik` of a trade row, then `get_insider_trades owner=<cik>` and
+5. **One insider by name**: `get_insider insider="steven jobs"` (a name works in any case, with or without spaces,
+   `-` or `_`; a CIK works too) answers the person, every issuer relationship (director, officer, 10 % owner, titles,
+   active) and `return_stats`. A 409 `ambiguous_name` lists the candidates: pass one id. `include=["portfolio"]` is
+   the valued portfolio (reported share counts at the last close, exact), `include=["changes"]` what each trade date
+   did to it, `include=["performance"]` the time-weighted index (grants and tax withholding never count as return);
+   each part is billed separately. Coverage is the issuers in the insider data: say so on an empty answer.
+   **One insider across issuers**: take the `owner_cik` of a trade row, then `get_insider_trades owner=<cik>` and
    `call_api path=/v1/insider-positions query={owner: "<cik>"}` for latest reported positions; use
    `/v1/insider-holdings` for historical holding-only lines. Both company and owner filters together intersect.
 6. **One manager's portfolio**: find the CIK with `search_instruments scope=filers phase=manager q=<name>`, then
@@ -39,10 +45,20 @@ description: Use when the user asks who owns a company or a fund, which institut
    one seller). A notice is a proposed sale; `executed_trades` lists the seller's Form 4 sales of the issuer within 90
    days that match it (a match, not a filed link), and `get_insider_trades` reads every executed trade.
 
+9. **Members of Congress**: `get_politician_trades` is the STOCK Act feed (newest filing first; `politician=` an id
+   or a name such as Nancy Pelosi, `company=`, `side=`, `min_amount=`), `get_politician` the member with
+   `return_stats` and, with `include=["portfolio","performance"]`, the estimated portfolio and its daily index.
+   Amounts are filed ranges, never exact; filings arrive up to 45 days after the trade; the portfolio and the
+   performance are estimates (`estimated: true`) from those ranges, not balances; `returns_after` and `return_stats`
+   are exact price returns (after a sale a falling price is good timing). Ranking members by excess return is
+   `call_api path=/v1/politicians query={sort: "-excess_m3_filed"}`; `min_trades` keeps one lucky trade off the list.
+
 ## Present it
 
 - Tables of the largest holders with value and share count, each with its source and date.
 - Notable new and exited positions, and the largest adds and cuts.
+- Politician trades: member, side, filed range (state it as a range) and both dates; call a portfolio or performance
+  an estimate every time.
 - Insider buys versus sells by person and role; a sale flagged `is_10b5_1` was pre-scheduled under a trading plan
   and is routine. Fields the SEC dataset has not reached are "not stated", not "no".
 - Then three sentences on whether ownership is shifting.

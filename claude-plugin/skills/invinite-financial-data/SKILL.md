@@ -40,7 +40,9 @@ routing guide; read a file under `references/` when the question goes deep into 
 | Profile, fiscal calendar, dividends, splits, people | `get_company` (`include=`) |
 | A fund's profile, holdings, sector / country weights | `get_fund` |
 | Who holds a stock or fund, 13F changes, a manager's portfolio | `get_holders` |
-| Form 4 insider trades | `get_insider_trades` |
+| Form 4 insider trades of a company, or of one insider by CIK or name | `get_insider_trades` |
+| One insider: relationships, valued portfolio, changes, performance | `get_insider` |
+| Congress trades (STOCK Act), one member with estimated portfolio | `get_politician_trades`, `get_politician` |
 | Earnings-call calendar; one call's transcript, Q&A, guidance | `list_events`, `get_event` |
 | What was said on calls / in investor documents | `search_transcripts` |
 | Company news, newsroom announcements | `get_news` |
@@ -131,7 +133,7 @@ send `confirm=true` only after the user's explicit yes in this conversation; the
 - [references/earnings-calls.md](references/earnings-calls.md): the call calendar, the parts of a call, timestamps,
   guidance, transcript search, investor documents.
 - [references/ownership.md](references/ownership.md): holders by source, 13F changes, fund holdings and weights,
-  insider trades and holdings.
+  insider trades, insider and politician profiles, portfolios and holdings.
 - [references/news.md](references/news.md): news items, announcements, news search and how to attribute them.
 - [references/alerts.md](references/alerts.md): what alerts, webhooks and end users are, before reading or
   changing them.

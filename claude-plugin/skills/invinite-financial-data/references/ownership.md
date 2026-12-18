@@ -64,7 +64,9 @@ insiders bought, sold or hold.
 ## Insider trades: `get_insider_trades`
 
 - `company` (comma list allowed), or `owner` = an insider's own CIK (the `owner_cik` of a trade row) for that
-  person's trades across every issuer. One of the two is required. Standard, 1 credit.
+  person's trades across every issuer; `owner` also takes the insider's name (case, spaces, `-`, `_` do not matter; an
+  ambiguous name answers 409 with candidates). Without either, the newest trades across every covered company.
+  Standard, 1 credit.
 - `side=buy|sell`, `from` / `to` (filing date), `traded_from` / `traded_to` (`transaction_date`), `is_derivative`
   (`false` = shares only: use it for a buy / sell total; `true` = options and RSUs).
 - Rows carry the person, role, shares, price and filing time; where the SEC Form 3/4/5 dataset has reached them also
@@ -73,6 +75,22 @@ insiders bought, sold or hold.
   stated", not "no".
 - `id=<…>` returns one transaction.
 - Funds have no insider trades.
+
+## One person: `get_insider` and `get_politician`
+
+- Company question: `get_insider_trades company=`. Person question: `get_insider` (Form 3/4/5 reporting owners: a CIK
+  or a name) or `get_politician` (members of Congress: a bioguide id or a name). The two families never resolve into
+  each other. A name that fits several people answers 409 `ambiguous_name` with the candidates (id, name, detail): ask
+  or pass the id.
+- `get_insider insider=<cik or name>`: relationships per issuer, `return_stats`; `include` any of `portfolio` (exact
+  reported share counts valued at the last close, `as_of=` any date in coverage, unknown before the first report
+  is left out, never zero), `changes` (before / after per trade date), `performance` (time-weighted; a flow is never
+  a return; `positions_count` 1 means the curve is one stock). Coverage = the issuers in the insider data.
+- `get_politician_trades` (STOCK Act PTRs; amounts are filed ranges; up to 45 days of filing lag) and `get_politician`
+  (`include` `portfolio`, `performance`): the portfolio and the performance are ESTIMATES (`estimated: true`) from
+  filed ranges rolled forward with the trades. `returns_after` / `return_stats` are exact price returns from the
+  trade date and from the filing date, minus SPY; after a sale a falling price is good timing.
+- Each included part is billed as its own operation.
 
 ## Insider holdings (historical holding-only lines)
 
