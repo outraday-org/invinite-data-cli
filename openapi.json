@@ -45257,10 +45257,6 @@
           },
           "applies_when": {
             "type": "object",
-            "required": [
-              "parameter",
-              "values"
-            ],
             "properties": {
               "parameter": {
                 "type": "string",
@@ -45272,9 +45268,16 @@
                   "type": "string"
                 },
                 "description": "Values for which this option is active."
+              },
+              "any_present": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Parameter names of which at least one must be set for this option to apply."
               }
             },
-            "description": "Structured mode applicability; keep inactive UI drafts locally but omit inactive options on save."
+            "description": "Structured applicability rule: either { parameter, values } (mode-scoped) or { any_present } (active when any named parameter is set). Keep inactive UI drafts locally, omit inactive options on save."
           }
         },
         "title": "IndicatorCatalogParam"
@@ -45285,6 +45288,9 @@
           "series_key",
           "label",
           "capability",
+          "scale_family",
+          "series_kind",
+          "allow_rolling_extreme",
           "positions",
           "comparators",
           "filter_eligible",
@@ -45309,6 +45315,59 @@
               "guardedEdge"
             ],
             "description": "Semantic output class; do not infer it from key names."
+          },
+          "scale_family": {
+            "type": "string",
+            "enum": [
+              "price",
+              "price_delta",
+              "bounded_0_100",
+              "bounded_neg100_0",
+              "bounded_neg100_100",
+              "bounded_neg1_1",
+              "percent",
+              "volume",
+              "dimensionless"
+            ],
+            "description": "Unit/scale domain of this output; only compatible scale families may be compared."
+          },
+          "bounds": {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "number",
+                "description": "Lower domain bound, if bounded below."
+              },
+              "max": {
+                "type": "number",
+                "description": "Upper domain bound, if bounded above."
+              },
+              "inclusive_min": {
+                "type": "boolean",
+                "description": "Whether the lower bound is inclusive."
+              },
+              "inclusive_max": {
+                "type": "boolean",
+                "description": "Whether the upper bound is inclusive."
+              }
+            },
+            "description": "Optional mathematical range bounds for constant threshold validation."
+          },
+          "series_kind": {
+            "type": "string",
+            "enum": [
+              "continuous",
+              "step",
+              "regime_masked",
+              "event",
+              "band",
+              "guarded_edge"
+            ],
+            "description": "Series continuity kind (continuous, step, regime_masked, event, band, or guarded_edge)."
+          },
+          "allow_rolling_extreme": {
+            "type": "boolean",
+            "description": "Whether rollingLowest / rollingHighest wrappers are allowed on this output."
           },
           "positions": {
             "type": "array",

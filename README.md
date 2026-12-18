@@ -25,9 +25,9 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
-## Changes in 19.6.0 (politician trades, insider profiles and portfolios)
+## Changes in 19.7.0 (politician trades, insider profiles and portfolios)
 
-CLI 19.6.0 adopts the additive Data API 19.6.0 contract. New group `invd politicians` (`list`, `get`, `trades`,
+CLI 19.7.0 adopts the additive Data API 19.7.0 contract. New group `invd politicians` (`list`, `get`, `trades`,
 `portfolio`, `performance`: the STOCK Act disclosures of members of the House and Senate, their estimated portfolios
 and performance) and new `invd insider-trades` actions `insiders`, `insider`, `portfolio`, `changes` and `performance`
 (find an insider by name, the exact valued portfolio at any `--as-of` date, before / after changes, a time-weighted

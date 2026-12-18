@@ -1,7 +1,7 @@
 # invinite-data-cli (`invd`)
 
-CLI **19.6.0 / plugin 0.56.0** (source update, not yet published; backend `tasks/2-politician-trades-and-insider-portfolios/`
-task 7) adopt the Data API 19.6.0 contract (the version is the lead's to confirm at publish): tag `Politicians` (group
+CLI **19.7.0 / plugin 0.56.0** (source update, not yet published; backend `tasks/2-politician-trades-and-insider-portfolios/`
+task 7) adopt the Data API 19.7.0 contract (the version is the lead's to confirm at publish): tag `Politicians` (group
 `politicians`: `list`, `get`, `trades`, `portfolio`, `performance`) and five new `insider-trades` actions (`insiders`,
 `insider`, `portfolio`, `changes`, `performance`), 179 operations. Rendering: `src/output/portfolio.ts` (positions with
 weight bars, change rows one per position, the stderr notes with the estimate label) through `ShapeInfo.portfolio`;

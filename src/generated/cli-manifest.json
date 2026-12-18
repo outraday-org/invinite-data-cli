@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-11",
-  "specSha256": "2bfad1d532f4e72779a6ad0748574fa6169484c9c673cb973340d4ec3af4f915",
+  "specSha256": "5d60d3dcdd116ffc16494e64f3bf6abf47ba4f516f1a619e599e0d4d7903597e",
   "groups": [
     {
       "name": "alert-events",
@@ -51259,11 +51259,11 @@
               "group": "3",
               "series_keys": "4",
               "params": "6",
-              "eligible": "22",
-              "reason": "23",
-              "outputs": "24",
-              "warmup": "38",
-              "limitations": "42"
+              "eligible": "24",
+              "reason": "25",
+              "outputs": "26",
+              "warmup": "48",
+              "limitations": "52"
             }
           },
           "1": {},
@@ -51310,7 +51310,8 @@
           "18": {
             "properties": {
               "parameter": "19",
-              "values": "20"
+              "values": "20",
+              "any_present": "22"
             }
           },
           "19": {},
@@ -51318,59 +51319,82 @@
             "items": "21"
           },
           "21": {},
-          "22": {},
-          "23": {},
-          "24": {
-            "items": "25"
+          "22": {
+            "items": "23"
           },
-          "25": {
+          "23": {},
+          "24": {},
+          "25": {},
+          "26": {
+            "items": "27"
+          },
+          "27": {
             "variants": [
-              "26"
+              "28"
             ]
           },
-          "26": {
+          "28": {
             "properties": {
-              "series_key": "27",
-              "label": "28",
-              "capability": "29",
-              "positions": "30",
-              "comparators": "32",
-              "filter_eligible": "34",
-              "scalar_feed_eligible": "35",
-              "evaluation_policies": "36"
+              "series_key": "29",
+              "label": "30",
+              "capability": "31",
+              "scale_family": "32",
+              "bounds": "33",
+              "series_kind": "38",
+              "allow_rolling_extreme": "39",
+              "positions": "40",
+              "comparators": "42",
+              "filter_eligible": "44",
+              "scalar_feed_eligible": "45",
+              "evaluation_policies": "46"
             }
           },
-          "27": {},
-          "28": {},
           "29": {},
-          "30": {
-            "items": "31"
-          },
+          "30": {},
           "31": {},
-          "32": {
-            "items": "33"
+          "32": {},
+          "33": {
+            "properties": {
+              "min": "34",
+              "max": "35",
+              "inclusive_min": "36",
+              "inclusive_max": "37"
+            }
           },
-          "33": {},
           "34": {},
           "35": {},
-          "36": {
-            "items": "37"
-          },
+          "36": {},
           "37": {},
-          "38": {
-            "properties": {
-              "default_bars": "39",
-              "comparison_bars": "40",
-              "description": "41"
-            }
-          },
+          "38": {},
           "39": {},
-          "40": {},
+          "40": {
+            "items": "41"
+          },
           "41": {},
           "42": {
             "items": "43"
           },
-          "43": {}
+          "43": {},
+          "44": {},
+          "45": {},
+          "46": {
+            "items": "47"
+          },
+          "47": {},
+          "48": {
+            "properties": {
+              "default_bars": "49",
+              "comparison_bars": "50",
+              "description": "51"
+            }
+          },
+          "49": {},
+          "50": {},
+          "51": {},
+          "52": {
+            "items": "53"
+          },
+          "53": {}
         }
       }
     },
