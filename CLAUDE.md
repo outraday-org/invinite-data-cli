@@ -9,6 +9,7 @@ contract: the API's `x-cli-screen-identity` table (field, `value_type` text|bool
 ISO dates and `sic:between:3570,3579`; there is no identity list in the CLI. A key outside the table is a catalog metric
 and stays numeric, so new catalog keys need no CLI release; old filter strings produce byte-identical bodies. The
 builder fails when the table is missing. Published as for 19.4.0: version bump commit, `pnpm publish --access public`, tag, then the reference record commit.
+Unreleased after 19.5.0 (message only, no publish): the `--filter ... between` whole-number error now names the field it applies to instead of the text-field/SIC wording; goes out with the next release. (The `--wait` default Idempotency-Key, FU3357, and `tests/unit/commands/bulk.test.ts` shipped in 19.4.0, see below, not in 19.5.0.)
 
 CLI **19.4.0 / plugin 0.54.0** (published 2026-12-18, tag `v19.4.0`) adopt the Data API 19.4.0 contract (tag `data-sdk-v19.4.0` at `8574e7a9`; bundle
 producer revision `7199d574`, spec SHA-256 `42c071a0…`; skills pinned to `8574e7a9`; invinite-data-api

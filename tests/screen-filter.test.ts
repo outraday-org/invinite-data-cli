@@ -70,6 +70,7 @@ describe('compact Screener filters', () => {
 
   it('names the allowed operators when one is refused', () => {
     expect(() => parseScreenFilter('is_spac:ne:true')).toThrow(/use eq/);
+    expect(() => parseScreenFilter('sic:between:a,b')).toThrow(/between on sic expects whole numbers/);
   });
 
   it.each([

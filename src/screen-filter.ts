@@ -32,8 +32,8 @@ function day(raw: string): string {
   return raw;
 }
 
-function bound(raw: string): number {
-  if (!/^\d+$/.test(raw)) throw new UsageError('--filter between on a text field expects whole numbers (for example sic:between:3570,3579)');
+function bound(field: string, raw: string): number {
+  if (!/^\d+$/.test(raw)) throw new UsageError(`--filter between on ${field} expects whole numbers (for example ${field}:between:3570,3579)`);
   return Number(raw);
 }
 
@@ -44,7 +44,7 @@ function typedValue(identity: ScreenIdentityField, operator: string, raw: string
     return raw === 'true';
   }
   if (identity.valueType === 'date') return day(raw);
-  return operator === 'between' ? bound(raw) : raw;
+  return operator === 'between' ? bound(identity.field, raw) : raw;
 }
 
 /**
