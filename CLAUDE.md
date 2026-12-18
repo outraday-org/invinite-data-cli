@@ -1,6 +1,6 @@
 # invinite-data-cli (`invd`)
 
-CLI **19.4.0 / plugin 0.54.0** adopt the Data API 19.4.0 contract (tag `data-sdk-v19.4.0` at `8574e7a9`; bundle
+CLI **19.4.0 / plugin 0.54.0** (published 2026-12-18, tag `v19.4.0`) adopt the Data API 19.4.0 contract (tag `data-sdk-v19.4.0` at `8574e7a9`; bundle
 producer revision `7199d574`, spec SHA-256 `42c071a0…`; skills pinned to `8574e7a9`; invinite-data-api
 `tasks/alerts-latency/` task 10). Additive, descriptions only: `price` / `price_move` alerts in `every_time` mode
 default to a 60 s `cooldown_seconds` and a `cross_back` re-arm at 0.1 % (`--cooldown-seconds 0` / `--rearm auto` opt
