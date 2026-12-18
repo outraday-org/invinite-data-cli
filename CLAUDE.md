@@ -1,6 +1,6 @@
 # invinite-data-cli (`invd`)
 
-CLI **19.5.0 / plugin 0.55.0 (source prepared, not published; package.json still reads 19.4.0)** adopts the Data API 19.5.0 contract
+CLI **19.5.0 (source prepared, not published; package.json and the plugin still read 19.4.0 / 0.54.0, bumped at publish)** adopts the Data API 19.5.0 contract
 (backend `tasks/2-screener-company-fields/` task 4; API commit `3fde468b`, SDK 19.5.0 not yet published; bundle producer
 revision `794cf363`, spec SHA-256 `ea1368ca…`; skills pinned to `3fde468b`). `invd screen --filter` is typed from the
 contract: the API's `x-cli-screen-identity` table (field, `value_type` text|boolean|date, operators) rides on the
