@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "19.3.1",
+    "version": "19.4.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -9,11 +9,11 @@
     "engines": {
       "node": ">=20"
     },
-    "verifiedOn": "2026-12-17",
+    "verifiedOn": "2026-12-18",
     "sourceHashes": {
-      "api-contract.json": "27cc81e5faea85e260c5140094daaaed7f2bee7353e1941559f945deaab3223b",
-      "openapi.json": "9a08f06c6ba80b04775df0c5932daf1f886c5ab26341708804fc224b9e158a82",
-      "package.json": "d3dfe4c2435f5002cea942716fa1d48e4c23190af983fda7a9c5217150e3efba",
+      "api-contract.json": "4ea04f3a8c0fee634a749dbec6ab6dfe0d45233c2408e6d27c13186db443aa77",
+      "openapi.json": "42c071a050adbfdba079a24187b7fbfc581cb81652d07133810dabc7dce20cde",
+      "package.json": "97a4225e922e048876b83777d1c4fa036c0ea54631b9e07534a5096f2dc8b6d3",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "0e28aa4353a4f001f9907aa9a864c54274d21c90d6a86bcc5eb244b6bc503871",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd1ef036798ee192f3a54b2e8c0768b0887861f0848b1c95999f4ad0d8770723",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "f7a69bfe2c2a13a45d8e983e6ca30f13cc4b653483b31f945259dc02cc073c5e",
+      "src/generated/cli-manifest.json": "00da06e8a6a7e69c450309dc61a18a29ba74117ba1ce698d79936c500d2fab51",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
@@ -53,14 +53,14 @@
       "src/shared/signals.ts": "7b4db91d55781e926ded99dfe46c84b2cbd56adf8489b8091f6475333a39ceb6",
       "src/shared/spinner.ts": "62e25b34f62faaaa298fbe4664cb0b1eb52fd62b4c82f498718bd14e608d0d87",
       "src/spec-body.ts": "3da1520a38b582bcdbd20221f727ea4e952b48e5d2455ad176a4a3a57d7ff7db",
-      "src/spec-commands.ts": "50ac7fc5985d5423c044ab673b725bd2804a0ee2d57d6126c588b62138064e54",
+      "src/spec-commands.ts": "93ae10d0f8c88d5ec3e5ca85bd733f0d92dac1197fe136b1dc7d46fceb0cd5fd",
       "src/spec-flags.ts": "0fa10d6d64534de9c10ba418ad8622edd7a4b504f1a7218b96016ebc3366e9cb",
       "src/spec-manifest.ts": "e4130631e1b12936cc4e579bf959c3c8ce1072077a5b14f21e11490941f8d6b2",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "9a08f06c6ba80b04775df0c5932daf1f886c5ab26341708804fc224b9e158a82",
-    "revision": "0df6c564b3b5ee78faec0051b1916a1ab4ea9c54",
-    "fingerprint": "df9f789db8ce588730caaf2fe59ec642435bf2f94df7779b3f8c7b9787b73d2f"
+    "specSha256": "42c071a050adbfdba079a24187b7fbfc581cb81652d07133810dabc7dce20cde",
+    "revision": "cc847f6b28165b274060000104f76056d6da0c1c",
+    "fingerprint": "a6e239a47d62ab6ea1a7a9128d638e3f65d998d1b25415e49575b416a6bada5e"
   },
   "globalOptions": [
     {
@@ -10051,7 +10051,7 @@
         },
         {
           "flags": "--sort <value>",
-          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `symbol` (default: \"symbol\"; e.g. symbol)",
+          "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol` (default: \"symbol\"; e.g. symbol)",
           "required": false,
           "choices": [
             "symbol",
@@ -10895,7 +10895,7 @@
         },
         {
           "flags": "-p, --period-end <value>",
-          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); not with period_end.gte / period_end.lte, source=issuer_file or source=13dg (e.g. 2026-06-30)",
+          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); on the overview (no `source`), applies to `13f` and `nport` while `issuer_file` and `13dg` always show their current state (see each section's `as_of`); not with period_end.gte / period_end.lte, source=issuer_file or source=13dg (e.g. 2026-06-30)",
           "required": false
         },
         {
@@ -11790,7 +11790,7 @@
         },
         {
           "flags": "--sort <value>",
-          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `symbol` (default: \"symbol\"; e.g. symbol)",
+          "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol` (default: \"symbol\"; e.g. symbol)",
           "required": false,
           "choices": [
             "symbol",
