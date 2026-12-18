@@ -296,6 +296,30 @@ describe('invd bulk export --wait', () => {
     expect(sleeps).toEqual([]);
   });
 
+  it('sends a deterministic default Idempotency-Key under --wait, honors explicit --idempotency-key, and omits it without --wait', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(json(job('ready')))
+      .mockResolvedValueOnce(json(job('ready')))
+      .mockResolvedValueOnce(json(job('ready')))
+      .mockResolvedValueOnce(json(job('ready')))
+      .mockResolvedValueOnce(json(job('queued'), 202));
+
+    await run(...create, '--wait');
+    await run(...create, '--wait');
+    await run(...create.slice(0, -2), '--format', 'csv_gz', '--wait');
+    await run(...create, '--wait', '--idempotency-key', 'custom-key-1');
+    await run(...create);
+
+    const headerOf = (index: number) => (vi.mocked(fetch).mock.calls[index]?.[1]?.headers as Record<string, string>)['Idempotency-Key'];
+    const firstKey = headerOf(0);
+    expect(firstKey).toMatch(/^invd-wait-\d{4}-\d{2}-\d{2}-[0-9a-f]{32}$/);
+    expect(headerOf(1)).toBe(firstKey);
+    expect(headerOf(2)).toMatch(/^invd-wait-\d{4}-\d{2}-\d{2}-[0-9a-f]{32}$/);
+    expect(headerOf(2)).not.toBe(firstKey);
+    expect(headerOf(3)).toBe('custom-key-1');
+    expect(headerOf(4)).toBeUndefined();
+  });
+
   it('--out without --wait is refused before the export is created (exit 2)', async () => {
     expect(await exitOf(...create, '--out', dir)).toBe(2);
     expect(calls()).toHaveLength(0);

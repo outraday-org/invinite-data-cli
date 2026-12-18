@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import chalk from 'chalk';
 import { Command, Option } from 'commander';
@@ -90,6 +91,24 @@ type Opts = Record<string, unknown> & OutputFlags;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const canonicalJson = (value: unknown): string => {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (isRecord(value)) {
+    return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
+  }
+  return JSON.stringify(value ?? null);
+};
+
+/**
+ * Deterministic UTC-day key for `--wait` job submissions when `--idempotency-key` is omitted: retrying the same
+ * command replays the existing job instead of queuing a duplicate, while a different body gets a different key.
+ */
+export function defaultWaitIdempotencyKey(operationId: string, body: unknown, now: Date = new Date()): string {
+  const day = now.toISOString().slice(0, 10);
+  const digest = createHash('sha256').update(`${operationId}\n${canonicalJson(body)}`).digest('hex').slice(0, 32);
+  return `invd-wait-${day}-${digest}`;
+}
 
 const HTTP_METHOD: Record<ManifestOperation['method'], HttpMethod> = {
   get: 'GET', post: 'POST', put: 'PUT', patch: 'PATCH', delete: 'DELETE',
@@ -440,6 +459,10 @@ async function planRequest(operation: ManifestOperation, positionals: unknown[],
     if (!isRecord(found) || typeof found.type !== 'string') throw new UsageError('Alert lookup returned no type; no PATCH was sent');
     return found.type;
   }) : undefined;
+  const acceptsIdempotency = operation.params.some(param => param.in === 'header' && param.name === 'Idempotency-Key');
+  if (opts.wait === true && context.waits?.has(operation.operationId) && acceptsIdempotency && headers['Idempotency-Key'] === undefined) {
+    headers['Idempotency-Key'] = defaultWaitIdempotencyKey(operation.operationId, body);
+  }
   return {
     request: {
       path,
