@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Invinite API",
-    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md); a paid Data plan is required. `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits. Each account logs up to 1000 (LITE), 10000 (STANDARD) or 50000 (PRO) matches per UTC day, or its Enterprise contract value; later matches are neither logged nor delivered (one `account.fire_cap_reached` per day). Delivery attempts per day are 3 times that. At most 60 fires per alert per rolling hour (beyond: counted in the next fire's `suppressed_since_last`). An end user's `max_fires_per_day` caps that user: beyond it `delivery_skipped: alert_user_fire_cap`.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
+    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md); a paid Data plan is required. `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits. Each account logs up to 1000 (LITE), 10000 (STANDARD) or 50000 (PRO) matches per UTC day, or its Enterprise contract value; later matches are neither logged nor delivered (one `account.fire_cap_reached` per day). Delivery attempts per day are 3 times that. At most 60 fires per alert per rolling hour (beyond: counted in the next fire's `suppressed_since_last`). An end user's `max_fires_per_day` caps that user: beyond it `delivery_skipped: alert_user_fire_cap`.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nMarket data: Prices, price-performance and valuation figures are Invinite's own computations from its stored daily closes; listing facts (shares outstanding, free float, short interest, average volume) and short-interest dates come from the market-data vendor, standardised by Invinite. The company screen serves them under the display right, with attribution.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
     "version": "2026-12-11"
   },
   "components": {
@@ -5352,7 +5352,7 @@
         "properties": {
           "reason": {
             "type": "string",
-            "description": "Why the ratio is not meaningful for this period. Known values: `negative_earnings`, `negative_cash_flow`, `negative_equity`, `negative_ebitda`, `negative_enterprise_value`, `negative_revenue`, `negative_interest_expense`, `unusable_tax_rate`, `not_applicable_financial_sector`. New values may be added; treat an unknown value as not meaningful.",
+            "description": "Why the ratio is not meaningful for this period. Known values: `negative_earnings`, `negative_cash_flow`, `negative_equity`, `negative_ebitda`, `negative_enterprise_value`, `negative_revenue`, `negative_interest_expense`, `unusable_tax_rate`, `not_applicable_financial_sector`, `negative_ebit`, `negative_free_cash_flow`. New values may be added; treat an unknown value as not meaningful.",
             "example": "negative_earnings"
           },
           "category": {
@@ -42656,6 +42656,68 @@
             ],
             "description": "Present on archived rows. Filing means the identity was observed at the filing cutoff. Current means current or last-known identity was used for the archive.",
             "example": "current"
+          },
+          "country_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "Country of the registrant's business address, as the SEC states it."
+          },
+          "state": {
+            "type": "string",
+            "nullable": true,
+            "description": "State of the registrant's business address."
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "description": "City of the registrant's business address."
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "description": "The issuer's category as stored for the listing."
+          },
+          "is_spac": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "True for a special-purpose acquisition company."
+          },
+          "fiscal_year_end": {
+            "type": "string",
+            "nullable": true,
+            "description": "Fiscal year end as MMDD, as the SEC states it."
+          },
+          "list_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Date the primary line was listed."
+          },
+          "short_interest_as_of": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Settlement date of the short-interest report behind the profile_short_interest_* values; null while no dated report is stored. Current screens only."
+          },
+          "sic": {
+            "type": "string",
+            "nullable": true,
+            "description": "Four-digit SEC SIC code. Returned when requested in columns (or metrics)."
+          },
+          "value_flags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Per-value markers, by field key, for the projected fields that carry one; omitted when none does. Open enum, known values: `class_a` (the per-share value is the Class A figure as reported, not a combined one), `provisional_close` (a value computed on a close that is not final yet, at most six sessions old). A copy of the prepared row; never derived by the API.",
+            "example": {
+              "is_diluted_eps": [
+                "class_a"
+              ]
+            }
           }
         },
         "title": "ScreenCompanyRow"
@@ -42696,6 +42758,9 @@
                 "type": "number"
               },
               {
+                "type": "boolean"
+              },
+              {
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -42709,7 +42774,8 @@
                 },
                 "minItems": 1
               }
-            ]
+            ],
+            "description": "A string for text and date fields (dates are YYYY-MM-DD), a number for numeric fields, a boolean for is_spac; an array for in / not_in (strings or numbers) and two ordered bounds for between (numbers, or dates for a date field; two whole numbers from 0 to 9999 for sic)."
           }
         },
         "additionalProperties": false,
@@ -42762,6 +42828,83 @@
             ],
             "description": "Present on archived rows. Filing means the identity was observed at the filing cutoff. Current means current or last-known identity was used for the archive.",
             "example": "current"
+          },
+          "sector": {
+            "type": "string",
+            "nullable": true,
+            "description": "Returned when requested in metrics."
+          },
+          "industry": {
+            "type": "string",
+            "nullable": true,
+            "description": "Returned when requested in metrics."
+          },
+          "exchange": {
+            "type": "string",
+            "nullable": true,
+            "description": "Returned when requested in metrics."
+          },
+          "country_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "Country of the registrant's business address, as the SEC states it."
+          },
+          "state": {
+            "type": "string",
+            "nullable": true,
+            "description": "State of the registrant's business address."
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "description": "City of the registrant's business address."
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "description": "The issuer's category as stored for the listing."
+          },
+          "is_spac": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "True for a special-purpose acquisition company."
+          },
+          "fiscal_year_end": {
+            "type": "string",
+            "nullable": true,
+            "description": "Fiscal year end as MMDD, as the SEC states it."
+          },
+          "list_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Date the primary line was listed."
+          },
+          "short_interest_as_of": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Settlement date of the short-interest report behind the profile_short_interest_* values; null while no dated report is stored. Current screens only."
+          },
+          "sic": {
+            "type": "string",
+            "nullable": true,
+            "description": "Four-digit SEC SIC code. Returned when requested in columns (or metrics)."
+          },
+          "value_flags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Per-value markers, by field key, for the projected fields that carry one; omitted when none does. Open enum, known values: `class_a` (the per-share value is the Class A figure as reported, not a combined one), `provisional_close` (a value computed on a close that is not final yet, at most six sessions old). A copy of the prepared row; never derived by the API.",
+            "example": {
+              "is_diluted_eps": [
+                "class_a"
+              ]
+            }
           }
         },
         "title": "MetricsMatrixRow"
@@ -42771,7 +42914,9 @@
         "required": [
           "key",
           "kind",
+          "label",
           "unit",
+          "value_type",
           "supported_bases",
           "operators",
           "projectable",
@@ -42792,7 +42937,10 @@
               "cagr",
               "valuation",
               "dividend",
-              "debt"
+              "debt",
+              "market",
+              "profile",
+              "ownership"
             ]
           },
           "unit": {
@@ -42842,9 +42990,10 @@
               "financial_period",
               "latest_close",
               "completed_calendar_years",
-              "filed_disclosure"
+              "filed_disclosure",
+              "listing_fact"
             ],
-            "description": "When the value is measured. financial_period follows the requested basis; latest_close is the newest eligible daily close with trailing-twelve-month operands; completed_calendar_years counts whole calendar years of dividend events; filed_disclosure is the report date of the newest qualifying table filed in a 10-K or 10-Q. null for an identity field",
+            "description": "When the value is measured. financial_period follows the requested basis; latest_close is the newest eligible daily close with trailing-twelve-month operands; completed_calendar_years counts whole calendar years of dividend events; listing_fact is a listing or profile fact as of the newest stored value; filed_disclosure is the report date of the newest qualifying table filed in a 10-K or 10-Q. null for an identity field (short_interest_as_of is listing_fact)",
             "example": "latest_close"
           },
           "scale": {
@@ -42861,6 +43010,33 @@
             "type": "string",
             "nullable": true,
             "description": "What can leave this field without a value; null when nothing beyond ordinary data gaps applies"
+          },
+          "label": {
+            "type": "string",
+            "description": "Customer-facing name of the field",
+            "example": "Price To Earnings Ratio (Latest Close)"
+          },
+          "default_basis": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "description": "The basis a client selects first; null for a typed identity field, which does not depend on the basis",
+            "example": "ttm"
+          },
+          "value_type": {
+            "type": "string",
+            "enum": [
+              "number",
+              "text",
+              "boolean",
+              "date"
+            ],
+            "description": "The JSON type of the field's filter operands and returned value: catalog keys are number; identity fields have their own",
+            "example": "number"
           }
         },
         "title": "ScreenFieldEntry"
@@ -46730,6 +46906,7 @@
                         "train",
                         "audio",
                         "sec_data",
+                        "market_data",
                         "news",
                         "pdf_documents",
                         "offer_scope"
@@ -46757,6 +46934,9 @@
                           "type": "string"
                         },
                         "sec_data": {
+                          "type": "string"
+                        },
+                        "market_data": {
                           "type": "string"
                         },
                         "news": {
@@ -47105,6 +47285,7 @@
                     "offer_scope": "Endpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.",
                     "audio": "Audio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.",
                     "sec_data": "Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.",
+                    "market_data": "Prices, price-performance and valuation figures are Invinite's own computations from its stored daily closes; listing facts (shares outstanding, free float, short interest, average volume) and short-interest dates come from the market-data vendor, standardised by Invinite. The company screen serves them under the display right, with attribution.",
                     "news": "News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.",
                     "pdf_documents": "New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page."
                   },
@@ -65547,7 +65728,7 @@
         "tags": [
           "Screen"
         ],
-        "description": "List operating companies that match prepared annual, trailing-twelve-month or single-quarter financial filters.\n\nCombine one to twenty filters. Values use the units from GET /v1/catalog/screen-fields: 10% growth is 10 here. Annual growth supports YoY only; TTM and quarterly QoQ compare with the same basis one quarter earlier. Submit the same body with the next cursor in the query. Valuation and dividend fields are current TTM values without history. A data refresh expires the cursor.\n\nSet as_of in the request body to screen archived snapshots; the period age is measured from that date. A snapshot reflects a 10-K, 10-Q, qualifying earnings release 8-K or other covered report. Historical values use today’s calculation rules and split basis. Debt maturity fields (TTM only) then use the newest maturity table filed before that date.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
+        "description": "List operating companies that match prepared annual, trailing-twelve-month or single-quarter financial filters.\n\nCombine one to twenty filters. Values use the units from GET /v1/catalog/screen-fields: 10% growth is 10 here. Annual growth supports YoY only; TTM and quarterly QoQ compare with the same basis one quarter earlier. Submit the same body with the next cursor in the query. Market, profile, valuation and dividend fields are current TTM values without history. A data refresh expires the cursor.\n\nSet as_of in the request body to screen archived snapshots; the period age is measured from that date. A snapshot reflects a 10-K, 10-Q, qualifying earnings release 8-K or other covered report. Historical values use today’s calculation rules and split basis. Debt maturity fields (TTM only) then use the newest maturity table filed before that date.\n\nTyped company fields filter in their own type and return as row properties; value_flags marks projected values. Companies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
         "requestBody": {
           "required": true,
           "content": {
@@ -65574,7 +65755,143 @@
                     },
                     "minItems": 1,
                     "maxItems": 20,
-                    "x-cli-screen-filter": true
+                    "x-cli-screen-filter": true,
+                    "x-cli-screen-identity": [
+                      {
+                        "field": "sector",
+                        "value_type": "text",
+                        "operators": [
+                          "eq",
+                          "ne",
+                          "in",
+                          "not_in",
+                          "is_null",
+                          "not_null"
+                        ]
+                      },
+                      {
+                        "field": "industry",
+                        "value_type": "text",
+                        "operators": [
+                          "eq",
+                          "ne",
+                          "in",
+                          "not_in",
+                          "is_null",
+                          "not_null"
+                        ]
+                      },
+                      {
+                        "field": "exchange",
+                        "value_type": "text",
+                        "operators": [
+                          "eq",
+                          "ne",
+                          "in",
+                          "not_in",
+                          "is_null",
+                          "not_null"
+                        ]
+                      },
+                      {
+                        "field": "sic",
+                        "value_type": "text",
+                        "operators": [
+                          "eq",
+                          "ne",
+                          "in",
+                          "not_in",
+                          "is_null",
+                          "not_null",
+                          "between"
+                        ]
+                      },
+                      {
+                        "field": "country_code",
+                        "value_type": "text",
+                        "operators": [
+                          "eq",
+                          "ne",
+                          "in",
+                          "not_in",
+                          "is_null",
+                          "not_null"
+                        ]
+                      },
+                      {
+                        "field": "state",
+                        "value_type": "text",
+                        "operators": [
+                          "eq",
+                          "ne",
+                          "in",
+                          "not_in",
+                          "is_null",
+                          "not_null"
+                        ]
+                      },
+                      {
+                        "field": "city",
+                        "value_type": "text",
+                        "operators": [
+                          "eq",
+                          "ne",
+                          "in",
+                          "not_in",
+                          "is_null",
+                          "not_null"
+                        ]
+                      },
+                      {
+                        "field": "category",
+                        "value_type": "text",
+                        "operators": [
+                          "eq",
+                          "ne",
+                          "in",
+                          "not_in",
+                          "is_null",
+                          "not_null"
+                        ]
+                      },
+                      {
+                        "field": "is_spac",
+                        "value_type": "boolean",
+                        "operators": [
+                          "eq"
+                        ]
+                      },
+                      {
+                        "field": "list_date",
+                        "value_type": "date",
+                        "operators": [
+                          "gte",
+                          "lte",
+                          "between",
+                          "is_null",
+                          "not_null"
+                        ]
+                      },
+                      {
+                        "field": "short_interest_as_of",
+                        "value_type": "date",
+                        "operators": [
+                          "gte",
+                          "lte",
+                          "between",
+                          "is_null",
+                          "not_null"
+                        ]
+                      },
+                      {
+                        "field": "fiscal_year_end",
+                        "value_type": "text",
+                        "operators": [
+                          "eq",
+                          "in"
+                        ]
+                      }
+                    ]
                   },
                   "columns": {
                     "type": "array",
@@ -65582,11 +65899,12 @@
                       "type": "string",
                       "minLength": 1
                     },
-                    "maxItems": 30
+                    "maxItems": 30,
+                    "description": "Fields to return: numeric keys come back in `values`, typed identity fields (for example `country_code`, `list_date`, `is_spac`) as properties of the row, and `value_flags` names the markers of the projected numeric keys."
                   },
                   "sort": {
                     "type": "string",
-                    "description": "CIK or numeric field. Prefix with - for descending. Missing values always sort last."
+                    "description": "CIK or a sortable field (a number, text or date field; see GET /v1/catalog/screen-fields). Prefix with - for descending. Missing values always sort last; text sorts by byte value, then CIK."
                   },
                   "include_delisted": {
                     "type": "boolean",
@@ -65874,7 +66192,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "Compare selected metrics across named companies using one common period basis.\n\nGrowth and CAGR are percentage points, and a covered company remains in the result when some requested values are missing. A company with no prepared period for that basis is excluded. A data refresh expires the cursor; repeat the request without it.\n\nSet as_of to compare archived snapshots; a snapshot reflects a 10-K, 10-Q, qualifying earnings release 8-K or other covered report, with today’s calculation rules and split basis. Debt maturity fields (TTM only) then use the newest maturity table filed before that date. Use a CIK for an eligible company whose ticker has changed.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
+        "description": "Compare selected metrics across named companies using one common period basis.\n\nGrowth and CAGR are percentage points, and a covered company remains in the result when some requested values are missing. A company with no prepared period for that basis is excluded. A data refresh expires the cursor; repeat the request without it. Typed fields may be named in metrics; value_flags marks projected values.\n\nSet as_of to compare archived snapshots; a snapshot reflects a 10-K, 10-Q, qualifying earnings release 8-K or other covered report, with today’s calculation rules and split basis. Debt maturity fields (TTM only) then use the newest maturity table filed before that date. Use a CIK for an eligible company whose ticker has changed.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
         "parameters": [
           {
             "schema": {
@@ -65895,7 +66213,7 @@
             "in": "query",
             "name": "metrics",
             "required": true,
-            "description": "One to thirty metric keys separated by commas.",
+            "description": "One to thirty metric keys or typed identity fields separated by commas.",
             "example": "is_total_revenue,ratio_gross_margin_pct"
           },
           {
@@ -66163,7 +66481,7 @@
         "tags": [
           "Screen"
         ],
-        "description": "List the fields the company screen and metrics matrix can select, with their supported operators, bases and units.\n\nPercent fields use percentage points. A field marked as projection-only or filter-only cannot be used for other operations unless its entry permits them.",
+        "description": "List the fields the screen and matrix can select: label, group, value type, operators, bases and units.\n\nPercent fields use percentage points. A field marked as projection-only or filter-only cannot be used for other operations unless its entry permits them.",
         "parameters": [
           {
             "schema": {
@@ -66295,7 +66613,10 @@
                     {
                       "key": "bs_accounts_and_financing_receivable_current",
                       "kind": "stock",
+                      "label": "Accounts and Financing Receivable, Current",
                       "unit": "usd",
+                      "default_basis": "ttm",
+                      "value_type": "number",
                       "operators": [
                         "eq",
                         "ne",

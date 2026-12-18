@@ -75,9 +75,20 @@ it selects the latest rendering of each period known by that New York day, poten
 
 Start with the FREE field catalog: `call_api path=/v1/catalog/screen-fields query={limit: 200}`. Follow
 `next_cursor` to find each key's allowed operators, supported bases and unit. Free, Lite, Standard and Pro can use both Screen and Matrix; legacy pay-as-you-go is unchanged.
-They read prepared latest values for `ttm`, `annual` or `quarterly`. Price-dependent metrics are outside this
-catalog. Show each row's period end and currency alongside the catalog units, and keep missing values distinct
-from zero. Growth of 10% is `10` in Screen and Matrix and `0.10` on the growth endpoint.
+They read prepared latest values for `ttm`, `annual` or `quarterly`. Each catalog entry names its `label`, `kind`
+(the group), `default_basis` and `value_type` (`number`, `text`, `boolean` or `date`). Beside the financial keys the
+catalog holds current values on the `ttm` basis, without `as_of` history: the `closing_*` valuation multiples, enterprise
+value and yields at the latest close, dividends, and, once published, price performance (`market_*`: returns, 52-week
+range, dollar volume) and listing facts (`profile_*`: shares, float, short interest, average volume, employees). A
+company without a filing inside `max_period_age_months` (default 18) has no row. Show each row's period end and
+currency alongside the catalog units, and keep missing values distinct from zero. Growth of 10% is `10` in Screen and
+Matrix and `0.10` on the growth endpoint.
+Typed company fields filter and sort in their own type: text `country_code`, `state`, `city`, `category`, `sector`,
+`industry`, `exchange`, `sic` (also `between` two whole numbers) and `fiscal_year_end` (MMDD), boolean `is_spac`
+(`eq` true or false), dates `list_date` and `short_interest_as_of` (`gte`, `lte`, `between`, `YYYY-MM-DD`; the latter is
+null until a dated report exists). Name one in `columns` to get it back as a row property. A row's `value_flags` marks
+projected values: `class_a` (EPS as reported per Class A, not a combined figure) and `provisional_close` (a value on a
+close that is not final yet); show the mark with the number.
 The catalog's fields of kind `debt` (debt maturing within 1, 3 and 5 years, as amounts and as shares of the total;
 TTM only) come from the newest debt maturity table a company filed. A missing value is never zero: that table does
 not prove the horizon, or no table was filed in the last 455 days. With `as_of` they use the tables filed before that
@@ -101,6 +112,24 @@ Pass this object as `body` to `screen_companies`, with `limit` set to 25.
 
 For another page, send the same body and limit with `cursor` set to the returned `next_cursor`. Each
 Screen page costs 5 credits. Keep the default exclusion of delisted issuers unless the question calls for them.
+
+### 1b. Find US value stocks by closing P/E, with typed filters
+
+Valuation multiples at the latest close are `closing_*` fields (current values; no `as_of`). Typed fields take their
+own operand types: text lists, a boolean, an ISO date, and `sic` between two whole numbers.
+
+```json
+{
+  "filters": [
+    { "field": "country_code", "op": "in", "value": ["US"] },
+    { "field": "is_spac", "op": "eq", "value": false },
+    { "field": "sic", "op": "between", "value": [3570, 3579] },
+    { "field": "closing_price_to_earnings_ratio", "op": "lte", "value": 20 }
+  ],
+  "columns": ["closing_price_to_earnings_ratio", "list_date", "country_code"],
+  "sort": "closing_price_to_earnings_ratio"
+}
+```
 
 ### 2. Find quarterly revenue growing 10–25% year over year
 

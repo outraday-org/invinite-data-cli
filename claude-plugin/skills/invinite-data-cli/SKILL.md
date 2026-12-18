@@ -238,8 +238,10 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
   `invd catalog screen-fields`.
 - **Screen filters**: `invd screen` repeats `--filter field:operator[:value]` (1 to 20). The operator follows the
   complete field, suffix included (`growth_total_revenue:yoy:gt:10`, `cagr_total_revenue:5y:between:0,20`); `in` /
-  `not_in` take a comma list, `between` two inclusive bounds, `is_null` / `is_not_null` no value. Identity values stay
-  strings (`sic:in:0100,3571`). A malformed filter exits 2 before any request. A value holding `:` or `,` goes in
+  `not_in` take a comma list, `between` two inclusive bounds, `is_null` / `not_null` no value. Typed fields (from the API
+  contract, listed with their operators by `invd catalog screen-fields`) take text (`country_code:in:US,CA`), `true|false`
+  (`is_spac:eq:false`), `YYYY-MM-DD` (`list_date:gte:2020-01-01`) or a SIC range of whole numbers
+  (`sic:between:3570,3579`); any other key is a numeric catalog key (`closing_price_to_earnings_ratio:lte:15`). A malformed filter exits 2 before any request. A value holding `:` or `,` goes in
   `--body` / `--body-file` (the JSON body of `screen_companies`). `--basis`, `--columns`, `--sort` complete the body;
   `--all` resends the same body with each `next_cursor`. Growth is in percentage points there (10 = 10 %), a fraction
   (0.10) on `invd metrics growth`.

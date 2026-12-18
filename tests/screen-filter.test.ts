@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { parseScreenFilter } from '../src/screen-filter.js';
+import { parseScreenFilter as parse, type ScreenIdentityField } from '../src/screen-filter.js';
+import { readFileSync } from 'node:fs';
+import { DEFAULT_MANIFEST_PATH } from '../scripts/build-cli-manifest.js';
+
+
+/** The identity table of the Data API 19.5.0 contract, read from the generated manifest (never hand-listed). */
+const released = JSON.parse(readFileSync(DEFAULT_MANIFEST_PATH, 'utf8')) as {
+  operations: Array<{ body?: { fields: Array<{ type: string; identity?: ScreenIdentityField[] }> } }>;
+};
+const contractTable = released.operations
+  .flatMap(operation => operation.body?.fields ?? [])
+  .find(field => field.type === 'screen-filter')?.identity ?? [];
+/** The four text fields CLI 19.4.0 hard-coded: old strings must keep their request bodies byte for byte. */
+const legacy: ScreenIdentityField[] = ['sector', 'industry', 'exchange', 'sic'].map(field => ({
+  field, valueType: 'text', operators: ['eq', 'ne', 'in', 'not_in', 'is_null', 'not_null'],
+}));
+const parseScreenFilter = (input: string) => parse(input, contractTable);
+
 
 describe('compact Screener filters', () => {
   it('retains suffixes, stored percentages and numeric lists', () => {
@@ -19,12 +36,51 @@ describe('compact Screener filters', () => {
     expect(parseScreenFilter('is_total_revenue:is_null')).toEqual({ field: 'is_total_revenue', op: 'is_null' });
   });
 
+  it('parses every typed identity field from the contract table', () => {
+    expect(contractTable.map(entry => entry.field)).toEqual(expect.arrayContaining(['country_code', 'is_spac', 'list_date', 'sic']));
+    expect(parseScreenFilter('country_code:in:US,CA')).toEqual({ field: 'country_code', op: 'in', value: ['US', 'CA'] });
+    expect(parseScreenFilter('country_code:ne:US')).toEqual({ field: 'country_code', op: 'ne', value: 'US' });
+    expect(parseScreenFilter('is_spac:eq:false')).toEqual({ field: 'is_spac', op: 'eq', value: false });
+    expect(parseScreenFilter('is_spac:eq:true')).toEqual({ field: 'is_spac', op: 'eq', value: true });
+    expect(parseScreenFilter('list_date:gte:2020-01-01')).toEqual({ field: 'list_date', op: 'gte', value: '2020-01-01' });
+    expect(parseScreenFilter('list_date:between:2020-01-01,2021-12-31')).toEqual({
+      field: 'list_date', op: 'between', value: ['2020-01-01', '2021-12-31'],
+    });
+    expect(parseScreenFilter('short_interest_as_of:not_null')).toEqual({ field: 'short_interest_as_of', op: 'not_null' });
+    expect(parseScreenFilter('sic:between:3570,3579')).toEqual({ field: 'sic', op: 'between', value: [3570, 3579] });
+    expect(parseScreenFilter('fiscal_year_end:in:1231,0630')).toEqual({ field: 'fiscal_year_end', op: 'in', value: ['1231', '0630'] });
+  });
+
+  it('keeps numeric keys numeric, including the new catalog keys, with no table entry needed', () => {
+    expect(parseScreenFilter('closing_price_to_earnings_ratio:lte:15')).toEqual({
+      field: 'closing_price_to_earnings_ratio', op: 'lte', value: 15,
+    });
+    expect(() => parseScreenFilter('closing_price_to_earnings_ratio:lte:cheap')).toThrow(/finite number/);
+    expect(parse('some_future_key:gte:1')).toEqual({ field: 'some_future_key', op: 'gte', value: 1 });
+  });
+
+  it('gives the same bodies as CLI 19.4.0 for every old filter string', () => {
+    expect(parse('sic:in:0100,0210', legacy)).toEqual(parseScreenFilter('sic:in:0100,0210'));
+    expect(parse('sector:eq:Energy', legacy)).toEqual(parseScreenFilter('sector:eq:Energy'));
+    expect(JSON.stringify(parseScreenFilter('industry:not_in:Banks,Insurance'))).toBe(
+      '{"field":"industry","op":"not_in","value":["Banks","Insurance"]}');
+    expect(JSON.stringify(parseScreenFilter('ratio_gross_margin_pct:between:10,40.5'))).toBe(
+      '{"field":"ratio_gross_margin_pct","op":"between","value":[10,40.5]}');
+  });
+
+  it('names the allowed operators when one is refused', () => {
+    expect(() => parseScreenFilter('is_spac:ne:true')).toThrow(/use eq/);
+  });
+
   it.each([
     'growth_total_revenue:yoy:bogus:10', 'sic:gt:10', 'sector:eq:',
     'ratio_gross_margin_pct:in:1,,2', 'ratio_gross_margin_pct:between:5,1',
     'ratio_gross_margin_pct:between:5', 'is_total_revenue:eq:NaN',
     'is_total_revenue:eq:0x10', 'is_total_revenue:is_null:1', 'is_total_revenue:is_null:',
     'sector:eq:Energy:Oil', 'industry:eq:Oil, Gas',
+    'is_spac:eq:yes', 'is_spac:ne:true', 'list_date:gte:2020-13-01', 'list_date:gte:2020-1-1', 'list_date:eq:2020-01-01',
+    'list_date:between:2021-01-01,2020-01-01', 'sic:between:3570', 'sic:between:a,b', 'sic:between:3579,3570',
+    'country_code:gt:1', 'fiscal_year_end:between:0101,1231',
   ])('rejects malformed or ambiguous syntax: %s', input => {
     expect(() => parseScreenFilter(input)).toThrow();
   });
@@ -56,6 +112,9 @@ describe('generated screen command', () => {
                 type: 'object',
                 properties: { filters: {
                   type: 'array', items: { type: 'object' }, 'x-cli-screen-filter': true,
+                  'x-cli-screen-identity': legacy.map(entry => ({
+                    field: entry.field, value_type: entry.valueType, operators: entry.operators,
+                  })),
                 } },
               } } },
             },

@@ -149,7 +149,15 @@ function bodyOptions(field: ManifestBodyField): Option[] {
   const short = field.alias ? `-${field.alias}, ` : '';
   const description = `${field.description ?? ''} (body ${field.path.join('.')})`.trim();
   if (field.type === 'screen-filter') {
-    return [new Option(`--${field.flag} <filter>`, description).argParser((value: string, prior: string[] = []) => [...prior, value])];
+    const typed = (['text', 'boolean', 'date'] as const)
+      .map(type => ({ type, names: (field.identity ?? []).filter(entry => entry.valueType === type).map(entry => entry.field) }))
+      .filter(group => group.names.length > 0)
+      .map(group => `${group.type}: ${group.names.join(', ')}`);
+    const help = `${description}. Numeric keys take numbers; typed fields take text (in, not_in: comma-separated), true|false or YYYY-MM-DD`
+      + ' (see `invd catalog screen-fields` for each field\'s operators)'
+      + (typed.length ? `; typed fields — ${typed.join('; ')}` : '')
+      + '. Examples: country_code:in:US,CA  is_spac:eq:false  list_date:gte:2020-01-01  sic:between:3570,3579  closing_price_to_earnings_ratio:lte:15';
+    return [new Option(`--${field.flag} <filter>`, help).argParser((value: string, prior: string[] = []) => [...prior, value])];
   }
   if (field.type === 'boolean') {
     return [new Option(`${short}--${field.flag}`, `${description}: true`), new Option(`--no-${field.flag}`, `${description}: false`)];

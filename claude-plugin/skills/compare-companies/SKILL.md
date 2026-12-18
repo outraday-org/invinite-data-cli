@@ -32,6 +32,9 @@ Rules:
   `{"field": "growth_total_revenue:yoy", "op": "gt", "value": 10}` means more than 10% growth, not 1,000%.
 - For a latest-values comparison of named companies, use Matrix with the same basis for every company.
   Load the `invinite-financial-data` skill and use its Screen and Matrix examples.
+- Valuation at today's price (`closing_*` Matrix fields) is a current value on the TTM basis, while `ratio_*` valuation
+  ratios belong to a fiscal period's close: never mix the two in one column. Show a row's `value_flags` with the number
+  (`class_a`: EPS as reported per Class A; `provisional_close`: a close that is not final yet).
 - Name the period and as-of date of every number, and any company whose data is missing or still pending.
 
 - Compare each segment row's `currency`, not the catalog's nominal unit. New non-revenue measures (operating income,

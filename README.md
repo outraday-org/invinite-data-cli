@@ -169,6 +169,25 @@ API's MCP server serves — the data guide `invinite-financial-data` and nine wo
 `commands/*.md` (`/financial-research`, `/analyze-earnings-call`, …) are gone: the workflows are skills now, and
 `invd plugin install` removes the files earlier versions wrote. See [The plugin](#the-plugin).
 
+## Changes in 19.5.0 (Data API 19.5: typed Screen fields)
+
+`invd screen --filter` knows the API's typed fields from the generated manifest (`x-cli-screen-identity`), never from a
+list in the CLI: text (`sector`, `industry`, `exchange`, `sic`, `country_code`, `state`, `city`, `category`,
+`fiscal_year_end`), boolean (`is_spac`) and date (`list_date`, `short_interest_as_of`) fields. Every other key is a
+catalog metric and must be a finite number, so a new catalog key needs no CLI release. Each typed field lists its own
+operators (`invd catalog screen-fields` shows them, with `label`, `default_basis` and `value_type`); the CLI refuses
+any other operator locally (exit 2).
+
+```bash
+invd screen --filter country_code:in:US,CA --filter is_spac:eq:false          # text list, boolean
+invd screen --filter list_date:gte:2020-01-01 --filter sic:between:3570,3579   # ISO date, SIC range (whole numbers)
+invd screen --filter closing_price_to_earnings_ratio:lte:15 --basis ttm         # numeric catalog key
+```
+
+Booleans are `true` / `false`, dates `YYYY-MM-DD`, `between` takes two ordered inclusive bounds, `not_null` / `is_null`
+take no value. Rows may carry `value_flags` (`class_a`: EPS as reported for one share class; `provisional_close`: a
+latest close that is final after 6 sessions); JSON output passes them through.
+
 ## Changes in 15.2.0 (Data API 15.2: the Screener)
 
 CLI 15.2.0 and plugin 0.38.0 adopt Data API 15.2.0 (154 operations, additive). Three commands are new:
@@ -176,8 +195,8 @@ CLI 15.2.0 and plugin 0.38.0 adopt Data API 15.2.0 (154 operations, additive). T
 - `invd screen` (Pro, 5 credits a page): screens operating companies by their latest prepared values. Repeat
   `--filter field:operator[:value]` (1 to 20); the operator follows the complete field, suffix included
   (`growth_total_revenue:yoy:gt:10`, `cagr_total_revenue:5y:between:0,20`). `in` / `not_in` take a comma list,
-  `between` two inclusive bounds, `is_null` / `is_not_null` no value; identity values stay strings
-  (`sic:in:0100,3571`). A malformed filter exits 2 before any request. `--basis`, `--columns`, `--sort`,
+  `between` two inclusive bounds, `is_null` / `not_null` no value; text fields take text
+  (`sic:in:0100,3571`; typed fields since 19.5.0, see below). A malformed filter exits 2 before any request. `--basis`, `--columns`, `--sort`,
   `--include-delisted` and `--max-period-age-months` complete the body; `--body` / `--body-file` take the whole JSON
   body (needed for a value holding `:` or `,`). `--all` resends the same body with each `next_cursor` in the query.
 - `invd metrics matrix <company…> --metrics a,b` (Pro, 1 credit a page): the same latest values for named companies.

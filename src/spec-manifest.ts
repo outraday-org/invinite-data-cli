@@ -37,6 +37,12 @@ const bodyFieldSchema = z.object({
   /** The property's path in the JSON body (`["filters", "ciks"]`). */
   path: z.array(z.string().min(1)).min(1),
   type: z.enum([...MANIFEST_PARAM_TYPES, 'json', 'screen-filter']),
+  /** The API's typed Screen fields (`x-cli-screen-identity`): what `--filter` may name besides numeric catalog keys. */
+  identity: z.array(z.object({
+    field: z.string().min(1),
+    valueType: z.enum(['text', 'boolean', 'date']),
+    operators: z.array(z.string().min(1)).min(1),
+  }).strict()).optional(),
   enum: z.array(z.string()).optional(),
   items: z.enum(MANIFEST_ITEM_TYPES).optional(),
   required: z.boolean(),

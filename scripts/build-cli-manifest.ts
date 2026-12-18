@@ -316,7 +316,16 @@ function manifestParam(
 function manifestBodyField(path: string[], property: JsonSchema, required: boolean, flag: string, alias: string | undefined, structured: boolean): ManifestBodyField | undefined {
   if (property['x-cli-screen-filter'] === true) {
     if (path.join('.') !== 'filters' || property.type !== 'array') throw new Error('x-cli-screen-filter must annotate a filters array');
-    return { path, type: 'screen-filter', required, flag, description: 'Repeat a screen filter as field:operator[:value]' };
+    const table = property['x-cli-screen-identity'];
+    if (!Array.isArray(table) || table.length === 0) throw new Error('x-cli-screen-filter requires an x-cli-screen-identity table');
+    const identity = table.map((entry: unknown) => {
+      if (!isRecord(entry) || typeof entry.field !== 'string' || !['text', 'boolean', 'date'].includes(String(entry.value_type))
+        || !Array.isArray(entry.operators) || entry.operators.length === 0 || !entry.operators.every(op => typeof op === 'string')) {
+        throw new Error('x-cli-screen-identity entries need field, value_type (text|boolean|date) and operators');
+      }
+      return { field: entry.field, valueType: entry.value_type as 'text' | 'boolean' | 'date', operators: entry.operators.map(String) };
+    });
+    return { path, type: 'screen-filter', required, flag, identity, description: 'Repeat a screen filter as field:operator[:value]' };
   }
   const items = isRecord(property.items) ? property.items.type : undefined;
   const json = structured && (property.type === 'object' || (property.type === 'array' && !isItemType(items)));

@@ -107,6 +107,37 @@ describe('invd screen through bin/invd.ts', () => {
     ] });
   }, 30_000);
 
+  it('sends typed identity filters (text list, boolean, date, SIC range) from the contract table', async () => {
+    const { code } = await invd(
+      'screen',
+      '--filter', 'country_code:in:US,CA',
+      '--filter', 'is_spac:eq:false',
+      '--filter', 'list_date:gte:2020-01-01',
+      '--filter', 'sic:between:3570,3579',
+      '--filter', 'closing_price_to_earnings_ratio:lte:15',
+      '--json',
+    );
+    expect(code).toBe(0);
+    expect(seen[0]?.body).toEqual({ filters: [
+      { field: 'country_code', op: 'in', value: ['US', 'CA'] },
+      { field: 'is_spac', op: 'eq', value: false },
+      { field: 'list_date', op: 'gte', value: '2020-01-01' },
+      { field: 'sic', op: 'between', value: [3570, 3579] },
+      { field: 'closing_price_to_earnings_ratio', op: 'lte', value: 15 },
+    ] });
+  }, 30_000);
+
+  it.each([
+    ['a boolean that is not true or false', 'is_spac:eq:maybe'],
+    ['an impossible date', 'list_date:gte:2020-02-30'],
+    ['an operator the typed field does not list', 'is_spac:ne:true'],
+    ['an unordered SIC range', 'sic:between:3579,3570'],
+  ])('rejects %s locally', async (_label, filter) => {
+    const { code } = await invd('screen', '--filter', filter);
+    expect(code).toBe(2);
+    expect(seen).toEqual([]);
+  }, 30_000);
+
   it.each([
     ['an unknown operator', 'growth_total_revenue:yoy:bogus:10'],
     ['a reversed range', 'ratio_gross_margin_pct:between:5,1'],

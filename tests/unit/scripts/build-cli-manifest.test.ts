@@ -348,3 +348,38 @@ describe('runBuildCliManifest', () => {
     expect(readFileSync(DEFAULT_MANIFEST_PATH, 'utf8')).toBe(serializeManifest(buildManifest(JSON.parse(text), text)));
   });
 });
+
+describe('screen filter identity table', () => {
+  const specWith = (property: Record<string, unknown>) => ({
+    openapi: '3.0.0', info: { title: 'fixture', version: '2026-12-11' }, security: [{ bearerAuth: [] }],
+    tags: [{ name: 'Screen', description: 'Screens' }],
+    paths: { '/v1/screen': { post: {
+      operationId: 'screenCompanies', summary: 'Screen', tags: ['Screen'], 'x-credits': 5, 'x-tier': 'pro',
+      'x-cli': { group: 'screen', action: 'list', columns: ['company'] },
+      requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', properties: {
+        filters: { type: 'array', items: { type: 'object' }, 'x-cli-screen-filter': true, ...property },
+      } } } } },
+      responses: { 200: { description: 'page', content: { 'application/json': { schema: { type: 'object', properties: {
+        data: { type: 'array', items: { type: 'object', properties: { company: { type: 'string' } } } },
+        has_more: { type: 'boolean' }, next_cursor: { type: 'string', nullable: true }, meta: { type: 'object' },
+      } } } } } },
+    } } },
+  });
+
+  it('carries the x-cli-screen-identity table into the manifest', () => {
+    const spec = specWith({ 'x-cli-screen-identity': [{ field: 'is_spac', value_type: 'boolean', operators: ['eq'] }] });
+    const manifest = buildManifest(spec, JSON.stringify(spec));
+    expect(manifest.operations[0]?.body?.fields[0]?.identity).toEqual([
+      { field: 'is_spac', valueType: 'boolean', operators: ['eq'] },
+    ]);
+  });
+
+  it.each([
+    ['is missing', {}],
+    ['has an unknown value type', { 'x-cli-screen-identity': [{ field: 'a', value_type: 'uuid', operators: ['eq'] }] }],
+    ['has an entry without operators', { 'x-cli-screen-identity': [{ field: 'a', value_type: 'text', operators: [] }] }],
+  ])('fails the build when the table %s', (_label, property) => {
+    const spec = specWith(property);
+    expect(() => buildManifest(spec, JSON.stringify(spec))).toThrow(/x-cli-screen-identity/);
+  });
+});
