@@ -1,14 +1,14 @@
 # invinite-data-cli (`invd`)
 
-CLI **19.5.0 (source prepared, not published; package.json and the plugin still read 19.4.0 / 0.54.0, bumped at publish)** adopts the Data API 19.5.0 contract
-(backend `tasks/2-screener-company-fields/` task 4; API commit `3fde468b`, SDK 19.5.0 not yet published; bundle producer
+CLI **19.5.0 / plugin 0.55.0** (publishing 2026-12-18, tag `v19.5.0`) adopt the Data API 19.5.0 contract
+(backend `tasks/2-screener-company-fields/` task 4; API commit `3fde468b`, Fly v307, SDK 19.5.0 published; bundle producer
 revision `794cf363`, spec SHA-256 `ea1368ca…`; skills pinned to `3fde468b`). `invd screen --filter` is typed from the
 contract: the API's `x-cli-screen-identity` table (field, `value_type` text|boolean|date, operators) rides on the
 `filters` array into the manifest body field (`identity`, `scripts/build-cli-manifest.ts`, `src/spec-manifest.ts`) and
 `parseScreenFilter(input, identity)` (`src/screen-filter.ts`, called from `src/spec-body.ts`) parses text, `true|false`,
 ISO dates and `sic:between:3570,3579`; there is no identity list in the CLI. A key outside the table is a catalog metric
 and stays numeric, so new catalog keys need no CLI release; old filter strings produce byte-identical bodies. The
-builder fails when the table is missing. Publish rules as for 19.4.0: bump with `publish:version`, tag, then record here.
+builder fails when the table is missing. Published as for 19.4.0: version bump commit, `pnpm publish --access public`, tag, then the reference record commit.
 
 CLI **19.4.0 / plugin 0.54.0** (published 2026-12-18, tag `v19.4.0`) adopt the Data API 19.4.0 contract (tag `data-sdk-v19.4.0` at `8574e7a9`; bundle
 producer revision `7199d574`, spec SHA-256 `42c071a0…`; skills pinned to `8574e7a9`; invinite-data-api
