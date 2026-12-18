@@ -55,3 +55,5 @@ The generated Alert response is a union selected by type, so narrowing that fiel
 When an update sends condition, also send the stored type. A different type is refused: create a new alert instead.
 Settings-only updates may omit type. A trigger-only update is checked against the stored type; rearm and
 rearm_distance_pct apply to price, price_move and volume_spike, and cooldown_bars only to script and indicator.
+`price` and `price_move` alerts in `every_time` mode default to a 60 s `cooldown_seconds` and a `cross_back` re-arm at
+0.1 % when those fields are left out; `cooldown_seconds` 0 or `rearm` `auto` opts out.

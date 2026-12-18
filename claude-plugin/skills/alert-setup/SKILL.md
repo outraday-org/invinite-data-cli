@@ -77,7 +77,8 @@ Pick the alert `type` from the request:
 
 - `trigger`: `mode` `once` (ends after the first fire) or `every_time`; bound it with `cooldown_seconds`,
   `max_fires`, `expires_at`, `activate_at`, `active_window`. Price alerts re-arm by `rearm` `auto` or `cross_back`
-  (+ `rearm_distance_pct`).
+  (+ `rearm_distance_pct`). `price` and `price_move` alerts in `every_time` mode that leave them out get a 60 s
+  `cooldown_seconds` and a `cross_back` re-arm at 0.1 %; send `cooldown_seconds` 0 or `rearm` `auto` to opt out.
 - `metadata`: the user's own key / values, echoed in every event.
 - Then `manage_alerts action=test id=alt_…` writes a test event (`test: true`) and delivers it.
 

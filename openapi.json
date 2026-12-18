@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Invinite API",
-    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md); a paid Data plan is required. `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits. Each account logs up to 1000 (LITE), 10000 (STANDARD) or 50000 (PRO) matches per UTC day, or its Enterprise contract value; later matches are neither logged nor delivered (one `account.fire_cap_reached` per day). Delivery attempts per day are 3 times that. At most 60 fires per alert per rolling hour (beyond: counted in the next fire's `suppressed_since_last`). An end user's `max_fires_per_day` caps that user: beyond it `delivery_skipped: alert_user_fire_cap`.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk Data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
+    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md); a paid Data plan is required. `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits. Each account logs up to 1000 (LITE), 10000 (STANDARD) or 50000 (PRO) matches per UTC day, or its Enterprise contract value; later matches are neither logged nor delivered (one `account.fire_cap_reached` per day). Delivery attempts per day are 3 times that. At most 60 fires per alert per rolling hour (beyond: counted in the next fire's `suppressed_since_last`). An end user's `max_fires_per_day` caps that user: beyond it `delivery_skipped: alert_user_fire_cap`.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
     "version": "2026-12-11"
   },
   "components": {
@@ -7431,7 +7431,7 @@
           "file_id": {
             "type": "string",
             "description": "The file's id (download it with `GET /v1/bulk/files/{file_id}/download`)",
-            "example": "bf_01JDXQ8M6V3S2T4N5P7R9K0W1Y"
+            "example": "bf_01M8CTRB9NHDPCD2YVF86K1NB6"
           },
           "dataset": {
             "type": "string",
@@ -21210,7 +21210,7 @@
             ]
           },
           "cooldown_seconds": {
-            "description": "Minimum seconds between fires (at most 366 days)",
+            "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
             "type": "integer",
             "minimum": 0,
             "maximum": 31622400
@@ -21321,7 +21321,7 @@
             "additionalProperties": false
           },
           "rearm": {
-            "description": "When a crossed level arms again.",
+            "description": "When a crossed level arms again: auto = at the level, cross_back = after the price moved back by rearm_distance_pct. price and price_move default to cross_back.",
             "type": "string",
             "enum": [
               "auto",
@@ -21329,7 +21329,7 @@
             ]
           },
           "rearm_distance_pct": {
-            "description": "Hysteresis in percent.",
+            "description": "Hysteresis in percent of the level (default 0.1).",
             "type": "number",
             "minimum": 0,
             "maximum": 100
@@ -21522,7 +21522,7 @@
             ]
           },
           "cooldown_seconds": {
-            "description": "Minimum seconds between fires (at most 366 days)",
+            "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
             "type": "integer",
             "minimum": 0,
             "maximum": 31622400
@@ -21633,7 +21633,7 @@
             "additionalProperties": false
           },
           "rearm": {
-            "description": "When a crossed level arms again.",
+            "description": "When a crossed level arms again: auto = at the level, cross_back = after the price moved back by rearm_distance_pct. price and price_move default to cross_back.",
             "type": "string",
             "enum": [
               "auto",
@@ -21641,7 +21641,7 @@
             ]
           },
           "rearm_distance_pct": {
-            "description": "Hysteresis in percent.",
+            "description": "Hysteresis in percent of the level (default 0.1).",
             "type": "number",
             "minimum": 0,
             "maximum": 100
@@ -28375,7 +28375,7 @@
             ]
           },
           "cooldown_seconds": {
-            "description": "Minimum seconds between fires (at most 366 days)",
+            "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
             "type": "integer",
             "minimum": 0,
             "maximum": 31622400
@@ -28486,7 +28486,7 @@
             "additionalProperties": false
           },
           "rearm": {
-            "description": "When a crossed level arms again.",
+            "description": "When a crossed level arms again: auto = at the level, cross_back = after the price moved back by rearm_distance_pct. price and price_move default to cross_back.",
             "type": "string",
             "enum": [
               "auto",
@@ -28494,7 +28494,7 @@
             ]
           },
           "rearm_distance_pct": {
-            "description": "Hysteresis in percent.",
+            "description": "Hysteresis in percent of the level (default 0.1).",
             "type": "number",
             "minimum": 0,
             "maximum": 100
@@ -28621,7 +28621,7 @@
             ]
           },
           "cooldown_seconds": {
-            "description": "Minimum seconds between fires (at most 366 days)",
+            "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
             "type": "integer",
             "minimum": 0,
             "maximum": 31622400
@@ -28732,7 +28732,7 @@
             "additionalProperties": false
           },
           "rearm": {
-            "description": "When a crossed level arms again.",
+            "description": "When a crossed level arms again: auto = at the level, cross_back = after the price moved back by rearm_distance_pct. price and price_move default to cross_back.",
             "type": "string",
             "enum": [
               "auto",
@@ -28740,7 +28740,7 @@
             ]
           },
           "rearm_distance_pct": {
-            "description": "Hysteresis in percent.",
+            "description": "Hysteresis in percent of the level (default 0.1).",
             "type": "number",
             "minimum": 0,
             "maximum": 100
@@ -47300,7 +47300,7 @@
             "in": "query",
             "name": "sort",
             "required": false,
-            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `symbol`",
+            "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`",
             "example": "symbol"
           },
           {
@@ -47774,7 +47774,7 @@
             "in": "query",
             "name": "sort",
             "required": false,
-            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `symbol`",
+            "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`",
             "example": "symbol"
           },
           {
@@ -47920,9 +47920,7 @@
                   "next_cursor": null,
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null
+                      "state": "complete"
                     },
                     "source": {
                       "dataset_release": null,
@@ -47978,6 +47976,7 @@
             "symbol",
             "name",
             "type",
+            "structure",
             "exchange",
             "is_active",
             "net_assets_usd"
@@ -48103,7 +48102,7 @@
                   "net_assets_scope": "fund",
                   "market_cap": 39772685912.05,
                   "shares_outstanding": 581450000,
-                  "short_float_pct": 4.6,
+                  "short_float_pct": 7.24,
                   "investment_company_type": "N-1A",
                   "is_index": true,
                   "expense_ratio_net": 0.0078,
@@ -48471,7 +48470,7 @@
                         "name": "SPDR S&P 500 ETF TRUST"
                       },
                       "source": "issuer_daily",
-                      "as_of": "2026-11-18",
+                      "as_of": "2026-12-16",
                       "line": 1,
                       "security": {
                         "name": "APPLE INC",
@@ -48483,10 +48482,10 @@
                         "resolution": "cusip_cache"
                       },
                       "asset_class": "equity",
-                      "shares": 178148725,
+                      "shares": 173910036,
                       "market_value_usd": null,
                       "notional_value_usd": null,
-                      "weight_pct": 8.134997,
+                      "weight_pct": 7.903626,
                       "sector": "Technology",
                       "sector_basis": "derived_sic",
                       "country": "US",
@@ -48494,24 +48493,22 @@
                     }
                   ],
                   "has_more": true,
-                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsImV5SjJJam94TENKeElqb2lOekl6WVRRNE9EQXdaVEV5TkRnNFpHTmpNemhrTnpBNElpd2ljQ0k2SWpJd01qWXRNVEV0TWpCVU1EYzZNRGM2TWpVdU5EUXlOVE0wS3pBd09qQXdJaXdpYXlJNld5SXdMall3TURnM09TSXNJakkxSWwwc0luTWlPaUp6Ym1Gd09qTXhPbWx6YzNWbGNsOWtZ…",
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsImV5SjJJam94TENKeElqb2lOekl6WVRRNE9EQXdaVEV5TkRnNFpHTmpNemhrTnpBNElpd2ljQ0k2SWpJd01qWXRNVEl0TVRkVU1UTTZNRFU2TWpFdU5qVXpPRE00S3pBd09qQXdJaXdpYXlJNld5SXdMall6TWpBM05pSXNJakkxSWwwc0luTWlPaUp6Ym1Gd09qRTRNVHBwYzNOMVpYSmZa…",
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null
+                      "state": "complete"
                     },
                     "source": "issuer_daily",
-                    "as_of": "2026-11-18",
+                    "as_of": "2026-12-16",
                     "reason": null,
                     "composition": {
-                      "newest_issuer_as_of": "2026-11-18",
+                      "newest_issuer_as_of": "2026-12-16",
                       "nport_report_date": "2026-06-30",
-                      "stored_from": "2026-11-12",
-                      "stored_to": "2026-11-18",
+                      "stored_from": "2026-11-17",
+                      "stored_to": "2026-12-16",
                       "stored_dates": [
                         {
-                          "as_of": "2026-11-18",
+                          "as_of": "2026-12-16",
                           "source": "issuer_daily",
                           "status": "ready",
                           "positions_count": 505
@@ -48585,7 +48582,7 @@
         "tags": [
           "Funds"
         ],
-        "description": "List a fund's weights by sector, country and asset class.\n\nUse `dimension` to select a breakdown. The weights use the same issuer file or SEC N-PORT report as `GET /v1/funds/{fund}/holdings`. Each bucket carries the source and reporting date.\n\nThe bucket's `basis` identifies how its positions were classified, such as an issuer's stated sector or one derived from SIC. A `mixed` basis means the positions used different classifications. Leveraged exposure can make the weights sum to more than 100 percent.\n\nWhen the selected composition has no weights, the response has an empty `data` list and `meta.reason` is `weights_unavailable`. Only funds listed today are served; delisted funds return `404 not_covered`.",
+        "description": "List a fund's weights by sector, country and asset class.\n\nUse `dimension` to select a breakdown. The weights use the same issuer file or SEC N-PORT report as `GET /v1/funds/{fund}/holdings`. Each bucket carries the source and reporting date.\n\nThe bucket's `basis` identifies how its positions were classified, such as an issuer's stated sector or one derived from SIC. A `mixed` basis means the positions used different classifications. Leveraged exposure can make the weights sum to more than 100 percent.\n\nWhen the selected composition has no weights, the response has an empty `data` list and `meta.reason` is `weights_unavailable`. Exchange-traded trusts return `404 not_covered` for weights. Only funds listed today are served; delisted funds return `404 not_covered`.",
         "parameters": [
           {
             "schema": {
@@ -48794,26 +48791,24 @@
                         "name": "SPDR S&P 500 ETF TRUST"
                       },
                       "source": "issuer_daily",
-                      "as_of": "2026-11-18",
+                      "as_of": "2026-12-16",
                       "dimension": "asset_class",
                       "bucket": "equity",
-                      "weight_pct": 99.829561,
+                      "weight_pct": 99.690341,
                       "positions": 504,
                       "basis": "issuer_stated"
                     }
                   ],
-                  "has_more": false,
-                  "next_cursor": null,
+                  "has_more": true,
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WyIwMDAwMjQiXSwiZiI6IjA3YzhmMmM5ZDNlNGVhMjYifQ",
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null
+                      "state": "complete"
                     },
                     "source": "issuer_daily",
-                    "as_of": "2026-11-18",
+                    "as_of": "2026-12-16",
                     "reason": null,
-                    "weight_pct_sum": 99.948606,
+                    "weight_pct_sum": 99.956633,
                     "weight_basis": "issuer_stated"
                   }
                 }
@@ -49532,23 +49527,23 @@
                       "entity_type": "other",
                       "sic": null,
                       "phase": null,
+                      "files_13f": false,
                       "forms": [],
                       "stated_tickers": [],
-                      "listing": null
+                      "listing": null,
+                      "private_offerings_count": null
                     }
                   ],
-                  "has_more": false,
-                  "next_cursor": null,
+                  "has_more": true,
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WyJleUoySWpveExDSmhablJsY2lJNld5SkNaWEpyYzJocGNtVWdRbkpwWkdkbElFeHZZVzRnU1c1MlpYTjBiM0p6SUVrc0lFd3VVQzRpTENJeE56UTJNak0zSWwwc0ltWWlPaUprT1dFME1UWTBOell5WkRneE9ETTBJbjAiXSwiZiI6IjRhOGVjOWNlOTk2NTU5ZjcifQ",
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null
+                      "state": "complete"
                     },
                     "source": {
-                      "dataset_release": "2026q3",
+                      "dataset_release": null,
                       "version_id": null,
-                      "accession": "0000320193-26-000026",
+                      "accession": null,
                       "fetched_at": null
                     }
                   }
@@ -49705,7 +49700,8 @@
                   "sic": null,
                   "state_of_incorporation": null,
                   "fiscal_year_end": "12-31",
-                  "phase": null,
+                  "phase": "manager",
+                  "files_13f": true,
                   "listing": null,
                   "lifecycle": null,
                   "proposed_symbols": [],
@@ -49715,7 +49711,10 @@
                       "until": null
                     }
                   ],
-                  "successors": []
+                  "former_tickers": [],
+                  "successors": [],
+                  "fund": null,
+                  "private_offerings": null
                 }
               }
             }
@@ -66645,38 +66644,35 @@
                 "example": {
                   "data": [
                     {
-                      "accession": "0001193125-26-478907",
-                      "symbol": "ALTI",
+                      "accession": "0000763744-26-000134",
+                      "symbol": "LCII",
                       "company": {
-                        "cik": "0001838615",
-                        "ticker": "ALTI"
+                        "cik": "0000763744",
+                        "ticker": "LCII"
                       },
                       "fund": null,
                       "filer": {
-                        "cik": "0001838615",
-                        "name": "AlTi Global, Inc.",
-                        "role": "subject_company"
+                        "cik": "0000763744",
+                        "name": "LCI INDUSTRIES",
+                        "role": "filer"
                       },
-                      "form": "SCHEDULE 13D/A",
-                      "filing_date": "2026-11-25",
-                      "report_date": null,
-                      "filed_at": "2026-11-26T02:52:44Z",
+                      "form": "8-K",
+                      "filing_date": "2026-12-17",
+                      "report_date": "2026-12-13",
+                      "filed_at": "2026-12-17T13:03:59Z",
                       "items": [],
-                      "primary_document": "xslSCHEDULE_13D_X02/primary_doc.xml",
+                      "primary_document": null,
                       "roles": [
-                        "listed"
+                        "filer"
                       ],
-                      "edgar_index_url": "https://www.sec.gov/Archives/edgar/data/1838615/000119312526478907/0001193125-26-478907-index.htm"
+                      "edgar_index_url": "https://www.sec.gov/Archives/edgar/data/763744/000076374426000134/0000763744-26-000134-index.htm"
                     }
                   ],
                   "has_more": true,
-                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsIjIwMjYtMTEtMjF-fmV5SjJJam94TENKaFpuUmxjaUk2V3lJeU1ESTJMVEV4TFRJMUlpd2lNakF5TmkweE1TMHlObFF3TVRvd016b3lPQ3N3TURvd01DSXNJakF3TURFeE9UTXhNalV0TWpZdE5EYzRPREkySWwwc0ltWWlPaUprTm1aalltWXhPV0ZpT0RrMU5UZ3dJbjAiLDI1LDAsMF0s…",
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsIjIwMjYtMTItMTF-fmV5SjJJam94TENKaFpuUmxjaUk2V3lJeU1ESTJMVEV5TFRFM0lpd2lNakF5TmkweE1pMHhOMVF4TWpvek5qb3dNU3N3TURvd01DSXNJakF3TURFeU1UTTVNREF0TWpZdE1UTXdNalk0SWwwc0ltWWlPaUpoWmpReU9EZ3daalJqWWpVNU5XTmlJbjAiLDI1LDAsMF0s…",
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null,
-                      "reason": "period_not_computed"
+                      "state": "complete"
                     },
                     "source": {
                       "dataset_release": null,
@@ -66866,7 +66862,7 @@
                       "type": "10-K",
                       "description": "10-K",
                       "current_version_id": "8be0b759-1a9d-5f89-8308-bd86185f5e1f",
-                      "source_url": null
+                      "source_url": "https://storage.example.com/REDACTED"
                     }
                   ],
                   "parties": [
@@ -69674,7 +69670,7 @@
             "name": "file_id",
             "required": true,
             "description": "The bulk file's `file_id`",
-            "example": "bf_01JDXQ8M6V3S2T4N5P7R9K0W1Y"
+            "example": "bf_01M8CTRB9NHDPCD2YVF86K1NB6"
           }
         ],
         "security": [
@@ -69815,7 +69811,8 @@
                       "f345",
                       "formd",
                       "nport"
-                    ]
+                    ],
+                    "example": "f13"
                   },
                   "format": {
                     "type": "string",
@@ -69824,7 +69821,8 @@
                       "csv_gz",
                       "parquet"
                     ],
-                    "default": "csv_gz"
+                    "default": "csv_gz",
+                    "example": "csv_gz"
                   },
                   "company": {
                     "type": "array",
@@ -69834,7 +69832,10 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 20
-                    }
+                    },
+                    "example": [
+                      "AAPL"
+                    ]
                   },
                   "filer": {
                     "type": "array",
@@ -69843,7 +69844,10 @@
                     "items": {
                       "type": "string",
                       "pattern": "^[0-9]{1,10}$"
-                    }
+                    },
+                    "example": [
+                      "0001067983"
+                    ]
                   },
                   "date_field": {
                     "type": "string",
@@ -69854,15 +69858,20 @@
                       "transaction_date",
                       "first_sale_date",
                       "report_date"
-                    ]
+                    ],
+                    "example": "period_of_report"
                   },
                   "from": {
                     "type": "string",
-                    "description": "First day of the range, inclusive (YYYY-MM-DD)"
+                    "description": "First day of the range, inclusive (YYYY-MM-DD)",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "example": "2026-01-01"
                   },
                   "to": {
                     "type": "string",
-                    "description": "Last day of the range, inclusive (YYYY-MM-DD)"
+                    "description": "Last day of the range, inclusive (YYYY-MM-DD)",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "example": "2026-06-30"
                   }
                 }
               },
@@ -70602,7 +70611,7 @@
             "in": "query",
             "name": "period_end",
             "required": false,
-            "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); not with period_end.gte / period_end.lte, source=issuer_file or source=13dg",
+            "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); on the overview (no `source`), applies to `13f` and `nport` while `issuer_file` and `13dg` always show their current state (see each section's `as_of`); not with period_end.gte / period_end.lte, source=issuer_file or source=13dg",
             "example": "2026-06-30"
           },
           {
@@ -70928,11 +70937,11 @@
                   "next_cursor": null,
                   "meta": {
                     "coverage": {
-                      "state": "complete"
+                      "state": "partial"
                     },
                     "source": "13dg",
-                    "pinned_at": "2026-12-11T17:02:00.366Z",
-                    "coverage_start": "2024-12-18",
+                    "pinned_at": "2026-12-17T13:05:13.846Z",
+                    "coverage_start": "2025-07-24",
                     "counting": "One row per current Schedule 13D / 13G filing of 5 % or more, its largest stated percent of class; a group of reporting persons is one row, rows are never summed across filings",
                     "funds_with_issuer_file": null,
                     "reason": null,
@@ -71620,13 +71629,13 @@
                     }
                   ],
                   "has_more": true,
-                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsImV5SjJJam94TENKeElqb2laamt3TVdNek0yTmlPRFZoTVRrNE1qSTFPVFUyTURVMklpd2ljQ0k2SWpJd01qWXRNVEl0TVRGVU1UYzZNREU2TVRndU1EUTBNemcyS3pBd09qQXdJaXdpYXlJNld5SXpOak16T0RJNE1EQTFNeUlzSWpJd01USXpPRE1pTENJMU56WXpObEV4TURSOGNHOXph…",
+                  "next_cursor": "eyJ2IjoyLCJhZnRlciI6WzAsImV5SjJJam94TENKeElqb2laamt3TVdNek0yTmlPRFZoTVRrNE1qSTFPVFUyTURVMklpd2ljQ0k2SWpJd01qWXRNVEl0TVRkVU1UTTZNRFU2TXpjdU9EVTFPVEV5S3pBd09qQXdJaXdpYXlJNld5SXpOak16T0RJNE1EQTFNeUlzSWpJd01USXpPRE1pTENJMU56WXpObEV4TURSOGNHOXph…",
                   "meta": {
                     "coverage": {
                       "state": "complete",
-                      "latest_processed_filing_date": "2026-12-11"
+                      "latest_processed_filing_date": "2026-12-16"
                     },
-                    "pinned_at": "2026-12-11T17:01:18.044Z",
+                    "pinned_at": "2026-12-17T13:05:37.855Z",
                     "counting": "One row per manager and position as that manager reported it in its effective 13F snapshot (amendments applied); rows are never summed across managers",
                     "periods": [
                       {
@@ -71954,7 +71963,7 @@
                   "meta": {
                     "coverage": {
                       "state": "partial",
-                      "latest_processed_filing_date": "2026-12-11"
+                      "latest_processed_filing_date": "2026-12-16"
                     },
                     "periods": [
                       {

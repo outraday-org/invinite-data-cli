@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-11",
-  "specSha256": "9a08f06c6ba80b04775df0c5932daf1f886c5ab26341708804fc224b9e158a82",
+  "specSha256": "42c071a050adbfdba079a24187b7fbfc581cb81652d07133810dabc7dce20cde",
   "groups": [
     {
       "name": "alert-events",
@@ -13793,7 +13793,7 @@
                 ],
                 "type": "integer",
                 "required": false,
-                "description": "Minimum seconds between fires (at most 366 days)",
+                "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
                 "flag": "cooldown-seconds"
               },
               {
@@ -13867,7 +13867,7 @@
                   "cross_back"
                 ],
                 "required": false,
-                "description": "When a crossed level arms again.",
+                "description": "When a crossed level arms again: auto = at the level, cross_back = after the price moved back by rearm_distance_pct. price and price_move default to cross_back.",
                 "flag": "rearm"
               },
               {
@@ -13877,7 +13877,7 @@
                 ],
                 "type": "number",
                 "required": false,
-                "description": "Hysteresis in percent.",
+                "description": "Hysteresis in percent of the level (default 0.1).",
                 "flag": "rearm-distance-pct"
               },
               {
@@ -14070,7 +14070,7 @@
                 ],
                 "type": "integer",
                 "required": false,
-                "description": "Minimum seconds between fires (at most 366 days)",
+                "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
                 "flag": "cooldown-seconds"
               },
               {
@@ -14144,7 +14144,7 @@
                   "cross_back"
                 ],
                 "required": false,
-                "description": "When a crossed level arms again.",
+                "description": "When a crossed level arms again: auto = at the level, cross_back = after the price moved back by rearm_distance_pct. price and price_move default to cross_back.",
                 "flag": "rearm"
               },
               {
@@ -14154,7 +14154,7 @@
                 ],
                 "type": "number",
                 "required": false,
-                "description": "Hysteresis in percent.",
+                "description": "Hysteresis in percent of the level (default 0.1).",
                 "flag": "rearm-distance-pct"
               },
               {
@@ -41116,7 +41116,7 @@
                 ],
                 "type": "integer",
                 "required": false,
-                "description": "Minimum seconds between fires (at most 366 days)",
+                "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
                 "flag": "cooldown-seconds"
               },
               {
@@ -41190,7 +41190,7 @@
                   "cross_back"
                 ],
                 "required": false,
-                "description": "When a crossed level arms again.",
+                "description": "When a crossed level arms again: auto = at the level, cross_back = after the price moved back by rearm_distance_pct. price and price_move default to cross_back.",
                 "flag": "rearm"
               },
               {
@@ -41200,7 +41200,7 @@
                 ],
                 "type": "number",
                 "required": false,
-                "description": "Hysteresis in percent.",
+                "description": "Hysteresis in percent of the level (default 0.1).",
                 "flag": "rearm-distance-pct"
               },
               {
@@ -41390,7 +41390,7 @@
                 ],
                 "type": "integer",
                 "required": false,
-                "description": "Minimum seconds between fires (at most 366 days)",
+                "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
                 "flag": "cooldown-seconds"
               },
               {
@@ -41464,7 +41464,7 @@
                   "cross_back"
                 ],
                 "required": false,
-                "description": "When a crossed level arms again.",
+                "description": "When a crossed level arms again: auto = at the level, cross_back = after the price moved back by rearm_distance_pct. price and price_move default to cross_back.",
                 "flag": "rearm"
               },
               {
@@ -41474,7 +41474,7 @@
                 ],
                 "type": "number",
                 "required": false,
-                "description": "Hysteresis in percent.",
+                "description": "Hysteresis in percent of the level (default 0.1).",
                 "flag": "rearm-distance-pct"
               },
               {
@@ -47684,7 +47684,7 @@
           "required": true,
           "type": "string",
           "pattern": "^bf_[0-9A-HJKMNP-TV-Z]{26}$",
-          "example": "bf_01JDXQ8M6V3S2T4N5P7R9K0W1Y",
+          "example": "bf_01M8CTRB9NHDPCD2YVF86K1NB6",
           "description": "The bulk file's `file_id`",
           "flag": "file-id"
         }
@@ -59014,7 +59014,7 @@
           ],
           "default": "symbol",
           "example": "symbol",
-          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `symbol`",
+          "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`",
           "flag": "sort"
         },
         {
@@ -59056,6 +59056,7 @@
         "symbol",
         "name",
         "type",
+        "structure",
         "exchange",
         "is_active",
         "net_assets_usd"
@@ -60714,7 +60715,7 @@
           "required": false,
           "type": "string",
           "example": "2026-06-30",
-          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); not with period_end.gte / period_end.lte, source=issuer_file or source=13dg",
+          "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); on the overview (no `source`), applies to `13f` and `nport` while `issuer_file` and `13dg` always show their current state (see each section's `as_of`); not with period_end.gte / period_end.lte, source=issuer_file or source=13dg",
           "alias": "p",
           "flag": "period-end"
         },
@@ -63345,7 +63346,7 @@
           ],
           "default": "symbol",
           "example": "symbol",
-          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `symbol`",
+          "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`",
           "flag": "sort"
         },
         {

@@ -1,6 +1,14 @@
 # invinite-data-cli (`invd`)
 
-CLI **19.3.0 / plugin 0.53.0** (published 2026-12-17, tag `v19.3.0`) adopt the Data API 19.3.0 contract (tag
+CLI **19.4.0 / plugin 0.54.0** adopt the Data API 19.4.0 contract (tag `data-sdk-v19.4.0` at `8574e7a9`; bundle
+producer revision `7199d574`, spec SHA-256 `42c071a0…`; skills pinned to `8574e7a9`; invinite-data-api
+`tasks/alerts-latency/` task 10). Additive, descriptions only: `price` / `price_move` alerts in `every_time` mode
+default to a 60 s `cooldown_seconds` and a `cross_back` re-arm at 0.1 % (`--cooldown-seconds 0` / `--rearm auto` opt
+out), shown in `invd alerts create|update --help`; the vendored `alert-setup` skill and alerts reference say the same.
+No command or flag changed (the `structure` column of `funds list` now comes from the contract). Also ships FU3357
+(the `--wait` bulk export default Idempotency-Key).
+
+The preceding CLI **19.3.0 / plugin 0.53.0** (published 2026-12-17, tag `v19.3.0`) adopt the Data API 19.3.0 contract (tag
 `data-sdk-v19.3.0` at `681fdc27`; skills pinned there; backend `tasks/screener-valuation-parity/` task 8). Additive:
 every `RatioPeriod` may carry `unavailable: {metric_id: {reason, category}}` for a ratio that is not meaningful
 (`negative_earnings` …); no flag, no CLI code (JSON output carries it). The vendored `invinite-financial-data`

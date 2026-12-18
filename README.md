@@ -25,6 +25,13 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 19.4.0 (price alert defaults)
+
+CLI 19.4.0 adopts the additive Data API 19.4.0 contract. A `price` or `price_move` alert in `every_time` mode that
+leaves out `cooldown_seconds` and `rearm` now fires at most once a minute and arms again only after the price moved
+back through its level by 0.1 %. Send `--cooldown-seconds 0` for no cooldown and `--rearm auto` to re-arm exactly at
+the level. No command, flag or column changed; `invd alerts create --help` describes the defaults.
+
 ## Changes in 19.1.0 (one quarter of segments)
 
 CLI 19.1.0 adopts the additive Data API 19.1.0 contract. `invd segments list` and `invd segments list-detailed` take
