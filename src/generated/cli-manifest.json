@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-11",
-  "specSha256": "5d60d3dcdd116ffc16494e64f3bf6abf47ba4f516f1a619e599e0d4d7903597e",
+  "specSha256": "0cd9f4110ae67789f5544afe2a7fa0e0691c3d0c3ec2a24e82b3683491a3f5c6",
   "groups": [
     {
       "name": "alert-events",
@@ -62972,7 +62972,7 @@
           "in": "path",
           "required": true,
           "type": "string",
-          "example": "0001007844",
+          "example": "0001214156",
           "description": "Reporting-owner CIK (any padding) or the insider's name. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
           "flag": "owner"
         }
@@ -63575,7 +63575,7 @@
           "in": "path",
           "required": true,
           "type": "string",
-          "example": "0001007844",
+          "example": "0001214156",
           "description": "Reporting-owner CIK (any padding) or the insider's name. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
           "flag": "owner"
         }
@@ -64522,7 +64522,7 @@
           "in": "path",
           "required": true,
           "type": "string",
-          "example": "0001007844",
+          "example": "0001214156",
           "description": "Reporting-owner CIK (any padding) or the insider's name. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
           "flag": "owner"
         }
@@ -64667,7 +64667,7 @@
           "in": "path",
           "required": true,
           "type": "string",
-          "example": "0001007844",
+          "example": "0001214156",
           "description": "Reporting-owner CIK (any padding) or the insider's name. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates.",
           "flag": "owner"
         }
@@ -75318,35 +75318,33 @@
         "contentType": "application/json",
         "example": {
           "basis": "ttm",
-          "filters": [
-            {
-              "field": "sector",
-              "op": "in",
-              "value": [
-                "Technology"
-              ]
-            },
-            {
-              "field": "country_code",
-              "op": "in",
-              "value": [
-                "US"
-              ]
-            },
-            {
-              "field": "ratio_gross_margin_pct",
-              "op": "gte",
-              "value": 40
-            },
-            {
-              "field": "growth_total_revenue:yoy",
-              "op": "gt",
-              "value": 10
-            }
-          ],
+          "where": {
+            "and": [
+              {
+                "field": "is_total_revenue",
+                "op": "gt",
+                "value": 100000000
+              },
+              {
+                "or": [
+                  {
+                    "field": "ratio_net_margin_pct",
+                    "op": "gt",
+                    "value": 20
+                  },
+                  {
+                    "field": "growth_total_revenue:yoy",
+                    "op": "gt",
+                    "value": 10
+                  }
+                ]
+              }
+            ]
+          },
           "columns": [
             "is_total_revenue",
-            "ratio_gross_margin_pct"
+            "ratio_net_margin_pct",
+            "growth_total_revenue:yoy"
           ],
           "sort": "-is_total_revenue"
         },
@@ -75505,7 +75503,7 @@
                 ]
               }
             ],
-            "required": true,
+            "required": false,
             "description": "Repeat a screen filter as field:operator[:value]",
             "flag": "filter"
           },

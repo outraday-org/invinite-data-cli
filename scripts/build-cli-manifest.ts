@@ -203,13 +203,16 @@ function resolveSchema(spec: Spec, raw: unknown, depth = 0): JsonSchema {
 }
 
 const propertiesOf = (spec: Spec, schema: JsonSchema): Record<string, JsonSchema> => {
+  const own = isRecord(schema.properties)
+    ? Object.fromEntries(Object.entries(schema.properties).map(([key, value]) => [key, resolveSchema(spec, value)]))
+    : {};
   if (Array.isArray(schema.oneOf)) {
     const branches = schema.oneOf.map(branch => propertiesOf(spec, resolveSchema(spec, branch)));
     const first = branches[0] ?? {};
-    return Object.fromEntries(Object.entries(first).filter(([key]) => branches.every(branch => key in branch)));
+    const shared = Object.fromEntries(Object.entries(first).filter(([key]) => branches.every(branch => key in branch)));
+    return { ...shared, ...own };
   }
-  const properties = isRecord(schema.properties) ? schema.properties : {};
-  return Object.fromEntries(Object.entries(properties).map(([key, value]) => [key, resolveSchema(spec, value)]));
+  return own;
 };
 
 /** Preserve the response graph instead of truncating recursive objects or flattening away union branches. */
@@ -417,7 +420,7 @@ function bodyVariants(spec: Spec, schema: JsonSchema, aliases: Record<string, st
     }
   }
   const collisions = new Set([...parents].filter(([, owners]) => owners.size > 1).map(([name]) => name));
-  return branches.flatMap(branch => {
+  const variants = branches.flatMap(branch => {
     const props = propertiesOf(spec, branch);
     const type = Array.isArray(props.type?.enum) ? props.type.enum[0] : undefined;
     if (typeof type !== 'string') return [];
@@ -432,6 +435,7 @@ function bodyVariants(spec: Spec, schema: JsonSchema, aliases: Record<string, st
       ...(branch.example !== undefined ? { example: branch.example } : {}),
     }];
   });
+  return variants.length > 0 ? variants : undefined;
 }
 
 /** The pure transform; `specText` is hashed so a stale manifest is visible on its face. */

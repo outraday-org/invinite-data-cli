@@ -238,14 +238,15 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
 - **Catalogs**: `invd catalog metrics`, `invd catalog sections --form 10-K`, `invd catalog event-types`,
   `invd catalog forms`, `invd catalog document-kinds`, `invd catalog exchanges`, `invd catalog sectors`,
   `invd catalog screen-fields`.
-- **Screen filters**: `invd screen` repeats `--filter field:operator[:value]` (1 to 20). The operator follows the
+- **Screen filters**: `invd screen` repeats `--filter field:operator[:value]` (1 to 20) for flat AND filters. The operator follows the
   complete field, suffix included (`growth_total_revenue:yoy:gt:10`, `cagr_total_revenue:5y:between:0,20`); `in` /
   `not_in` take a comma list, `between` two inclusive bounds, `is_null` / `not_null` no value. Typed fields (from the API
   contract, listed with their operators by `invd catalog screen-fields`) take text (`country_code:in:US,CA`), `true|false`
   (`is_spac:eq:false`), `YYYY-MM-DD` (`list_date:gte:2020-01-01`) or a SIC range of whole numbers
-  (`sic:between:3570,3579`); any other key is a numeric catalog key (`closing_price_to_earnings_ratio:lte:15`). A malformed filter exits 2 before any request. A value holding `:` or `,` goes in
-  `--body` / `--body-file` (the JSON body of `screen_companies`). `--basis`, `--columns`, `--sort` complete the body;
-  `--all` resends the same body with each `next_cursor`. Growth is in percentage points there (10 = 10 %), a fraction
+  (`sic:between:3570,3579`); any other key is a numeric catalog key (`closing_price_to_earnings_ratio:lte:15`). A malformed filter exits 2 before any request.
+  For grouped AND/OR logic (`where`) or a value holding `:` or `,`, pass JSON with `--body <json>`, `--body-file <path>`, or stdin (`--body-file -`).
+  Never combine `--filter` (or `"filters"`) with `"where"` — `invd` refuses both forms locally with exit 2 before sending a request.
+  Shared flags such as `--basis`, `--columns`, and `--sort` merge into the JSON body; `--json` returns one page (with `next_cursor`), `--cursor <token>` resumes with the same body, `--all` resends the same body across every page, and `--dry-run` previews without sending a request. Growth is in percentage points there (10 = 10 %), a fraction
   (0.10) on `invd metrics growth`.
 
 ## Common patterns
@@ -266,6 +267,10 @@ invd metrics cagr AAPL MSFT GOOGL -p annual --horizon 5 --json
 invd catalog screen-fields --all --json key,kind,unit,operators,supported_bases
 invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm --sort=-ratio_gross_margin_pct --dry-run
 invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm --sort=-ratio_gross_margin_pct --json
+invd screen --body-file screen.json --basis ttm --dry-run
+invd screen --body-file screen.json --basis ttm --json
+invd screen --body-file screen.json --basis ttm --cursor <next_cursor> --json
+invd screen --body-file - --all
 invd metrics matrix AAPL MSFT --metrics is_total_revenue,growth_total_revenue:yoy,cagr_total_revenue:5y --basis annual --json
 ```
 

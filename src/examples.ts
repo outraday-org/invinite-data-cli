@@ -156,3 +156,20 @@ the curve is that one stock.
       return undefined;
   }
 }
+
+/** Usage notes for Screen's flat AND flags vs grouped JSON (`where`) input and paging. */
+export function screenHelp(operationId: string): string | undefined {
+  if (operationId !== 'screenCompanies') return undefined;
+  return `
+Repeat --filter for flat AND filters, or pass a grouped JSON body with "where" via --body, --body-file <path> or
+--body-file - (stdin). Never combine --filter (or "filters") with "where". Shared flags such as --basis merge into a
+JSON body. Use --json for one page (with next_cursor), --cursor <token> with the same body to resume, --all to walk
+every page, and --dry-run to preview the request without sending it.
+
+  $ invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm
+  $ invd screen --body-file screen.json --basis ttm --json
+  $ invd screen --body-file screen.json --cursor <next_cursor> --json
+  $ cat screen.json | invd screen --body-file - --all
+  $ invd screen --body-file screen.json --dry-run
+`;
+}

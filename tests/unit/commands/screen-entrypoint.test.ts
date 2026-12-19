@@ -1,6 +1,9 @@
 import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -54,13 +57,17 @@ beforeAll(async () => {
 afterAll(() => new Promise<void>(resolve => server.close(() => resolve())));
 beforeEach(() => { seen = []; });
 
-const invd = (...args: string[]): Promise<{ code: number | null; stdout: string; stderr: string }> =>
+const runInvd = (
+  args: readonly string[],
+  options: { stdin?: string } = {},
+): Promise<{ code: number | null; stdout: string; stderr: string }> =>
   new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ['--import', 'tsx', 'bin/invd.ts', ...args], {
       cwd: ROOT,
       env: { ...process.env, INVD_API_KEY: 'fixture', INVD_BASE_URL: base, INVD_NO_UPDATE_NOTIFIER: '1', NO_COLOR: '1' },
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: [options.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
     });
+    if (options.stdin !== undefined) child.stdin?.end(options.stdin);
     let stdout = '';
     let stderr = '';
     child.stdout.on('data', (chunk: Buffer) => { stdout += chunk.toString(); });
@@ -68,6 +75,24 @@ const invd = (...args: string[]): Promise<{ code: number | null; stdout: string;
     child.on('error', reject);
     child.on('close', code => resolve({ code, stdout, stderr }));
   });
+
+const invd = (...args: string[]) => runInvd(args);
+
+const GROUPED_BODY = {
+  where: {
+    and: [
+      { field: 'is_total_revenue', op: 'gt', value: 100_000_000 },
+      {
+        or: [
+          { field: 'ratio_net_margin_pct', op: 'gt', value: 20 },
+          { field: 'growth_total_revenue:yoy', op: 'gt', value: 10 },
+        ],
+      },
+    ],
+  },
+  columns: ['is_total_revenue', 'ratio_net_margin_pct', 'growth_total_revenue:yoy'],
+  sort: '-is_total_revenue',
+};
 
 describe('invd screen through bin/invd.ts', () => {
   it('walks both pages with --all, the same body each time and the cursor in the query', async () => {
@@ -147,4 +172,100 @@ describe('invd screen through bin/invd.ts', () => {
     expect(code).toBe(2);
     expect(seen).toEqual([]);
   }, 30_000);
+
+  describe.each([
+    ['screen', ['screen']],
+    ['screen list', ['screen', 'list']],
+  ])('grouped where via %s', (_label, prefix) => {
+    let dir: string;
+    let bodyFile: string;
+
+    beforeAll(() => {
+      dir = mkdtempSync(join(tmpdir(), 'invd-screen-test-'));
+      bodyFile = join(dir, 'screen.json');
+      writeFileSync(bodyFile, `${JSON.stringify(GROUPED_BODY, null, 2)}\n`);
+    });
+
+    afterAll(() => {
+      rmSync(dir, { recursive: true, force: true });
+    });
+
+    it('sends grouped JSON from --body-file without --filter and preserves shared flag merges (--basis ttm)', async () => {
+      const { code } = await invd(...prefix, '--body-file', bodyFile, '--basis', 'ttm', '--json');
+      expect(code).toBe(0);
+      expect(seen).toEqual([
+        { method: 'POST', path: '/v1/screen', cursor: null, body: { ...GROUPED_BODY, basis: 'ttm' } },
+      ]);
+    }, 30_000);
+
+    it('sends grouped JSON inline via --body', async () => {
+      const { code } = await invd(...prefix, '--body', JSON.stringify(GROUPED_BODY), '--json');
+      expect(code).toBe(0);
+      expect(seen).toEqual([
+        { method: 'POST', path: '/v1/screen', cursor: null, body: GROUPED_BODY },
+      ]);
+    }, 30_000);
+
+    it('sends grouped JSON from piped stdin (--body-file -) closed with EOF', async () => {
+      const { code, stdout } = await runInvd([...prefix, '--body-file', '-', '--json'], {
+        stdin: JSON.stringify(GROUPED_BODY),
+      });
+      expect(code).toBe(0);
+      expect(seen).toEqual([
+        { method: 'POST', path: '/v1/screen', cursor: null, body: GROUPED_BODY },
+      ]);
+      expect(JSON.parse(stdout)).toMatchObject({ next_cursor: 'page-2', has_more: true });
+    }, 30_000);
+
+    it('walks both pages with --all using identical decoded body content and stops after the terminal page', async () => {
+      const { code, stdout } = await invd(...prefix, '--body-file', bodyFile, '--all', '--plain');
+      expect(code).toBe(0);
+      expect(seen).toHaveLength(2);
+      expect(seen[0]).toEqual({ method: 'POST', path: '/v1/screen', cursor: null, body: GROUPED_BODY });
+      expect(seen[1]).toEqual({ method: 'POST', path: '/v1/screen', cursor: 'page-2', body: GROUPED_BODY });
+      expect(stdout).toContain('0000320193');
+      expect(stdout).toContain('0000789019');
+    }, 30_000);
+
+    it('supports manual --json single-page retrieval and --cursor resume with identical decoded body', async () => {
+      const first = await invd(...prefix, '--body-file', bodyFile, '--basis', 'ttm', '--json');
+      expect(first.code).toBe(0);
+      const page1 = JSON.parse(first.stdout) as { next_cursor: string | null; has_more: boolean };
+      expect(page1.next_cursor).toBe('page-2');
+      expect(page1.has_more).toBe(true);
+
+      const second = await invd(
+        ...prefix, '--body-file', bodyFile, '--basis', 'ttm', '--cursor', page1.next_cursor ?? '', '--json',
+      );
+      expect(second.code).toBe(0);
+      const page2 = JSON.parse(second.stdout) as { next_cursor: string | null; has_more: boolean };
+      expect(page2.next_cursor).toBeNull();
+      expect(page2.has_more).toBe(false);
+
+      const expectedBody = { ...GROUPED_BODY, basis: 'ttm' };
+      expect(seen).toHaveLength(2);
+      expect(seen[0]).toEqual({ method: 'POST', path: '/v1/screen', cursor: null, body: expectedBody });
+      expect(seen[1]).toEqual({ method: 'POST', path: '/v1/screen', cursor: 'page-2', body: expectedBody });
+    }, 30_000);
+
+    it('previews grouped JSON with --dry-run and sends no request', async () => {
+      const { code, stdout } = await invd(...prefix, '--body-file', bodyFile, '--dry-run');
+      expect(code).toBe(0);
+      expect(seen).toEqual([]);
+      expect(stdout).toContain(`POST ${base}/v1/screen`);
+      expect(stdout).toContain('dry run: no request was sent');
+    }, 30_000);
+
+    it.each([
+      ['raw JSON with both filters and where', ['--body', JSON.stringify({ filters: [{ field: 'sector', op: 'eq', value: 'Technology' }], where: GROUPED_BODY.where })]],
+      ['raw JSON with falsy filters and where keys (key presence, not truthiness)', ['--body', JSON.stringify({ filters: null, where: null })]],
+      ['grouped JSON combined with --filter', ['--body', JSON.stringify(GROUPED_BODY), '--filter', 'sector:in:Technology']],
+      ['falsy where key combined with --filter', ['--body', JSON.stringify({ where: null }), '--filter', 'sector:in:Technology']],
+    ])('rejects %s locally with exit 2 and zero HTTP requests', async (_caseLabel, extraArgs) => {
+      const { code, stderr } = await invd(...prefix, ...extraArgs);
+      expect(code).toBe(2);
+      expect(seen).toEqual([]);
+      expect(stderr).toMatch(/filters.*where|where.*--filter|--filter.*where/i);
+    }, 30_000);
+  });
 });

@@ -10,6 +10,22 @@ import { commandName, type ManifestBodyField, type ManifestBodyVariant, type Man
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+const hasOwn = (value: Record<string, unknown>, key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(value, key);
+
+function checkScreenBody(operation: ManifestOperation, body: unknown, hasFilterFlag: boolean): void {
+  if (operation.operationId !== 'screenCompanies' || !isRecord(body)) return;
+  const hasWhere = hasOwn(body, 'where');
+  const hasFilters = hasOwn(body, 'filters') || hasFilterFlag;
+  if (hasFilters && hasWhere) {
+    throw new UsageError(
+      hasFilterFlag
+        ? 'Cannot combine --filter with a JSON body containing "where": use either --filter / "filters" or "where" in --body / --body-file, not both'
+        : 'Screen request body cannot contain both "filters" and "where": use either "filters" or "where", not both',
+    );
+  }
+}
+
 function setPath(target: Record<string, unknown>, path: readonly string[], value: unknown): void {
   const [head, ...rest] = path;
   if (head === undefined) return;
@@ -136,6 +152,7 @@ export async function requestBody(
 ): Promise<unknown> {
   let body = await rawBody(opts);
   const fields = (operation.body?.fields ?? []).filter(field => opts[attributeName(field.flag)] !== undefined);
+  checkScreenBody(operation, body, fields.some(field => field.type === 'screen-filter'));
   if (!fields.length && body !== undefined) return body;
   if (body !== undefined && !isRecord(body)) throw new UsageError('--body must be a JSON object to combine with field flags');
   const merged: Record<string, unknown> = isRecord(body) ? body : {};

@@ -94,9 +94,51 @@ TTM only) come from the newest debt maturity table a company filed. A missing va
 not prove the horizon, or no table was filed in the last 455 days. With `as_of` they use the tables filed before that
 date. Read the printed table with `/v1/financials/debt-schedules`.
 
-### 1. Find technology stocks with TTM gross margins of at least 40%
+### 1. Screen with grouped `where` (`and` / `or`)
 
-Pass this object as `body` to `screen_companies`, with `limit` set to 25.
+Pass `where` (or legacy flat `filters` — send exactly one, never both) as `body` to `screen_companies`, with `limit`
+set to 25. `where` is a nonempty group with one `and` or `or` key, up to 3 group levels including the root, 20
+predicates in total and 20 children per group.
+
+```json
+{
+  "basis": "ttm",
+  "where": {
+    "and": [
+      { "field": "is_total_revenue", "op": "gt", "value": 100000000 },
+      {
+        "or": [
+          { "field": "ratio_net_margin_pct", "op": "gt", "value": 20 },
+          { "field": "growth_total_revenue:yoy", "op": "gt", "value": 10 }
+        ]
+      }
+    ]
+  },
+  "columns": ["is_total_revenue", "ratio_net_margin_pct", "growth_total_revenue:yoy"],
+  "sort": "-is_total_revenue"
+}
+```
+
+Root `or` with typed and valueless null tests (`is_null` / `not_null` take no `value` property):
+
+```json
+{
+  "basis": "ttm",
+  "where": {
+    "or": [
+      { "field": "country_code", "op": "eq", "value": "CA" },
+      { "field": "city", "op": "is_null" }
+    ]
+  },
+  "columns": ["country_code", "city"]
+}
+```
+
+For another page, send the same body and limit with `cursor` set to the returned `next_cursor` (a flat `filters` cursor
+cannot continue a `where` request). Each Screen page costs 5 credits. Keep the default exclusion of delisted issuers
+unless the question calls for them.
+
+### 1a. Legacy flat `filters` (all must match): technology stocks with TTM gross margins of at least 40%
 
 ```json
 {
@@ -109,9 +151,6 @@ Pass this object as `body` to `screen_companies`, with `limit` set to 25.
   "sort": "-ratio_gross_margin_pct"
 }
 ```
-
-For another page, send the same body and limit with `cursor` set to the returned `next_cursor`. Each
-Screen page costs 5 credits. Keep the default exclusion of delisted issuers unless the question calls for them.
 
 ### 1b. Find US value stocks by closing P/E, with typed filters
 

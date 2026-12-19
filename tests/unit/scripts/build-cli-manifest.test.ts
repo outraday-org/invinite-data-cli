@@ -382,4 +382,40 @@ describe('screen filter identity table', () => {
     const spec = specWith(property);
     expect(() => buildManifest(spec, JSON.stringify(spec))).toThrow(/x-cli-screen-identity/);
   });
+
+  it('retains Screen flags and emits no alert-style variants or --where flag for top-level non-discriminated oneOf', () => {
+    const text = readFileSync(DEFAULT_SPEC_PATH, 'utf8');
+    const manifest = buildManifest(JSON.parse(text), text);
+    const screen = op(manifest, 'screenCompanies');
+    expect(screen).toBeDefined();
+    expect(screen?.body?.variants).toBeUndefined();
+    expect(screen?.body?.fields.map(field => field.flag)).toEqual([
+      'basis',
+      'filter',
+      'columns',
+      'sort',
+      'include-delisted',
+      'max-period-age-months',
+      'as-of',
+    ]);
+    expect(screen?.body?.fields.some(field => ['where', 'and', 'or'].includes(field.flag))).toBe(false);
+    expect(screen?.body?.fields.find(field => field.flag === 'filter')?.identity?.length).toBeGreaterThan(0);
+
+    let helpText = '';
+    const program = new Command('invd').exitOverride().configureOutput({
+      writeOut: chunk => { helpText += chunk; },
+      writeErr: () => undefined,
+    });
+    registerSpecCommands(program, manifest);
+    try {
+      program.parse(['node', 'invd', 'screen', 'list', '--help']);
+    } catch {
+      // commander's exitOverride throws after printing the help
+    }
+    expect(helpText).toContain('--filter <filter>');
+    expect(helpText).toContain('--basis <value>');
+    expect(helpText).toContain('--body-file <path>');
+    expect(helpText).not.toContain('Alert types');
+    expect(helpText).not.toContain('--where');
+  });
 });

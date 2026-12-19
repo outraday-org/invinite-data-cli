@@ -25,6 +25,25 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Grouped Screen filters (`where`)
+
+`invd screen` (and `invd screen list`) keeps repeatable `--filter field:operator[:value]` for flat AND screening. For
+grouped AND/OR logic (`where`: nested `and` / `or` groups over field predicates, up to 3 group levels and 20 predicates
+total), pass JSON via `--body <json>`, `--body-file <path>`, or stdin (`--body-file -`).
+
+Shared flags such as `--basis`, `--columns`, and `--sort` merge into a JSON body. Never combine `"filters"` (or
+`--filter`) with `"where"` — `invd` refuses both forms locally with exit 2 before sending a request. Use `--json` to
+fetch one page (including `next_cursor`), `--cursor <token>` with the same body to resume, `--all` to walk every page
+with the same body, and `--dry-run` to preview the request without sending it.
+
+```bash
+invd screen --body '{"where":{"and":[{"field":"is_total_revenue","op":"gt","value":100000000},{"or":[{"field":"ratio_net_margin_pct","op":"gt","value":20},{"field":"growth_total_revenue:yoy","op":"gt","value":10}]}]}}' --basis ttm --json
+invd screen --body-file screen.json --basis ttm --dry-run
+invd screen --body-file screen.json --basis ttm --json
+invd screen --body-file screen.json --basis ttm --cursor <next_cursor> --json
+invd screen --body-file - --all
+```
+
 ## Changes in 19.7.0 (politician trades, insider profiles and portfolios)
 
 CLI 19.7.0 adopts the additive Data API 19.7.0 contract. New group `invd politicians` (`list`, `get`, `trades`,
@@ -516,7 +535,7 @@ Commands are noun-verb over the API's groups:
 | `filers` | every SEC filer (13F managers, pre-IPO issuers, former registrants), listed or not; a 13F manager's portfolio (`filers holdings`) and its changes (`filers holding-changes`) |
 | `financials` | statements: standardized or as-reported, summary / detailed / presentation, point in time; the debt maturity schedules of 10-K / 10-Q filings (`financials debt-schedules`) |
 | `metrics` | ratios, growth, CAGR, the latest metrics of named companies side by side (`metrics matrix`), the explanation of one standardized fact, and every filed value of one fact (`metrics vintages`) |
-| `screen` | screen operating companies by their latest metrics with repeated `--filter field:operator[:value]` |
+| `screen` | screen operating companies by their latest metrics with repeated `--filter field:operator[:value]` (flat AND) or grouped `where` JSON via `--body` / `--body-file` / `--body-file -` |
 | `segments` | revenue/cost breakdowns and business operating income, D&A, assets, goodwill and capex |
 | `filings` | SEC filings, their numeric and text facts, review chains, dataset releases |
 | `bulk` | the SEC data sets as files (Enterprise): raw SEC release files, parsed period files (`csv_gz`, `parquet`) and company export jobs, saved with `--out` / `--save` |

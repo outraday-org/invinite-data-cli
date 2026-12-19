@@ -6,7 +6,7 @@ import { apiCall, buildUrl, type HttpMethod, type QueryValue, type RequestOption
 import { DownloadStatusError, exists, safeFileName, saveVerified } from './client/download.js';
 import { nextCursorOf, positionsPin, rowsOf, walkPages } from './client/pagination.js';
 import { getSetting } from './config/config-manager.js';
-import { exampleLines, peopleHelp, positionsHelp } from './examples.js';
+import { exampleLines, peopleHelp, positionsHelp, screenHelp } from './examples.js';
 import { JOB_WAITS, waitForJob } from './job-wait.js';
 import { pick } from './formatters/flatten.js';
 import { runJq } from './output/jq.js';
@@ -331,6 +331,8 @@ function defineOperationCommand(command: Command, operation: ManifestOperation, 
   if (positions) command.addHelpText('after', positions);
   const people = peopleHelp(operation.operationId);
   if (people) command.addHelpText('after', people);
+  const screen = screenHelp(operation.operationId);
+  if (screen) command.addHelpText('after', screen);
   command.action(withErrorHandling(async (...args: unknown[]) => {
     const invoked = args[args.length - 1] as Command;
     await runOperation(operation, invoked.processedArgs, invoked.opts<Opts>(), context);

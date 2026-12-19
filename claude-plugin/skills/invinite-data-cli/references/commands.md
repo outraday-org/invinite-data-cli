@@ -474,7 +474,7 @@ Insider trades (Forms 3, 4, 5), positions and sale notices; find insiders and th
 
 ```bash
 # List an insider's portfolio changes (optional: --company, --change, --date-gte, --date-lte, --fields, --limit, --cursor, --all)
-invd insider-trades changes 0001007844 --json
+invd insider-trades changes 0001214156 --json
 
 # Get an insider trade (optional: --fields)
 invd insider-trades get 0001127602-26-012345:1 --json
@@ -483,7 +483,7 @@ invd insider-trades get 0001127602-26-012345:1 --json
 invd insider-trades holdings AAPL --json
 
 # Get an insider (optional: --fields)
-invd insider-trades insider 0001007844 --json
+invd insider-trades insider 0001214156 --json
 
 # List insiders (optional: --company, --role, --active, --entity-kind, --side, --min-trades, --sort, --fields, --limit, --cursor, --all)
 invd insider-trades insiders "steven jobs" --json
@@ -492,10 +492,10 @@ invd insider-trades insiders "steven jobs" --json
 invd insider-trades list AAPL --json
 
 # Get an insider's performance (optional: --from, --to, --fields)
-invd insider-trades performance 0001007844 --json
+invd insider-trades performance 0001214156 --json
 
 # Get an insider's portfolio (optional: --as-of, --fields)
-invd insider-trades portfolio 0001007844 --json
+invd insider-trades portfolio 0001214156 --json
 
 # Get a reported position or unresolved issue (optional: --snapshot)
 invd insider-trades position opaque-position-id --snapshot opaque-signed-snapshot --json
@@ -724,7 +724,7 @@ Screen operating companies and discover the fields available for screening.
 
 ```bash
 # Screen operating companies (optional: --fields, --limit, --cursor, --basis, --filter, --columns, --sort, --include-delisted, --max-period-age-months, --as-of, --body, --body-file, --all)
-invd screen list --body '{"basis":"ttm","filters":[{"field":"sector","op":"in","value":["Technology"]},{"field":"country_code","op":"in","value":["US"]},{"field":"ratio_gross_margin_pct","op":"gte","value":40},{"field":"growth_total_revenue:yoy","op":"gt","value":10}],"columns":["is_total_revenue","ratio_gross_margin_pct"],"sort":"-is_total_revenue"}' --json
+invd screen list --body '{"basis":"ttm","where":{"and":[{"field":"is_total_revenue","op":"gt","value":100000000},{"or":[{"field":"ratio_net_margin_pct","op":"gt","value":20},{"field":"growth_total_revenue:yoy","op":"gt","value":10}]}]},"columns":["is_total_revenue","ratio_net_margin_pct","growth_total_revenue:yoy"],"sort":"-is_total_revenue"}' --json
 ```
 
 ### script-versions
