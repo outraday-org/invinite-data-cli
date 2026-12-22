@@ -170,7 +170,7 @@ export function humanText(body: unknown, shape: ShapeInfo, settings: OutputSetti
     if (shape.screenMatrix && (plain || settings.format === 'table') && !fields && !settings.order && !settings.jq) {
       const isMixed = shape.screenMatrix.mixed || list.some(row => isRecord(row) && isRecord(row.period_ends));
       if (isMixed) {
-        const mixed = screenMatrixTable(list, shape.screenMatrix);
+        const mixed = screenMatrixTable(list, shape.screenMatrix, plain ? 'plain' : 'table');
         return plain ? plainText(mixed.rows, mixed.columns) : tableText(mixed.rows, mixed.columns);
       }
     }

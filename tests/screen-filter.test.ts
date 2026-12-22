@@ -147,6 +147,13 @@ describe('mixed-period columns, sort, raw body, and Matrix CSV validation', () =
     expect(() => parseScreenColumns(Array<string>(31).fill('is_total_revenue').join(','), contractTable)).toThrow(/at most 30/);
   });
 
+  it('drops blank --columns slots on a plain list and rejects them once a pin is present', () => {
+    expect(parseScreenColumns('is_total_revenue,ratio_net_margin_pct,', contractTable)).toEqual(['is_total_revenue', 'ratio_net_margin_pct']);
+    expect(parseScreenColumns('is_total_revenue, ,is_total_revenue', contractTable)).toEqual(['is_total_revenue', 'is_total_revenue']);
+    expect(() => parseScreenColumns('is_total_revenue@annual,ratio_net_margin_pct,', contractTable)).toThrow(/blank/);
+    for (const empty of ['', ' ', ',', ' , ']) expect(() => parseScreenColumns(empty, contractTable)).toThrow(/non-empty/);
+  });
+
   it('lowers pinned --sort to objects with direction while preserving plain signed strings', () => {
     expect(parseScreenSort('-is_total_revenue@annual', contractTable)).toEqual({
       field: 'is_total_revenue', basis: 'annual', direction: 'desc',

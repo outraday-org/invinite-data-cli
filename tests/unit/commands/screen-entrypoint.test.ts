@@ -455,13 +455,14 @@ describe('invd screen through bin/invd.ts', () => {
       expect(seen[1]?.cursor).toBe('mixed-page-2');
       expect(seen[0]?.body).toEqual(seen[1]?.body);
 
-      const lines = stdout.trim().split('\n');
-      expect(lines[0]).toBe('company\tdefault_basis\tannual_end\tquarterly_end\tttm_end\tis_total_revenue@annual\tis_total_revenue@quarterly\tis_total_revenue\tratio_net_margin_pct');
-      expect(lines[1]).toContain('SYN1 (0000000001)\tttm\t2026-01-31\t2026-10-31\t2026-10-31\t12000000000\t3,100,000,000 [quality_estimated]\t12500000000\t18');
+      const lines = stdout.replace(/\n$/, '').split('\n');
+      expect(lines[0]).toBe('company\tdefault_basis\tannual_end\tquarterly_end\tttm_end\tis_total_revenue@annual\tis_total_revenue@quarterly\tis_total_revenue\tratio_net_margin_pct\tvalue_flags');
+      // Flagged numbers stay exact; the flags sit in their own trailing column.
+      expect(lines[1]).toBe('SYN1 (0000000001)\tttm\t2026-01-31\t2026-10-31\t2026-10-31\t12000000000\t3100000000\t12500000000\t18\tis_total_revenue@quarterly=quality_estimated');
       // Company 02: nullable quarterly_end and absent quarterly value stay empty (never filled from period_end or 0).
-      expect(lines[2]).toBe('SYN2 (0000000002)\tttm\t2026-01-31\t\t2026-10-31\t11000000000\t\t11600000000\t16');
+      expect(lines[2]).toBe('SYN2 (0000000002)\tttm\t2026-01-31\t\t2026-10-31\t11000000000\t\t11600000000\t16\t');
       // Company 03: zero margin retained.
-      expect(lines[3]).toBe('SYN3 (0000000003)\tttm\t2026-01-31\t2026-10-31\t2026-10-31\t9000000000\t4000000000\t15000000000\t0');
+      expect(lines[3]).toBe('SYN3 (0000000003)\tttm\t2026-01-31\t2026-10-31\t2026-10-31\t9000000000\t4000000000\t15000000000\t0\t');
     }, 30_000);
 
     it('preserves explicit --fields projection on mixed responses', async () => {
@@ -493,8 +494,8 @@ describe('invd screen through bin/invd.ts', () => {
       expect(seen[1]?.cursor).toBe('mixed-page-2');
 
       const lines = stdout.trim().split('\n');
-      expect(lines[0]).toBe('company\tdefault_basis\tannual_end\tquarterly_end\tttm_end\tis_total_revenue@annual\tis_total_revenue@quarterly\tis_total_revenue');
-      expect(lines[2]).toBe('SYN2 (0000000002)\tttm\t2026-01-31\t\t2026-10-31\t11000000000\t\t11600000000');
+      expect(lines[0]).toBe('company\tdefault_basis\tannual_end\tquarterly_end\tttm_end\tis_total_revenue@annual\tis_total_revenue@quarterly\tis_total_revenue\tvalue_flags');
+      expect(lines[2]).toBe('SYN2 (0000000002)\tttm\t2026-01-31\t\t2026-10-31\t11000000000\t\t11600000000\t');
     }, 30_000);
 
     it.each([

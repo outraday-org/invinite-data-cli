@@ -5,7 +5,9 @@ import type { ScreenBasis, ScreenMatrixShape } from '../screen-filter.js';
  * - Ordered metric/identity selectors (never reordered or deduplicated)
  * - Nullable per-basis period end dates (`annual_end`, `quarterly_end`, `ttm_end`), never filled from `period_end`
  * - Exact zero retained vs missing (`null` → `—` in table, empty in `--plain`)
- * - Per-key `value_flags` surfaced directly on the flagged cell
+ * - Per-key `value_flags`: on the flagged cell in the table; in `--plain` every metric cell stays the exact value and
+ *   the flags go to one trailing `value_flags` column (`selector=flag,flag;selector2=flag`), always present so pages
+ *   and scripts see the same columns
  *
  * Plain (unpinned) requests, JSON/JSONL/CSV, `--jq`, and explicit `--fields` / `--json <fields>` projections bypass
  * this adapter.
@@ -23,7 +25,11 @@ function companyCell(company: unknown): string | null {
   return ticker ?? cik ?? null;
 }
 
+/** Below this, four decimals would drop the digits that matter (0.0000123 → 0.00). */
+const isTiny = (value: number): boolean => value !== 0 && Math.abs(value) < 0.001;
+
 function formatNumber(value: number): string {
+  if (isTiny(value)) return value.toLocaleString('en-US', { maximumSignificantDigits: 4 });
   if (Number.isInteger(value) && Math.abs(value) >= 1000) return value.toLocaleString('en-US');
   if (!Number.isInteger(value)) return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
   return String(value);
@@ -43,17 +49,29 @@ function formatCellValue(value: unknown): string {
 
 function selectorValue(row: Record<string, unknown>, selector: string): unknown {
   const values = isRecord(row.values) ? row.values : undefined;
-  let value: unknown;
-  if (values && Object.prototype.hasOwnProperty.call(values, selector)) {
-    value = values[selector];
-  } else if (Object.prototype.hasOwnProperty.call(row, selector) && selector !== 'values' && selector !== 'value_flags' && selector !== 'period_ends') {
-    value = row[selector];
-  } else {
-    value = null;
+  if (values && Object.prototype.hasOwnProperty.call(values, selector)) return values[selector];
+  if (Object.prototype.hasOwnProperty.call(row, selector) && selector !== 'values' && selector !== 'value_flags' && selector !== 'period_ends') {
+    return row[selector];
   }
+  return null;
+}
+
+/** The table cell: flags beside the value; an unflagged value keeps the shared table formatting unless it is tiny. */
+function tableCell(row: Record<string, unknown>, selector: string): unknown {
+  const value = selectorValue(row, selector);
   const flags = flagsFor(row, selector);
-  if (flags.length === 0) return value;
-  return `${formatCellValue(value)} [${flags.join(', ')}]`;
+  if (flags.length > 0) return `${formatCellValue(value)} [${flags.join(', ')}]`;
+  return typeof value === 'number' && isTiny(value) ? formatNumber(value) : value;
+}
+
+/** The `--plain` flags cell: selectors in column order, then any other flagged key sorted; null when none. */
+function plainFlags(row: Record<string, unknown>, selectors: readonly string[]): string | null {
+  const others = isRecord(row.value_flags) ? Object.keys(row.value_flags).sort() : [];
+  const entries = [...new Set([...selectors, ...others])].flatMap(key => {
+    const flags = flagsFor(row, key);
+    return flags.length > 0 ? [`${key}=${flags.join(',')}`] : [];
+  });
+  return entries.length > 0 ? entries.join(';') : null;
 }
 
 function collectBases(rows: readonly Record<string, unknown>[], requested: readonly ScreenBasis[]): ScreenBasis[] {
@@ -86,12 +104,13 @@ function collectSelectors(rows: readonly Record<string, unknown>[], requested: r
 export function screenMatrixTable(
   rawRows: readonly unknown[],
   shape: ScreenMatrixShape,
+  mode: 'table' | 'plain',
 ): { rows: Record<string, unknown>[]; columns: string[] } {
   const records = rawRows.filter(isRecord);
   const bases = collectBases(records, shape.bases);
   const selectors = collectSelectors(records, shape.selectors);
   const dateColumns = bases.map(basis => `${basis}_end`);
-  const columns = ['company', 'default_basis', ...dateColumns, ...selectors];
+  const columns = ['company', 'default_basis', ...dateColumns, ...selectors, ...(mode === 'plain' ? ['value_flags'] : [])];
   const rows = records.map(row => {
     const out: Record<string, unknown> = { company: companyCell(row.company), default_basis: row.default_basis };
     const periodEnds = isRecord(row.period_ends) ? row.period_ends : undefined;
@@ -100,8 +119,9 @@ export function screenMatrixTable(
       out[`${basis}_end`] = date;
     }
     for (const selector of selectors) {
-      out[selector] = selectorValue(row, selector);
+      out[selector] = mode === 'plain' ? selectorValue(row, selector) : tableCell(row, selector);
     }
+    if (mode === 'plain') out.value_flags = plainFlags(row, selectors);
     return out;
   });
   return { rows, columns };

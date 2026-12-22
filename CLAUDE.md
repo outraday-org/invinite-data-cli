@@ -12,10 +12,10 @@ CLI **20.0.0 / plugin 0.58.0** (candidate, not yet committed or published):
   enum syntax, identity/`cik` pin refusals, and duplicate effective `(field, basis)` projections on mixed requests while
   preserving plain compatibility). `src/output/screen-matrix.ts` (via `ShapeInfo.screenMatrix` in `src/output/render.ts`)
   renders mixed human tables with ordered selectors, nullable per-basis `period_ends` (`annual_end`, `quarterly_end`,
-  `ttm_end`), retained `0` vs missing, and per-key `value_flags`, while preserving plain output, JSON/JSONL/CSV, and
+  `ttm_end`), retained `0` vs missing, and per-key `value_flags` (on the cell in the table; `--plain` keeps every metric cell
+  exact and lists them in a constant trailing `value_flags` column), while preserving unpinned output, JSON/JSONL/CSV, and
   explicit `--fields`/`--json <fields>`/`--jq` projections. `reference/data-cli-reference.snapshot.json` is exported and
-  checked; `pnpm skills:import` (for uncommitted upstream `../invinite-data-api` Task 4 skills) and
-  `reference/data-plugin-identity.snapshot.json` remain commit-gated (BLOCKED until authorized commits land in both repos).
+  checked; the Task 4 skills import landed in `c67b02c` and `reference/data-plugin-identity.snapshot.json` in `7a6e43b`.
 - **Task 50–51 candidate** (already on `main`): all six `invd financials` variants accept `--reported-only` while `--display-sign` stays `--basis as-reported` only;
 `helpFooter` covers all variants; `CSV_SCHEMA_OPERATIONS` in `src/spec-commands.ts` fixes CSV headers to `operation.fields`
 for financial and metric lists so late page-2 fields (`reason_codes`, `unavailable`, `calculations`) are never dropped;

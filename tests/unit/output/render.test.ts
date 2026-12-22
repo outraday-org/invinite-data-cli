@@ -37,6 +37,50 @@ describe('render', () => {
   });
 });
 
+describe('mixed-period Screen / Matrix rows', () => {
+  const level = chalk.level;
+  afterEach(() => { chalk.level = level; });
+
+  const selectors = ['revenue@annual', 'ratio@quarterly', 'zero', 'missing'];
+  const shape: ShapeInfo = { list: true, view: 'table', screenMatrix: { mixed: true, selectors, bases: ['annual', 'quarterly'] } };
+  const row = (value_flags?: Record<string, string[]>) => ({
+    company: { cik: '0000000001', ticker: 'SYN1' },
+    default_basis: 'ttm',
+    period_ends: { annual: '2026-01-31', quarterly: null },
+    values: { 'revenue@annual': 12_000_000_000, 'ratio@quarterly': 0.0000123, zero: 0 },
+    ...(value_flags ? { value_flags } : {}),
+  });
+  const flagged = row({
+    missing: ['quality_missing'], zero: ['quality_reported'],
+    'ratio@quarterly': ['quality_calculated', 'stale'], 'revenue@annual': ['quality_reported'],
+  });
+  const lines = (rows: unknown[], format: 'plain' | 'table') => {
+    chalk.level = 0;
+    return renderBody({ data: rows }, shape, { format }).split('\n');
+  };
+
+  it('plain keeps flagged numbers exact, zero as 0 and missing empty, with flags in a trailing column', () => {
+    expect(lines([flagged, row()], 'plain')).toEqual([
+      'company\tdefault_basis\tannual_end\tquarterly_end\trevenue@annual\tratio@quarterly\tzero\tmissing\tvalue_flags',
+      'SYN1 (0000000001)\tttm\t2026-01-31\t\t12000000000\t0.0000123\t0\t\t'
+        + 'revenue@annual=quality_reported;ratio@quarterly=quality_calculated,stale;zero=quality_reported;missing=quality_missing',
+      'SYN1 (0000000001)\tttm\t2026-01-31\t\t12000000000\t0.0000123\t0\t\t',
+    ]);
+  });
+
+  it('plain has the value_flags column without any flag, and keeps flags of keys that are not columns', () => {
+    expect(lines([row()], 'plain')[0]).toMatch(/\tvalue_flags$/);
+    expect(lines([row({ z_other: ['b'], a_other: ['a'], zero: ['c'] })], 'plain')[1]).toMatch(/\tzero=c;a_other=a;z_other=b$/);
+  });
+
+  it('the table puts flags on the cell and never rounds a non-zero number to 0', () => {
+    const [header, , first, second] = lines([flagged, row()], 'table');
+    expect(header).not.toContain('value_flags');
+    expect(first).toMatch(/12,000,000,000 \[quality_reported\]\s+0\.0000123 \[quality_calculated, stale\]\s+0 \[quality_reported\]\s+— \[quality_missing\]$/);
+    expect(second).toMatch(/12,000,000,000\s+0\.0000123\s+0\s+—$/);
+  });
+});
+
 describe('companies get: a US ETF profile (Data API 6.2, O2)', () => {
   const level = chalk.level;
   afterEach(() => { chalk.level = level; });

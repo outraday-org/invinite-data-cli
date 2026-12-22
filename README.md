@@ -75,6 +75,19 @@ invd screen --body-file screen.json --basis ttm --cursor <next_cursor> --json
 invd screen --body-file - --all
 ```
 
+### Period pins (`field@basis`)
+
+A financial metric in `--filter`, `--columns` or `--sort` (and in `invd metrics matrix --metrics`) can name its own
+period with `@annual`, `@quarterly` or `@ttm`; a metric without a pin uses `--basis` (default `ttm`). `cik` and company
+fields such as `sector` take no pin. A mixed answer has one period-end column per basis. On a terminal, quality flags
+stand beside the value; `--plain` keeps the exact numbers and lists the flags in a last `value_flags` column
+(`selector=flag,flag;selector2=flag`).
+
+```bash
+invd screen --filter is_total_revenue@annual:gt:10000000000 --filter growth_total_revenue:yoy@quarterly:gt:20 --filter ratio_net_margin_pct:gt:15 --columns is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue --sort -is_total_revenue@annual --basis ttm
+invd metrics matrix AAPL MSFT --metrics is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue --basis ttm
+```
+
 ## Changes in 19.7.0 (politician trades, insider profiles and portfolios)
 
 CLI 19.7.0 adopts the additive Data API 19.7.0 contract. New group `invd politicians` (`list`, `get`, `trades`,

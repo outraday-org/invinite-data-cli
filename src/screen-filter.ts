@@ -131,15 +131,17 @@ export function parseScreenFilter(input: string, identityFields: readonly Screen
 }
 
 /**
- * Parse `--columns` without lossy `splitList`: blank slots fail, counts above 30 fail, pinned items lower to
- * `{ field, basis }` objects, and plain items remain strings in their exact order.
+ * Parse `--columns` without lossy `splitList` (plain repeats stay): counts above 30 fail, pinned items lower to
+ * `{ field, basis }` objects, and plain items remain strings in their exact order. Blank slots (a trailing comma) are
+ * dropped on a plain list, as before period pins, and fail once the text carries a pin.
  */
 export function parseScreenColumns(
   raw: string,
   identityFields: readonly ScreenIdentityField[] = [],
 ): ScreenColumnEntry[] {
-  const parts = raw.split(',').map(part => part.trim());
-  if (parts.length === 0 || parts.some(part => part === '')) {
+  const slots = raw.split(',').map(part => part.trim());
+  const parts = slots.filter(part => part !== '');
+  if (parts.length === 0 || (raw.includes('@') && parts.length < slots.length)) {
     throw new UsageError('--columns expects a non-empty comma-separated list of fields with no blank entries');
   }
   if (parts.length > 30) throw new UsageError('--columns accepts at most 30 fields');
@@ -166,6 +168,184 @@ export function parseScreenSort(
   return descending ? `-${parsed.field}` : parsed.field;
 }
 
+/** What one `validateScreenBody` run knows and collects while it walks filters, sort and columns. */
+interface ScreenBodyContext {
+  readonly identityFields: readonly ScreenIdentityField[];
+  readonly defaultBasis: ScreenBasis;
+  /** Bases the request reads, pinned or by default. */
+  readonly usedBases: Set<ScreenBasis>;
+  /** True once any filter, sort or column carries a period pin. */
+  mixed: boolean;
+}
+
+type ScreenColumnProjection = { field: string; pin?: ScreenBasis; selector: string };
+
+const isIdentityField = (field: string, identityFields: readonly ScreenIdentityField[]): boolean =>
+  identityFields.some(entry => entry.field === field);
+
+/** Identity fields and `cik` have no period, so they take no pin and use no basis. */
+const isNonFinancialField = (field: string, identityFields: readonly ScreenIdentityField[]): boolean =>
+  field === 'cik' || isIdentityField(field, identityFields);
+
+/** An unpinned financial field reads the request's default basis. */
+function useDefaultBasis(field: string, context: ScreenBodyContext): void {
+  if (!isNonFinancialField(field, context.identityFields)) context.usedBases.add(context.defaultBasis);
+}
+
+function checkPin(field: string, basis: unknown, where: string, context: ScreenBodyContext): ScreenBasis {
+  if (!fieldNamePattern.test(field)) throw new UsageError(`${where}: expected a bare field without @basis`);
+  if (typeof basis !== 'string' || !isScreenBasis(basis)) {
+    throw new UsageError(`${where}: invalid period basis ${JSON.stringify(basis)} (use annual, quarterly, or ttm)`);
+  }
+  if (isNonFinancialField(field, context.identityFields)) {
+    throw new UsageError(`${where}: field "${field}" does not support a period pin (@${basis})`);
+  }
+  context.mixed = true;
+  context.usedBases.add(basis);
+  return basis;
+}
+
+function checkOperand(
+  operand: unknown,
+  field: string,
+  op: ScreenOperator,
+  identity: ScreenIdentityField | undefined,
+  where: string,
+): void {
+  if (!identity) {
+    if (!Number.isFinite(operand)) throw new UsageError(`${where}: ${field} expects finite numbers`);
+  } else if (identity.valueType === 'boolean') {
+    if (typeof operand !== 'boolean') throw new UsageError(`${where}: ${field} expects a boolean`);
+  } else if (identity.valueType === 'text' && op === 'between') {
+    if (typeof operand !== 'number' || !Number.isInteger(operand) || operand < 0 || operand > 9999) {
+      throw new UsageError(`${where}: ${field} bounds must be whole numbers from 0 to 9999`);
+    }
+  } else {
+    if (typeof operand !== 'string' || !operand.trim()) throw new UsageError(`${where}: ${field} expects text`);
+    if (identity.valueType === 'date') day(operand);
+  }
+}
+
+function checkLeaf(node: unknown, where: string, context: ScreenBodyContext): void {
+  if (!isRecord(node) || Object.keys(node).some(key => !['field', 'basis', 'op', 'value'].includes(key))) {
+    throw new UsageError(`${where}: expected a filter with field, op and optional basis and value`);
+  }
+  const { field, op, value } = node;
+  if (typeof field !== 'string' || !fieldNamePattern.test(field)) {
+    throw new UsageError(`${where}: expected a bare field without @basis`);
+  }
+  if (node.basis !== undefined) checkPin(field, node.basis, where, context);
+  else useDefaultBasis(field, context);
+  const identity = context.identityFields.find(entry => entry.field === field);
+  if (typeof op !== 'string' || !isOperator(op) || (identity && !identity.operators.includes(op))) {
+    throw new UsageError(`${where}: invalid operator for ${field}`);
+  }
+  if (op === 'is_null' || op === 'not_null') {
+    if ('value' in node) throw new UsageError(`${where}: ${op} takes no value`);
+    return;
+  }
+  const list = op === 'in' || op === 'not_in' || op === 'between';
+  if (list !== Array.isArray(value)) throw new UsageError(`${where}: ${op} requires ${list ? 'an array' : 'a scalar'}`);
+  const operands: unknown[] = Array.isArray(value) ? value : [value];
+  if (!operands.length) throw new UsageError(`${where}: ${op} requires a non-empty list`);
+  for (const operand of operands) checkOperand(operand, field, op, identity, where);
+  if (op === 'between') {
+    const [lower, upper] = operands;
+    if (operands.length !== 2 || !(typeof lower === 'number' && typeof upper === 'number' && lower <= upper
+      || typeof lower === 'string' && typeof upper === 'string' && lower <= upper)) {
+      throw new UsageError(`${where}: between requires two ordered endpoints`);
+    }
+  }
+}
+
+function checkFilters(filters: unknown, context: ScreenBodyContext): void {
+  if (!Array.isArray(filters) || filters.length < 1 || filters.length > 20) {
+    throw new UsageError('Screen filters must contain 1 to 20 items');
+  }
+  for (const leaf of filters) checkLeaf(leaf, 'filters', context);
+}
+
+/** Checks one `where` group and returns the filter leaves seen so far, this group's included. */
+function checkWhereGroup(node: unknown, depth: number, leavesBefore: number, context: ScreenBodyContext): number {
+  if (depth > 3) throw new UsageError('Screen where allows at most 3 group levels');
+  if (!isRecord(node) || Object.keys(node).length !== 1 || !('and' in node || 'or' in node)) {
+    throw new UsageError('Screen where groups must contain exactly one of and or or');
+  }
+  const children = node.and ?? node.or;
+  if (!Array.isArray(children) || children.length < 1 || children.length > 20) {
+    throw new UsageError('Screen where groups must contain 1 to 20 children');
+  }
+  let leaves = leavesBefore;
+  for (const child of children) {
+    if (isRecord(child) && ('and' in child || 'or' in child)) {
+      leaves = checkWhereGroup(child, depth + 1, leaves, context);
+    } else {
+      leaves += 1;
+      if (leaves > 20) throw new UsageError('Screen where may contain at most 20 filter leaves');
+      checkLeaf(child, 'where', context);
+    }
+  }
+  return leaves;
+}
+
+function checkSort(sort: unknown, context: ScreenBodyContext): void {
+  if (typeof sort === 'string') {
+    if (sort.includes('@')) {
+      throw new UsageError('sort: use { field, basis, direction } for period-pinned sort in JSON request bodies');
+    }
+    const sortField = sort.startsWith('-') ? sort.slice(1) : sort;
+    if (!fieldNamePattern.test(sortField)) throw new UsageError('sort: expected a field optionally prefixed with -');
+    useDefaultBasis(sortField, context);
+    return;
+  }
+  if (!isRecord(sort)) throw new UsageError('sort must be a field string or { field, basis, direction } object');
+  const unknown = Object.keys(sort).filter(key => !['field', 'basis', 'direction'].includes(key));
+  if (unknown.length > 0) throw new UsageError(`sort: unknown keys ${unknown.join(', ')}`);
+  if (typeof sort.field !== 'string' || !sort.field.trim()) throw new UsageError('sort: field must be a non-empty string');
+  if (sort.direction !== 'asc' && sort.direction !== 'desc') throw new UsageError('sort: direction must be "asc" or "desc"');
+  checkPin(sort.field, sort.basis, 'sort', context);
+}
+
+function checkColumn(column: unknown, context: ScreenBodyContext): ScreenColumnProjection {
+  if (typeof column === 'string') {
+    if (!column.trim()) throw new UsageError('columns cannot contain empty entries');
+    if (column.includes('@')) {
+      throw new UsageError(`columns: use { field, basis } for period-pinned columns in JSON request bodies (got "${column}")`);
+    }
+    if (!fieldNamePattern.test(column)) throw new UsageError('columns: expected a bare field name');
+    useDefaultBasis(column, context);
+    return { field: column, selector: column };
+  }
+  if (!isRecord(column)) throw new UsageError('columns: each item must be a field string or { field, basis } object');
+  const unknown = Object.keys(column).filter(key => !['field', 'basis'].includes(key));
+  if (unknown.length > 0) throw new UsageError(`columns: unknown keys ${unknown.join(', ')}`);
+  if (typeof column.field !== 'string' || !column.field.trim()) {
+    throw new UsageError('columns: pin object requires a non-empty field');
+  }
+  const basis = checkPin(column.field, column.basis, 'columns', context);
+  return { field: column.field, pin: basis, selector: `${column.field}@${basis}` };
+}
+
+function checkColumns(columns: unknown, context: ScreenBodyContext): ScreenColumnProjection[] {
+  if (!Array.isArray(columns)) throw new UsageError('columns must be an array');
+  if (columns.length > 30) throw new UsageError('columns accepts at most 30 fields');
+  return columns.map(column => checkColumn(column, context));
+}
+
+/** A mixed request may project each effective `(field, basis)` once; run after every pin has been seen. */
+function checkDuplicateProjections(projections: readonly ScreenColumnProjection[], context: ScreenBodyContext): void {
+  const seen = new Set<string>();
+  for (const { field, pin } of projections) {
+    const identity = isIdentityField(field, context.identityFields);
+    const basis = pin ?? context.defaultBasis;
+    const effectiveKey = identity ? `identity:${field}` : `metric:${field}@${basis}`;
+    if (seen.has(effectiveKey)) {
+      throw new UsageError(`Duplicate column projection for ${identity ? field : `${field} (${basis})`} in mixed-period screen`);
+    }
+    seen.add(effectiveKey);
+  }
+}
+
 /**
  * Validate the final `POST /v1/screen` request body (both flag-merged and raw-only `--body` / `--body-file`) before
  * dispatch: checks basis enum syntax, filter/column counts, pin object shapes, non-pinnable identity/`cik` fields, and
@@ -182,164 +362,20 @@ export function validateScreenBody(
     throw new UsageError(`--basis expects one of ${SCREEN_BASES.join(', ')}`);
   }
   const defaultBasis: ScreenBasis = typeof body.basis === 'string' && isScreenBasis(body.basis) ? body.basis : 'ttm';
-  const isIdentity = (field: string) => identityFields.some(entry => entry.field === field);
-  const isNonFinancial = (field: string) => field === 'cik' || isIdentity(field);
-  let mixed = false;
-  const usedBases = new Set<ScreenBasis>();
+  const context: ScreenBodyContext = { identityFields, defaultBasis, usedBases: new Set(), mixed: false };
 
-  const checkPin = (field: string, basis: unknown, where: string): ScreenBasis => {
-    if (!fieldNamePattern.test(field)) throw new UsageError(`${where}: expected a bare field without @basis`);
-    if (typeof basis !== 'string' || !isScreenBasis(basis)) {
-      throw new UsageError(`${where}: invalid period basis ${JSON.stringify(basis)} (use annual, quarterly, or ttm)`);
-    }
-    if (isNonFinancial(field)) {
-      throw new UsageError(`${where}: field "${field}" does not support a period pin (@${basis})`);
-    }
-    mixed = true;
-    usedBases.add(basis);
-    return basis;
+  if ('filters' in body) checkFilters(body.filters, context);
+  else checkWhereGroup(body.where, 1, 0, context);
+  if (body.sort !== undefined) checkSort(body.sort, context);
+  const projections = body.columns === undefined ? [] : checkColumns(body.columns, context);
+  if (context.mixed) checkDuplicateProjections(projections, context);
+
+  const bases = BASIS_ORDER.filter(basis => context.usedBases.has(basis));
+  return {
+    mixed: context.mixed,
+    selectors: projections.map(projection => projection.selector),
+    bases: bases.length > 0 ? bases : [defaultBasis],
   };
-
-  const inspectLeaf = (node: unknown, where: string): void => {
-    if (!isRecord(node) || Object.keys(node).some(key => !['field', 'basis', 'op', 'value'].includes(key))) {
-      throw new UsageError(`${where}: expected a filter with field, op and optional basis and value`);
-    }
-    const { field, op, value } = node;
-    if (typeof field !== 'string' || !fieldNamePattern.test(field)) {
-      throw new UsageError(`${where}: expected a bare field without @basis`);
-    }
-    if (node.basis !== undefined) checkPin(field, node.basis, where);
-    else if (!isNonFinancial(field)) usedBases.add(defaultBasis);
-    const identity = identityFields.find(entry => entry.field === field);
-    if (typeof op !== 'string' || !isOperator(op) || (identity && !identity.operators.includes(op))) {
-      throw new UsageError(`${where}: invalid operator for ${field}`);
-    }
-    if (op === 'is_null' || op === 'not_null') {
-      if ('value' in node) throw new UsageError(`${where}: ${op} takes no value`);
-      return;
-    }
-    const list = op === 'in' || op === 'not_in' || op === 'between';
-    if (list !== Array.isArray(value)) throw new UsageError(`${where}: ${op} requires ${list ? 'an array' : 'a scalar'}`);
-    const operands: unknown[] = Array.isArray(value) ? value : [value];
-    if (!operands.length) throw new UsageError(`${where}: ${op} requires a non-empty list`);
-    for (const operand of operands) {
-      if (!identity) {
-        if (!Number.isFinite(operand)) throw new UsageError(`${where}: ${field} expects finite numbers`);
-      } else if (identity.valueType === 'boolean') {
-        if (typeof operand !== 'boolean') throw new UsageError(`${where}: ${field} expects a boolean`);
-      } else if (identity.valueType === 'text' && op === 'between') {
-        if (typeof operand !== 'number' || !Number.isInteger(operand) || operand < 0 || operand > 9999) {
-          throw new UsageError(`${where}: ${field} bounds must be whole numbers from 0 to 9999`);
-        }
-      } else {
-        if (typeof operand !== 'string' || !operand.trim()) throw new UsageError(`${where}: ${field} expects text`);
-        if (identity.valueType === 'date') day(operand);
-      }
-    }
-    if (op === 'between') {
-      const [lower, upper] = operands;
-      if (operands.length !== 2 || !(typeof lower === 'number' && typeof upper === 'number' && lower <= upper
-        || typeof lower === 'string' && typeof upper === 'string' && lower <= upper)) {
-        throw new UsageError(`${where}: between requires two ordered endpoints`);
-      }
-    }
-  };
-
-  if ('filters' in body) {
-    if (!Array.isArray(body.filters) || body.filters.length < 1 || body.filters.length > 20) {
-      throw new UsageError('Screen filters must contain 1 to 20 items');
-    }
-    for (const leaf of body.filters) inspectLeaf(leaf, 'filters');
-  } else {
-    let leaves = 0;
-    const walk = (node: unknown, depth: number): void => {
-      if (depth > 3) throw new UsageError('Screen where allows at most 3 group levels');
-      if (!isRecord(node) || Object.keys(node).length !== 1 || !('and' in node || 'or' in node)) {
-        throw new UsageError('Screen where groups must contain exactly one of and or or');
-      }
-      const children = node.and ?? node.or;
-      if (!Array.isArray(children) || children.length < 1 || children.length > 20) {
-        throw new UsageError('Screen where groups must contain 1 to 20 children');
-      }
-      for (const child of children) {
-        if (isRecord(child) && ('and' in child || 'or' in child)) walk(child, depth + 1);
-        else {
-          leaves += 1;
-          if (leaves > 20) throw new UsageError('Screen where may contain at most 20 filter leaves');
-          inspectLeaf(child, 'where');
-        }
-      }
-    };
-    walk(body.where, 1);
-  }
-
-  if (body.sort !== undefined) {
-    if (typeof body.sort === 'string') {
-      if (body.sort.includes('@')) {
-        throw new UsageError('sort: use { field, basis, direction } for period-pinned sort in JSON request bodies');
-      }
-      const sortField = body.sort.startsWith('-') ? body.sort.slice(1) : body.sort;
-      if (!fieldNamePattern.test(sortField)) throw new UsageError('sort: expected a field optionally prefixed with -');
-      if (!isNonFinancial(sortField)) usedBases.add(defaultBasis);
-    } else if (isRecord(body.sort)) {
-      const unknown = Object.keys(body.sort).filter(key => !['field', 'basis', 'direction'].includes(key));
-      if (unknown.length > 0) throw new UsageError(`sort: unknown keys ${unknown.join(', ')}`);
-      if (typeof body.sort.field !== 'string' || !body.sort.field.trim()) {
-        throw new UsageError('sort: field must be a non-empty string');
-      }
-      if (body.sort.direction !== 'asc' && body.sort.direction !== 'desc') {
-        throw new UsageError('sort: direction must be "asc" or "desc"');
-      }
-      checkPin(body.sort.field, body.sort.basis, 'sort');
-    } else {
-      throw new UsageError('sort must be a field string or { field, basis, direction } object');
-    }
-  }
-
-  const selectors: string[] = [];
-  if (body.columns !== undefined) {
-    if (!Array.isArray(body.columns)) throw new UsageError('columns must be an array');
-    if (body.columns.length > 30) throw new UsageError('columns accepts at most 30 fields');
-    const entries: Array<{ field: string; pin?: ScreenBasis; selector: string }> = [];
-    for (const column of body.columns) {
-      if (typeof column === 'string') {
-        if (!column.trim()) throw new UsageError('columns cannot contain empty entries');
-        if (column.includes('@')) {
-          throw new UsageError(`columns: use { field, basis } for period-pinned columns in JSON request bodies (got "${column}")`);
-        }
-        if (!fieldNamePattern.test(column)) throw new UsageError('columns: expected a bare field name');
-        if (!isNonFinancial(column)) usedBases.add(defaultBasis);
-        entries.push({ field: column, selector: column });
-      } else if (isRecord(column)) {
-        const unknown = Object.keys(column).filter(key => !['field', 'basis'].includes(key));
-        if (unknown.length > 0) throw new UsageError(`columns: unknown keys ${unknown.join(', ')}`);
-        if (typeof column.field !== 'string' || !column.field.trim()) {
-          throw new UsageError('columns: pin object requires a non-empty field');
-        }
-        const basis = checkPin(column.field, column.basis, 'columns');
-        entries.push({ field: column.field, pin: basis, selector: `${column.field}@${basis}` });
-      } else {
-        throw new UsageError('columns: each item must be a field string or { field, basis } object');
-      }
-    }
-    if (mixed) {
-      const seen = new Set<string>();
-      for (const entry of entries) {
-        const effectiveKey = isIdentity(entry.field)
-          ? `identity:${entry.field}`
-          : `metric:${entry.field}@${entry.pin ?? defaultBasis}`;
-        if (seen.has(effectiveKey)) {
-          const label = isIdentity(entry.field) ? entry.field : `${entry.field} (${entry.pin ?? defaultBasis})`;
-          throw new UsageError(`Duplicate column projection for ${label} in mixed-period screen`);
-        }
-        seen.add(effectiveKey);
-      }
-    }
-    for (const entry of entries) selectors.push(entry.selector);
-  }
-
-  const bases = BASIS_ORDER.filter(basis => usedBases.has(basis));
-  return { mixed, selectors, bases: bases.length > 0 ? bases : [defaultBasis] };
 }
 
 /**
@@ -367,8 +403,7 @@ export function validateMatrixMetrics(
     throw new UsageError('--metrics cannot contain empty entries when using period pins');
   }
   if (parts.length > 30) throw new UsageError('--metrics accepts at most 30 fields');
-  const isIdentity = (field: string) => identityFields.some(entry => entry.field === field);
-  const isNonFinancial = (field: string) => field === 'cik' || isIdentity(field);
+  const isNonFinancial = (field: string) => isNonFinancialField(field, identityFields);
   const seen = new Set<string>();
   const usedBases = new Set<ScreenBasis>();
   const selectors: string[] = [];
