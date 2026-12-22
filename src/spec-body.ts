@@ -1,4 +1,4 @@
-import { parseScreenFilter } from './screen-filter.js';
+import { parseScreenColumns, parseScreenFilter, parseScreenSort, validateScreenBody, type ScreenIdentityField } from './screen-filter.js';
 import { readFile } from 'node:fs/promises';
 import { pick } from './formatters/flatten.js';
 import { UsageError } from './shared/errors.js';
@@ -45,11 +45,17 @@ function checkEnum(field: ManifestBodyField, value: unknown): void {
   }
 }
 
-function fieldValue(field: ManifestBodyField, raw: unknown): unknown {
+function fieldValue(field: ManifestBodyField, raw: unknown, identityFields: readonly ScreenIdentityField[] = []): unknown {
   if (field.type === 'screen-filter') {
     if (!Array.isArray(raw) || !raw.every(value => typeof value === 'string')) throw new UsageError('--filter expects strings');
     if (raw.length < 1 || raw.length > 20) throw new UsageError('Pass 1 to 20 --filter options');
     return raw.map(value => parseScreenFilter(value, field.identity));
+  }
+  if (field.type === 'screen-columns') {
+    return parseScreenColumns(String(raw), identityFields);
+  }
+  if (field.type === 'screen-sort') {
+    return parseScreenSort(String(raw), identityFields);
   }
   if (field.type === 'json') {
     try {
@@ -152,8 +158,12 @@ export async function requestBody(
 ): Promise<unknown> {
   let body = await rawBody(opts);
   const fields = (operation.body?.fields ?? []).filter(field => opts[attributeName(field.flag)] !== undefined);
+  const screenIdentity = operation.body?.fields.find(field => field.type === 'screen-filter')?.identity ?? [];
   checkScreenBody(operation, body, fields.some(field => field.type === 'screen-filter'));
-  if (!fields.length && body !== undefined) return body;
+  if (!fields.length && body !== undefined) {
+    if (operation.operationId === 'screenCompanies') validateScreenBody(body, screenIdentity);
+    return body;
+  }
   if (body !== undefined && !isRecord(body)) throw new UsageError('--body must be a JSON object to combine with field flags');
   const merged: Record<string, unknown> = isRecord(body) ? body : {};
   if (operation.body?.variants && opts.type !== undefined) merged.type = opts.type;
@@ -165,11 +175,12 @@ export async function requestBody(
   for (const field of fields) {
     const variantField = operation.body?.variants?.find(variant => variant.type === merged.type)?.fields.find(candidate => candidate.flag === field.flag);
     const effective = field.path[0] === 'type' && operation.body?.variants ? { ...field, enum: undefined } : variantField ?? field;
-    setPath(merged, field.path, fieldValue(effective, opts[attributeName(field.flag)]));
+    setPath(merged, field.path, fieldValue(effective, opts[attributeName(field.flag)], screenIdentity));
   }
   if (operation.body?.variants) checkVariant(operation, merged, fields);
   body = fields.length || operation.body?.variants ? merged : body;
   if (body === undefined && operation.body?.required) throw new UsageError('This command needs a request body: field flags, --body / --body-file');
+  if (operation.operationId === 'screenCompanies' && body !== undefined) validateScreenBody(body, screenIdentity);
   return body;
 }
 

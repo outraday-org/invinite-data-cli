@@ -6,9 +6,11 @@ import { UsageError } from '../shared/errors.js';
 import { cagrTable } from './cagr.js';
 import { debtScheduleTable } from './debt-schedules.js';
 import { CHANGE_COLUMNS, POSITION_COLUMNS, portfolioChangeRows, portfolioRows } from './portfolio.js';
+import { screenMatrixTable } from './screen-matrix.js';
 import { guidanceTable } from './guidance.js';
 import { runJq } from './jq.js';
 import type { FieldSelection, GuidanceMetrics } from '../spec-manifest.js';
+import type { ScreenMatrixShape } from '../screen-filter.js';
 import { acceptsField } from './field-selection.js';
 
 /**
@@ -44,6 +46,8 @@ export interface ShapeInfo {
   debtSchedules?: boolean;
   /** The valued portfolio / its change records: the human table has weight bars (`src/output/portfolio.ts`). */
   portfolio?: 'positions' | 'changes';
+  /** Mixed-period Screen / Matrix human table metadata: ordered selectors and requested bases. */
+  screenMatrix?: ScreenMatrixShape;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -162,6 +166,13 @@ export function humanText(body: unknown, shape: ShapeInfo, settings: OutputSetti
     if (shape.debtSchedules && (plain || settings.format === 'table') && !fields && !settings.order && !settings.jq) {
       const buckets = debtScheduleTable(list);
       return plain ? plainText(buckets.rows, buckets.columns) : tableText(buckets.rows, buckets.columns);
+    }
+    if (shape.screenMatrix && (plain || settings.format === 'table') && !fields && !settings.order && !settings.jq) {
+      const isMixed = shape.screenMatrix.mixed || list.some(row => isRecord(row) && isRecord(row.period_ends));
+      if (isMixed) {
+        const mixed = screenMatrixTable(list, shape.screenMatrix);
+        return plain ? plainText(mixed.rows, mixed.columns) : tableText(mixed.rows, mixed.columns);
+      }
     }
     const rows = tableRows(list, columns);
     return plain ? plainText(rows, columns) : tableText(rows, columns);

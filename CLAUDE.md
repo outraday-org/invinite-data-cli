@@ -1,8 +1,22 @@
 # invinite-data-cli (`invd`)
 
-CLI **20.0.0 / plugin 0.58.0** (Task 50–51 candidate, not yet committed or published; Task 61 publishes): adopts Task 40
-Data API `20.0.0` (`info.version: 2026-12-21`, `openapi.json` SHA-256 `a2648323…`, `api-contract.json` SHA-256 `224caf50…`).
-All six `invd financials` variants accept `--reported-only` while `--display-sign` stays `--basis as-reported` only;
+CLI **20.0.0 / plugin 0.58.0** (candidate, not yet committed or published):
+- **Mixed-period Screen & Matrix** (Task 6 candidate): adopts Task 5 Data API bundle (`openapi.json` SHA-256 `52cc38ec…`,
+  `api-contract.json` fingerprint `a739fd9b…`). `scripts/build-cli-manifest.ts` and `src/spec-manifest.ts` retain
+  `--columns` (`screen-columns`) and `--sort` (`screen-sort`) across the widened `ScreenColumnPin` / `ScreenSortSpec`
+  `oneOf` schemas while preserving `x-cli-screen-identity`. `src/screen-filter.ts` parses terminal `@annual`/`@quarterly`/`@ttm`
+  pins on period-bearing metrics in `--filter` (preserving `:yoy`/`:qoq`/`:5y` suffixes and typed text values with `:` or `@`),
+  lowers pinned `--columns` and `--sort` to POST objects (`{ field, basis }`, `{ field, basis, direction }`) while keeping
+  plain flags as strings, bypasses lossy `splitList`, validates final merged and raw-only `POST /v1/screen` bodies
+  (`src/spec-body.ts`) and `GET /v1/metrics/matrix` CSV queries (`src/spec-commands.ts`) locally before dispatch (counts,
+  enum syntax, identity/`cik` pin refusals, and duplicate effective `(field, basis)` projections on mixed requests while
+  preserving plain compatibility). `src/output/screen-matrix.ts` (via `ShapeInfo.screenMatrix` in `src/output/render.ts`)
+  renders mixed human tables with ordered selectors, nullable per-basis `period_ends` (`annual_end`, `quarterly_end`,
+  `ttm_end`), retained `0` vs missing, and per-key `value_flags`, while preserving plain output, JSON/JSONL/CSV, and
+  explicit `--fields`/`--json <fields>`/`--jq` projections. `reference/data-cli-reference.snapshot.json` is exported and
+  checked; `pnpm skills:import` (for uncommitted upstream `../invinite-data-api` Task 4 skills) and
+  `reference/data-plugin-identity.snapshot.json` remain commit-gated (BLOCKED until authorized commits land in both repos).
+- **Task 50–51 candidate** (already on `main`): all six `invd financials` variants accept `--reported-only` while `--display-sign` stays `--basis as-reported` only;
 `helpFooter` covers all variants; `CSV_SCHEMA_OPERATIONS` in `src/spec-commands.ts` fixes CSV headers to `operation.fields`
 for financial and metric lists so late page-2 fields (`reason_codes`, `unavailable`, `calculations`) are never dropped;
 `cagrTable` (`src/output/cagr.ts`) preserves `quality` (`reported|calculated|estimated|null`, never classifying `null` as

@@ -31,6 +31,12 @@ import { splitList } from './shared/options.js';
 import { confirmOrRefuse } from './shared/prompt.js';
 import { onInterrupt, resumeOnInterrupt } from './shared/signals.js';
 import { requestBody, variantHelp } from './spec-body.js';
+import {
+  validateMatrixMetrics,
+  validateScreenBody,
+  type ScreenIdentityField,
+  type ScreenMatrixShape,
+} from './screen-filter.js';
 import { attributeName, GLOBAL_PARAM_FLAGS } from './spec-flags.js';
 import {
   commandName,
@@ -58,11 +64,12 @@ export function registerSpecCommands(program: Command, manifest: Manifest): void
     const download = byId.get(wait.download);
     if (byId.has(operationId) && status && download) waits.set(operationId, { status, download, id: wait.id });
   }
+  const screenIdentity = byId.get('screenCompanies')?.body?.fields.find(field => field.type === 'screen-filter')?.identity;
   for (const group of manifest.groups) {
     const operations = manifest.operations.filter(operation => operation.group === group.name);
     const groupCommand = program.command(group.name).description(group.description);
     const multi = operations.filter(operation => operation.action === '');
-    if (multi.length > 0) defineSelectorCommand(groupCommand, multi, { listEvents, waits });
+    if (multi.length > 0) defineSelectorCommand(groupCommand, multi, { listEvents, waits, screenIdentity });
     for (const operation of operations.filter(candidate => candidate.action !== '')) {
       // A selector group has no default subcommand: its own action runs for any other first word.
       if (multi.length > 0 && operation.action === 'list') {
@@ -71,7 +78,7 @@ export function registerSpecCommands(program: Command, manifest: Manifest): void
       const command = groupCommand
         .command(operation.action, operation.action === 'list' ? { isDefault: true } : {})
         .description(operation.summary);
-      defineOperationCommand(command, operation, { listEvents, waits });
+      defineOperationCommand(command, operation, { listEvents, waits, screenIdentity });
     }
   }
 }
@@ -86,6 +93,7 @@ interface JobWaitPlan {
 interface Context {
   listEvents?: ManifestOperation;
   waits?: ReadonlyMap<string, JobWaitPlan>;
+  screenIdentity?: readonly ScreenIdentityField[];
 }
 
 type Opts = Record<string, unknown> & OutputFlags;
@@ -163,7 +171,7 @@ function bodyOptions(field: ManifestBodyField): Option[] {
   if (field.type === 'boolean') {
     return [new Option(`${short}--${field.flag}`, `${description}: true`), new Option(`--no-${field.flag}`, `${description}: false`)];
   }
-  const valueName = ({ json: 'json', array: 'list' } as Record<string, string>)[field.type] ?? 'value';
+  const valueName = ({ json: 'json', array: 'list', 'screen-columns': 'list' } as Record<string, string>)[field.type] ?? 'value';
   return [new Option(`${short}--${field.flag} <${valueName}>`, description)];
 }
 
@@ -402,6 +410,8 @@ interface Plan {
   request: RequestOptions;
   /** A lookup that must run first (`<company> <period>` → the event id). */
   lookup?: { request: RequestOptions; company: string; period: string; credits: number };
+  /** Validated mixed-period Screen / Matrix table shape, when applicable. */
+  screenMatrix?: ScreenMatrixShape;
 }
 
 /** The request this command line describes, validated; nothing is sent. */
@@ -464,6 +474,16 @@ async function planRequest(operation: ManifestOperation, positionals: unknown[],
     throw new UsageError('Supply a company, --owner <cik>, or both to intersect the two filters.');
   }
 
+  let screenMatrix: ScreenMatrixShape | undefined;
+  if (operation.operationId === 'listMetricsMatrix') {
+    const metricsValue = values.get('metrics');
+    if (typeof metricsValue === 'string') {
+      const validated = validateMatrixMetrics(metricsValue, values.get('basis'), context.screenIdentity);
+      values.set('metrics', validated.wire);
+      screenMatrix = validated.shape;
+    }
+  }
+
   const query: Record<string, QueryValue> = {};
   const headers: Record<string, string> = {};
   for (const param of operation.params) {
@@ -482,6 +502,9 @@ async function planRequest(operation: ManifestOperation, positionals: unknown[],
     if (!isRecord(found) || typeof found.type !== 'string') throw new UsageError('Alert lookup returned no type; no PATCH was sent');
     return found.type;
   }) : undefined;
+  if (operation.operationId === 'screenCompanies') {
+    screenMatrix = validateScreenBody(body, context.screenIdentity);
+  }
   const acceptsIdempotency = operation.params.some(param => param.in === 'header' && param.name === 'Idempotency-Key');
   if (opts.wait === true && context.waits?.has(operation.operationId) && acceptsIdempotency && headers['Idempotency-Key'] === undefined) {
     headers['Idempotency-Key'] = defaultWaitIdempotencyKey(operation.operationId, body);
@@ -496,6 +519,7 @@ async function planRequest(operation: ManifestOperation, positionals: unknown[],
       auth: operation.auth,
     },
     ...(lookup ? { lookup } : {}),
+    ...(screenMatrix ? { screenMatrix } : {}),
   };
 }
 
@@ -1031,6 +1055,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     ...(operation.operationId === 'listCagr' && plan.request.query?.expand === 'calculations' ? { cagrCalculations: true } : {}),
     ...(operation.operationId === DEBT_SCHEDULES_LIST ? { debtSchedules: true } : {}),
     ...(portfolioKindOf(operation.operationId) ? { portfolio: portfolioKindOf(operation.operationId)! } : {}),
+    ...(plan.screenMatrix ? { screenMatrix: plan.screenMatrix } : {}),
   };
   const first = await apiCall(plan.request);
   const coverageScope = coverageScopeOf(operation, plan.request);

@@ -46789,11 +46789,44 @@
               "ttm",
               "annual",
               "quarterly"
-            ]
+            ],
+            "description": "Prepared period basis for plain requests. On mixed-period requests, the reference basis paired with period_end: the eligible requested default basis first, otherwise the first eligible requested basis in annual, quarterly, ttm order."
           },
           "period_end": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "description": "Fiscal period end paired with basis. On mixed-period requests, this is the reference pair only; read period_ends for each requested basis."
+          },
+          "default_basis": {
+            "type": "string",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "description": "Present on mixed-period requests (any per-use period pin). Echoes the request-level default basis."
+          },
+          "period_ends": {
+            "type": "object",
+            "properties": {
+              "annual": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "quarterly": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "ttm": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              }
+            },
+            "additionalProperties": false,
+            "description": "Present on mixed-period requests (any per-use period pin). Maps each requested financial basis to its eligible fiscal period end (YYYY-MM-DD), or null when unavailable; unused bases are omitted."
           },
           "currency": {
             "type": "string",
@@ -46806,7 +46839,8 @@
             "type": "object",
             "additionalProperties": {
               "type": "number"
-            }
+            },
+            "description": "Projected numeric metric values. Inherited columns use the bare field key; pinned columns use field@basis (even when matching default_basis). Missing values are omitted; zero is present."
           },
           "name": {
             "type": "string",
@@ -46887,7 +46921,7 @@
                 "type": "string"
               }
             },
-            "description": "Per-value markers, by field key, for the projected fields that carry one; omitted when none does. Open enum, known values: `class_a` (the per-share value is the Class A figure as reported, not a combined one), `provisional_close` (a value computed on a close that is not final yet, at most six sessions old), `quality_reported`, `quality_calculated`, `quality_estimated`, `quality_unknown` (provenance quality of the value, including inherited estimates). A copy of the prepared row; never derived by the API.",
+            "description": "Per-value markers, keyed identically to values (bare field key for inherited projections, field@basis for pinned projections), for the projected fields that carry one; omitted when none does. Open enum, known values: `class_a` (the per-share value is the Class A figure as reported, not a combined one), `provisional_close` (a value computed on a close that is not final yet, at most six sessions old), `quality_reported`, `quality_calculated`, `quality_estimated`, `quality_unknown` (provenance quality of the value, including inherited estimates). A copy of the prepared row; never derived by the API.",
             "example": {
               "is_diluted_eps": [
                 "class_a"
@@ -46907,6 +46941,15 @@
           "field": {
             "type": "string",
             "minLength": 1
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "description": "Optional per-filter period override. Omit to inherit the request-level basis. Not allowed on identity fields."
           },
           "op": {
             "type": "string",
@@ -46993,7 +47036,7 @@
         "minProperties": 1,
         "maxProperties": 1,
         "additionalProperties": false,
-        "description": "The root group of a grouped Screen predicate: exactly one of and (every child matches) or or (at least one child matches). Children are filters or nested groups. At most 3 group levels including this one, 20 predicates in total and 20 children per group.",
+        "description": "The root group of a grouped Screen predicate: exactly one of and (every child matches) or or (at least one child matches). Children are filters (each may optionally pin basis) or nested groups (groups never take basis). At most 3 group levels including this one, 20 predicates in total and 20 children per group.",
         "title": "ScreenWhere"
       },
       "ScreenWhereGroup": {
@@ -47033,7 +47076,7 @@
         "minProperties": 1,
         "maxProperties": 1,
         "additionalProperties": false,
-        "description": "A second-level group of where: exactly one of and or or over filters or one more level of groups.",
+        "description": "A second-level group of where: exactly one of and or or over filters (each may optionally pin basis) or one more level of groups (groups never take basis).",
         "title": "ScreenWhereGroup"
       },
       "ScreenWhereLeafGroup": {
@@ -47059,8 +47102,69 @@
         "minProperties": 1,
         "maxProperties": 1,
         "additionalProperties": false,
-        "description": "A third-level group of where: exactly one of and or or over filters only.",
+        "description": "A third-level group of where: exactly one of and or or over filters only (each leaf may optionally pin basis; groups never take basis).",
         "title": "ScreenWhereLeafGroup"
+      },
+      "ScreenColumnPin": {
+        "type": "object",
+        "required": [
+          "field",
+          "basis"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Period-bearing metric key from GET /v1/catalog/screen-fields. Identity fields cannot be pinned."
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "description": "Explicit financial period for this column. Returned in values and value_flags under field@basis."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A column projection pinned to an explicit financial period.",
+        "title": "ScreenColumnPin"
+      },
+      "ScreenSortSpec": {
+        "type": "object",
+        "required": [
+          "field",
+          "basis",
+          "direction"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Sortable period-bearing metric key from GET /v1/catalog/screen-fields."
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "description": "Explicit financial period to sort on."
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "description": "Sort direction. Missing values always sort last."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A period-pinned sort specification, such as {\"field\":\"is_total_revenue\",\"basis\":\"annual\",\"direction\":\"desc\"}.",
+        "title": "ScreenSortSpec"
       },
       "MetricsMatrixRow": {
         "type": "object",
@@ -47082,11 +47186,44 @@
               "ttm",
               "annual",
               "quarterly"
-            ]
+            ],
+            "description": "Prepared period basis for plain requests. On mixed-period requests, the reference basis paired with period_end: the eligible requested default basis first, otherwise the first eligible requested basis in annual, quarterly, ttm order."
           },
           "period_end": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "description": "Fiscal period end paired with basis. On mixed-period requests, this is the reference pair only; read period_ends for each requested basis."
+          },
+          "default_basis": {
+            "type": "string",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "description": "Present on mixed-period requests (any per-metric @basis pin). Echoes the request-level default basis."
+          },
+          "period_ends": {
+            "type": "object",
+            "properties": {
+              "annual": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "quarterly": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "ttm": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              }
+            },
+            "additionalProperties": false,
+            "description": "Present on mixed-period requests (any per-metric @basis pin). Maps each requested financial basis to its fiscal period end (YYYY-MM-DD), or null when unavailable; unused bases are omitted."
           },
           "currency": {
             "type": "string",
@@ -47099,7 +47236,8 @@
             "type": "object",
             "additionalProperties": {
               "type": "number"
-            }
+            },
+            "description": "Projected numeric metric values. Inherited metrics use the bare field key; pinned metrics use field@basis (even when matching default_basis). Missing values are omitted; zero is present."
           },
           "identity_as_of": {
             "type": "string",
@@ -47180,7 +47318,7 @@
                 "type": "string"
               }
             },
-            "description": "Per-value markers, by field key, for the projected fields that carry one; omitted when none does. Open enum, known values: `class_a` (the per-share value is the Class A figure as reported, not a combined one), `provisional_close` (a value computed on a close that is not final yet, at most six sessions old), `quality_reported`, `quality_calculated`, `quality_estimated`, `quality_unknown` (provenance quality of the value, including inherited estimates). A copy of the prepared row; never derived by the API.",
+            "description": "Per-value markers, keyed identically to values (bare field key for inherited projections, field@basis for pinned projections), for the projected fields that carry one; omitted when none does. Open enum, known values: `class_a` (the per-share value is the Class A figure as reported, not a combined one), `provisional_close` (a value computed on a close that is not final yet, at most six sessions old), `quality_reported`, `quality_calculated`, `quality_estimated`, `quality_unknown` (provenance quality of the value, including inherited estimates). A copy of the prepared row; never derived by the API.",
             "example": {
               "is_diluted_eps": [
                 "class_a"
@@ -71330,7 +71468,7 @@
         "tags": [
           "Screen"
         ],
-        "description": "List operating companies that match prepared annual, trailing-twelve-month or single-quarter financial filters.\n\nSend 1–20 filters or a where group. Values use the units from GET /v1/catalog/screen-fields: 10% growth is 10 here. Annual growth supports YoY only; TTM and quarterly QoQ compare with the same basis one quarter earlier. Submit the same body with the next cursor in the query. Market, profile, valuation and dividend fields are current TTM values without history. A data refresh expires the cursor.\n\nSet as_of in the request body to screen archived snapshots; the period age is measured from that date. A snapshot reflects a 10-K, 10-Q, qualifying earnings release 8-K or other covered report. Historical values use today’s calculation rules and split basis. Debt maturity fields (TTM only) then use the newest maturity table filed before that date.\n\nTyped company fields filter in their own type and return as row properties; value_flags marks projected values. Companies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
+        "description": "List operating companies that match prepared annual, trailing-twelve-month or single-quarter financial filters.\n\nSend 1–20 filters or a where group; any period-bearing filter, column or sort may inherit the default basis or pin annual, quarterly or ttm. Pinned projections return as field@basis in values and value_flags, with default_basis and period_ends on each row. Submit the same body with the next cursor in the query. A data refresh expires the cursor.\n\nSet as_of in the request body to screen archived snapshots; period age is measured per requested basis from that date. Market, profile, valuation and dividend fields are current TTM values without history. Debt maturity fields (TTM only) use the newest maturity table filed before that date.\n\nTyped company fields filter in their own type and return as row properties. Companies with at least one eligible requested period survive; unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster; identity_as_of names the archived identity.",
         "requestBody": {
           "required": true,
           "content": {
@@ -71510,15 +71648,30 @@
                   "columns": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "minLength": 1
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "$ref": "#/components/schemas/ScreenColumnPin"
+                        }
+                      ]
                     },
                     "maxItems": 30,
-                    "description": "Fields to return: numeric keys come back in `values`, typed identity fields (for example `country_code`, `list_date`, `is_spac`) as properties of the row, and `value_flags` names the markers of the projected numeric keys."
+                    "description": "Fields to return (0–30 items): bare strings inherit the default basis (returned under field in values and value_flags), typed identity fields return as row properties, and {field, basis} objects pin a metric to an explicit period (returned under field@basis). Mixed-period requests reject duplicate effective (field, basis) projections."
                   },
                   "sort": {
-                    "type": "string",
-                    "description": "CIK or a sortable field (a number, text or date field; see GET /v1/catalog/screen-fields). Prefix with - for descending. Missing values always sort last; text sorts by byte value, then CIK."
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "$ref": "#/components/schemas/ScreenSortSpec"
+                      }
+                    ],
+                    "description": "CIK, a sortable field string (prefix with - for descending), or a period-pinned sort object such as {\"field\":\"is_total_revenue\",\"basis\":\"annual\",\"direction\":\"desc\"}. Missing values always sort last; text sorts by byte value, then CIK."
                   },
                   "include_delisted": {
                     "type": "boolean",
@@ -71545,31 +71698,39 @@
                   "and": [
                     {
                       "field": "is_total_revenue",
+                      "basis": "annual",
                       "op": "gt",
-                      "value": 100000000
+                      "value": 10000000000
                     },
                     {
-                      "or": [
-                        {
-                          "field": "ratio_net_margin_pct",
-                          "op": "gt",
-                          "value": 20
-                        },
-                        {
-                          "field": "growth_total_revenue:yoy",
-                          "op": "gt",
-                          "value": 10
-                        }
-                      ]
+                      "field": "growth_total_revenue:yoy",
+                      "basis": "quarterly",
+                      "op": "gt",
+                      "value": 20
+                    },
+                    {
+                      "field": "ratio_net_margin_pct",
+                      "op": "gt",
+                      "value": 15
                     }
                   ]
                 },
                 "columns": [
-                  "is_total_revenue",
-                  "ratio_net_margin_pct",
-                  "growth_total_revenue:yoy"
+                  {
+                    "field": "is_total_revenue",
+                    "basis": "annual"
+                  },
+                  {
+                    "field": "is_total_revenue",
+                    "basis": "quarterly"
+                  },
+                  "is_total_revenue"
                 ],
-                "sort": "-is_total_revenue"
+                "sort": {
+                  "field": "is_total_revenue",
+                  "basis": "annual",
+                  "direction": "desc"
+                }
               }
             }
           }
@@ -71811,7 +71972,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "Compare selected metrics across named companies using one common period basis.\n\nGrowth and CAGR are percentage points, and a covered company remains in the result when some requested values are missing. A company with no prepared period for that basis is excluded. A data refresh expires the cursor; repeat the request without it. Typed fields may be named in metrics; value_flags marks projected values.\n\nSet as_of to compare archived snapshots; a snapshot reflects a 10-K, 10-Q, qualifying earnings release 8-K or other covered report, with today’s calculation rules and split basis. Debt maturity fields (TTM only) then use the newest maturity table filed before that date. Use a CIK for an eligible company whose ticker has changed.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
+        "description": "Compare selected metrics across named companies using a default period basis or per-metric period pins.\n\nAppend @annual, @quarterly or @ttm to a metric key in metrics to pin its period; unpinned keys inherit basis. Pinned keys return as field@basis in values and value_flags, with default_basis and period_ends on each row. A company with at least one requested period remains in the result; a data refresh expires the cursor.\n\nGrowth and CAGR are percentage points, and typed fields may be named in metrics without a period pin. Set as_of to compare archived snapshots with today’s calculation rules and split basis. Debt maturity fields (TTM only) then use the newest maturity table filed before that date.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
         "parameters": [
           {
             "schema": {
@@ -71832,7 +71993,7 @@
             "in": "query",
             "name": "metrics",
             "required": true,
-            "description": "One to thirty metric keys or typed identity fields separated by commas.",
+            "description": "One to thirty metric keys or typed identity fields separated by commas. Append @annual, @quarterly or @ttm to a period-bearing metric key to pin its period (for example is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue); unpinned keys inherit basis. Pinned requests reject blank slots and duplicate effective (field, basis) selections.",
             "example": "is_total_revenue,ratio_gross_margin_pct"
           },
           {
@@ -71848,7 +72009,7 @@
             "in": "query",
             "name": "basis",
             "required": false,
-            "description": "Select the annual, TTM or single-quarter prepared period.",
+            "description": "Default financial period (annual, quarterly or ttm) for unpinned metric keys.",
             "example": "ttm"
           },
           {

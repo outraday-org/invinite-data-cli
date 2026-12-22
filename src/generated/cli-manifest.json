@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-21",
-  "specSha256": "a264832358a072f0625936f0451e737363cc2ea7bc9b4de4bb531b2a74f4a67a",
+  "specSha256": "52cc38ecc215abd63eeb1afd6ea0f3f2099acf3ac2f705be70949f225e0f7736",
   "groups": [
     {
       "name": "alert-events",
@@ -72039,7 +72039,7 @@
           "required": true,
           "type": "string",
           "example": "is_total_revenue,ratio_gross_margin_pct",
-          "description": "One to thirty metric keys or typed identity fields separated by commas.",
+          "description": "One to thirty metric keys or typed identity fields separated by commas. Append @annual, @quarterly or @ttm to a period-bearing metric key to pin its period (for example is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue); unpinned keys inherit basis. Pinned requests reject blank slots and duplicate effective (field, basis) selections.",
           "flag": "metrics"
         },
         {
@@ -72054,7 +72054,7 @@
           ],
           "default": "ttm",
           "example": "ttm",
-          "description": "Select the annual, TTM or single-quarter prepared period.",
+          "description": "Default financial period (annual, quarterly or ttm) for unpinned metric keys.",
           "flag": "basis"
         },
         {
@@ -72113,6 +72113,8 @@
         "company",
         "basis",
         "period_end",
+        "default_basis",
+        "period_ends",
         "currency",
         "has_preliminary",
         "values",
@@ -72139,23 +72141,25 @@
               "company": "1",
               "basis": "5",
               "period_end": "6",
-              "currency": "7",
-              "has_preliminary": "8",
-              "values": "9",
-              "identity_as_of": "11",
-              "sector": "12",
-              "industry": "13",
-              "exchange": "14",
-              "country_code": "15",
-              "state": "16",
-              "city": "17",
-              "category": "18",
-              "is_spac": "19",
-              "fiscal_year_end": "20",
-              "list_date": "21",
-              "short_interest_as_of": "22",
-              "sic": "23",
-              "value_flags": "24"
+              "default_basis": "7",
+              "period_ends": "8",
+              "currency": "12",
+              "has_preliminary": "13",
+              "values": "14",
+              "identity_as_of": "16",
+              "sector": "17",
+              "industry": "18",
+              "exchange": "19",
+              "country_code": "20",
+              "state": "21",
+              "city": "22",
+              "category": "23",
+              "is_spac": "24",
+              "fiscal_year_end": "25",
+              "list_date": "26",
+              "short_interest_as_of": "27",
+              "sic": "28",
+              "value_flags": "29"
             }
           },
           "1": {
@@ -72174,15 +72178,21 @@
           "5": {},
           "6": {},
           "7": {},
-          "8": {},
-          "9": {
-            "additional": "10"
+          "8": {
+            "properties": {
+              "annual": "9",
+              "quarterly": "10",
+              "ttm": "11"
+            }
           },
+          "9": {},
           "10": {},
           "11": {},
           "12": {},
           "13": {},
-          "14": {},
+          "14": {
+            "additional": "15"
+          },
           "15": {},
           "16": {},
           "17": {},
@@ -72192,13 +72202,18 @@
           "21": {},
           "22": {},
           "23": {},
-          "24": {
-            "additional": "25"
+          "24": {},
+          "25": {},
+          "26": {},
+          "27": {},
+          "28": {},
+          "29": {
+            "additional": "30"
           },
-          "25": {
-            "items": "26"
+          "30": {
+            "items": "31"
           },
-          "26": {}
+          "31": {}
         }
       }
     },
@@ -76589,31 +76604,39 @@
             "and": [
               {
                 "field": "is_total_revenue",
+                "basis": "annual",
                 "op": "gt",
-                "value": 100000000
+                "value": 10000000000
               },
               {
-                "or": [
-                  {
-                    "field": "ratio_net_margin_pct",
-                    "op": "gt",
-                    "value": 20
-                  },
-                  {
-                    "field": "growth_total_revenue:yoy",
-                    "op": "gt",
-                    "value": 10
-                  }
-                ]
+                "field": "growth_total_revenue:yoy",
+                "basis": "quarterly",
+                "op": "gt",
+                "value": 20
+              },
+              {
+                "field": "ratio_net_margin_pct",
+                "op": "gt",
+                "value": 15
               }
             ]
           },
           "columns": [
-            "is_total_revenue",
-            "ratio_net_margin_pct",
-            "growth_total_revenue:yoy"
+            {
+              "field": "is_total_revenue",
+              "basis": "annual"
+            },
+            {
+              "field": "is_total_revenue",
+              "basis": "quarterly"
+            },
+            "is_total_revenue"
           ],
-          "sort": "-is_total_revenue"
+          "sort": {
+            "field": "is_total_revenue",
+            "basis": "annual",
+            "direction": "desc"
+          }
         },
         "fields": [
           {
@@ -76778,19 +76801,18 @@
             "path": [
               "columns"
             ],
-            "type": "array",
-            "items": "string",
+            "type": "screen-columns",
             "required": false,
-            "description": "Fields to return: numeric keys come back in `values`, typed identity fields (for example `country_code`, `list_date`, `is_spac`) as properties of the row, and `value_flags` names the markers of the projected numeric keys.",
+            "description": "Fields to return (0–30 items): bare strings inherit the default basis (returned under field in values and value_flags), typed identity fields return as row properties, and {field, basis} objects pin a metric to an explicit period (returned under field@basis). Mixed-period requests reject duplicate effective (field, basis) projections.",
             "flag": "columns"
           },
           {
             "path": [
               "sort"
             ],
-            "type": "string",
+            "type": "screen-sort",
             "required": false,
-            "description": "CIK or a sortable field (a number, text or date field; see GET /v1/catalog/screen-fields). Prefix with - for descending. Missing values always sort last; text sorts by byte value, then CIK.",
+            "description": "CIK, a sortable field string (prefix with - for descending), or a period-pinned sort object such as {\"field\":\"is_total_revenue\",\"basis\":\"annual\",\"direction\":\"desc\"}. Missing values always sort last; text sorts by byte value, then CIK.",
             "flag": "sort"
           },
           {
@@ -76832,6 +76854,8 @@
         "company",
         "basis",
         "period_end",
+        "default_basis",
+        "period_ends",
         "currency",
         "has_preliminary",
         "values",
@@ -76859,24 +76883,26 @@
               "company": "1",
               "basis": "5",
               "period_end": "6",
-              "currency": "7",
-              "has_preliminary": "8",
-              "values": "9",
-              "name": "11",
-              "exchange": "12",
-              "sector": "13",
-              "industry": "14",
-              "identity_as_of": "15",
-              "country_code": "16",
-              "state": "17",
-              "city": "18",
-              "category": "19",
-              "is_spac": "20",
-              "fiscal_year_end": "21",
-              "list_date": "22",
-              "short_interest_as_of": "23",
-              "sic": "24",
-              "value_flags": "25"
+              "default_basis": "7",
+              "period_ends": "8",
+              "currency": "12",
+              "has_preliminary": "13",
+              "values": "14",
+              "name": "16",
+              "exchange": "17",
+              "sector": "18",
+              "industry": "19",
+              "identity_as_of": "20",
+              "country_code": "21",
+              "state": "22",
+              "city": "23",
+              "category": "24",
+              "is_spac": "25",
+              "fiscal_year_end": "26",
+              "list_date": "27",
+              "short_interest_as_of": "28",
+              "sic": "29",
+              "value_flags": "30"
             }
           },
           "1": {
@@ -76895,15 +76921,21 @@
           "5": {},
           "6": {},
           "7": {},
-          "8": {},
-          "9": {
-            "additional": "10"
+          "8": {
+            "properties": {
+              "annual": "9",
+              "quarterly": "10",
+              "ttm": "11"
+            }
           },
+          "9": {},
           "10": {},
           "11": {},
           "12": {},
           "13": {},
-          "14": {},
+          "14": {
+            "additional": "15"
+          },
           "15": {},
           "16": {},
           "17": {},
@@ -76914,13 +76946,18 @@
           "22": {},
           "23": {},
           "24": {},
-          "25": {
-            "additional": "26"
+          "25": {},
+          "26": {},
+          "27": {},
+          "28": {},
+          "29": {},
+          "30": {
+            "additional": "31"
           },
-          "26": {
-            "items": "27"
+          "31": {
+            "items": "32"
           },
-          "27": {}
+          "32": {}
         }
       }
     },

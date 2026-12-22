@@ -87,14 +87,17 @@ it selects the latest rendering of each period known by that New York day, poten
 
 Start with the FREE field catalog: `call_api path=/v1/catalog/screen-fields query={limit: 200}`. Follow
 `next_cursor` to find each key's allowed operators, supported bases and unit. Free, Lite, Standard and Pro can use both Screen and Matrix; legacy pay-as-you-go is unchanged.
-They read prepared latest values for `ttm`, `annual` or `quarterly`. Each catalog entry names its `label`, `kind`
+They read prepared latest values for `ttm`, `annual` or `quarterly`. `basis` sets the request default (`ttm` when omitted); any filter leaf, column (`{field, basis}`) or sort (`{field, basis, direction}`) in `screen_companies` may pin a different period, and Matrix `metrics` accepts `field@basis` pins (never `"default"`, never `@` inside `screen_companies`, and never a period pin on typed identity fields). Inherited projections return bare field keys; pinned projections return `field@basis` (even when equal to `basis`), and `value_flags` uses the same keys. Requests with any pin add `default_basis` and `period_ends` (one ISO date per used basis, or `null` when unavailable) while keeping `basis` and `period_end` as the reference pair only — never use that reference date to fill another basis's cell. Mixed requests reject duplicate effective `(field, basis)` projections (including repeated identity keys). Each catalog entry names its `label`, `kind`
 (the group), `default_basis` and `value_type` (`number`, `text`, `boolean` or `date`). Beside the financial keys the
 catalog holds current values on the `ttm` basis, without `as_of` history: the `closing_*` valuation multiples, enterprise
 value and yields at the latest close, dividends, and, once published, price performance (`market_*`: returns, 52-week
 range, dollar volume) and listing facts (`profile_*`: shares, float, short interest, average volume, employees). A
-company without a filing inside `max_period_age_months` (default 18) has no row. Show each row's period end and
+company without any eligible requested financial basis inside `max_period_age_months` (default 18) has no row; an
+unavailable period does not erase a match on another basis, remains absent from `values` (distinct from zero) and sorts
+last. Show each row's actual period ends and
 currency alongside the catalog units, and keep missing values distinct from zero. Growth of 10% is `10` in Screen and
-Matrix and `0.10` on the growth endpoint.
+Matrix and `0.10` on the growth endpoint; on `quarterly` basis, YoY compares a fiscal quarter with the same quarter one
+year earlier while QoQ compares with the prior quarter.
 Typed company fields filter and sort in their own type: text `country_code`, `state`, `city`, `category`, `sector`,
 `industry`, `exchange`, `sic` (also `between` two whole numbers) and `fiscal_year_end` (MMDD), boolean `is_spac`
 (`eq` true or false), dates `list_date` and `short_interest_as_of` (`gte`, `lte`, `between`, `YYYY-MM-DD`; the latter is
@@ -184,6 +187,31 @@ own operand types: text lists, a boolean, an ISO date, and `sic` between two who
 }
 ```
 
+### 1c. Screen across mixed periods in one request
+
+Pin a period on any filter leaf (`basis`), column (`{field, basis}`) or sort (`{field, basis, direction}`) while
+unpinned uses inherit `body.basis`. Pinned columns return `field@basis` keys in `values` and `value_flags`, and each
+row includes `default_basis` and `period_ends` for every requested basis.
+
+```json
+{
+  "basis": "ttm",
+  "where": {
+    "and": [
+      { "field": "is_total_revenue", "basis": "annual", "op": "gt", "value": 10000000000 },
+      { "field": "growth_total_revenue:yoy", "basis": "quarterly", "op": "gt", "value": 20 },
+      { "field": "ratio_net_margin_pct", "op": "gt", "value": 15 }
+    ]
+  },
+  "columns": [
+    { "field": "is_total_revenue", "basis": "annual" },
+    { "field": "is_total_revenue", "basis": "quarterly" },
+    "is_total_revenue"
+  ],
+  "sort": { "field": "is_total_revenue", "basis": "annual", "direction": "desc" }
+}
+```
+
 ### 2. Find quarterly revenue growing 10–25% year over year
 
 The bounds in `between` are inclusive. Here YoY compares a fiscal quarter with the same fiscal quarter one year
@@ -218,6 +246,22 @@ Resolve ambiguous tickers with `search_instruments`, then use `call_api` with th
 
 Annual five-year CAGR belongs to the annual basis. Label each company's own fiscal period end when presenting
 the comparison.
+
+### 3a. Compare named companies across mixed periods in one Matrix call
+
+Use `field@basis` selectors in `metrics` alongside unpinned fields that inherit `basis`. Pinned selectors return
+`field@basis` keys in `values` and `value_flags`, and each row includes `period_ends` per used basis.
+
+```json
+{
+  "path": "/v1/metrics/matrix",
+  "query": {
+    "company": "AAPL,MSFT",
+    "basis": "ttm",
+    "metrics": "is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue"
+  }
+}
+```
 
 ## Derived metrics: `get_metrics`
 

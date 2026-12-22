@@ -157,15 +157,29 @@ the curve is that one stock.
   }
 }
 
-/** Usage notes for Screen's flat AND flags vs grouped JSON (`where`) input and paging. */
+/** Usage notes for Screen's flat AND flags, mixed-period pins, grouped JSON (`where`), and Matrix CSV selectors. */
 export function screenHelp(operationId: string): string | undefined {
+  if (operationId === 'listMetricsMatrix') {
+    return `
+Pin any period-bearing metric with @annual, @quarterly or @ttm; unpinned metrics inherit --basis (default: ttm).
+Identity fields (sector, sic, country_code, …) never take a period pin. Mixed requests reject duplicate effective
+(field, basis) selections and preserve the exact ordered keys in tables and JSON.
+
+  $ invd metrics matrix AAPL MSFT --metrics is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue --basis ttm
+  $ invd metrics matrix AAPL MSFT --metrics growth_total_revenue:yoy@quarterly,ratio_net_margin_pct --basis ttm --json
+`;
+  }
   if (operationId !== 'screenCompanies') return undefined;
   return `
 Repeat --filter for flat AND filters, or pass a grouped JSON body with "where" via --body, --body-file <path> or
 --body-file - (stdin). Never combine --filter (or "filters") with "where". Shared flags such as --basis merge into a
-JSON body. Use --json for one page (with next_cursor), --cursor <token> with the same body to resume, --all to walk
-every page, and --dry-run to preview the request without sending it.
+JSON body. Append @annual, @quarterly or @ttm to any period-bearing metric in --filter, --columns or --sort (for
+example growth_total_revenue:yoy@quarterly:gt:20, where 20 means 20 percentage points); never pin identity fields or
+cik. Pinned --columns and --sort lower to JSON objects; plain flags keep strings. Use --json for one page (with
+next_cursor), --cursor <token> with the same body to resume, --all to walk every page, and --dry-run to preview the
+request without sending it.
 
+  $ invd screen --filter is_total_revenue@annual:gt:10000000000 --filter growth_total_revenue:yoy@quarterly:gt:20 --filter ratio_net_margin_pct:gt:15 --columns is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue --sort -is_total_revenue@annual --basis ttm
   $ invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm
   $ invd screen --body-file screen.json --basis ttm --json
   $ invd screen --body-file screen.json --cursor <next_cursor> --json

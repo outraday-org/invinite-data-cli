@@ -9,10 +9,11 @@ Segment reads use `invd segments list` (Standard) or `invd segments list-detaile
 `--follow-links` is optional and defaults off; use `--json` for roles, reconciliation and complete link evidence.
 Preserve followed source-row identity together with target dimensions; do not merge components by target label alone.
 
-`invd screen` (the example below sends the spec's JSON body) also takes repeated compact filters:
-`invd screen --filter sector:in:Technology --filter growth_total_revenue:yoy:gt:10 --filter is_total_revenue:is_null --basis ttm`.
-Typed fields: `--filter country_code:in:US,CA --filter is_spac:eq:false --filter list_date:gte:2020-01-01 --filter sic:between:3570,3579`;
-numeric catalog keys stay numeric (`closing_price_to_earnings_ratio:lte:15`).
+`invd screen` (the example below sends the spec's JSON body) also takes repeated compact filters and per-metric period pins (`@annual`, `@quarterly`, `@ttm` on period-bearing metrics only; never on identity fields or `cik`):
+`invd screen --filter is_total_revenue@annual:gt:10000000000 --filter growth_total_revenue:yoy@quarterly:gt:20 --filter ratio_net_margin_pct:gt:15 --columns is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue --sort -is_total_revenue@annual --basis ttm`.
+Plain filters and typed fields: `--filter sector:in:Technology --filter country_code:in:US,CA --filter is_spac:eq:false --filter list_date:gte:2020-01-01 --filter sic:between:3570,3579`;
+numeric catalog keys stay numeric (`closing_price_to_earnings_ratio:lte:15`, percentage metrics use percentage points so `20` means 20%).
+`invd metrics matrix AAPL MSFT --metrics is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue --basis ttm` compares mixed periods directly by ticker or CIK.
 `invd catalog screen-fields` lists each field's label, operators, bases, unit and value type.
 
 <!-- invd:commands:start -->
@@ -724,7 +725,7 @@ Screen operating companies and discover the fields available for screening.
 
 ```bash
 # Screen operating companies (optional: --fields, --limit, --cursor, --basis, --filter, --columns, --sort, --include-delisted, --max-period-age-months, --as-of, --body, --body-file, --all)
-invd screen list --body '{"basis":"ttm","where":{"and":[{"field":"is_total_revenue","op":"gt","value":100000000},{"or":[{"field":"ratio_net_margin_pct","op":"gt","value":20},{"field":"growth_total_revenue:yoy","op":"gt","value":10}]}]},"columns":["is_total_revenue","ratio_net_margin_pct","growth_total_revenue:yoy"],"sort":"-is_total_revenue"}' --json
+invd screen list --body '{"basis":"ttm","where":{"and":[{"field":"is_total_revenue","basis":"annual","op":"gt","value":10000000000},{"field":"growth_total_revenue:yoy","basis":"quarterly","op":"gt","value":20},{"field":"ratio_net_margin_pct","op":"gt","value":15}]},"columns":[{"field":"is_total_revenue","basis":"annual"},{"field":"is_total_revenue","basis":"quarterly"},"is_total_revenue"],"sort":{"field":"is_total_revenue","basis":"annual","direction":"desc"}}' --json
 ```
 
 ### script-versions

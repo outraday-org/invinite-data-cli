@@ -318,7 +318,20 @@ function manifestParam(
   return param;
 }
 
-function manifestBodyField(path: string[], property: JsonSchema, required: boolean, flag: string, alias: string | undefined, structured: boolean): ManifestBodyField | undefined {
+function isObjectBranchWith(spec: Spec, schema: JsonSchema, keys: readonly string[]): boolean {
+  const props = propertiesOf(spec, schema);
+  return schema.type === 'object' && keys.every(key => key in props);
+}
+
+function manifestBodyField(
+  spec: Spec,
+  path: string[],
+  property: JsonSchema,
+  required: boolean,
+  flag: string,
+  alias: string | undefined,
+  structured: boolean,
+): ManifestBodyField | undefined {
   if (property['x-cli-screen-filter'] === true) {
     if (path.join('.') !== 'filters' || property.type !== 'array') throw new Error('x-cli-screen-filter must annotate a filters array');
     const table = property['x-cli-screen-identity'];
@@ -331,6 +344,24 @@ function manifestBodyField(path: string[], property: JsonSchema, required: boole
       return { field: entry.field, valueType: entry.value_type as 'text' | 'boolean' | 'date', operators: entry.operators.map(String) };
     });
     return { path, type: 'screen-filter', required, flag, identity, description: 'Repeat a screen filter as field:operator[:value]' };
+  }
+  if (property.type === 'array' && isRecord(property.items) && Array.isArray(property.items.oneOf)) {
+    const branches = property.items.oneOf.map(branch => resolveSchema(spec, branch));
+    if (branches.some(branch => branch.type === 'string') && branches.some(branch => isObjectBranchWith(spec, branch, ['field', 'basis']))) {
+      const field: ManifestBodyField = { path, type: 'screen-columns', required, flag };
+      if (typeof property.description === 'string') field.description = property.description;
+      if (alias !== undefined) field.alias = alias;
+      return field;
+    }
+  }
+  if (Array.isArray(property.oneOf)) {
+    const branches = property.oneOf.map(branch => resolveSchema(spec, branch));
+    if (branches.some(branch => branch.type === 'string') && branches.some(branch => isObjectBranchWith(spec, branch, ['field', 'basis', 'direction']))) {
+      const field: ManifestBodyField = { path, type: 'screen-sort', required, flag };
+      if (typeof property.description === 'string') field.description = property.description;
+      if (alias !== undefined) field.alias = alias;
+      return field;
+    }
   }
   const items = isRecord(property.items) ? property.items.type : undefined;
   const json = structured && (property.type === 'object' || (property.type === 'array' && !isItemType(items)));
@@ -374,7 +405,7 @@ function bodyFields(
     const name = path[path.length - 1] ?? '';
     const shared = path.length > 1 && (collisions ? collisions.has(name) : (nestedParents.get(name) ?? 0) > 1);
     const flag = property['x-cli-screen-filter'] === true ? 'filter' : flagName(shared ? path.join('_') : name);
-    const field = manifestBodyField(path, property, isRequired, flag, aliases[name], structured);
+    const field = manifestBodyField(spec, path, property, isRequired, flag, aliases[name], structured);
     if (!field) return;
     if (taken.has(flag) || RESERVED_FLAGS.includes(flag) || COMMAND_FLAGS.includes(flag)) {
       throw new Error(`${where} body property "${path.join('.')}": --${flag} collides with another flag`);

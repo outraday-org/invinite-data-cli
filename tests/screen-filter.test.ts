@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { parseScreenFilter as parse, type ScreenIdentityField } from '../src/screen-filter.js';
+import {
+  parseScreenColumns,
+  parseScreenFilter as parse,
+  parseScreenSort,
+  validateMatrixMetrics,
+  validateScreenBody,
+  type ScreenIdentityField,
+} from '../src/screen-filter.js';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_MANIFEST_PATH } from '../scripts/build-cli-manifest.js';
 
@@ -73,17 +80,163 @@ describe('compact Screener filters', () => {
     expect(() => parseScreenFilter('sic:between:a,b')).toThrow(/between on sic expects whole numbers/);
   });
 
+  it('parses period-pinned filters without losing metric suffixes or negative bounds', () => {
+    expect(parseScreenFilter('growth_total_revenue:yoy@quarterly:gt:20')).toEqual({
+      field: 'growth_total_revenue:yoy', basis: 'quarterly', op: 'gt', value: 20,
+    });
+    expect(parseScreenFilter('is_total_revenue@annual:gt:10000000000')).toEqual({
+      field: 'is_total_revenue', basis: 'annual', op: 'gt', value: 10000000000,
+    });
+    expect(parseScreenFilter('is_total_revenue@annual:between:-5,20')).toEqual({
+      field: 'is_total_revenue', basis: 'annual', op: 'between', value: [-5, 20],
+    });
+    expect(parseScreenFilter('cagr_total_revenue:5y@annual:gte:15')).toEqual({
+      field: 'cagr_total_revenue:5y', basis: 'annual', op: 'gte', value: 15,
+    });
+    expect(parseScreenFilter('cagr_total_revenue:5y@annual:is_null')).toEqual({
+      field: 'cagr_total_revenue:5y', basis: 'annual', op: 'is_null',
+    });
+    expect(parseScreenFilter('is_total_revenue@quarterly:not_null')).toEqual({
+      field: 'is_total_revenue', basis: 'quarterly', op: 'not_null',
+    });
+  });
+
+  it('preserves colons and @ inside typed text values', () => {
+    expect(parseScreenFilter('sector:eq:Energy:Oil')).toEqual({
+      field: 'sector', op: 'eq', value: 'Energy:Oil',
+    });
+    expect(parseScreenFilter('city:eq:ops@hq')).toEqual({
+      field: 'city', op: 'eq', value: 'ops@hq',
+    });
+    expect(parseScreenFilter('sector:in:Energy:Oil,Tech@Cloud')).toEqual({
+      field: 'sector', op: 'in', value: ['Energy:Oil', 'Tech@Cloud'],
+    });
+  });
+
   it.each([
     'growth_total_revenue:yoy:bogus:10', 'sic:gt:10', 'sector:eq:',
     'ratio_gross_margin_pct:in:1,,2', 'ratio_gross_margin_pct:between:5,1',
     'ratio_gross_margin_pct:between:5', 'is_total_revenue:eq:NaN',
-    'is_total_revenue:eq:0x10', 'is_total_revenue:is_null:1', 'is_total_revenue:is_null:',
-    'sector:eq:Energy:Oil', 'industry:eq:Oil, Gas',
-    'is_spac:eq:yes', 'is_spac:ne:true', 'list_date:gte:2020-13-01', 'list_date:gte:2020-1-1', 'list_date:eq:2020-01-01',
+    'is_total_revenue:eq:0x10', 'is_total_revenue:eq:1:2', 'is_total_revenue:is_null:1', 'is_total_revenue:is_null:',
+    'industry:eq:Oil, Gas',
+    'sector@annual:eq:Technology', 'sic@annual:eq:3571', 'cik@annual:eq:1',
+    'is_total_revenue@annual@ttm:gt:0', 'is_total_revenue@default:gt:0', 'is_total_revenue@:gt:0',
+    'is_spac:eq:yes', 'is_spac:ne:true', 'list_date:gte:2020-13-01', 'list_date:gte:2020-1-1', 'list_date:gte:2020-01-01:00', 'list_date:eq:2020-01-01',
     'list_date:between:2021-01-01,2020-01-01', 'sic:between:3570', 'sic:between:a,b', 'sic:between:3579,3570',
     'country_code:gt:1', 'fiscal_year_end:between:0101,1231',
   ])('rejects malformed or ambiguous syntax: %s', input => {
     expect(() => parseScreenFilter(input)).toThrow();
+  });
+});
+
+describe('mixed-period columns, sort, raw body, and Matrix CSV validation', () => {
+  it('lowers pinned --columns to objects while preserving plain strings and order', () => {
+    expect(parseScreenColumns('is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue', contractTable)).toEqual([
+      { field: 'is_total_revenue', basis: 'annual' },
+      { field: 'is_total_revenue', basis: 'quarterly' },
+      'is_total_revenue',
+    ]);
+    // Plain repeats are not silently deduplicated by splitList.
+    expect(parseScreenColumns('is_total_revenue,is_total_revenue', contractTable)).toEqual([
+      'is_total_revenue',
+      'is_total_revenue',
+    ]);
+    expect(() => parseScreenColumns('is_total_revenue@annual,,is_total_revenue', contractTable)).toThrow(/blank/);
+    expect(() => parseScreenColumns('sector@annual', contractTable)).toThrow(/does not support a period pin/);
+    expect(() => parseScreenColumns('cik@annual', contractTable)).toThrow(/does not support a period pin/);
+    expect(() => parseScreenColumns(Array<string>(31).fill('is_total_revenue').join(','), contractTable)).toThrow(/at most 30/);
+  });
+
+  it('lowers pinned --sort to objects with direction while preserving plain signed strings', () => {
+    expect(parseScreenSort('-is_total_revenue@annual', contractTable)).toEqual({
+      field: 'is_total_revenue', basis: 'annual', direction: 'desc',
+    });
+    expect(parseScreenSort('is_total_revenue@quarterly', contractTable)).toEqual({
+      field: 'is_total_revenue', basis: 'quarterly', direction: 'asc',
+    });
+    expect(parseScreenSort('-is_total_revenue', contractTable)).toBe('-is_total_revenue');
+    expect(parseScreenSort('cik', contractTable)).toBe('cik');
+    expect(parseScreenSort('-cik', contractTable)).toBe('-cik');
+    expect(() => parseScreenSort('-cik@annual', contractTable)).toThrow(/does not support a period pin/);
+    expect(() => parseScreenSort('sector@annual', contractTable)).toThrow(/does not support a period pin/);
+    expect(() => parseScreenSort('-is_total_revenue@annual@ttm', contractTable)).toThrow(/Duplicate period pin/);
+  });
+
+  it('validates final Screen bodies including raw-only mixed duplicate effective projections', () => {
+    // Plain repeats remain valid.
+    expect(validateScreenBody({
+      filters: [{ field: 'is_total_revenue', op: 'gt', value: 0 }],
+      columns: ['is_total_revenue', 'is_total_revenue'],
+    }, contractTable)).toEqual({ mixed: false, selectors: ['is_total_revenue', 'is_total_revenue'], bases: ['ttm'] });
+
+    // Mixed: pinned-to-default + bare collides on effective (is_total_revenue, ttm).
+    expect(() => validateScreenBody({
+      basis: 'ttm',
+      filters: [{ field: 'is_total_revenue', op: 'gt', value: 0 }],
+      columns: [{ field: 'is_total_revenue', basis: 'ttm' }, 'is_total_revenue'],
+    }, contractTable)).toThrow(/Duplicate column projection/);
+
+    // Mixed via sort pin: duplicate identity column rejected.
+    expect(() => validateScreenBody({
+      filters: [{ field: 'is_total_revenue', op: 'gt', value: 0 }],
+      columns: ['sector', 'sector'],
+      sort: { field: 'is_total_revenue', basis: 'annual', direction: 'desc' },
+    }, contractTable)).toThrow(/Duplicate column projection/);
+
+    // Raw JSON with @basis in string column/sort rejected locally.
+    expect(() => validateScreenBody({
+      filters: [{ field: 'is_total_revenue', op: 'gt', value: 0 }],
+      columns: ['is_total_revenue@annual'],
+    }, contractTable)).toThrow(/JSON request bodies/);
+  });
+
+  const leaf = { field: 'is_total_revenue', basis: 'annual', op: 'gt', value: 10 };
+  it.each([
+    null, [], {}, { filters: null }, { filters: [] }, { filters: [null] }, { filters: [leaf], where: { or: [leaf] } },
+    { where: leaf }, { where: { and: [] } }, { where: { and: [leaf], or: [leaf] } },
+    { where: { basis: 'annual', or: [leaf] } }, { where: { and: [{ or: [{ and: [{ or: [leaf] }] }] }] } },
+    { where: { and: [{ or: Array(20).fill(leaf) }, leaf] } },
+    { filters: [{ op: 'gt', value: 1 }] }, { filters: [{ ...leaf, op: 'bogus' }] },
+    { filters: [{ field: 'is_spac', op: 'ne', value: false }] }, { filters: [{ ...leaf, op: 'is_null' }] },
+    { filters: [{ ...leaf, value: '10' }] }, { filters: [{ ...leaf, op: 'between', value: [10, 1] }] },
+    { filters: [{ field: 'list_date', op: 'gte', value: '2026-02-30' }] },
+    { filters: [leaf], columns: [{ field: 'is_total_revenue@annual', basis: 'ttm' }] },
+    { filters: [leaf], sort: { field: 'is_total_revenue@annual', basis: 'ttm', direction: 'asc' } },
+  ])('rejects invalid raw request %j', body => {
+    expect(() => validateScreenBody(body, contractTable)).toThrow();
+  });
+
+  it('allows three group levels and repeated predicates without re-parsing JSON text as flags', () => {
+    const where = { and: [{ or: [{ and: [leaf, leaf, { field: 'city', op: 'eq', value: 'A,B:C@D' }] }] }] };
+    expect(validateScreenBody({ where }, contractTable).bases).toEqual(['annual']);
+  });
+
+  it('counts plain Matrix selections after trimming and deduplication', () => {
+    const fields = Array.from({ length: 30 }, (_, i) => `metric_${i}`).join(',');
+    expect(validateMatrixMetrics(`${fields}, metric_0 ,`, 'annual').shape.selectors).toHaveLength(30);
+    expect(() => validateMatrixMetrics(`${fields},metric_30`, 'annual')).toThrow(/30/);
+    expect(() => validateMatrixMetrics(' , ', 'annual')).toThrow();
+  });
+
+  it('validates Matrix CSV metrics without lossy splitList', () => {
+    expect(validateMatrixMetrics(
+      'is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue',
+      'ttm',
+      contractTable,
+    )).toEqual({
+      wire: 'is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue',
+      shape: {
+        mixed: true,
+        selectors: ['is_total_revenue@annual', 'is_total_revenue@quarterly', 'is_total_revenue'],
+        bases: ['annual', 'quarterly', 'ttm'],
+      },
+    });
+    // Plain Matrix compatibility: repeats are not rejected locally.
+    expect(validateMatrixMetrics('is_total_revenue,is_total_revenue', 'ttm', contractTable).shape.mixed).toBe(false);
+    // Mixed Matrix rejects blank slots, duplicate effective pairs, and identity pins.
+    expect(() => validateMatrixMetrics('is_total_revenue@annual,,is_total_revenue', 'ttm', contractTable)).toThrow(/empty entries/);
+    expect(() => validateMatrixMetrics('is_total_revenue@ttm,is_total_revenue', 'ttm', contractTable)).toThrow(/Duplicate metric selection/);
+    expect(() => validateMatrixMetrics('sector@annual,is_total_revenue', 'ttm', contractTable)).toThrow(/does not support a period pin/);
   });
 });
 
