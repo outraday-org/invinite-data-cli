@@ -177,12 +177,22 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
 - **Statements**: `invd financials <company…>` is one command over six operations: `--basis standardized|as-reported`,
   `--view summary|detailed|presentation`, `-s, --statement`, `-p, --period` (without it: `quarterly` when
   `--fiscal-quarter` is 1–3, else `annual`), `--fiscal-year-gte` / `--fiscal-year-lte`, `--as-of`, `--filing`,
-  `--metrics` (only the listed metric ids or XBRL concepts), and on `--basis as-reported` only `--reported-only` and
-  `--display-sign cash_flow_direction`.
+  `--metrics` (only the listed metric ids or XBRL concepts), `--reported-only` across **all six variants**
+  (standardized and as-reported: keeps only `quality === "reported"` plus structural ancestors), and `--display-sign
+  cash_flow_direction` on `--basis as-reported` only.
+  Every numeric value carries `quality` (`reported`, `calculated`, `estimated` or `null` for insufficient proof),
+  `source_kind`, `proof_status`, `reason_codes`, `unit_kind`, `unit`, `currency` and `scale`. Detailed views and
+  `invd metrics explain` attach canonical `formula` (`expression`, `operands`, `method`, `result`, `rounding`,
+  `uncertainty`) and `source_cell` coordinates; legacy `derived`, `formula_str` and `formula.members` are removed.
   As-reported statements include the breakdown rows a filing prints (Products / Services, or EPS per share class):
   in JSON they are tree nodes with `dimensions` (presentation) or the `member_facts` list (summary, detailed), and
-  `key` identifies a line across periods. Example:
-  `invd financials FVAV --basis as-reported --view presentation -s income-statement --fiscal-year 2026 --fiscal-quarter 3 --json`.
+  `key` identifies a line across periods. Examples:
+  - Domestic standardized reported-only: `invd financials AAPL -s income-statement --reported-only --json`
+  - As-reported breakdown: `invd financials FVAV --basis as-reported --view presentation -s income-statement --fiscal-year 2026 --fiscal-quarter 3 --json`
+  - Foreign annual (20-F, original reporting currency such as EUR): `invd filings ASML --form 20-F --limit 1 --json` and
+    `invd financials ASML -p annual --view detailed --json`
+  - Foreign interim (qualified 6-K, original reporting currency): `invd filings SPOT --form 6-K --limit 5 --json` and
+    `invd financials SPOT -p quarterly --view detailed --json`
 - **Debt maturity schedules**: `invd financials debt-schedules <company>` is a subcommand beside the statement selector,
   for ONE company (a second one is a usage error). The table prints one line per printed bucket (report date, form,
   status, table scope, row, bucket, exact amount, currency; a printed dash reads `printed dash`, never zero; a filer
@@ -190,9 +200,11 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
   keeps each filing's `accession`, `source_url` and concepts. Narrow with `-p annual|quarterly`, `--period-end-gte` /
   `--period-end-lte` (at most 3,660 days) or `--accession`. Example:
   `invd financials debt-schedules AAPL --accession 0000320193-18-000145 --json`.
-- **Lineage**: `invd metrics explain "<fact_id>"`, `invd documents fact-places --fact <fact_id>`,
+- **Lineage**: `invd metrics explain "<fact_id>"` (optional `--as-of YYYY-MM-DD` or `--filing <accession>`, `--max-depth`,
+  `--max-members` for bounded historical proof), `invd documents fact-places --fact <fact_id>`,
   `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` (`--period-start`,
-  `--member` narrow it).
+  `--member` narrow it). Terminal `invd metrics cagr` tables include `quality` and `reason_codes` and prefix estimated
+  numeric CAGRs with `≈`.
 - **Metrics history**: `invd metrics ratios`, `invd metrics growth`, `invd metrics cagr`, `invd segments list` and
   `invd segments list-detailed` take `--as-of YYYY-MM-DD` or `--filing <accession>` (never both); `invd screen` and
   `invd metrics matrix` take only `--as-of`.
@@ -355,11 +367,13 @@ Answer with the publisher, date and link of each item.
 ## IPO financial statements
 
 Find an offering ID with `invd ipos list --stage registered --json ipo_id,issuer_name,has_financials`.
-Use that exact ID, not a ticker, in `invd ipos financials <ipo-id> --statement income --json`. The statement filter is
+Use that exact ID, not a ticker, in `invd ipos financials <ipo-id> --statement income --json` (or add
+`--basis standardized --reported-only --with-formula` for offering-scoped standardized proof, or `--as-of YYYY-MM-DD`
+for a historical cutoff; never combine `--filing` and `--as-of`). The statement filter is
 `income`, `balance` or `cash_flow`; omit it to read all statements. Omit `--filing` for the current publication, or
 pass a retained accession from that offering. Cite period dates and each source accession. This workflow covers
-structured registration statements separately from `invd financials`; cite each period's `currency` (an ISO 4217
-code, not always USD) with its values.
+structured registration statements (S-1, S-1/A, F-1, F-1/A) separately from `invd financials` and never feeds
+`invd screen`; cite each period's `currency` (an ISO 4217 code, not always USD) and `quality` with its values.
 
 `has_financials: false` is confirmed absence; null or a missing field is not. Pending or partial coverage with no
 periods is not confirmed absence. Exit 3 with problem `meta.reason: no_structured_statements` is a coverage refusal;

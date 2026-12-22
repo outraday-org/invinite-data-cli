@@ -1,5 +1,21 @@
 # invinite-data-cli (`invd`)
 
+CLI **20.0.0 / plugin 0.58.0** (Task 50–51 candidate, not yet committed or published; Task 61 publishes): adopts Task 40
+Data API `20.0.0` (`info.version: 2026-12-21`, `openapi.json` SHA-256 `a2648323…`, `api-contract.json` SHA-256 `224caf50…`).
+All six `invd financials` variants accept `--reported-only` while `--display-sign` stays `--basis as-reported` only;
+`helpFooter` covers all variants; `CSV_SCHEMA_OPERATIONS` in `src/spec-commands.ts` fixes CSV headers to `operation.fields`
+for financial and metric lists so late page-2 fields (`reason_codes`, `unavailable`, `calculations`) are never dropped;
+`cagrTable` (`src/output/cagr.ts`) preserves `quality` (`reported|calculated|estimated|null`, never classifying `null` as
+`reported`), marks estimated numeric CAGRs with `≈`, and retains `reason_codes` in both column and explanation.
+Task 51 applied verified unused versions (`20.0.0` / `0.58.0`), updated `claude-plugin/skills/invinite-data-cli/SKILL.md`
+and `README.md` (Standardized `--reported-only`, canonical proof/quality, offering / 6-K / 20-F examples), regenerated
+`claude-plugin/skills/invinite-data-cli/references/commands.md` (`pnpm skill:commands`), exported
+`reference/data-cli-reference.snapshot.json` (SHA-256 `0f3d8666…`), and verified the packed `20.0.0` tarball
+(`/tmp/invinite-cli-candidate-20.0.0/invinite-org-invinite-data-cli-20.0.0.tgz`, SHA-256 `9a77489f…`) in an isolated
+clean install. Lead commit-gated finalization before Task 61: commit `../invinite-data-api` (Task 39 skills), run
+`pnpm skills:import -- --from ../invinite-data-api --rev <committed-api-sha>`, commit plugin source in this repo, then
+run `pnpm reference:export && pnpm reference:check`.
+
 CLI **19.7.0 / plugin 0.56.0** (source update, not yet published; backend `tasks/2-politician-trades-and-insider-portfolios/`
 task 7) adopt the Data API 19.7.0 contract (the version is the lead's to confirm at publish): tag `Politicians` (group
 `politicians`: `list`, `get`, `trades`, `portfolio`, `performance`) and five new `insider-trades` actions (`insiders`,

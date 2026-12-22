@@ -25,6 +25,37 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 20.0.0 (canonical formula proof, quality, offering and foreign statements)
+
+CLI 20.0.0 and plugin 0.58.0 adopt the breaking Data API 20.0.0 contract (`2026-12-21`).
+
+- **Canonical quality and proof**: Every numeric financial value carries `quality` (`reported`, `calculated`,
+  `estimated` or `null`), `source_kind`, `proof_status`, `reason_codes`, `unit_kind`, `unit`, `currency` and `scale`.
+  Detailed statements and `invd metrics explain` return the canonical `formula` (`expression`, `operands`, `method`,
+  `result`, `rounding`, `uncertainty`) and `source_cell` coordinates. Legacy `derived`, `formula_str` and
+  `formula.members` are removed and rejected by `--json <fields>` / `--fields`.
+- **`--reported-only` on all six `invd financials` variants**: Standardized and as-reported (`summary`, `detailed`,
+  `presentation`) all accept `--reported-only` (keeping only `quality === "reported"` plus structural ancestors).
+  `--display-sign` remains `--basis as-reported` only.
+- **Historical fact explanation and schema-stable CSV**: `invd metrics explain` adds `--as-of`, `--filing`,
+  `--max-depth` and `--max-members`. Paginated `--all --output csv` fixes headers from the operation schema on
+  financial and metric lists so late page-2 fields (`reason_codes`, `unavailable`, `calculations`) are never dropped.
+  Terminal `invd metrics cagr` tables print `quality` and `reason_codes` and prefix estimated numeric CAGRs with `≈`.
+- **Pre-IPO offerings and foreign issuers (20-F / 6-K)**: `invd ipos financials` adds `--basis standardized|as_reported`,
+  `--as-of`, `--reported-only` and `--with-formula` for S-1/F-1 registration statements (isolated from `invd screen`).
+  Foreign issuers retain their original reporting currency (such as EUR) across 20-F annual and qualified 6-K interim
+  filings.
+
+```bash
+invd financials AAPL -s income-statement --reported-only --json
+invd financials ASML -p annual --view detailed --json
+invd filings ASML --form 20-F --limit 1 --json
+invd financials SPOT -p quarterly --view detailed --json
+invd filings SPOT --form 6-K --limit 5 --json
+invd metrics explain "0000320193|is_eps_basic|quarterly|2026|4" --as-of 2026-11-01 --json
+invd ipos financials r-0001234567-333-299903 --statement income --basis standardized --reported-only --with-formula --json
+```
+
 ## Grouped Screen filters (`where`)
 
 `invd screen` (and `invd screen list`) keeps repeatable `--filter field:operator[:value]` for flat AND screening. For
@@ -665,7 +696,8 @@ An ETF that is an exchange-traded trust (GLD, IBIT: `structure` `exchange_traded
 | `--fiscal-year-gte` / `-gt` / `-lte` / `-lt` | a range of fiscal years |
 | `--as-of` | point in time: the newest rendering of each period filed on or before that day |
 | `--filing` | pin the rendering of one filing (accession) |
-| `--reported-only`, `--display-sign` | as-reported only |
+| `--reported-only` | all six variants (`standardized` and `as-reported`): keep only `quality === "reported"` plus structural ancestors |
+| `--display-sign` | as-reported only (`as_filed` or `cash_flow_direction`) |
 | `--metrics` | a comma list to keep inside `facts`: metric ids (standardized) or XBRL concepts (as-reported); the presentation view keeps each with its path |
 
 ```bash
@@ -676,7 +708,10 @@ invd financials AAPL --basis as-reported --view presentation -s balance-sheet
 invd financials AAPL --as-of 2025-01-31 --fiscal-year-gte 2020
 invd financials AAPL --filing 0000320193-25-000079
 invd financials AAPL MSFT GOOGL --fiscal-year 2025           # several companies, one period: a snapshot
+invd financials AAPL -s income-statement --reported-only --json
 invd financials AAPL --basis as-reported --reported-only --display-sign cash_flow_direction -s cash-flow
+invd financials ASML -p annual --view detailed --json        # foreign 20-F issuer in original currency (EUR)
+invd financials SPOT -p quarterly --view detailed --json     # foreign issuer with qualified 6-K interim periods
 invd financials AAPL -s income-statement --metrics is_total_revenue,is_net_income
 invd financials AAPL --basis as-reported --metrics Revenues,NetIncomeLoss
 ```
@@ -950,7 +985,9 @@ accession below with values from that offering. `has_financials` is `true` for a
 invd ipos list --stage registered --json ipo_id,issuer_name,has_financials
 invd ipos get r-0001234567-333-299903 --json
 invd ipos financials r-0001234567-333-299903 --statement income --json
+invd ipos financials r-0001234567-333-299903 --statement income --basis standardized --reported-only --with-formula --json
 invd ipos financials r-0001234567-333-299903 --statement balance --filing 0001234567-26-000001 --json
+invd ipos financials r-0001234567-333-299903 --statement income --as-of 2026-06-01 --json
 ```
 
 The command serves structured registration statements as filed, with calendar period dates, source accessions and

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createProgram, loadManifest } from '../../src/cli.js';
-import { coverageNote, parseFiscalPeriod, PERIOD_AVAILABILITY_LABELS, periodsNote, REASON_LABELS, sourceNote, wireValue } from '../../src/spec-commands.js';
+import { coverageNote, helpFooter, parseFiscalPeriod, PERIOD_AVAILABILITY_LABELS, periodsNote, REASON_LABELS, sourceNote, wireValue } from '../../src/spec-commands.js';
 import { POSITION_REASON_LABELS } from '../../src/output/insider-positions.js';
 import { exitCodeOfCommanderError, UsageError } from '../../src/shared/errors.js';
 import { setJsonMode } from '../../src/shared/spinner.js';
@@ -156,6 +156,77 @@ describe('generated IPO financials', () => {
     expect(new URL(calls()[0].url).searchParams.get('fields')).toBe('periods,meta,coverage_gaps');
     expect(JSON.parse(out.join('\n'))).toEqual(answer);
     expect(err.join('\n')).toContain('coverage: pending');
+  });
+
+  it('supports --basis, --as-of, --reported-only, --with-formula, nested canonical fields, and exact decimal strings', async () => {
+    const formula = {
+      version: 1,
+      method: 'weighted_average_residual',
+      quality: 'estimated',
+      source_kind: 'calculation',
+      proof_status: 'complete',
+      reason_codes: ['duration_weighted_q4'],
+      target: { period_start: '2025-10-01', period_end: '2025-12-31', days: 92 },
+      unit_kind: 'shares',
+      unit: 'shares',
+      currency: null,
+      scale: null,
+      expression: { op: 'divide', args: [{ ref: 'fy' }, { constant: '92', unit: 'days' }] },
+      operands: [{
+        ref: 'fy', source_id: 'reg:1', issuer_cik: '0001234567', accession: filing, form: 'S-1/A',
+        source_kind: 'html', period: { period_start: '2025-01-01', period_end: '2025-12-31', days: 365 },
+        effective_date: null, raw_value: '1804000000', unit_kind: 'shares', unit: 'shares', currency: null,
+        scale: null, split_adjustment: null, sign_adjustment: null, normalized_value: '1804000000',
+        coefficient: '365/92', contribution: '7157173913.04', precision: 0, quality: 'reported',
+        source_cell: { version_ref: 'doc-v1', table: 'income', row: 'Basic shares', column: '2025', printed_text: '1,804,000,000', scale: 1 },
+      }],
+      result: '1771358696',
+      rounding: { mode: 'half_even', scale: 0 },
+      uncertainty: { note: 'rounded_source_shares' },
+    };
+    const answer = {
+      periods: [{
+        statement: 'income', period_kind: 'duration', period_start: '2025-10-01', period_end: '2025-12-31', duration_months: 3, currency: 'USD',
+        source: { accession: filing, form: 'S-1/A', filed_at: '2026-04-03T00:00:00Z', kind: 'html' },
+        facts: [{
+          concept: 'us-gaap:WeightedAverageNumberOfSharesOutstandingBasic', label: 'Basic shares',
+          value: '1771358695.6521739', unit: 'shares', metric_id: 'is_basic_shares',
+          native_start: '2025-10-01', native_end: '2025-12-31',
+          quality: 'estimated', source_kind: 'calculation', proof_status: 'complete',
+          reason_codes: ['duration_weighted_q4'], unit_kind: 'shares', currency: null, scale: null,
+          source_cell: null, formula,
+        }],
+      }],
+      meta: { coverage: { state: 'complete' } },
+      coverage_gaps: [],
+    };
+    vi.mocked(fetch).mockResolvedValueOnce(json(answer));
+    expect(await exitOf(
+      'ipos', 'financials', ipoId, '-s', 'income', '-b', 'standardized', '--as-of', '2026-04-03',
+      '--reported-only', '--with-formula', '--json',
+      'periods.0.facts.0.value,periods.0.facts.0.quality,periods.0.facts.0.formula.operands.0.raw_value',
+    )).toBe(0);
+    const url = new URL(calls()[0]!.url);
+    expect(url.pathname).toBe(path);
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      statement: 'income', basis: 'standardized', as_of: '2026-04-03', reported_only: 'true', with_formula: 'true',
+    });
+    expect(JSON.parse(out.join('\n'))).toEqual({
+      'periods.0.facts.0.value': '1771358695.6521739',
+      'periods.0.facts.0.quality': 'estimated',
+      'periods.0.facts.0.formula.operands.0.raw_value': '1804000000',
+    });
+
+    // Reject removed legacy field locally before HTTP
+    expect(await exitOf('ipos', 'financials', ipoId, '--json', 'periods.0.facts.0.derived')).toBe(2);
+    expect(calls()).toHaveLength(1);
+
+    // Conflicting --filing and --as-of refusal from API exits 2 with no fallback
+    vi.mocked(fetch).mockResolvedValueOnce(json({
+      title: 'Invalid parameter', status: 400, code: 'invalid_parameter', detail: 'Pass either filing or as_of, not both.',
+    }, 400));
+    expect(await exitOf('ipos', 'financials', ipoId, '--filing', filing, '--as-of', '2026-04-03', '--json')).toBe(2);
+    expect(err.join('\n')).toContain('Pass either filing or as_of');
   });
 
   it.each([['--filing', '1234567'], ['--statement', 'cash-flow']])('rejects invalid %s before any request', async (flag, value) => {
@@ -566,12 +637,238 @@ describe('requests', () => {
     ]);
   });
 
-  it('--basis as-reported picks the as-reported operation; an as-reported flag elsewhere is refused (exit 2)', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(page([]));
-    await run('financials', 'AAPL', '--basis', 'as-reported', '--reported-only', '--period', 'annual', '--json');
-    expect(calls()[0]?.url).toContain('/v1/financials/as-reported?company=AAPL&period=annual&reported_only=true');
-    expect(await exitOf('financials', 'AAPL', '--reported-only', '--period', 'annual')).toBe(2);
-    expect(err.join('\n')).toContain('--reported-only applies to --basis as-reported only');
+  it('all six financials variants accept --reported-only while --display-sign stays as-reported only', async () => {
+    const variants = [
+      ['standardized', 'summary', '/v1/financials/standardized'],
+      ['standardized', 'detailed', '/v1/financials/standardized/detailed'],
+      ['standardized', 'presentation', '/v1/financials/standardized/presentation'],
+      ['as-reported', 'summary', '/v1/financials/as-reported'],
+      ['as-reported', 'detailed', '/v1/financials/as-reported/detailed'],
+      ['as-reported', 'presentation', '/v1/financials/as-reported/presentation'],
+    ] as const;
+
+    for (const [basis, view, expectedPath] of variants) {
+      vi.mocked(fetch).mockResolvedValueOnce(page([]));
+      await run('financials', 'AAPL', '--basis', basis, '--view', view, '--reported-only', '--period', 'annual', '--json');
+      const url = new URL(calls().at(-1)!.url);
+      expect(url.pathname).toBe(expectedPath);
+      expect(url.searchParams.get('reported_only')).toBe('true');
+    }
+
+    for (const view of ['summary', 'detailed', 'presentation'] as const) {
+      vi.mocked(fetch).mockResolvedValueOnce(page([]));
+      await run('financials', 'AAPL', '--basis', 'as-reported', '--view', view, '--display-sign', 'cash_flow_direction', '--period', 'annual', '--json');
+      expect(new URL(calls().at(-1)!.url).searchParams.get('display_sign')).toBe('cash_flow_direction');
+
+      err = [];
+      expect(await exitOf('financials', 'AAPL', '--basis', 'standardized', '--view', view, '--display-sign', 'cash_flow_direction', '--period', 'annual')).toBe(2);
+      expect(err.join('\n')).toContain('--display-sign applies to --basis as-reported only');
+    }
+  });
+
+  describe('canonical proof, quality, selectors and CSV stability (Task 50)', () => {
+    it('helpFooter covers all six financials variants and lists diverging variant fields when present', () => {
+      const manifest = loadManifest();
+      const finOps = manifest.operations.filter(op => op.group === 'financials' && op.action === '');
+      expect(finOps).toHaveLength(6);
+      const footer = helpFooter(finOps);
+      for (const label of [
+        'standardized/summary', 'standardized/detailed', 'standardized/presentation',
+        'as-reported/summary', 'as-reported/detailed', 'as-reported/presentation',
+      ]) {
+        expect(footer).toContain(label);
+      }
+      expect(footer).toContain('Fields (--json a,b):');
+
+      // When variants have differing fields, every variant is listed instead of only operations[0]
+      const diverged = finOps.map((op, index) => (index === 5 ? { ...op, fields: [...op.fields, 'variant_only'] } : op));
+      const divergedFooter = helpFooter(diverged);
+      expect(divergedFooter).toContain('as-reported/presentation:');
+      expect(divergedFooter).toContain('variant_only');
+
+      const finCmd = createProgram().commands.find(command => command.name() === 'financials');
+      const help = finCmd?.helpInformation() ?? '';
+      expect(help).toContain('--reported-only');
+      expect(help).toContain('--display-sign');
+    });
+
+    it('validates local --json paths separately from API-backed --fields and rejects removed legacy fields', async () => {
+      // Local --json rejects removed legacy fields before HTTP
+      for (const [args, legacyField] of [
+        [['financials', 'AAPL', '--basis', 'standardized', '--view', 'detailed', '-p', 'annual'], 'statements.income_statement.facts.is_total_revenue.derived'],
+        [['financials', 'AAPL', '--basis', 'as-reported', '--view', 'detailed', '-p', 'annual'], 'statements.income_statement.facts.us_gaap_Revenues.formula_str'],
+        [['metrics', 'explain', 'fact-1'], 'derived'],
+        [['metrics', 'explain', 'fact-1'], 'formula_str'],
+        [['metrics', 'explain', 'fact-1'], 'formula.members'],
+      ] as const) {
+        err = [];
+        expect(await exitOf(...args, '--json', legacyField)).toBe(2);
+        expect(err.join('\n')).toContain(legacyField);
+      }
+      expect(fetch).not.toHaveBeenCalled();
+
+      // Local --json accepts indexed nested operands and dimensional member_facts separately
+      const nestedProof = {
+        version: 1,
+        method: 'duration_weighted_residual',
+        quality: 'estimated',
+        source_kind: 'calculation',
+        proof_status: 'complete',
+        reason_codes: ['duration_weighted_q4'],
+        operands: [
+          {
+            ref: 'fy', raw_value: '1804000000', contribution: '7157173913.04', quality: 'reported',
+            source_cell: { version_ref: 'ver-fy', table: 'income', row: 'Basic shares', column: 'FY2025', printed_text: '1,804,000', scale: 1000 },
+          },
+          {
+            ref: 'nine_m', raw_value: '1815000000', contribution: '-5385815217.39', quality: 'calculated',
+            nested_proof: {
+              version: 1, method: 'sum', quality: 'calculated', source_kind: 'calculation', proof_status: 'complete',
+              operands: [{ ref: 'q1_q3', raw_value: '1815000000', contribution: '1815000000', quality: 'reported' }],
+            },
+          },
+        ],
+      };
+      const arDetailedRow = {
+        fiscal_year: 2025, fiscal_quarter: 4, period: 'quarterly', period_end: '2025-12-31', currency: 'USD',
+        statements: {
+          income_statement: {
+            facts: {
+              'us-gaap:Revenues': { value: 100, quality: 'reported', source_kind: 'xbrl', proof_status: 'complete', reason_codes: [], formula: null },
+              'us-gaap:WeightedAverageShares': { value: 1771358696, quality: 'estimated', source_kind: 'calculation', proof_status: 'complete', reason_codes: ['duration_weighted_q4'], formula: nestedProof },
+              'us-gaap:LegacyUnknown': { value: 42, quality: null, source_kind: null, proof_status: 'unavailable', reason_codes: ['incomplete_proof'], formula: null },
+            },
+            member_facts: [{
+              key: 'ProductMember', concept: 'us-gaap:Revenues', dimensions: [{ axis: 'ProductOrServiceAxis', member: 'iPhoneMember' }],
+              value: 60, quality: 'reported', source_kind: 'xbrl', proof_status: 'complete', reason_codes: [],
+            }],
+          },
+        },
+      };
+      vi.mocked(fetch).mockResolvedValueOnce(page([arDetailedRow]));
+      await run(
+        'financials', 'AAPL', '--basis', 'as-reported', '--view', 'detailed', '-p', 'quarterly', '--json',
+        'statements.income_statement.facts.us-gaap:WeightedAverageShares.formula.operands.1.contribution,statements.income_statement.facts.us-gaap:WeightedAverageShares.formula.operands.1.nested_proof.operands.0.raw_value,statements.income_statement.facts.us-gaap:LegacyUnknown.quality,statements.income_statement.member_facts.0.dimensions.0.member',
+      );
+      expect(JSON.parse(out.join('\n')).data[0]).toEqual({
+        'statements.income_statement.facts.us-gaap:WeightedAverageShares.formula.operands.1.contribution': '-5385815217.39',
+        'statements.income_statement.facts.us-gaap:WeightedAverageShares.formula.operands.1.nested_proof.operands.0.raw_value': '1815000000',
+        'statements.income_statement.facts.us-gaap:LegacyUnknown.quality': null,
+        'statements.income_statement.member_facts.0.dimensions.0.member': 'iPhoneMember',
+      });
+
+      // API-backed --fields forwards to the server without local rewrite and surfaces server 400 as exit 2
+      vi.mocked(fetch).mockResolvedValueOnce(json({ title: 'Invalid parameter', code: 'invalid_parameter', detail: 'Unknown field: derived' }, 400));
+      err = [];
+      expect(await exitOf('financials', 'AAPL', '-p', 'annual', '--fields', 'derived', '--json')).toBe(2);
+      expect(new URL(calls().at(-1)!.url).searchParams.get('fields')).toBe('derived');
+      expect(err.join('\n')).toContain('Unknown field: derived');
+    });
+
+    it('dispatches metrics explain with max_depth, max_members, as_of, filing and renders quality/proof_status', async () => {
+      const explanation = {
+        fact_id: 'fact-eps-1', metric_id: 'is_eps_diluted', value: 2.15, unit: 'USD/shares', currency: 'USD',
+        quality: 'estimated', source_kind: 'calculation', proof_status: 'complete', reason_codes: ['estimated_share_count'],
+        formula: { version: 1, method: 'ratio', quality: 'estimated', operands: [{ ref: 'ni', contribution: '2.15' }] },
+      };
+      vi.mocked(fetch).mockResolvedValueOnce(json(explanation));
+      await run('metrics', 'explain', 'fact-eps-1', '--max-depth', '4', '--max-members', '50', '--as-of', '2026-05-01', '--output', 'table');
+      const url = new URL(calls()[0]!.url);
+      expect(url.pathname).toBe('/v1/facts/fact-eps-1');
+      expect(Object.fromEntries(url.searchParams)).toEqual({ max_depth: '4', max_members: '50', as_of: '2026-05-01' });
+      const table = out.join('\n');
+      expect(table).toContain('fact-eps-1');
+      expect(table).toContain('estimated');
+      expect(table).toContain('complete');
+
+      // Explicit --filing selector and null quality (never classified as reported)
+      out = [];
+      vi.mocked(fetch).mockResolvedValueOnce(json({ ...explanation, quality: null, proof_status: 'unavailable', reason_codes: ['missing_proof'] }));
+      await run('metrics', 'explain', 'fact-eps-1', '--filing', '0000320193-26-000026', '--plain');
+      expect(new URL(calls()[1]!.url).searchParams.get('filing')).toBe('0000320193-26-000026');
+      expect(out.join('\n')).not.toContain('reported');
+    });
+
+    it('preserves incompatible document version refusals without fallback', async () => {
+      vi.mocked(fetch).mockResolvedValueOnce(json({
+        title: 'Conflict', status: 409, code: 'incompatible_document_version',
+        detail: 'Document version does not match the requested filing.',
+      }, 409));
+      expect(await exitOf('documents', 'get', 'ver_incompatible', '--json')).toBe(1);
+      expect(err.join('\n')).toContain('Document version does not match the requested filing.');
+      expect(calls()).toHaveLength(1);
+    });
+
+    it('keeps schema-stable CSV headers across pages even when reason_codes or unavailable first appear on page two', async () => {
+      const page1Row = {
+        company: { ticker: 'AAPL', cik: '0000320193' },
+        fiscal_year: 2026, fiscal_quarter: 4, period: 'annual',
+        period_start: '2025-10-01', period_end: '2026-09-30',
+        calendar_year: 2026, calendar_quarter: 3,
+        ratios: { ratio_gross_margin_pct: 46.2 },
+        quality: { ratio_gross_margin_pct: 'calculated' },
+      };
+      const page2Row = {
+        company: { ticker: 'AAPL', cik: '0000320193' },
+        fiscal_year: 2025, fiscal_quarter: 4, period: 'annual',
+        period_start: '2024-10-01', period_end: '2025-09-30',
+        calendar_year: 2025, calendar_quarter: 3,
+        ratios: { ratio_gross_margin_pct: 45.1 },
+        quality: { ratio_gross_margin_pct: 'estimated' },
+        reason_codes: { ratio_gross_margin_pct: ['estimated_share_count'] },
+        unavailable: { ratio_pe: { reason: 'missing_price', category: 'valuation' } },
+      };
+      vi.mocked(fetch)
+        .mockResolvedValueOnce(page([page1Row], 'p2'))
+        .mockResolvedValueOnce(page([page2Row], null));
+      await run('metrics', 'ratios', 'AAPL', '-p', 'annual', '--all', '--yes', '--output', 'csv');
+      const lines = out.join('\n').split('\n');
+      const header = lines[0]?.split(',') ?? [];
+      expect(header).toContain('quality');
+      expect(header).toContain('reason_codes');
+      expect(header).toContain('unavailable');
+      expect(lines[2]).toContain('estimated_share_count');
+      expect(lines[2]).toContain('missing_price');
+    });
+
+    it('handles foreign listed controls ASML (US GAAP, EUR) and SPOT (IFRS, EUR, 6-K) separately by company', async () => {
+      const asmlRow = {
+        company: { ticker: 'ASML', cik: '0000937966' },
+        fiscal_year: 2025, fiscal_quarter: 4, period: 'annual', period_end: '2025-12-31', currency: 'EUR',
+        source: { form: '20-F', accession: '0000937966-26-000010' },
+        statements: { income_statement: { facts: { is_total_revenue: { value: 28263000000, quality: 'reported', source_kind: 'xbrl', unit_kind: 'money', currency: 'EUR', scale: 1000000 } } } },
+      };
+      const spotRow = {
+        company: { ticker: 'SPOT', cik: '0001639920' },
+        fiscal_year: 2025, fiscal_quarter: 2, period: 'quarterly', period_end: '2025-06-30', currency: 'EUR',
+        source: { form: '6-K', accession: '0001639920-25-000042' },
+        statements: { income_statement: { facts: { is_total_revenue: { value: 4190000000, quality: 'reported', source_kind: 'html', unit_kind: 'money', currency: 'EUR', scale: 1000000 } } } },
+      };
+      vi.mocked(fetch).mockResolvedValueOnce(page([asmlRow])).mockResolvedValueOnce(page([spotRow]));
+      await run('financials', 'ASML', '-p', 'annual', '--as-of', '2026-04-01', '--json');
+      const asmlOut = JSON.parse(out.pop() ?? '');
+      expect(new URL(calls()[0]!.url).searchParams.get('company')).toBe('ASML');
+      expect(asmlOut.data[0].currency).toBe('EUR');
+      expect(asmlOut.data[0].source.form).toBe('20-F');
+
+      await run('financials', 'SPOT', '-p', 'quarterly', '--filing', '0001639920-25-000042', '--json');
+      const spotOut = JSON.parse(out.pop() ?? '');
+      expect(new URL(calls()[1]!.url).searchParams.get('company')).toBe('SPOT');
+      expect(spotOut.data[0].currency).toBe('EUR');
+      expect(spotOut.data[0].source.form).toBe('6-K');
+      expect(spotOut.data[0].statements.income_statement.facts.is_total_revenue.source_kind).toBe('html');
+    });
+
+    it('Screen never resolves an offering and rejects offering flags before HTTP', async () => {
+      const program = createProgram().exitOverride().configureOutput({ writeErr: line => { err.push(line); } });
+      await expect(program.parseAsync(['node', 'invd', 'screen', '--ipo-id', 'r-0001234567-333-299903'])).rejects.toMatchObject({
+        code: 'commander.unknownOption',
+      });
+      expect(fetch).not.toHaveBeenCalled();
+      const screenOp = loadManifest().operations.find(op => op.operationId === 'screenCompanies');
+      expect(screenOp?.params.some(param => param.name.includes('ipo'))).toBe(false);
+      expect(screenOp?.body?.fields.some(field => field.flag.includes('ipo'))).toBe(false);
+    });
   });
 
   it("a group's list is its default: invd filings AAPL --form 10-K; --no-<flag> sends false; dotted filters", async () => {

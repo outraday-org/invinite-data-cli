@@ -61,6 +61,15 @@ what the filing states from your reading of it, and say when a section is missin
 - A company's filer record (former names and tickers, successors): `get_company include=["filer"]`.
 - IPOs from registration to listing: `call_api path=/v1/ipos` (`stage`, `is_spac`, `listing_date.gte`, `company`). An
   announcement over a year old without a registration or a listing reads `dormant`: leave it out of upcoming IPOs.
+- Pre-IPO registration financial statements (`getIpoFinancials`): discover with `search_endpoints q="ipo financials"`,
+  then `call_api path=/v1/ipos/<ipo_id>/financials` (`statement`: `income`, `balance_sheet`, `cash_flow`; `basis`:
+  `as_reported` default or offering-scoped `standardized`; `filing=<accession>` or `as_of=YYYY-MM-DD`, mutually
+  exclusive; `reported_only=true`; `with_formula=true`; 1 credit). Covers admissible S-1, S-1/A, F-1 and F-1/A
+  filings. Values are exact signed decimal strings in the statement's reporting currency (which need not be USD), with
+  canonical `quality`, `source_kind` (independent of period `source.kind` such as `fsn`), `proof_status`,
+  `reason_codes`, `unit_kind`, `currency`, `scale`, `source_cell` and optional `formula`. Historical `as_of` cutoffs
+  never fall back to current, and pre-IPO registration financials never feed `get_financials`, `explain_fact`, or
+  `screen_companies`.
 - Form D private offerings: `call_api path=/v1/offerings query={company: "<ticker or cik>"}`.
 - The SEC comment letters and replies linked to a filing: `call_api path=/v1/filings/<accession>/review-chain`
   (`max_depth=1` for direct links; check `completeness` before saying a chain is complete).

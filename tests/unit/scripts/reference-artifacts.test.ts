@@ -32,6 +32,32 @@ describe('owner reference provenance', () => {
       expect(command.options.map(({ flags }: { flags: string }) => flags)).toContain('--snapshot <value>');
     }
   });
+  it('exports the 20.0.0 financials, metrics explain, and ipos financials options without legacy fields', () => {
+    const artifact = JSON.parse(readFileSync(resolve(ROOT, 'reference/data-cli-reference.snapshot.json'), 'utf8'));
+    expect(artifact.provenance.version).toBe('20.0.0');
+    const byCommand = new Map<string, { options: Array<{ flags: string }> }>(
+      artifact.commands.map((entry: { command: string; options: Array<{ flags: string }> }) => [entry.command, entry]),
+    );
+    const financialsFlags = byCommand.get('financials')?.options.map(({ flags }) => flags) ?? [];
+    expect(financialsFlags).toContain('--reported-only');
+    expect(financialsFlags).toContain('--display-sign <value>');
+
+    const explainFlags = byCommand.get('metrics explain')?.options.map(({ flags }) => flags) ?? [];
+    expect(explainFlags).toEqual(expect.arrayContaining([
+      '--as-of <value>',
+      '--filing <value>',
+      '--max-depth <value>',
+      '--max-members <value>',
+    ]));
+
+    const iposFlags = byCommand.get('ipos financials')?.options.map(({ flags }) => flags) ?? [];
+    expect(iposFlags).toEqual(expect.arrayContaining([
+      '-b, --basis <value>',
+      '--as-of <value>',
+      '--reported-only',
+      '--with-formula',
+    ]));
+  });
   for (const name of ['data-cli-reference.snapshot.json', 'data-plugin-identity.snapshot.json']) {
     it(`checks ${name} source hashes and payload fingerprint offline`, () => {
       const artifact = JSON.parse(readFileSync(resolve(ROOT, 'reference', name), 'utf8'));

@@ -8,9 +8,14 @@ const endpoint = (year: number, value: number | null, unit: string | null = 'USD
 });
 const start = endpoint(2021, 100);
 const end = endpoint(2026, 50);
-const period = (calculations: Record<string, unknown>, facts: Record<string, number> = {}) => ({
+const period = (
+  calculations: Record<string, unknown>,
+  facts: Record<string, number> = {},
+  extra: { quality?: Record<string, unknown>; reason_codes?: Record<string, unknown> } = {},
+) => ({
   company: { ticker: 'AAPL', cik: '0000320193' }, fiscal_year: 2026, fiscal_quarter: 4,
   period: 'annual', period_end: '2026-09-30', horizon: 5, facts, calculations,
+  ...extra,
 });
 const columns = ['company.ticker', 'fiscal_year', 'fiscal_quarter', 'period_end', 'horizon'];
 const shape: ShapeInfo = { list: true, view: 'table', columns, cagrCalculations: true };
@@ -35,7 +40,7 @@ describe('expanded CAGR terminal output', () => {
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]).toMatchObject({ metric_id: 'cagr_revenue', horizon: 5, value });
     expect(result.rows[0]?.explanation).toContain(reason);
-    expect(result.columns).toEqual([...columns, 'company', 'metric_id', 'value', 'explanation']);
+    expect(result.columns).toEqual([...columns, 'company', 'metric_id', 'value', 'quality', 'reason_codes', 'explanation']);
     if (value === null) expect(String(result.rows[0]?.explanation)).not.toMatch(/0%|NaN|Infinity/);
   });
 
@@ -48,10 +53,10 @@ describe('expanded CAGR terminal output', () => {
     const row = period({ legacy: { status: 'not_evaluated' } }, { legacy: -0.05, absent: 0 });
     const result = cagrTable([row]);
     expect(result.rows).toEqual([
-      { company: 'AAPL', horizon: 5, metric_id: 'legacy', value: '-5.00%', explanation: 'Not evaluated' },
-      { company: 'AAPL', horizon: 5, metric_id: 'absent', value: '0.00%', explanation: 'Not evaluated' },
+      { company: 'AAPL', horizon: 5, metric_id: 'legacy', value: '-5.00%', quality: null, reason_codes: null, explanation: 'Not evaluated' },
+      { company: 'AAPL', horizon: 5, metric_id: 'absent', value: '0.00%', quality: null, reason_codes: null, explanation: 'Not evaluated' },
     ]);
-    expect(cagrTable([{ ...row, facts: {}, calculations: undefined }]).rows[0]).toMatchObject({ metric_id: null, value: null, explanation: 'Not evaluated' });
+    expect(cagrTable([{ ...row, facts: {}, calculations: undefined }]).rows[0]).toMatchObject({ metric_id: null, value: null, quality: null, reason_codes: null, explanation: 'Not evaluated' });
     expect(cagrTable([period({ future: { status: 'future_status' } })]).rows[0]?.explanation).toContain('unsupported calculation status');
   });
 
@@ -97,5 +102,51 @@ describe('expanded CAGR terminal output', () => {
     }
     expect(renderBody(body, { ...shape, cagrCalculations: false }, { format: 'table' })).not.toContain('Data missing');
     expect(JSON.stringify(body)).toBe(before);
+  });
+
+  it('marks estimated CAGR values with ≈, preserves reason_codes, and never classifies null quality as reported', () => {
+    chalk.level = 0;
+    const row = period(
+      {
+        cagr_revenue: { status: 'computed', value: 0.125, start, end },
+        cagr_eps_diluted: { status: 'computed', value: -0.0425, start, end },
+        cagr_unknown: { status: 'computed', value: 0.03, start, end },
+      },
+      { cagr_revenue: 0.125, cagr_eps_diluted: -0.0425, cagr_unknown: 0.03 },
+      {
+        quality: { cagr_revenue: 'calculated', cagr_eps_diluted: 'estimated', cagr_unknown: null },
+        reason_codes: { cagr_revenue: [], cagr_eps_diluted: ['estimated_share_count', 'duration_weighted_q4'], cagr_unknown: ['incomplete_proof'] },
+      },
+    );
+    const result = cagrTable([row], columns);
+    expect(result.rows).toEqual([
+      expect.objectContaining({ metric_id: 'cagr_revenue', value: '12.50%', quality: 'calculated', reason_codes: null, explanation: 'Computed' }),
+      expect.objectContaining({
+        metric_id: 'cagr_eps_diluted',
+        value: '≈-4.25%',
+        quality: 'estimated',
+        reason_codes: ['estimated_share_count', 'duration_weighted_q4'],
+        explanation: 'Estimated — estimated_share_count, duration_weighted_q4',
+      }),
+      expect.objectContaining({
+        metric_id: 'cagr_unknown',
+        value: '3.00%',
+        quality: null,
+        reason_codes: ['incomplete_proof'],
+        explanation: 'Computed — incomplete_proof',
+      }),
+    ]);
+
+    const body = { data: [row], has_more: false, next_cursor: null, meta: {} };
+    const table = renderBody(body, shape, { format: 'table' });
+    expect(table).toContain('≈-4.25%');
+    expect(table).toContain('estimated');
+    expect(table).toContain('estimated_share_count, duration_weighted_q4');
+    expect(table).toContain('incomplete_proof');
+    expect(table).not.toContain('reported');
+
+    const jsonOut = JSON.parse(renderBody(body, shape, { format: 'json' }));
+    expect(jsonOut.data[0].quality).toEqual({ cagr_revenue: 'calculated', cagr_eps_diluted: 'estimated', cagr_unknown: null });
+    expect(jsonOut.data[0].reason_codes.cagr_eps_diluted).toEqual(['estimated_share_count', 'duration_weighted_q4']);
   });
 });

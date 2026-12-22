@@ -296,7 +296,7 @@ invd dividends summary AAPL --json
 Read an immutable SEC filing document, its sections and figures, or locate facts in the document
 
 ```bash
-# List where facts appear in a document (optional: --document-version, --fact, --status, --limit, --cursor, --all)
+# List where facts appear in a document (optional: --document-version, --fact, --status, --as-of, --filing, --max-depth, --max-members, --limit, --cursor, --all)
 invd documents fact-places -d dv_01JCA8XK --json
 
 # Get a figure
@@ -413,7 +413,7 @@ invd filings review-chain 0000320193-26-000026 --json
 Read standardized and as-reported financial statements in plain, detailed or presentation form, and the debt maturity schedules of 10-K / 10-Q filings (`financials debt-schedules`)
 
 ```bash
-# Standardized statements [--basis as-reported|standardized, --view summary|detailed|presentation] (optional: --statement, --fiscal-year, --fiscal-quarter, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --as-of, --filing, --sort, --metrics, --fields, --limit, --cursor, --all)
+# Standardized statements [--basis as-reported|standardized, --view summary|detailed|presentation] (optional: --statement, --fiscal-year, --fiscal-quarter, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --as-of, --filing, --sort, --metrics, --fields, --limit, --cursor, --reported-only, --all)
 invd financials AAPL -s income-statement --view detailed --json
 
 # List debt maturity schedules (optional: --accession, --period, --period-end-gte, --period-end-lte, --fields, --limit, --cursor, --all)
@@ -536,7 +536,7 @@ invd investor-documents list AAPL --json
 Offerings from registration to listing
 
 ```bash
-# Get pre-IPO financial statements (optional: --statement, --filing, --fields)
+# Get pre-IPO financial statements (optional: --statement, --basis, --filing, --as-of, --reported-only, --with-formula, --fields)
 invd ipos financials r-0002156369-333-299903 --json
 
 # Get an offering (optional: --fields)
@@ -614,7 +614,7 @@ Ratios, growth, CAGR, the metrics matrix of named companies, the explanation of 
 # List CAGRs (optional: --horizon, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --expand, --as-of, --filing, --all)
 invd metrics cagr AAPL -p annual --json
 
-# Explain a standardized fact (optional: --max-depth, --max-members)
+# Explain a standardized fact (optional: --max-depth, --max-members, --as-of, --filing)
 invd metrics explain "0000320193|is_total_revenue|annual|2026|4" --json
 
 # List growth rates (optional: --basis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)

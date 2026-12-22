@@ -228,13 +228,23 @@ const creditLabel = (credits: number) => `${credits} credit${credits === 1 ? '' 
 const accessLabel = (operation: ManifestOperation) =>
   `plan: ${operation.tier}${operation.freeTrial === undefined ? '' : ` · Free trial: ${operation.freeTrial ? 'eligible' : 'excluded'}`}`;
 
-function helpFooter(operations: readonly ManifestOperation[]): string {
+export function helpFooter(operations: readonly ManifestOperation[]): string {
   const [first] = operations;
   if (!first) return '';
   const cost = operations.length === 1
     ? `Base cost: ${creditLabel(first.credits)} per response · ${accessLabel(first)}`
     : `Base cost per response: ${operations.map(operation => `${Object.values(operation.select ?? {}).join('/')} ${creditLabel(operation.credits)} (${accessLabel(operation)})`).join(', ')}`;
-  const fields = first.fields.length ? `\nFields (--json a,b): ${first.fields.join(', ')}` : '';
+  const fieldSets = operations.map(operation => operation.fields.join(', '));
+  const uniqueFieldSets = [...new Set(fieldSets.filter(Boolean))];
+  let fields = '';
+  if (uniqueFieldSets.length === 1) {
+    fields = `\nFields (--json a,b): ${uniqueFieldSets[0]}`;
+  } else if (uniqueFieldSets.length > 1) {
+    const perVariant = operations
+      .filter(operation => operation.fields.length > 0)
+      .map(operation => `${Object.values(operation.select ?? {}).join('/')}: ${operation.fields.join(', ')}`);
+    fields = `\nFields (--json a,b):\n  ${perVariant.join('\n  ')}`;
+  }
   return `\n${cost}${fields}\n`;
 }
 
@@ -965,6 +975,24 @@ function fundsColumns(operation: ManifestOperation): string[] | undefined {
     : [...operation.columns.slice(0, typeIndex + 1), 'structure', ...operation.columns.slice(typeIndex + 1)];
 }
 
+/**
+ * List operations whose CSV header is fixed to the contract's row fields so optional fields that first appear on
+ * later pages (such as `reason_codes`, `unavailable`, `calculations`, or heterogeneous union fields) are never dropped.
+ */
+const CSV_SCHEMA_OPERATIONS: ReadonlySet<string> = new Set([
+  POSITIONS_LIST,
+  'getStandardizedFinancials',
+  'getStandardizedFinancialsDetailed',
+  'getStandardizedFinancialsPresentation',
+  'getAsReportedFinancials',
+  'getAsReportedFinancialsDetailed',
+  'getAsReportedFinancialsPresentation',
+  'listRatios',
+  'listGrowth',
+  'listCagr',
+  'listMetricsMatrix',
+]);
+
 async function runOperation(operation: ManifestOperation, positionals: unknown[], opts: Opts, context: Context): Promise<void> {
   const fieldsParam = operation.params.some(param => param.name === 'fields');
   const settings = resolveOutput(opts, { knownFields: operation.fields, fieldSelection: operation.fieldSelection, fieldsParam, list: operation.list });
@@ -998,7 +1026,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   const positions = isPositionsOperation(operation.operationId);
   const shape: ShapeInfo = {
     list: operation.list, view: operation.view, ...(columns ? { columns } : {}),
-    ...(positionList ? { csvFields: operation.fields } : {}),
+    ...(CSV_SCHEMA_OPERATIONS.has(operation.operationId) ? { csvFields: operation.fields } : {}),
     ...(operation.operationId === 'listGuidance' ? { guidance: { metrics: operation.guidanceMetrics } } : {}),
     ...(operation.operationId === 'listCagr' && plan.request.query?.expand === 'calculations' ? { cagrCalculations: true } : {}),
     ...(operation.operationId === DEBT_SCHEDULES_LIST ? { debtSchedules: true } : {}),

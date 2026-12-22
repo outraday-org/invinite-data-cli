@@ -13,21 +13,33 @@ number comes from, or how it changed since it was first filed. Companies only: a
 - Range: `fiscal_year_from` / `fiscal_year_to`; otherwise `limit` periods (default 4), newest first.
 - `basis=standardized` (default): values keyed by metric ids that mean the same for every company
   (`is_total_revenue`, `is_net_income`). Read `invinite://catalog/metrics` before choosing or explaining an id.
-- `basis=as_reported`: the company's own XBRL concepts and line labels, as filed. `reported_only=true` drops the
-  values Invinite derived (a Q4 computed from the year, for example).
-- `view=summary` (default) shows statement values. `view=detailed` adds formulas and filing lineage.
-  Standardized detailed also provides `unit` and the `fact_id` for `explain_fact`. `view=presentation`
-  follows the filing's statement tree.
+- `basis=as_reported`: the company's own XBRL concepts and line labels, as filed.
+- `reported_only=true` works on **both** bases (`standardized` and `as_reported`): it keeps only directly reported
+  values (`quality === "reported"`) plus necessary structural ancestors (which carry `value: null`, never an unknown
+  or derived number).
+- `display_sign` (`as_reported` only): `as_filed` (default) or `cash_flow_direction` (negates cash outflows and
+  transforms any attached canonical cash-flow proof to match the displayed sign).
+- `view=summary` (default) shows statement values. `view=detailed` adds canonical `formula` (`expression`,
+  `operands`, `method`, `result`, `rounding`, `uncertainty`), `source_cell` coordinates and filing lineage (`fact_id`
+  for standardized). `view=presentation` follows the filing's statement tree.
+- Every numeric cell across all three views and both bases (including As-Reported summary and member rows) carries
+  `quality` (`reported`, `calculated`, `estimated` or `null` for insufficient proof), `source_kind` (`xbrl`, `html`,
+  `press_release`, `calculation` or `null`), `proof_status` (`complete`, `partial`, `unavailable`), `reason_codes`,
+  `unit_kind` (`money`, `shares`, `per_share`, `ratio`, `percent`, `unknown`), `unit`, `currency` (ISO 4217 for
+  monetary / per-share cells, else `null`) and `scale` (nullable original multiplier). Concise tables mark `≈` for
+  `estimated`, `ᶜ` for `calculated` and `?` for `null` quality. Never label an estimate or unknown-quality cell as
+  filed.
 - For Apple's Products and Services net sales, use `get_financials company=AAPL basis=as_reported view=presentation
   statement=income-statement period=quarterly limit=1`. Presentation includes the breakdown rows the filing printed,
   with each member's caption and dimensions. A group header has no value. Follow the filed order and align rows
   across periods by `key`, since two concepts can both have a line labelled Products.
 - In as-reported summary and detailed, the consolidated lines are in `facts` and the printed breakdowns are in
   `member_facts`. Use their `concept`, `dimensions` and `key` to identify the requested value.
-- For a source cell, inspect the valued presentation node or detailed member in the JSON
-  (`response_format=detailed`). Use that row's `accession` with `read_filing` and locate the original HTML element
-  by `html_tag_id` when present. A derived member has no source cell of its own. Use its detailed formula to trace
-  reported operands.
+- For a source cell, inspect the valued presentation node or detailed row in the JSON (`response_format=detailed`).
+  Use that row's `accession` with `read_filing` and locate the original HTML element by `source_cell` (public
+  `version_ref`, `table`, `row`, `column`, printed text and scale) or `html_tag_id` when present. A derived cell has
+  no direct source cell of its own; inspect its canonical `formula` (`expression` and `operands`) to trace reported
+  and estimated inputs.
 - Which lines add up to a total: in `view=detailed` and `view=presentation` (JSON, `response_format=detailed`) a line
   can carry `calculation`, a list of `{concept, weight}` (as reported: the filer's own calculation linkbase) or
   `{metric_id, weight}` (standardized: the catalog's children). As reported, `value = Σ weight × term value` is the
@@ -50,11 +62,11 @@ number comes from, or how it changed since it was first filed. Companies only: a
   `/v1/financials/as-reported` with XBRL concepts in `metrics`, and `display_sign: "cash_flow_direction"` to show cash
   outflows negative).
 
-State the unit the table gives for each value. As reported, the period's `currency` is the reporting currency of the
-monetary and per-share lines (null when the statements mix currencies); a line has no unit field of its own, so tell
-share counts and per-share values apart by the concept. Per-share values follow later stock splits (the detailed as-reported view
-also shows the value as filed and the `split_factor`). Never mix annual and quarterly values in one column without
-labelling them.
+State the unit and reporting currency each cell gives (`unit_kind`, `unit`, `currency`, `scale`). Foreign issuers
+(20-F, 40-F, qualified 6-K) keep their original reporting currency (for example EUR) on every monetary and per-share
+cell without silently converting or inferring USD. Per-share values follow later stock splits (the detailed view also
+shows `value_as_reported` and `split_factor`). Never mix annual and quarterly values in one column without labelling
+them, and always preserve `≈` and the uncertainty reason when quoting an `estimated` value.
 
 ## Discover selectable filing renderings
 
@@ -87,8 +99,10 @@ Typed company fields filter and sort in their own type: text `country_code`, `st
 `industry`, `exchange`, `sic` (also `between` two whole numbers) and `fiscal_year_end` (MMDD), boolean `is_spac`
 (`eq` true or false), dates `list_date` and `short_interest_as_of` (`gte`, `lte`, `between`, `YYYY-MM-DD`; the latter is
 null until a dated report exists). Name one in `columns` to get it back as a row property. A row's `value_flags` marks
-projected values: `class_a` (EPS as reported per Class A, not a combined figure) and `provisional_close` (a value on a
-close that is not final yet); show the mark with the number.
+projected values: `quality_reported`, `quality_calculated` (`ᶜ`), `quality_estimated` (`≈`, never label an estimate as
+filed), `quality_unknown` (`?`), `class_a` (`ᴬ` EPS as reported per Class A, not a combined figure) and
+`provisional_close` (`ᴾ` a value on a close that is not final yet); show the mark with the number. Pre-IPO registration
+financials never feed Screen or Matrix — use `call_api path=/v1/ipos/{ipo_id}/financials` for offering statements.
 The catalog's fields of kind `debt` (debt maturing within 1, 3 and 5 years, as amounts and as shares of the total;
 TTM only) come from the newest debt maturity table a company filed. A missing value is never zero: that table does
 not prove the horizon, or no table was filed in the last 455 days. With `as_of` they use the tables filed before that
@@ -218,8 +232,10 @@ the comparison.
   `fiscal_year_from` = `fiscal_year_to` and a quarterly, ytd or ttm `period` (otherwise 400).
 - `company` takes a comma list here too; `period`, `fiscal_year_from` / `fiscal_year_to` as for statements.
 
-A ratio or growth value is computed by Invinite from the standardized facts; name it as such, and cite the
-underlying statement values when a conclusion rests on one number.
+A ratio, growth or CAGR row carries per-key `quality` (`reported`, `calculated`, `estimated` or `null`) and
+`reason_codes` maps keyed by the exact returned metric ids. Concise tables mark `≈` for `estimated` (for example when
+inherited from an estimated share count), `ᶜ` for `calculated` and `?` for `null` quality. Never label an estimate as
+filed, and cite the underlying statement values when a conclusion rests on one number.
 
 ### Why a ratio has no number
 
@@ -300,9 +316,14 @@ retain their original qualified names. Page with every filter unchanged.
 
 - Pass `fact_id` (from `get_financials basis=standardized view=detailed`, shape `{cik}|{metric_id}|{period}|{fiscal_year}|{fiscal_quarter}`)
   or `company` + `metric` + `period` + `fiscal_year` (+ `fiscal_quarter`, default 4).
-- It returns the formula, the reported XBRL facts it is built from and their filings (1 credit).
-- `places=true` also locates the value in the filing document (block id, page, HTML tag; 1 more credit). Then
-  `read_filing version_id=<…> blocks=<block>` shows the passage around it.
+- Pass at most one of `as_of=YYYY-MM-DD` (America/New_York cutoff) or `filing=<accession>` to bind both the explanation
+  and any places to that exact historical statement selection. Historical requests never fall back to the current head.
+- It returns `quality`, `source_kind`, `proof_status`, `reason_codes`, `selector`, the canonical `formula`
+  (`expression`, `operands`, `method`, `result`, `rounding`, `uncertainty`), `gaps` and the reported XBRL, checked HTML
+  (`source_cell`) or EX-99 release source facts (1 credit).
+- `places=true` also locates the value and its nested operands in the filing documents (`document_version`,
+  `html_tag_id`, `table_row`, `table_col`, `block_id`, `page`; +1 credit, bounded by `max_depth` 1–6 and `max_members`
+  1–200). Then `read_filing version_id=<…> blocks=<block>` shows the passage around it.
 
 ## How a number changed since it was first filed
 
