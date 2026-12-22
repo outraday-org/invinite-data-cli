@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "19.8.0",
+    "version": "20.0.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -9,11 +9,11 @@
     "engines": {
       "node": ">=20"
     },
-    "verifiedOn": "2026-12-19",
+    "verifiedOn": "2026-12-21",
     "sourceHashes": {
-      "api-contract.json": "786e849c73bfd171ae984d331f956f85099cf151d39b57a134ac7d80104335fe",
-      "openapi.json": "0cd9f4110ae67789f5544afe2a7fa0e0691c3d0c3ec2a24e82b3683491a3f5c6",
-      "package.json": "08362136e1f1acd840cb894836ac00753148bc02072d423456554687f3ee33a3",
+      "api-contract.json": "224caf506434dec88ef7c85bb926f3854dcc3e31b76abcdc5587276fa6282b9c",
+      "openapi.json": "a264832358a072f0625936f0451e737363cc2ea7bc9b4de4bb531b2a74f4a67a",
+      "package.json": "8bbc3a89ac4799e2326c5377724507d1bb5f9cfa32dafd6665c5912159ec137c",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "0e28aa4353a4f001f9907aa9a864c54274d21c90d6a86bcc5eb244b6bc503871",
@@ -34,10 +34,10 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "e642d62877ff215cf51e86dbc4b6c21ed45c578bf7f3cace0acb701b7bdb3d4e",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "12ffdcea6a604faa4b4ba6ddf0db701f91c91ea7e0efba05579a7ce29c49d2ed",
+      "src/generated/cli-manifest.json": "0b708c08b38333cbc9ca3577314976264685c3ae1d38489df2faed2d9a9e9d74",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
-      "src/output/cagr.ts": "665e2ad7549d774021d81bd5a3b6d2c549d8d4721c44726aa17f5b7db999d1e8",
+      "src/output/cagr.ts": "2d5c78f526c923b91edf12e2ebc614eaaddd11a7222148a47ecc7fd454d64bdd",
       "src/output/debt-schedules.ts": "27ed5f5076a0accd752563affa1add356451f7459ef3ea18e80c60c11c61e64d",
       "src/output/field-selection.ts": "c422c9a08579810ac0bf3dcb634d6112c90cd962094f70394b32eeca6f5b0513",
       "src/output/guidance.ts": "fbb78fedff16535940c2433379fafdde72019e9da0bc5d5777fc3d46b081e95c",
@@ -54,14 +54,14 @@
       "src/shared/signals.ts": "7b4db91d55781e926ded99dfe46c84b2cbd56adf8489b8091f6475333a39ceb6",
       "src/shared/spinner.ts": "62e25b34f62faaaa298fbe4664cb0b1eb52fd62b4c82f498718bd14e608d0d87",
       "src/spec-body.ts": "4ba0cc4979894b13fc5124333bb3991c43452c451305a2cfdd6aafd8a6850a8d",
-      "src/spec-commands.ts": "0c9aba77cf1a449dc2589f23d1b9333ccd061bbc604cf094337250c56e90aa16",
+      "src/spec-commands.ts": "f44217523f1a2b981145cd772d55d8c50ef3519a34efa095e9c5d8569d96f9b9",
       "src/spec-flags.ts": "0fa10d6d64534de9c10ba418ad8622edd7a4b504f1a7218b96016ebc3366e9cb",
       "src/spec-manifest.ts": "e7f7ed2c8dff49286804d1f6991da81f07c7fd73df437a85b7b51daf5f399788",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "0cd9f4110ae67789f5544afe2a7fa0e0691c3d0c3ec2a24e82b3683491a3f5c6",
-    "revision": "34b9a61ecd96564a09ee1af682bf1287d62d9ee1",
-    "fingerprint": "43e1082ec7959bb76ad3325311167d741b4940a5e4eac7236a5be092b4de6e0a"
+    "specSha256": "a264832358a072f0625936f0451e737363cc2ea7bc9b4de4bb531b2a74f4a67a",
+    "revision": "e735fd1b498e2b1067d502422957ddf4f49c3aad",
+    "fingerprint": "538b5ffe529064ef0b9972552847827ebf0a2d92cdba8c7045ab03c1750ca2ba"
   },
   "globalOptions": [
     {
@@ -6559,6 +6559,26 @@
           "required": false
         },
         {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
+          "required": false
+        },
+        {
+          "flags": "--max-depth <value>",
+          "description": "Operand tree depth (fact branch only) (e.g. 4)",
+          "required": false
+        },
+        {
+          "flags": "--max-members <value>",
+          "description": "Maximum operands expanded across nested proofs (fact branch only) (e.g. 64)",
+          "required": false
+        },
+        {
           "flags": "-l, --limit <value>",
           "description": "Rows per page (default 25, max 200) (default: 25; e.g. 25)",
           "required": false
@@ -9661,7 +9681,7 @@
         },
         {
           "flags": "--reported-only",
-          "description": "true = only facts the company reported (no derived ones) (default: false; e.g. false) (sends true)",
+          "description": "true = include only proven reported values (quality === \"reported\"), plus necessary structural ancestors; never unknown, calculated or estimated numeric values (default: false; e.g. false) (sends true)",
           "required": false
         },
         {
@@ -12668,8 +12688,42 @@
           ]
         },
         {
+          "flags": "-b, --basis <value>",
+          "description": "Statement basis: as_reported (default) or offering-scoped standardized. (default: \"as_reported\"; e.g. as_reported)",
+          "required": false,
+          "choices": [
+            "as_reported",
+            "standardized"
+          ]
+        },
+        {
           "flags": "--filing <value>",
-          "description": "Exact accession from this offering. Omit to use the current publication. (e.g. 0001520138-26-000519)",
+          "description": "Exact accession from this offering. Mutually exclusive with as_of. Omit to use the current publication. (e.g. 0001520138-26-000519)",
+          "required": false
+        },
+        {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--reported-only",
+          "description": "Keep only directly reported cells (quality === \"reported\"). (default: false; e.g. false) (sends true)",
+          "required": false
+        },
+        {
+          "flags": "--no-reported-only",
+          "description": "Sends reported_only=false",
+          "required": false
+        },
+        {
+          "flags": "--with-formula",
+          "description": "Include validated canonical formula proof on calculated or estimated cells. (default: false; e.g. false) (sends true)",
+          "required": false
+        },
+        {
+          "flags": "--no-with-formula",
+          "description": "Sends with_formula=false",
           "required": false
         },
         {
@@ -14461,6 +14515,16 @@
         {
           "flags": "--max-members <value>",
           "description": "Operands per node (default: 50; e.g. 50)",
+          "required": false
+        },
+        {
+          "flags": "--as-of <value>",
+          "description": "Point in time: the newest rendering of each period filed on or before this day (e.g. 2025-01-31)",
+          "required": false
+        },
+        {
+          "flags": "--filing <value>",
+          "description": "Pin the rendering of one filing (accession) (e.g. 0000320193-25-000079)",
           "required": false
         },
         {
