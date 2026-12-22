@@ -1,6 +1,6 @@
 # invinite-data-cli (`invd`)
 
-CLI **20.0.0 / plugin 0.58.0** (candidate, not yet committed or published):
+CLI **20.0.1 / plugin 0.58.1** (mixed-period screening; 20.0.0 / 0.58.0 published 2026-12-22 from `7a5cbcf` without it):
 - **Mixed-period Screen & Matrix** (Task 6 candidate): adopts Task 5 Data API bundle (`openapi.json` SHA-256 `52cc38ec…`,
   `api-contract.json` fingerprint `a739fd9b…`). `scripts/build-cli-manifest.ts` and `src/spec-manifest.ts` retain
   `--columns` (`screen-columns`) and `--sort` (`screen-sort`) across the widened `ScreenColumnPin` / `ScreenSortSpec`

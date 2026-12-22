@@ -25,6 +25,12 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 20.0.1 (mixed-period screening)
+
+CLI 20.0.1 and plugin 0.58.1 add per-use period pins to `invd screen` and `invd metrics matrix` (`field@annual`,
+`field@quarterly`, `field@ttm`; see "Period pins" below), print one period-end column per basis, keep exact values in
+`--plain` with the flags in a `value_flags` column, and adopt Data API SDK 20.0.1. Unpinned commands are unchanged.
+
 ## Changes in 20.0.0 (canonical formula proof, quality, offering and foreign statements)
 
 CLI 20.0.0 and plugin 0.58.0 adopt the breaking Data API 20.0.0 contract (`2026-12-21`).
