@@ -9,10 +9,10 @@
     "engines": {
       "node": ">=20"
     },
-    "verifiedOn": "2026-12-21",
+    "verifiedOn": "2026-12-22",
     "sourceHashes": {
-      "api-contract.json": "224caf506434dec88ef7c85bb926f3854dcc3e31b76abcdc5587276fa6282b9c",
-      "openapi.json": "a264832358a072f0625936f0451e737363cc2ea7bc9b4de4bb531b2a74f4a67a",
+      "api-contract.json": "5e4888c03648160060fa8c2d9f1196b2d0f216aad97f9a37e5c87f1d35d1e696",
+      "openapi.json": "52cc38ecc215abd63eeb1afd6ea0f3f2099acf3ac2f705be70949f225e0f7736",
       "package.json": "8bbc3a89ac4799e2326c5377724507d1bb5f9cfa32dafd6665c5912159ec137c",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
@@ -32,9 +32,9 @@
       "src/config/auth.ts": "23ade6f5f4a2feb427b8554651a55a30ba1fc026d5488fada70b9a90e838086a",
       "src/config/config-manager.ts": "e5f89c8be2c63e0ceae36b1e95c80d4518e4d818d77453bf1f03a0d113c4766f",
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
-      "src/examples.ts": "e642d62877ff215cf51e86dbc4b6c21ed45c578bf7f3cace0acb701b7bdb3d4e",
+      "src/examples.ts": "428c5d2835584ff2b2873f59ad6a8f79c306e25f07fb83520f86e7d82a2d863f",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "0b708c08b38333cbc9ca3577314976264685c3ae1d38489df2faed2d9a9e9d74",
+      "src/generated/cli-manifest.json": "f915798b0aefef3d6c268b85795b0ac1b10d22868153cdad8c1d5212240fe237",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "2d5c78f526c923b91edf12e2ebc614eaaddd11a7222148a47ecc7fd454d64bdd",
@@ -45,23 +45,24 @@
       "src/output/jq.ts": "632f1daef36cd74ab35938bf7d816fcd53062f8cf622c4240e8520152d02665b",
       "src/output/options.ts": "7c3ebeabb7415dbe28c3841c4fc5a9d669d119acb45b3043b59a145e24d451a3",
       "src/output/portfolio.ts": "ec5f2ca65abcdd47a7d592b653b30c1120347697bbd72f0d42d0ae9a7eb238fa",
-      "src/output/render.ts": "671496e1622dbd4831982113145409feff0e705acc869554820191b490569942",
-      "src/screen-filter.ts": "0acb06435bce1b4de6e5a071b71dc973a9c22096014417c875242f6ec1a722e5",
+      "src/output/render.ts": "a6f50200d7011ddf3f37dccba6b6b2aa85fa7db3a3460105192b42312ba0e9dc",
+      "src/output/screen-matrix.ts": "a0cb1958fcde6b6d294077c7a5c32a9072d234f6cc8703e76ff47dc0f5f4ddb7",
+      "src/screen-filter.ts": "3a2ac3a6892469cab53bb9e67cae12cce7954c74f99aa1b194f944f2abf8fd1c",
       "src/shared/errors.ts": "1053e7113a4b65cc53063f14296a02c0b444b0438a9c77e1c89149726318283d",
       "src/shared/json-mode.ts": "24d4b4a71475ba6301d0c8fe79d70d9304b058d9bb145203bdc545a51e84a85a",
       "src/shared/options.ts": "6783cfa83b301857903bbde46edc238cd7adf80f05f0f33a7a883136de8a27b8",
       "src/shared/prompt.ts": "7736cb146f84382ff17badbabcdf69add6673c4a3695c38759486601f3c87d99",
       "src/shared/signals.ts": "7b4db91d55781e926ded99dfe46c84b2cbd56adf8489b8091f6475333a39ceb6",
       "src/shared/spinner.ts": "62e25b34f62faaaa298fbe4664cb0b1eb52fd62b4c82f498718bd14e608d0d87",
-      "src/spec-body.ts": "4ba0cc4979894b13fc5124333bb3991c43452c451305a2cfdd6aafd8a6850a8d",
-      "src/spec-commands.ts": "f44217523f1a2b981145cd772d55d8c50ef3519a34efa095e9c5d8569d96f9b9",
+      "src/spec-body.ts": "c72ab9bcef089c7be23cceeb6ca50fbd3b5aa9612725c468b41f734709e31711",
+      "src/spec-commands.ts": "e2744a1158628fff5eed2efbe49a22c4370a4bcaf8ec65b83a9df2fb77e66087",
       "src/spec-flags.ts": "0fa10d6d64534de9c10ba418ad8622edd7a4b504f1a7218b96016ebc3366e9cb",
-      "src/spec-manifest.ts": "e7f7ed2c8dff49286804d1f6991da81f07c7fd73df437a85b7b51daf5f399788",
+      "src/spec-manifest.ts": "8ee1c0997987400aceb9a688403d2970fc76de209315ee392a0bc43aafec364a",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "a264832358a072f0625936f0451e737363cc2ea7bc9b4de4bb531b2a74f4a67a",
-    "revision": "e735fd1b498e2b1067d502422957ddf4f49c3aad",
-    "fingerprint": "538b5ffe529064ef0b9972552847827ebf0a2d92cdba8c7045ab03c1750ca2ba"
+    "specSha256": "52cc38ecc215abd63eeb1afd6ea0f3f2099acf3ac2f705be70949f225e0f7736",
+    "revision": "c67b02ca8c5b39eae49633aa49c0edb5abb426b6",
+    "fingerprint": "4bd72bf8d45695a22cac06c42565f22fd28985b1974148876f0cd3dd1f3eacdf"
   },
   "globalOptions": [
     {
@@ -14751,12 +14752,12 @@
       "options": [
         {
           "flags": "--metrics <value>",
-          "description": "One to thirty metric keys or typed identity fields separated by commas. (e.g. is_total_revenue,ratio_gross_margin_pct)",
+          "description": "One to thirty metric keys or typed identity fields separated by commas. Append @annual, @quarterly or @ttm to a period-bearing metric key to pin its period (for example is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue); unpinned keys inherit basis. Pinned requests reject blank slots and duplicate effective (field, basis) selections. (e.g. is_total_revenue,ratio_gross_margin_pct)",
           "required": true
         },
         {
           "flags": "--basis <value>",
-          "description": "Select the annual, TTM or single-quarter prepared period. (default: \"ttm\"; e.g. ttm)",
+          "description": "Default financial period (annual, quarterly or ttm) for unpinned metric keys. (default: \"ttm\"; e.g. ttm)",
           "required": false,
           "choices": [
             "ttm",
@@ -17043,12 +17044,12 @@
         },
         {
           "flags": "--columns <list>",
-          "description": "Fields to return: numeric keys come back in `values`, typed identity fields (for example `country_code`, `list_date`, `is_spac`) as properties of the row, and `value_flags` names the markers of the projected numeric keys. (body columns)",
+          "description": "Fields to return (0–30 items): bare strings inherit the default basis (returned under field in values and value_flags), typed identity fields return as row properties, and {field, basis} objects pin a metric to an explicit period (returned under field@basis). Mixed-period requests reject duplicate effective (field, basis) projections. (body columns)",
           "required": false
         },
         {
           "flags": "--sort <value>",
-          "description": "CIK or a sortable field (a number, text or date field; see GET /v1/catalog/screen-fields). Prefix with - for descending. Missing values always sort last; text sorts by byte value, then CIK. (body sort)",
+          "description": "CIK, a sortable field string (prefix with - for descending), or a period-pinned sort object such as {\"field\":\"is_total_revenue\",\"basis\":\"annual\",\"direction\":\"desc\"}. Missing values always sort last; text sorts by byte value, then CIK. (body sort)",
           "required": false
         },
         {
