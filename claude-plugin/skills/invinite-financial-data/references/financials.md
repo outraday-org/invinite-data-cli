@@ -57,7 +57,7 @@ number comes from, or how it changed since it was first filed. Companies only: a
   both the consolidated lines and the available member rows.
 - A row whose `source.is_preliminary` is true comes from a preliminary source (the earnings release before the 10-Q or
   10-K): say so when you quote it.
-- Only some metrics: the tool has no metric filter. Use `call_api` `path=/v1/financials/standardized`
+- Only some metrics: the tool has no metric filter. Use `call_api` `operation_id=getStandardizedFinancials`
   `query={company: "AAPL", period: "annual", metrics: "is_total_revenue,is_net_income"}` (as-reported:
   `/v1/financials/as-reported` with XBRL concepts in `metrics`, and `display_sign: "cash_flow_direction"` to show cash
   outflows negative).
@@ -71,7 +71,7 @@ them, and always preserve `≈` and the uncertainty reason when quoting an `esti
 ## Discover selectable filing renderings
 
 Resolve the company, then choose basis, statement and period. Use `search_endpoints` to discover
-`listFinancialFilings`, then `call_api path=/v1/financials/filings
+`listFinancialFilings`, then `call_api operation_id=listFinancialFilings
 query={company: "AAPL", basis: "as_reported", statement: "income-statement", period: "annual"}` (1 credit
 per page). Follow every `next_cursor` with the same scope. Preserve partial/pending coverage; an incomplete list
 is not proof of absent history. Only stored queryable renderings are included, including superseded history.
@@ -85,7 +85,7 @@ it selects the latest rendering of each period known by that New York day, poten
 
 ## Screen listed companies and compare the results
 
-Start with the FREE field catalog: `call_api path=/v1/catalog/screen-fields query={limit: 200}`. Follow
+Start with the FREE field catalog: `call_api operation_id=listScreenFields query={limit: 200}`. Follow
 `next_cursor` to find each key's allowed operators, supported bases and unit. Free, Lite, Standard and Pro can use both Screen and Matrix; legacy pay-as-you-go is unchanged.
 They read prepared latest values for `ttm`, `annual` or `quarterly`. `basis` sets the request default (`ttm` when omitted); any filter leaf, column (`{field, basis}`) or sort (`{field, basis, direction}`) in `screen_companies` may pin a different period, and Matrix `metrics` accepts `field@basis` pins (never `"default"`, never `@` inside `screen_companies`, and never a period pin on typed identity fields). Inherited projections return bare field keys; pinned projections return `field@basis` (even when equal to `basis`), and `value_flags` uses the same keys. Requests with any pin add `default_basis` and `period_ends` (one ISO date per used basis, or `null` when unavailable) while keeping `basis` and `period_end` as the reference pair only — never use that reference date to fill another basis's cell. Mixed requests reject duplicate effective `(field, basis)` projections (including repeated identity keys). Each catalog entry names its `label`, `kind`
 (the group), `default_basis` and `value_type` (`number`, `text`, `boolean` or `date`). Beside the financial keys the
@@ -105,7 +105,7 @@ null until a dated report exists). Name one in `columns` to get it back as a row
 projected values: `quality_reported`, `quality_calculated` (`ᶜ`), `quality_estimated` (`≈`, never label an estimate as
 filed), `quality_unknown` (`?`), `class_a` (`ᴬ` EPS as reported per Class A, not a combined figure) and
 `provisional_close` (`ᴾ` a value on a close that is not final yet); show the mark with the number. Pre-IPO registration
-financials never feed Screen or Matrix — use `call_api path=/v1/ipos/{ipo_id}/financials` for offering statements.
+financials never feed Screen or Matrix — use `call_api operation_id=getIpoFinancials path_params={ipo_id: "<ipo_id>"}` for offering statements.
 The catalog's fields of kind `debt` (debt maturing within 1, 3 and 5 years, as amounts and as shares of the total;
 TTM only) come from the newest debt maturity table a company filed. A missing value is never zero: that table does
 not prove the horizon, or no table was filed in the last 455 days. With `as_of` they use the tables filed before that
@@ -235,7 +235,7 @@ Resolve ambiguous tickers with `search_instruments`, then use `call_api` with th
 
 ```json
 {
-  "path": "/v1/metrics/matrix",
+  "operation_id": "listMetricsMatrix",
   "query": {
     "company": "AAPL,MSFT",
     "basis": "annual",
@@ -254,7 +254,7 @@ Use `field@basis` selectors in `metrics` alongside unpinned fields that inherit 
 
 ```json
 {
-  "path": "/v1/metrics/matrix",
+  "operation_id": "listMetricsMatrix",
   "query": {
     "company": "AAPL,MSFT",
     "basis": "ttm",
@@ -377,7 +377,7 @@ retain their original qualified names. Page with every filter unchanged.
 - Use the inventory above to find a selectable original rendering; value-source `original_accession` may differ.
   Read its rendering accession with `filing=`; `as_of=<a date>` gives the state on a day in between.
 - Every value one company ever filed for one XBRL concept and period, one row per filing (oldest first, `is_current`
-  on the value in force): `call_api` `path=/v1/financials/vintages`
+  on the value in force): `call_api` `operation_id=listFinancialVintages`
   `query={company: "AAPL", concept: "RevenueFromContractWithCustomerExcludingAssessedTax", period_end: "2024-09-28"}`
   (name the concept exactly as the company files it, from `basis=as_reported`). Add `period_start` to pick one
   duration (a quarter, not the year to date ending the same day) and `member` for one segment's value.
@@ -389,7 +389,7 @@ reclassification (the line moved), a stock split (`split_factor`), or a wording-
 ## Debt maturity schedules
 
 - The debt maturity tables a company printed in its 10-K / 10-Q filings, newest report first, one row per filing:
-  `call_api` `path=/v1/financials/debt-schedules` `query={company: "AAPL", period: "annual"}` (1 credit).
+  `call_api` `operation_id=listDebtSchedules` `query={company: "AAPL", period: "annual"}` (1 credit).
 - `status` `ready` / `partial` / `no_disclosure` (no table printed); each table names its `scope` (which borrowings)
   and `basis` (principal or cash payments), its rows keep the printed bucket labels (`2026`, `2027-2028`,
   `Thereafter`). `amount` is an exact decimal string already multiplied by the printed scale; `null` with

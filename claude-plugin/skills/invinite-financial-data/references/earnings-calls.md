@@ -42,18 +42,23 @@ how the tone changed, or where something was said.
 | `prosody`, `price_attribution`, `transcript_versions` | voice features, minute price moves next to what was said, published versions | 1 |
 
 Read from the cheapest to the most detailed: press release, guidance, Q&A and comparison usually answer; take the
-transcript only when a claim needs the exact wording.
+transcript only when a claim needs the exact wording. A long transcript is answered in pages of whole paragraphs
+(`transcript`) or turns (`transcript_turns`), `state: "partial"` with `truncation.retry` = the same `get_event` with
+`piece_from` and `transcript_version` (pinned, so a newer version cannot shift positions). Every page re-reads
+the transcript (5 credits); `response_format=detailed` needs fewer pages, and `search_transcripts event_id=<…>`
+(2 credits) finds one passage for less. `press_release`, `prosody` and `price_attribution` page the same way (whole paragraphs or
+list entries); `slides` continue by `slides_pages` (a page range such as `11-40`).
 
 ## Reading the parts
 
 - Every `*_ms` field is milliseconds from the call's start: cite it as `[m:ss]` with the speaker. `qa_start_ms` is
   where the Q&A begins.
 - Guidance: read [Guidance items](#guidance-items) below before quoting or comparing one.
-- Reported non-GAAP figures: `call_api path=/v1/non-gaap query={company: "NVDA", metric: "eps_adjusted_diluted"}`
+- Reported non-GAAP figures: `call_api operation_id=listNonGaapMetrics query={company: "NVDA", metric: "eps_adjusted_diluted"}`
   — each figure as printed in the results release with the GAAP figure it starts from, the adjustment lines and
   `reconciled` (the arithmetic check; `false` = served as printed although it does not add up). `source` names the
   release and the table cell.
-- KPI time series: `call_api path=/v1/kpi-series query={company: "DAL", kpi: "load_factor"}` — one value per
+- KPI time series: `call_api operation_id=listKpiSeries query={company: "DAL", kpi: "load_factor"}` — one value per
   KPI, period and segment from the release tables first, then the release text, then the call (`origin`), with
   `xbrl_check` against the 10-Q / 10-K. A series exists where the company's sector catalog names the KPI:
   `invinite://catalog/kpis` (or `GET /v1/catalog/kpis?sector=airlines`).
@@ -62,12 +67,12 @@ transcript only when a claim needs the exact wording.
 - Investor documents (CFO commentary, shareholder letters, decks, annual reports) are company-published: quote them
   with title, year and page, as the company's statement, not as verified fact.
 - A company's investor documents beyond one call (annual reports, investor-day decks):
-  `call_api path=/v1/investor-documents query={company: "NVDA", kind: "presentation"}`; kinds in
+  `call_api operation_id=listInvestorDocuments query={company: "NVDA", kind: "presentation"}`; kinds in
   `invinite://catalog/document-kinds`.
-- Two versions of a transcript: `call_api path=/v1/events/<event_id>/transcript-diff query={from: <version>, to: <version>}`
+- Two versions of a transcript: `call_api operation_id=getTranscriptDiff path_params={event_id: "<event_id>"} query={from: <version>, to: <version>}`
   (5 credits).
 - The people on a company's calls: `get_company include=["people"]`; one person or all analysts:
-  `call_api path=/v1/people query={company: "NVDA", role: "analyst"}`. Call operators are left out of `/v1/people`
+  `call_api operation_id=listPeople query={company: "NVDA", role: "analyst"}`. Call operators are left out of `/v1/people`
   unless `include_operators: true` (or `role: "operator"`); `/v1/participants?event=` still lists them as a call's
   speakers.
 
@@ -89,7 +94,7 @@ table already shows the useful value per item; quote it with its unit and period
 - **The kind** (`statement_kind`): `outlook` (a forecast), `capital_allocation_intent` (an intention, not a
   declaration), `dividend_declared` (a declared dividend: not a payment), `repurchase_authorized` (an authorized
   buyback: not its execution). Null means the kind is not resolved: call it unclassified, never infer one. Filter with
-  `call_api path=/v1/guidance query={company: "AAPL", statement_kind: "dividend_declared"}` (a comma list;
+  `call_api operation_id=listGuidance query={company: "AAPL", statement_kind: "dividend_declared"}` (a comma list;
   `unclassified` selects the unresolved items).
 - **Dividends stay in Guidance.** A dividend a company declared or intends on a call is a Guidance item, not a
   dividend-calendar entry and not a payment: give the ex-date, pay date or amount paid only from
@@ -99,7 +104,7 @@ table already shows the useful value per item; quote it with its unit and period
   is set only where the API found a visible prior item of the same company, metric key, period, basis, kind, unit and
   currency with numbers on both sides; null otherwise. Quote the deltas it gives; do not compute a change yourself
   across items it did not match.
-- **One metric across calls**: `call_api path=/v1/guidance query={company: "NVDA", metric: "revenue"}`. `metric`
+- **One metric across calls**: `call_api operation_id=listGuidance query={company: "NVDA", metric: "revenue"}`. `metric`
   takes canonical keys only: a named key (`revenue`, `eps_gaap`, `dividend_per_share`, `other_income_expense_net`,
   …), `segment:<slug>`, `segment_growth:<slug>` (a segment's growth, such as Apple's Services) or `other:<slug>` (a
   company-specific metric, the key the rows show). The generic `other` bucket is retired and answers 400: take the key

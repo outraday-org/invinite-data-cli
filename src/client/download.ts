@@ -6,17 +6,24 @@ import { Readable } from 'node:stream';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as WebReadableStream } from 'node:stream/web';
-import { IntegrityError, PartialDownloadError } from '../shared/errors.js';
+import { EXIT, IntegrityError, LocalError, NoAnswerError, PartialDownloadError } from '../shared/errors.js';
 import { onInterrupt } from '../shared/signals.js';
 import { createSpinner } from '../shared/spinner.js';
 
 /** The file host answered a non-2xx status (a signed URL past its life answers 403); nothing was saved. */
-export class DownloadStatusError extends Error {
+export class DownloadStatusError extends LocalError {
   constructor(public status: number) {
-    super(`Download failed with status ${status}`);
+    super(`Download failed with status ${status}`, EXIT.failure, { code: 'download_refused', action: 'wait', remedy: 'Run the command again later.' });
     this.name = 'DownloadStatusError';
   }
 }
+
+/** How long a download may go without a byte before it counts as cut off (a seam for tests). */
+export const stall = { idleMs: 60_000 };
+
+/** An existing file is never replaced unasked. */
+const fileExists = (path: string): LocalError =>
+  new LocalError(`${path} already exists (use --force to overwrite)`, EXIT.failure, { code: 'file_exists', action: 'edit', remedy: 'Pass --force to replace the file, or save it under another name.' });
 
 export interface SaveOptions {
   /** Replace an existing file. */
@@ -37,7 +44,7 @@ export async function exists(path: string): Promise<boolean> {
 async function prepareTarget(file: string, opts: SaveOptions): Promise<string> {
   const path = resolve(file);
   if (!opts.force && await exists(path)) {
-    throw new Error(`${path} already exists (use --force to overwrite)`);
+    throw fileExists(path);
   }
   await mkdir(dirname(path), { recursive: true });
   return path;
@@ -49,7 +56,10 @@ async function prepareTarget(file: string, opts: SaveOptions): Promise<string> {
  * SIGTERM (Ctrl-C) abort `signal` and remove the `.part` file synchronously before the shared
  * interrupt exit (130 / 143, `src/shared/signals.ts`).
  */
-async function writeViaPart(path: string, write: (part: string, signal: AbortSignal) => Promise<void>): Promise<void> {
+async function writeViaPart(
+  path: string,
+  write: (part: string, signal: AbortSignal, abort: (reason: Error) => void) => Promise<void>,
+): Promise<void> {
   const part = `${path}.part`;
   const controller = new AbortController();
   const unregister = onInterrupt(() => {
@@ -57,7 +67,7 @@ async function writeViaPart(path: string, write: (part: string, signal: AbortSig
     rmSync(part, { force: true });
   });
   try {
-    await write(part, controller.signal);
+    await write(part, controller.signal, reason => controller.abort(reason));
     await rename(part, path);
   } catch (error) {
     await rm(part, { force: true });
@@ -141,22 +151,34 @@ export async function saveVerified(
       const { size } = await stat(path);
       return { path, bytes: size, sha256: expected.sha256.toLowerCase(), skipped: true };
     }
-    throw new Error(`${path} already exists (use --force to overwrite${expected.sha256 ? '' : ', or pass --sha256 to accept an identical file'})`);
+    throw fileExists(path);
   }
   await mkdir(dirname(path), { recursive: true });
   const spinner = createSpinner(opts.spinnerText ?? 'Downloading...');
   let digest = '';
   let received = 0;
+  let size: number | undefined;
+  let idle: NodeJS.Timeout | undefined;
   try {
-    await writeViaPart(path, async (part, signal) => {
-      const response = await open(signal);
+    await writeViaPart(path, async (part, signal, abort) => {
+      const touch = () => {
+        clearTimeout(idle);
+        idle = setTimeout(() => abort(new PartialDownloadError(received, size)), stall.idleMs);
+      };
+      touch();
+      const response = await open(signal).catch((error: unknown) => {
+        if (!(error instanceof TypeError)) throw error;
+        throw new NoAnswerError('The file host could not be reached; nothing was saved', {
+          code: 'network_error', action: 'wait', retryable: true, remedy: 'Check the network, then run the command again.',
+        });
+      });
       if (!response.ok || !response.body) throw new DownloadStatusError(response.status);
       const type = mediaType(response.headers?.get('Content-Type'));
       if (expected.contentTypes && !expected.contentTypes.includes(type)) {
         throw new IntegrityError(`Expected ${expected.contentTypes.join(' or ')}, the server sent ${type || 'no media type'}; nothing was saved`);
       }
       const length = response.headers?.get('Content-Encoding') ? null : response.headers?.get('Content-Length');
-      const size = expected.bytes ?? (length && /^\d+$/.test(length) ? Number(length) : undefined);
+      size = expected.bytes ?? (length && /^\d+$/.test(length) ? Number(length) : undefined);
       const shas = [expected.sha256, response.headers?.get('X-Content-SHA256') ?? undefined]
         .filter((value): value is string => Boolean(value))
         .map(value => value.toLowerCase());
@@ -164,6 +186,7 @@ export async function saveVerified(
       const meter = new Transform({
         transform(chunk: Buffer, _encoding, done) {
           received += chunk.length;
+          touch();
           hash.update(chunk);
           done(null, chunk);
         },
@@ -171,7 +194,7 @@ export async function saveVerified(
       try {
         await pipeline(Readable.fromWeb(response.body as WebReadableStream), meter, createWriteStream(part), { signal });
       } catch (error) {
-        if (signal.aborted) throw error;
+        if (signal.aborted) throw signal.reason instanceof PartialDownloadError ? signal.reason : error;
         throw new PartialDownloadError(received, size);
       }
       if (size !== undefined && received < size) throw new PartialDownloadError(received, size);
@@ -187,6 +210,8 @@ export async function saveVerified(
   } catch (error) {
     spinner.fail('Download failed');
     throw error;
+  } finally {
+    clearTimeout(idle);
   }
 }
 

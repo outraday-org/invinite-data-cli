@@ -1,5 +1,5 @@
 import { Command } from 'commander';
-import { UsageError } from '../shared/errors.js';
+import { UsageError, withErrorHandling } from '../shared/errors.js';
 
 /** Every command path of the tree (`''` = the root) with the words completed after it: subcommands and flags. */
 export function completionTable(program: Command): Map<string, string[]> {
@@ -107,12 +107,7 @@ export function registerCompletionCommand(program: Command, apiPaths: () => read
       '  $ invd completion fish > ~/.config/fish/completions/invd.fish',
       '',
     ].join('\n'))
-    .action((shell: string) => {
-      try {
-        process.stdout.write(completionScript(shell, program, apiPaths()));
-      } catch (error) {
-        console.error(error instanceof Error ? error.message : String(error));
-        process.exit(2);
-      }
-    });
+    .action(withErrorHandling(async (shell: string) => {
+      process.stdout.write(completionScript(shell, program, apiPaths()));
+    }));
 }

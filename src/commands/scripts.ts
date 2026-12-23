@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import { Command } from 'commander';
 import { apiCall } from '../client/api-client.js';
-import { UsageError, withErrorHandling } from '../shared/errors.js';
+import { EXIT, LocalError, UsageError, withAnswer, withErrorHandling } from '../shared/errors.js';
+import { writeFinal } from '../shared/json-mode.js';
 
 /** The API's limit on one source (`CreateScriptRequest.source`, `maxLength` 204800). */
 export const MAX_SOURCE_BYTES = 204_800;
@@ -61,7 +62,7 @@ export function registerScriptsUploadCommand(program: Command): void {
     .option('-n, --name <name>', 'Name of the new script (default: the file name without its extension)')
     .option('--description <text>', 'Description of the new script')
     .option('--script <scr-id>', 'Add the next version to this script (scr_…) instead of creating a new one')
-    .option('--json', 'Print the API response as JSON (a Script, or a ScriptVersion with --script)')
+    .option('--json', 'Print exactly one JSON object: the API response (a Script, or a ScriptVersion with --script), with ok and error on a compile error')
     .addHelpText('before', [
       'Examples:',
       '  $ invd scripts upload ema-cross.chart',
@@ -83,12 +84,16 @@ export function registerScriptsUploadCommand(program: Command): void {
       const result = flags.script === undefined
         ? await createScript({ name: flags.name ?? defaultScriptName(file), description: flags.description, source })
         : await createScriptVersion(flags.script, source);
-      if (flags.json) process.stdout.write(`${JSON.stringify(result.body, null, 2)}\n`);
-      else for (const line of formatUpload(result, file)) process.stdout.write(`${line}\n`);
+      if (!flags.json) for (const line of formatUpload(result, file)) process.stdout.write(`${line}\n`);
       const errors = result.version.diagnostics.filter(diagnostic => diagnostic.severity === 'error').length;
       if (result.version.status === 'error') {
-        throw new Error(`${file} did not compile (${errors || 'unknown'} error${errors === 1 ? '' : 's'}); version ${result.version.version} is stored but no alert can use it`);
+        throw withAnswer(new LocalError(
+          `${file} did not compile (${errors || 'unknown'} error${errors === 1 ? '' : 's'}); version ${result.version.version} is stored but no alert can use it`,
+          EXIT.failure,
+          { code: 'compile_failed', action: 'edit', remedy: 'Correct the diagnostics and upload the file again with --script.' },
+        ), result.body);
       }
+      if (flags.json) writeFinal(isRecord(result.body) ? result.body : { data: result.body });
     }));
 }
 
@@ -132,7 +137,9 @@ export async function readSource(file: string): Promise<string> {
     source = await readFile(file, 'utf8');
   } catch (error) {
     const code = isRecord(error) && typeof error.code === 'string' ? error.code : '';
-    throw new Error(code === 'ENOENT' ? `${file}: no such file` : `${file}: cannot be read (${code || String(error)})`);
+    throw new LocalError(code === 'ENOENT' ? `${file}: no such file` : `${file}: cannot be read (${code || String(error)})`, EXIT.failure, {
+      code: 'file_error', action: 'edit', remedy: 'Check the path of the file.',
+    });
   }
   if (!source.trim()) throw new UsageError(`${file} is empty`);
   const bytes = Buffer.byteLength(source, 'utf8');

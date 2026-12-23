@@ -1,5 +1,9 @@
+import { constants } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
-import { UsageError } from '../shared/errors.js';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { EXIT, LocalError, UsageError } from '../shared/errors.js';
 
 /**
  * `--jq <expr>` without a jq dependency: a built-in subset — paths (`.a.b`, `."a-b"`, `.[0]`, `.[]`, `.a?`), pipes,
@@ -221,19 +225,59 @@ export function evaluateJq(expr: string, input: unknown): unknown[] {
 /** One result as `jq -r` prints it. */
 export const jqLine = (value: unknown): string => (typeof value === 'string' ? value : JSON.stringify(value));
 
+/**
+ * Refuses an expression neither the built-in subset nor a `jq` on PATH can compile: before the request, because its answer
+ * is billed and would be lost.
+ */
+export function checkJq(expr: string): void {
+  try {
+    new Parser(tokenize(expr)).parse();
+  } catch (error) {
+    if (!(error instanceof UnsupportedJqError)) throw error;
+    const result = spawnSync('jq', ['-n', `def checked: (${expr}\n); empty`], { encoding: 'utf8' });
+    if (result.error) throw noJq(expr, error, result.error);
+    if (result.status !== 0) throw new UsageError(`--jq: ${result.stderr.trim()}`);
+  }
+}
+
+/** The longest text Node can hold, so also the longest answer `invd` can read; Node's own default is 1 MB. */
+const JQ_MAX_OUTPUT_BYTES = constants.MAX_STRING_LENGTH;
+
+/** `jq` could not be started or did not finish: "install jq" only when there is none. */
+const noJq = (expr: string, error: Error, spawned: NodeJS.ErrnoException): LocalError => (spawned.code === 'ENOENT'
+  ? new UnsupportedJqError(`--jq ${expr}: ${error.message}; the built-in subset covers paths, [], |, ",", length, keys and select(); install jq for the full language`)
+  : new LocalError(`--jq ${expr}: jq could not run to its end (${spawned.message})`, EXIT.failure, { code: 'jq_failed', action: 'edit', remedy: 'Check the jq on your PATH, or print less with the filter.' }));
+
+/**
+ * Keeps an answer `jq` failed on: it was billed, and may hold what is shown only once. stdout is the filter's output
+ * and never the unfiltered answer, so it goes to a file only the person can read, named in the message.
+ */
+function keepAnswer(input: unknown): string {
+  try {
+    const file = join(mkdtempSync(join(tmpdir(), 'invd-answer-')), 'answer.json');
+    writeFileSync(file, `${JSON.stringify(input)}\n`, { mode: 0o600 });
+    return ` The unfiltered answer is kept in ${file}`;
+  } catch {
+    return '';
+  }
+}
+
 /** The output lines of `expr` over `input`: built-in, else a `jq` on PATH, else a usage error. */
 export function runJq(expr: string, input: unknown): string[] {
   try {
     return evaluateJq(expr, input).map(jqLine);
   } catch (error) {
     if (!(error instanceof UnsupportedJqError)) throw error;
-    const result = spawnSync('jq', ['-r', expr], { input: JSON.stringify(input), encoding: 'utf8' });
-    if (result.error) {
-      throw new UnsupportedJqError(
-        `--jq ${expr}: ${error.message}; the built-in subset covers paths, [], |, ",", length, keys and select(); install jq for the full language`,
-      );
+    const result = spawnSync('jq', ['-r', expr], { input: JSON.stringify(input), encoding: 'utf8', maxBuffer: JQ_MAX_OUTPUT_BYTES });
+    // A filter that stops reading early closes its input (EPIPE): its own exit status decides.
+    if (result.error && !(result.status !== null && 'code' in result.error && result.error.code === 'EPIPE')) {
+      const failure = noJq(expr, error, result.error);
+      throw new LocalError(`${failure.message}.${keepAnswer(input)}`, failure.exitCode, failure.problem);
     }
-    if (result.status !== 0) throw new UsageError(`--jq: ${result.stderr.trim()}`);
+    if (result.status !== 0) {
+      const cause = result.stderr.trim() || `jq ended with ${result.signal ?? `exit ${result.status}`}`;
+      throw new UsageError(`--jq: ${cause}.${keepAnswer(input)}`);
+    }
     return result.stdout.split('\n').filter((line, index, all) => line !== '' || index < all.length - 1);
   }
 }

@@ -27,6 +27,7 @@ export const SETTINGS = {
     default: '10',
     description: '--all asks first when one page costs at least this many credits',
   },
+  timeout_seconds: { env: 'INVD_TIMEOUT_SECONDS', default: '60', description: 'longest wait for one API answer, in seconds (1 to 600)' },
   pager: { env: 'INVD_PAGER', default: '', description: 'pager for long human output (else $PAGER; empty = none)' },
   api_key: { env: 'INVD_API_KEY', default: '', description: 'API key fallback when no keychain is available (global file only)' },
 } as const;
@@ -188,7 +189,7 @@ export function setSetting(key: SettingKey, value: string, scope: 'global' | 'lo
   if (key === 'base_url' && scope === 'local') checkProjectBaseUrl(value, localConfigPath());
   const path = scope === 'local' ? localConfigPath() : globalConfigPath();
   const values = scope === 'local' ? readFile(path) : globalValues();
-  writeFile(path, { ...values, [key]: key === 'confirm_credits' ? Number(value) : value });
+  writeFile(path, { ...values, [key]: key === 'confirm_credits' || key === 'timeout_seconds' ? Number(value) : value });
   return path;
 }
 
@@ -207,6 +208,15 @@ export function getBaseUrl(): string {
   // stderr: `getBaseUrl()` runs inside `--json` commands, whose stdout is machine output.
   console.error(`Updated API host to ${DEFAULT_BASE_URL}`);
   return DEFAULT_BASE_URL;
+}
+
+export const isTimeoutSeconds = (value: string): boolean => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 600;
+
+/** `timeout_seconds` in milliseconds; an unusable value is refused by name, never replaced silently. */
+export function requestTimeoutMs(): number {
+  const { value, source } = getSetting('timeout_seconds');
+  if (!isTimeoutSeconds(value)) throw new Error(`timeout_seconds must be a whole number from 1 to 600 (got ${value}, ${source})`);
+  return Number(value) * 1000;
 }
 
 export function setBaseUrl(url: string): void {

@@ -27,22 +27,24 @@ stats and KPIs need Pro):
   `documents` (CFO commentary, shareholder letter) when the event `has_documents`.
 
 Take the exact wording only where a claim needs it: `search_transcripts event_id=<…> q="<words>"` (`mode=literal` for
-an exact figure or term; 1 credit) before the full transcript (`include=["transcript_turns"]`, 5 credits).
+an exact figure or term; 2 credits) before the full transcript (`include=["transcript_turns"]`, 5 credits). A long
+call comes in pages of whole turns (`state: "partial"`): follow `truncation.retry` (`piece_from`, the version
+pinned); each page re-reads the transcript for 5 credits, so read on only while the question needs it.
 For a check against reported numbers: `get_financials company=AAPL period=quarterly limit=2`.
 
 Adjusted figures and operating KPIs come from the results release itself (Pro, 1 credit each):
 
-- `call_api path=/v1/non-gaap query={event: "<event_id>"}` — adjusted EPS, adjusted EBITDA, free cash flow and the
+- `call_api operation_id=listNonGaapMetrics query={event: "<event_id>"}` — adjusted EPS, adjusted EBITDA, free cash flow and the
   other non-GAAP figures as printed, each with the GAAP figure it starts from and the adjustment lines. A row with
   `reconciled: false` does not add up and is shown as printed: say so instead of correcting it.
-- `call_api path=/v1/kpi-series query={company: "AAPL", kpi: "<key>"}` — one operating KPI across periods (an airline's
+- `call_api operation_id=listKpiSeries query={company: "AAPL", kpi: "<key>"}` — one operating KPI across periods (an airline's
   load factor, a bank's net interest margin); the keys of a sector are in `invinite://catalog/kpis`. `yoy_change` is
   points for a percent KPI, percent otherwise.
 
 ## 3. Write the analysis
 
 - **Results vs guidance**: the reported figures against the guidance given on the prior call (one metric's guidance
-  across calls: `call_api path=/v1/guidance query={company: "AAPL", metric: "revenue"}`).
+  across calls: `call_api operation_id=listGuidance query={company: "AAPL", metric: "revenue"}`).
 - **Guidance**: each item with its value and unit, period and GAAP / non-GAAP basis. A point target (a 17 % tax rate,
   a $0.27 dividend per share: `midpoint` with `low` and `high` null) is a value, as are zero and negative targets.
   Guidance without a number (a statement such as "we expect margins to expand") carries `statement_text` and its

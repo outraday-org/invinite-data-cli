@@ -1,10 +1,12 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
+import { errStyle } from '../shared/style.js';
 import {
   SETTINGS,
   getSetting,
   globalConfigPath,
   isSettingKey,
+  isTimeoutSeconds,
   localConfigPath,
   setSetting,
   unsetSetting,
@@ -12,6 +14,7 @@ import {
 } from '../config/config-manager.js';
 import { OUTPUT_FORMATS } from '../output/render.js';
 import { UsageError, withErrorHandling } from '../shared/errors.js';
+import { writeFinal } from '../shared/json-mode.js';
 
 function settingKey(key: string): SettingKey {
   if (!isSettingKey(key)) throw new UsageError(`Unknown setting ${key}. Settings: ${Object.keys(SETTINGS).join(', ')}`);
@@ -22,6 +25,7 @@ function checkValue(key: SettingKey, value: string): void {
   if (key === 'output' && value !== '' && !(OUTPUT_FORMATS as readonly string[]).includes(value)) {
     throw new UsageError(`output must be one of ${OUTPUT_FORMATS.join(', ')}`);
   }
+  if (key === 'timeout_seconds' && !isTimeoutSeconds(value)) throw new UsageError('timeout_seconds must be a whole number from 1 to 600');
   if (key === 'confirm_credits' && !/^\d+$/.test(value)) throw new UsageError('confirm_credits must be a whole number');
   if (key === 'base_url') {
     try {
@@ -55,13 +59,13 @@ export function registerConfigCommands(program: Command): void {
         return { key, value: shown(key, value), source, env: SETTINGS[key].env };
       });
       if (opts.json) {
-        console.log(JSON.stringify({ global: globalConfigPath(), local: localConfigPath(), settings: rows }, null, 2));
+        writeFinal({ global: globalConfigPath(), local: localConfigPath(), settings: rows });
         return;
       }
       for (const row of rows) {
         console.log(`  ${chalk.bold(row.key.padEnd(16))} ${row.value === '' ? chalk.dim('(unset)') : row.value}  ${chalk.dim(`${row.source} · $${row.env}`)}`);
       }
-      console.error(chalk.dim(`\nglobal: ${globalConfigPath()}\nlocal:  ${localConfigPath()}`));
+      console.error(errStyle.dim(`\nglobal: ${globalConfigPath()}\nlocal:  ${localConfigPath()}`));
     }));
 
   config
@@ -85,7 +89,7 @@ export function registerConfigCommands(program: Command): void {
       const name = settingKey(key);
       checkValue(name, value);
       const path = setSetting(name, value, opts.local ? 'local' : 'global');
-      console.error(chalk.green(`${name} = ${shown(name, value)}`) + chalk.dim(` (${path})`));
+      console.error(errStyle.green(`${name} = ${shown(name, value)}`) + errStyle.dim(` (${path})`));
     }));
 
   config
@@ -96,7 +100,7 @@ export function registerConfigCommands(program: Command): void {
     .addHelpText('before', 'Examples:\n  $ invd config unset output\n  $ invd config unset base_url --local\n')
     .action(withErrorHandling(async (key: string, opts: { local?: boolean }) => {
       const path = unsetSetting(settingKey(key), opts.local ? 'local' : 'global');
-      console.error(chalk.green(`${key} unset`) + chalk.dim(` (${path})`));
+      console.error(errStyle.green(`${key} unset`) + errStyle.dim(` (${path})`));
     }));
 
   config

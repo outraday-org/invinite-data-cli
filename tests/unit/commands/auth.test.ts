@@ -18,6 +18,8 @@ vi.mock('../../../src/config/auth.js', () => ({
 // config-manager.test.ts's default-URL assertion.
 vi.mock('../../../src/config/config-manager.js', () => ({
   getBaseUrl: () => 'https://data.example.test',
+  getSetting: () => ({ value: '', source: 'default' }),
+  requestTimeoutMs: () => 60_000,
   DASHBOARD_URL: 'https://app.example.test/data-api',
 }));
 
@@ -77,6 +79,7 @@ describe('login commands', () => {
     expect(opened[0].searchParams.get('state')).toMatch(/^[a-f0-9]{32}$/);
     expect(Number(opened[0].searchParams.get('port'))).toBeGreaterThanOrEqual(49_152);
     expect(fetchMock).toHaveBeenNthCalledWith(2, 'https://data.example.test/auth/exchange', {
+      signal: expect.any(AbortSignal),
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: 'exchange-code' }),
@@ -144,6 +147,7 @@ describe('login commands', () => {
     await logout({ fetch: fetchMock });
 
     expect(fetchMock).toHaveBeenCalledWith('https://data.example.test/auth/revoke', {
+      signal: expect.any(AbortSignal),
       method: 'POST',
       headers: { Authorization: `Bearer ${key}` },
     });

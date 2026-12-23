@@ -3,6 +3,7 @@ import chalk from 'chalk';
 import { getSetting } from '../config/config-manager.js';
 import { pick } from '../formatters/flatten.js';
 import { UsageError } from '../shared/errors.js';
+import { writeLine } from '../shared/json-mode.js';
 import { cagrTable } from './cagr.js';
 import { debtScheduleTable } from './debt-schedules.js';
 import { CHANGE_COLUMNS, POSITION_COLUMNS, portfolioChangeRows, portfolioRows } from './portfolio.js';
@@ -19,7 +20,8 @@ import { acceptsField } from './field-selection.js';
  * output through `INVD_PAGER` / `PAGER` on a terminal.
  */
 export const OUTPUT_FORMATS = ['table', 'plain', 'json', 'jsonl', 'csv'] as const;
-export type OutputFormat = (typeof OUTPUT_FORMATS)[number];
+/** `records` = `--jsonl`: typed rows and a terminal record (`src/output/walk-state.ts`); no `--output` value. */
+export type OutputFormat = (typeof OUTPUT_FORMATS)[number] | 'records';
 
 export interface OutputSettings {
   format: OutputFormat;
@@ -52,11 +54,6 @@ export interface ShapeInfo {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
-
-/** `NO_COLOR` turns colour off unless `FORCE_COLOR` asks for it (chalk reads `FORCE_COLOR` itself). */
-export function applyColorEnv(env: NodeJS.ProcessEnv = process.env): void {
-  if (env.NO_COLOR && !env.FORCE_COLOR) chalk.level = 0;
-}
 
 /** A row reduced to `fields` (dotted paths kept as their dotted key). */
 export function selectFields(row: unknown, fields: readonly string[]): Record<string, unknown> {
@@ -190,7 +187,7 @@ export function renderBody(body: unknown, shape: ShapeInfo, settings: OutputSett
   const shaped = shapeBody(body, shape, settings);
   switch (settings.format) {
     case 'json':
-      return JSON.stringify(shaped, null, 2);
+      return JSON.stringify(shaped);
     case 'jsonl':
       return bodyRows(shaped, shape).map(row => JSON.stringify(row)).join('\n');
     case 'csv': {
@@ -220,7 +217,7 @@ export function emit(text: string, opts: { human?: boolean } = {}): void {
     const result = spawnSync(pager, { shell: true, input: `${text}\n`, stdio: ['pipe', 'inherit', 'inherit'] });
     if (!result.error) return;
   }
-  console.log(text);
+  writeLine(text);
 }
 
 /** The format when none was asked for: the `output` setting, else `table` on a terminal and `plain` in a pipe. */

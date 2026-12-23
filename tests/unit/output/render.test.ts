@@ -1,7 +1,8 @@
 import chalk from 'chalk';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { applyColorEnv, csvColumns, renderBody, selectFields, shapeBody, type ShapeInfo, tableText } from '../../../src/output/render.js';
+import { applyColorEnv } from '../../../src/shared/style.js';
+import { csvColumns, renderBody, selectFields, shapeBody, type ShapeInfo, tableText } from '../../../src/output/render.js';
 import { resolveOutput } from '../../../src/output/options.js';
 import type { FieldSelection } from '../../../src/spec-manifest.js';
 

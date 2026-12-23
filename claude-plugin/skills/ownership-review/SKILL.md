@@ -13,8 +13,8 @@ description: Use when the user asks who owns a company or a fund, which institut
 3. **Funds holding it**: `get_holders symbol=AAPL source=nport`.
 4. **Insiders** (stocks only): `get_insider_trades company=AAPL from=<six months ago>` for historical trades
    (`side=buy` / `sell`; `is_derivative=false` for share trades only). For latest reported positions, use
-   `call_api path=/v1/insider-positions query={company: "AAPL"}`. For historical holding-only lines, use
-   `call_api path=/v1/insider-holdings query={company: "AAPL"}`.
+   `call_api operation_id=listInsiderPositions query={company: "AAPL"}`. For historical holding-only lines, use
+   `call_api operation_id=listInsiderHoldings query={company: "AAPL"}`.
 5. **One insider by name**: `get_insider insider="steven jobs"` (a name works in any case, with or without spaces,
    `-` or `_`; a CIK works too) answers the person, every issuer relationship (director, officer, 10 % owner, titles,
    active) and `return_stats`. A 409 `ambiguous_name` lists the candidates: pass one id. `include=["portfolio"]` is
@@ -22,7 +22,7 @@ description: Use when the user asks who owns a company or a fund, which institut
    did to it, `include=["performance"]` the time-weighted index (grants and tax withholding never count as return);
    each part is billed separately. Coverage is the issuers in the insider data: say so on an empty answer.
    **One insider across issuers**: take the `owner_cik` of a trade row, then `get_insider_trades owner=<cik>` and
-   `call_api path=/v1/insider-positions query={owner: "<cik>"}` for latest reported positions; use
+   `call_api operation_id=listInsiderPositions query={owner: "<cik>"}` for latest reported positions; use
    `/v1/insider-holdings` for historical holding-only lines. Both company and owner filters together intersect.
 6. **One manager's portfolio**: find the CIK with `search_instruments scope=filers phase=manager q=<name>`, then
    `get_holders filer=<cik>` (and `changes=true`).
@@ -34,13 +34,13 @@ description: Use when the user asks who owns a company or a fund, which institut
    `quarter_unavailable`, so keep the range to the quarters you need.
 7. **Holders above 5 % and activists**: `get_holders symbol=AAPL source=13dg` for the current holders of 5 % or more
    by percent of class (one row per Schedule 13D / 13G filing, a group is one row), then `call_api
-   path=/v1/beneficial-ownership query={company: "AAPL"}` for those filings in full, with shares and percent of class
+   operation_id=listBeneficialOwnershipFilings query={company: "AAPL"}` for those filings in full, with shares and percent of class
    per reporting person; `type: "activist"` for 13D only, `current: false` for the whole amendment chain (each filing
    names its predecessor in `supersedes_accession`, how it is known in `supersedes_note`, and its successor in
    `superseded_by`), `filer: "<cik>"` for one holder across companies. Without `company` and `filer`: the whole
    market's filings of the last 7 days. If `meta.coverage.state` is `partial`, say that older filings are still being
    loaded (from `meta.coverage_start` on they are complete); never read an empty page as "no activist".
-8. **Planned insider sales**: `call_api path=/v1/insider-sale-notices query={company: "AAPL"}` for Form 144 notices
+8. **Planned insider sales**: `call_api operation_id=listInsiderSaleNotices query={company: "AAPL"}` for Form 144 notices
    (shares to sell, broker, approximate sale date, the seller's sales of the past three months; `owner: "<cik>"` for
    one seller). A notice is a proposed sale; `executed_trades` lists the seller's Form 4 sales of the issuer within 90
    days that match it (a match, not a filed link), and `get_insider_trades` reads every executed trade.
@@ -51,7 +51,7 @@ description: Use when the user asks who owns a company or a fund, which institut
    Amounts are filed ranges, never exact; filings arrive up to 45 days after the trade; the portfolio and the
    performance are estimates (`estimated: true`) from those ranges, not balances; `returns_after` and `return_stats`
    are exact price returns (after a sale a falling price is good timing). Ranking members by excess return is
-   `call_api path=/v1/politicians query={sort: "-excess_m3_filed"}`; `min_trades` keeps one lucky trade off the list.
+   `call_api operation_id=listPoliticians query={sort: "-excess_m3_filed"}`; `min_trades` keeps one lucky trade off the list.
 
 ## Present it
 

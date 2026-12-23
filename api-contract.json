@@ -6,147 +6,1189 @@
       "code": "invalid_parameter",
       "title": "Invalid parameter",
       "remedy": "Check the parameter against the operation's reference.",
-      "anchor": "invalid_parameter"
+      "anchor": "invalid_parameter",
+      "action": "edit",
+      "transient": false
     },
     {
       "code": "unknown_parameter",
       "title": "Unknown parameter",
       "remedy": "Remove the parameter the operation does not declare.",
-      "anchor": "unknown_parameter"
+      "anchor": "unknown_parameter",
+      "action": "edit",
+      "transient": false
     },
     {
       "code": "cursor_mismatch",
       "title": "Cursor does not match the filters",
       "remedy": "Send the cursor only with the filters it was issued for, or start again without a cursor.",
-      "anchor": "cursor_mismatch"
+      "anchor": "cursor_mismatch",
+      "action": "edit",
+      "transient": false
     },
     {
       "code": "not_covered",
       "title": "Not covered",
       "remedy": "Search for the instrument with GET /v1/instruments?q=…, or read what is served for it with GET /v1/instruments/{symbol}.",
-      "anchor": "not_covered"
+      "anchor": "not_covered",
+      "action": "stop",
+      "transient": false
     },
     {
       "code": "excluded",
       "title": "Excluded",
       "remedy": "Use other content; this item is not available under your licence.",
-      "anchor": "excluded"
+      "anchor": "excluded",
+      "action": "stop",
+      "transient": false
     },
     {
       "code": "not_found",
       "title": "Not found",
       "remedy": "Check the id, or list the collection to find a valid one.",
-      "anchor": "not_found"
+      "anchor": "not_found",
+      "action": "discover",
+      "transient": false
     },
     {
       "code": "plan_required",
       "title": "Plan required",
       "remedy": "Upgrade the plan, or use an operation of your tier (GET /v1/me).",
-      "anchor": "plan_required"
+      "anchor": "plan_required",
+      "action": "stop",
+      "transient": false
     },
     {
       "code": "insufficient_credits",
       "title": "Insufficient credits",
       "remedy": "Add credits on a paid plan, or upgrade from Free, whose credits never renew (GET /v1/me/usage).",
-      "anchor": "insufficient_credits"
+      "anchor": "insufficient_credits",
+      "action": "stop",
+      "transient": false
     },
     {
       "code": "rate_limited",
       "title": "Rate limited",
       "remedy": "Retry after the number of seconds in Retry-After.",
-      "anchor": "rate_limited"
+      "anchor": "rate_limited",
+      "action": "wait",
+      "transient": true
     },
     {
       "code": "idempotency_in_flight",
       "title": "Idempotent request in flight",
       "remedy": "Retry the same request after the first one answers.",
-      "anchor": "idempotency_in_flight"
+      "anchor": "idempotency_in_flight",
+      "action": "wait",
+      "transient": false
     },
     {
       "code": "internal",
       "title": "Internal error",
       "remedy": "Retry once, and report the request_id if it repeats.",
-      "anchor": "internal"
+      "anchor": "internal",
+      "action": "stop",
+      "transient": false
     },
     {
       "code": "unauthorized",
       "title": "Unauthorized",
       "remedy": "Send a valid key as Authorization: Bearer <key>.",
-      "anchor": "unauthorized"
+      "anchor": "unauthorized",
+      "action": "authenticate",
+      "transient": false
     },
     {
       "code": "forbidden",
       "title": "Forbidden",
       "remedy": "Use a key that may call this operation.",
-      "anchor": "forbidden"
+      "anchor": "forbidden",
+      "action": "stop",
+      "transient": false
     },
     {
       "code": "unavailable",
       "title": "Service unavailable",
       "remedy": "Retry after the number of seconds in Retry-After.",
-      "anchor": "unavailable"
+      "anchor": "unavailable",
+      "action": "wait",
+      "transient": true
     },
     {
       "code": "conflict",
       "title": "Conflict",
       "remedy": "Read the resource again and repeat the change with its current version.",
-      "anchor": "conflict"
+      "anchor": "conflict",
+      "action": "discover",
+      "transient": false
     },
     {
       "code": "alert_user_limit_reached",
       "title": "End user limit reached",
       "remedy": "Delete or pause one of the end user's alerts, or raise the end user's limit.",
-      "anchor": "alert_user_limit_reached"
+      "anchor": "alert_user_limit_reached",
+      "action": "stop",
+      "transient": false
     },
     {
       "code": "alert_user_paused",
       "title": "End user paused",
       "remedy": "Resume the end user first, or use another end user.",
-      "anchor": "alert_user_paused"
+      "anchor": "alert_user_paused",
+      "action": "stop",
+      "transient": false
     },
     {
       "code": "restart_required",
       "title": "Restart required",
       "remedy": "Start the positions list again without a cursor or snapshot.",
-      "anchor": "restart_required"
+      "anchor": "restart_required",
+      "action": "edit",
+      "transient": false
     },
     {
       "code": "free_ip_rate_limited",
       "title": "Free requests per IP address exceeded",
       "remedy": "Wait, or upgrade to a paid plan.",
-      "anchor": "free_ip_rate_limited"
+      "anchor": "free_ip_rate_limited",
+      "action": "wait",
+      "transient": true
     },
     {
       "code": "free_ip_credits_exhausted",
       "title": "Free credits per IP address used up",
       "remedy": "Wait until the next UTC month, or upgrade to a paid plan.",
-      "anchor": "free_ip_credits_exhausted"
+      "anchor": "free_ip_credits_exhausted",
+      "action": "stop",
+      "transient": false
     },
     {
       "code": "ambiguous_name",
       "title": "Ambiguous name",
       "remedy": "Pass the id of one of the candidates, or a fuller name.",
-      "anchor": "ambiguous_name"
+      "anchor": "ambiguous_name",
+      "action": "discover",
+      "transient": false
     }
   ],
+  "problem_vectors": {
+    "schema": "invinite-data-api/agent-problems",
+    "version": 1,
+    "about": "Shared agent-problem vectors of the Data API (backend tasks/4-api-cli-alignment task 2): produced by the real /v1 plugin and shared helpers (src/lib/v2/agentProblems.test.ts, AGENT_PROBLEMS_UPDATE=1 rewrites); request_id is normalized. Exported in reference/api-contract.json problem_vectors.",
+    "request_id": "<request-id>",
+    "vectors": [
+      {
+        "id": "two-errors-unknown-key-and-enum",
+        "kind": "refusal",
+        "about": "An unknown query key and a bad enum value: ONE 400 naming both, each with a suggestion; the correction succeeds once",
+        "operation_id": "getStandardizedFinancials",
+        "request": {
+          "method": "GET",
+          "url": "/v1/financials/standardized?company=AAPL&period=quaterly&limti=10",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#unknown_parameter",
+            "title": "Unknown parameter",
+            "status": 400,
+            "detail": "Unknown query parameter limti; period: must be one of: annual, quarterly, ytd, ttm.",
+            "code": "unknown_parameter",
+            "param": "limti",
+            "errors": [
+              {
+                "param": "limti",
+                "code": "unknown_parameter",
+                "detail": "limti is not a parameter",
+                "reason": "unknown_key",
+                "path": "/limti",
+                "in": "query",
+                "expected": {
+                  "keys": [
+                    "as_of",
+                    "company",
+                    "cursor",
+                    "fields",
+                    "filing",
+                    "fiscal_quarter",
+                    "fiscal_year",
+                    "fiscal_year.gt",
+                    "fiscal_year.gte",
+                    "fiscal_year.lt",
+                    "fiscal_year.lte",
+                    "limit",
+                    "metrics",
+                    "period",
+                    "reported_only",
+                    "sort",
+                    "statement"
+                  ]
+                },
+                "remedy": "Rename the parameter to limit.",
+                "suggestion": "limit"
+              },
+              {
+                "param": "period",
+                "code": "invalid_parameter",
+                "detail": "period: must be one of: annual, quarterly, ytd, ttm",
+                "reason": "enum",
+                "path": "/period",
+                "in": "query",
+                "expected": {
+                  "enum": [
+                    "annual",
+                    "quarterly",
+                    "ytd",
+                    "ttm"
+                  ]
+                },
+                "remedy": "Set period to quarterly.",
+                "suggestion": "quarterly"
+              }
+            ],
+            "remedy": "Rename the parameter to limit. Set period to quarterly.",
+            "action": "edit",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#unknown_parameter"
+          }
+        },
+        "correction": {
+          "request": {
+            "method": "GET",
+            "url": "/v1/financials/standardized?company=AAPL&period=quarterly&limit=10",
+            "headers": {
+              "authorization": "Bearer test"
+            }
+          },
+          "status": 200
+        }
+      },
+      {
+        "id": "enum-typo-quaterly",
+        "kind": "refusal",
+        "about": "One enum typo: typed issue with the allowed values and the unique one-edit suggestion (the README example)",
+        "operation_id": "getStandardizedFinancials",
+        "request": {
+          "method": "GET",
+          "url": "/v1/financials/standardized?company=AAPL&period=quaterly",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#invalid_parameter",
+            "title": "Invalid parameter",
+            "status": 400,
+            "detail": "period: must be one of: annual, quarterly, ytd, ttm.",
+            "code": "invalid_parameter",
+            "param": "period",
+            "errors": [
+              {
+                "param": "period",
+                "code": "invalid_parameter",
+                "detail": "period: must be one of: annual, quarterly, ytd, ttm",
+                "reason": "enum",
+                "path": "/period",
+                "in": "query",
+                "expected": {
+                  "enum": [
+                    "annual",
+                    "quarterly",
+                    "ytd",
+                    "ttm"
+                  ]
+                },
+                "remedy": "Set period to quarterly.",
+                "suggestion": "quarterly"
+              }
+            ],
+            "remedy": "Set period to quarterly.",
+            "action": "edit",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#invalid_parameter"
+          }
+        }
+      },
+      {
+        "id": "unknown-key-peroid",
+        "kind": "refusal",
+        "about": "peroid=ttm: unknown_key with the suggestion period AND the missing required period — never a silent annual read",
+        "operation_id": "getStandardizedFinancials",
+        "request": {
+          "method": "GET",
+          "url": "/v1/financials/standardized?company=AAPL&peroid=ttm",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#unknown_parameter",
+            "title": "Unknown parameter",
+            "status": 400,
+            "detail": "Unknown query parameter peroid; period: is required.",
+            "code": "unknown_parameter",
+            "param": "peroid",
+            "errors": [
+              {
+                "param": "period",
+                "code": "invalid_parameter",
+                "detail": "period: is required",
+                "reason": "required",
+                "path": "/period",
+                "in": "query",
+                "remedy": "Pass the required parameter period."
+              },
+              {
+                "param": "peroid",
+                "code": "unknown_parameter",
+                "detail": "peroid is not a parameter",
+                "reason": "unknown_key",
+                "path": "/peroid",
+                "in": "query",
+                "expected": {
+                  "keys": [
+                    "as_of",
+                    "company",
+                    "cursor",
+                    "fields",
+                    "filing",
+                    "fiscal_quarter",
+                    "fiscal_year",
+                    "fiscal_year.gt",
+                    "fiscal_year.gte",
+                    "fiscal_year.lt",
+                    "fiscal_year.lte",
+                    "limit",
+                    "metrics",
+                    "period",
+                    "reported_only",
+                    "sort",
+                    "statement"
+                  ]
+                },
+                "remedy": "Rename the parameter to period.",
+                "suggestion": "period"
+              }
+            ],
+            "remedy": "Pass the required parameter period. Rename the parameter to period.",
+            "action": "edit",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#unknown_parameter"
+          }
+        },
+        "correction": {
+          "request": {
+            "method": "GET",
+            "url": "/v1/financials/standardized?company=AAPL&period=ttm",
+            "headers": {
+              "authorization": "Bearer test"
+            }
+          },
+          "status": 200
+        }
+      },
+      {
+        "id": "two-errors-path-and-query",
+        "kind": "refusal",
+        "about": "A bad path parameter and a bad query value in one round (Fastify alone stops at the first request part)",
+        "operation_id": "listInsiderPositionObservations",
+        "request": {
+          "method": "GET",
+          "url": "/v1/insider-positions/bad%20id!/observations?limit=500",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#invalid_parameter",
+            "title": "Invalid parameter",
+            "status": 400,
+            "detail": "id: must match pattern \"^[A-Za-z0-9._:-]{1,128}$\"; limit: must be <= 200.",
+            "code": "invalid_parameter",
+            "param": "id",
+            "errors": [
+              {
+                "param": "id",
+                "code": "invalid_parameter",
+                "detail": "id: must match pattern \"^[A-Za-z0-9._:-]{1,128}$\"",
+                "reason": "format",
+                "path": "/id",
+                "in": "path",
+                "expected": {
+                  "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+                },
+                "remedy": "Pass id in the form ^[A-Za-z0-9._:-]{1,128}$."
+              },
+              {
+                "param": "limit",
+                "code": "invalid_parameter",
+                "detail": "limit: must be <= 200",
+                "reason": "range",
+                "path": "/limit",
+                "in": "query",
+                "expected": {
+                  "maximum": 200
+                },
+                "remedy": "Pass a limit of at most 200, or walk the pages with next_cursor."
+              }
+            ],
+            "remedy": "Pass id in the form ^[A-Za-z0-9._:-]{1,128}$. Pass a limit of at most 200, or walk the pages with next_cursor.",
+            "action": "edit",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#invalid_parameter"
+          }
+        },
+        "correction": {
+          "request": {
+            "method": "GET",
+            "url": "/v1/insider-positions/ip_1/observations?limit=200",
+            "headers": {
+              "authorization": "Bearer test"
+            }
+          },
+          "status": 200
+        }
+      },
+      {
+        "id": "two-errors-body",
+        "kind": "refusal",
+        "about": "An undeclared body field (refused, never stripped) and an empty list in one round",
+        "operation_id": "resolveAlertSubjects",
+        "request": {
+          "method": "POST",
+          "url": "/v1/alert-subjects:resolve",
+          "headers": {
+            "authorization": "Bearer test"
+          },
+          "body": {
+            "inputs": [],
+            "context": {
+              "type": "filing"
+            },
+            "inputz": []
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#invalid_parameter",
+            "title": "Invalid parameter",
+            "status": 400,
+            "detail": "inputs: must NOT have fewer than 1 items; inputz: is not a field of this object.",
+            "code": "invalid_parameter",
+            "param": "inputs",
+            "errors": [
+              {
+                "param": "inputs",
+                "code": "invalid_parameter",
+                "detail": "inputs: must NOT have fewer than 1 items",
+                "reason": "limit",
+                "path": "/inputs",
+                "in": "body",
+                "expected": {
+                  "min_items": 1
+                },
+                "remedy": "Pass at least 1 values in inputs."
+              },
+              {
+                "param": "inputz",
+                "code": "unknown_parameter",
+                "detail": "inputz: is not a field of this object",
+                "reason": "unknown_key",
+                "path": "/inputz",
+                "in": "body",
+                "expected": {
+                  "keys": [
+                    "context",
+                    "inputs"
+                  ]
+                },
+                "remedy": "Rename the field to inputs.",
+                "suggestion": "inputs"
+              }
+            ],
+            "remedy": "Pass at least 1 values in inputs. Rename the field to inputs.",
+            "action": "edit",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#invalid_parameter"
+          }
+        },
+        "correction": {
+          "request": {
+            "method": "POST",
+            "url": "/v1/alert-subjects:resolve",
+            "headers": {
+              "authorization": "Bearer test"
+            },
+            "body": {
+              "inputs": [
+                {
+                  "kind": "symbol",
+                  "value": "AAPL"
+                }
+              ],
+              "context": {
+                "type": "filing"
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      {
+        "id": "body-undeclared-field",
+        "kind": "refusal",
+        "about": "A body that declares its fields refuses an undeclared one (a typo) instead of ignoring it",
+        "operation_id": "updateAlertUserDefaults",
+        "request": {
+          "method": "PATCH",
+          "url": "/v1/me/alert-user-defaults",
+          "headers": {
+            "authorization": "Bearer test"
+          },
+          "body": {
+            "max_actve_alerts": 3
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#invalid_parameter",
+            "title": "Invalid parameter",
+            "status": 400,
+            "detail": "max_actve_alerts: is not a field of this object.",
+            "code": "invalid_parameter",
+            "param": "max_actve_alerts",
+            "errors": [
+              {
+                "param": "max_actve_alerts",
+                "code": "unknown_parameter",
+                "detail": "max_actve_alerts: is not a field of this object",
+                "reason": "unknown_key",
+                "path": "/max_actve_alerts",
+                "in": "body",
+                "expected": {
+                  "keys": [
+                    "max_active_alerts",
+                    "max_fires_per_day",
+                    "max_script_alerts"
+                  ]
+                },
+                "remedy": "Rename the field to max_active_alerts.",
+                "suggestion": "max_active_alerts"
+              }
+            ],
+            "remedy": "Rename the field to max_active_alerts.",
+            "action": "edit",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#invalid_parameter"
+          }
+        },
+        "correction": {
+          "request": {
+            "method": "PATCH",
+            "url": "/v1/me/alert-user-defaults",
+            "headers": {
+              "authorization": "Bearer test"
+            },
+            "body": {
+              "max_active_alerts": 3
+            }
+          },
+          "status": 200
+        }
+      },
+      {
+        "id": "point-in-time-conflict",
+        "kind": "refusal",
+        "about": "as_of and filing together: a conflict, so action ask (the caller chooses the cutoff)",
+        "operation_id": "getStandardizedFinancials",
+        "request": {
+          "method": "GET",
+          "url": "/v1/financials/standardized?company=AAPL&period=annual&as_of=2025-01-01&filing=0000320193-25-000079",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#invalid_parameter",
+            "title": "Invalid parameter",
+            "status": 400,
+            "detail": "as_of and filing select a point in time each; send one of them.",
+            "code": "invalid_parameter",
+            "param": "filing",
+            "errors": [
+              {
+                "param": "filing",
+                "code": "invalid_parameter",
+                "detail": "as_of and filing select a point in time each; send one of them",
+                "reason": "conflict",
+                "path": "/filing",
+                "in": "query",
+                "expected": {
+                  "conflicts_with": [
+                    "/as_of"
+                  ]
+                },
+                "remedy": "Send either as_of (a New York date) or filing (an accession number), not both."
+              }
+            ],
+            "remedy": "Send either as_of (a New York date) or filing (an accession number), not both.",
+            "action": "ask",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#invalid_parameter"
+          }
+        }
+      },
+      {
+        "id": "search-no-searchable-words",
+        "kind": "refusal",
+        "about": "A stopword-only lexical query (exact detail read by backend scripts/search_mode_eval.py)",
+        "operation_id": "searchTranscripts",
+        "request": {
+          "method": "GET",
+          "url": "/v1/search/transcripts?q=the+and",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#invalid_parameter",
+            "title": "Invalid parameter",
+            "status": 400,
+            "detail": "query has no searchable words for mode=lexical.",
+            "code": "invalid_parameter",
+            "param": "q",
+            "errors": [
+              {
+                "param": "q",
+                "code": "invalid_parameter",
+                "detail": "query has no searchable words for mode=lexical",
+                "path": "/q",
+                "in": "query",
+                "remedy": "Check the parameter against the operation's reference."
+              }
+            ],
+            "remedy": "Check the parameter against the operation's reference.",
+            "action": "edit",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#invalid_parameter"
+          }
+        }
+      },
+      {
+        "id": "unauthorized",
+        "kind": "refusal",
+        "about": "No key: 401 authenticate, never retryable",
+        "operation_id": "getStandardizedFinancials",
+        "request": {
+          "method": "GET",
+          "url": "/v1/financials/standardized?company=AAPL&period=annual"
+        },
+        "response": {
+          "status": 401,
+          "headers": {
+            "content-type": "application/problem+json"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#unauthorized",
+            "title": "Unauthorized",
+            "status": 401,
+            "detail": "Missing or invalid Authorization header. Expected: Bearer <api_key>.",
+            "code": "unauthorized",
+            "remedy": "Send a valid key as Authorization: Bearer <key>.",
+            "action": "authenticate",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#unauthorized"
+          }
+        }
+      },
+      {
+        "id": "plan-required",
+        "kind": "refusal",
+        "about": "The usage gate's plan refusal: 403 stop",
+        "operation_id": "getStandardizedFinancials",
+        "request": {
+          "method": "GET",
+          "url": "/v1/financials/standardized?company=AAPL&period=annual",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 403,
+          "headers": {
+            "content-type": "application/problem+json"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#plan_required",
+            "title": "Plan required",
+            "status": 403,
+            "detail": "This endpoint requires pro plan. Your current plan is lite.",
+            "code": "plan_required",
+            "remedy": "Upgrade the plan, or use an operation of your tier (GET /v1/me).",
+            "action": "stop",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#plan_required"
+          }
+        }
+      },
+      {
+        "id": "insufficient-credits",
+        "kind": "refusal",
+        "about": "Credits used up: 402 stop",
+        "operation_id": "getStandardizedFinancials",
+        "request": {
+          "method": "GET",
+          "url": "/v1/financials/standardized?company=AAPL&period=annual",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 402,
+          "headers": {
+            "content-type": "application/problem+json"
+          },
+          "body": {
+            "current_usage": 1000,
+            "included_usage": 1000,
+            "additional_overage_cost": 0,
+            "prepaid_balance_usd": 0,
+            "burn_rate_per_credit_usd": 0.01,
+            "auto_reload": false,
+            "type": "https://data.invinite.com/docs/errors#insufficient_credits",
+            "title": "Insufficient credits",
+            "status": 402,
+            "detail": "Included credits used up. Buy a credit pack to cover overage usage.",
+            "code": "insufficient_credits",
+            "remedy": "Add credits on a paid plan, or upgrade from Free, whose credits never renew (GET /v1/me/usage).",
+            "action": "stop",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#insufficient_credits"
+          }
+        }
+      },
+      {
+        "id": "not-covered",
+        "kind": "refusal",
+        "about": "A subject the API does not serve: 404 stop (known coverage gap, not an error to retry)",
+        "operation_id": "listFilings",
+        "request": {
+          "method": "GET",
+          "url": "/v1/filings?symbol=NOPE",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 404,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#not_covered",
+            "title": "Not covered",
+            "status": 404,
+            "detail": "No instrument is known for NOPE (GET /v1/instruments?q=).",
+            "code": "not_covered",
+            "param": "symbol",
+            "remedy": "Search for the instrument with GET /v1/instruments?q=…, or read what is served for it with GET /v1/instruments/{symbol}.",
+            "action": "stop",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#not_covered"
+          }
+        }
+      },
+      {
+        "id": "rate-limited-read",
+        "kind": "refusal",
+        "about": "A throttled read: wait 2000 ms, then the unchanged request may be sent again",
+        "operation_id": "getStandardizedFinancials",
+        "request": {
+          "method": "GET",
+          "url": "/v1/financials/standardized?company=AAPL&period=annual",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 429,
+          "headers": {
+            "content-type": "application/problem+json",
+            "retry-after": "2"
+          },
+          "body": {
+            "retry_after": 2,
+            "limiting_bucket": "second",
+            "type": "https://data.invinite.com/docs/errors#rate_limited",
+            "title": "Rate limited",
+            "status": 429,
+            "detail": "Rate limit exceeded (per-second). Try again in 2 seconds.",
+            "code": "rate_limited",
+            "remedy": "Retry after the number of seconds in Retry-After.",
+            "action": "wait",
+            "retryable": true,
+            "retry_after_ms": 2000,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#rate_limited"
+          }
+        }
+      },
+      {
+        "id": "rate-limited-write",
+        "kind": "refusal",
+        "about": "A throttled write: wait, but never retryable unchanged (writes are never auto-retried)",
+        "operation_id": "pauseAlert",
+        "request": {
+          "method": "POST",
+          "url": "/v1/alerts/alt_1:pause",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 429,
+          "headers": {
+            "content-type": "application/problem+json",
+            "retry-after": "2"
+          },
+          "body": {
+            "retry_after": 2,
+            "limiting_bucket": "second",
+            "type": "https://data.invinite.com/docs/errors#rate_limited",
+            "title": "Rate limited",
+            "status": 429,
+            "detail": "Rate limit exceeded (per-second). Try again in 2 seconds.",
+            "code": "rate_limited",
+            "remedy": "Retry after the number of seconds in Retry-After.",
+            "action": "wait",
+            "retryable": false,
+            "retry_after_ms": 2000,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#rate_limited"
+          }
+        }
+      },
+      {
+        "id": "unavailable-read",
+        "kind": "refusal",
+        "about": "A search leg outage: 503 wait with Retry-After, retryable for this read",
+        "operation_id": "searchTranscripts",
+        "request": {
+          "method": "GET",
+          "url": "/v1/search/transcripts?q=margin",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 503,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "retry-after": "3"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#unavailable",
+            "title": "Service unavailable",
+            "status": 503,
+            "detail": "Search is temporarily unavailable.",
+            "code": "unavailable",
+            "remedy": "Retry after the number of seconds in Retry-After.",
+            "action": "wait",
+            "retryable": true,
+            "retry_after_ms": 3000,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#unavailable"
+          }
+        }
+      },
+      {
+        "id": "news-search-disabled",
+        "kind": "refusal",
+        "about": "News search switched off: 503 wait without Retry-After (exact detail read by backend scripts/benchmark_data_api_search.py)",
+        "operation_id": "searchNews",
+        "request": {
+          "method": "GET",
+          "url": "/v1/search/news?q=tariffs",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 503,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#unavailable",
+            "title": "Service unavailable",
+            "status": 503,
+            "detail": "News search is not enabled.",
+            "code": "unavailable",
+            "remedy": "Retry after the number of seconds in Retry-After.",
+            "action": "wait",
+            "retryable": true,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#unavailable"
+          }
+        }
+      },
+      {
+        "id": "internal",
+        "kind": "refusal",
+        "about": "An unexpected failure: 500 internal, stop, nothing leaked",
+        "operation_id": "listFilings",
+        "request": {
+          "method": "GET",
+          "url": "/v1/filings?symbol=BOOM",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 500,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#internal",
+            "title": "Internal error",
+            "status": 500,
+            "detail": "Internal server error.",
+            "code": "internal",
+            "remedy": "Retry once, and report the request_id if it repeats.",
+            "action": "stop",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#internal"
+          }
+        }
+      },
+      {
+        "id": "empty-success",
+        "kind": "success",
+        "about": "An empty page is a success, not a failure",
+        "operation_id": "listFilings",
+        "request": {
+          "method": "GET",
+          "url": "/v1/filings?symbol=AAPL&form=10-K",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "data": [],
+            "has_more": false,
+            "next_cursor": null,
+            "meta": {}
+          }
+        }
+      },
+      {
+        "id": "partial-success",
+        "kind": "partial",
+        "about": "A 200 whose meta.coverage.state is partial: useful rows survive, no problem body",
+        "operation_id": "listFilings",
+        "request": {
+          "method": "GET",
+          "url": "/v1/filings?symbol=PART",
+          "headers": {
+            "authorization": "Bearer test"
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "data": [
+              {
+                "accession_number": "0000320193-25-000079",
+                "form": "10-K"
+              }
+            ],
+            "has_more": false,
+            "next_cursor": null,
+            "meta": {
+              "coverage": {
+                "state": "partial",
+                "reason": "upstream_unavailable"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "script-version-cap",
+        "kind": "refusal",
+        "about": "The per-script version cap: exact detail + param matched by invinite convex/alertsPlatform/scripts.ts (task 12)",
+        "operation_id": "createScriptVersion",
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#invalid_parameter",
+            "title": "Invalid parameter",
+            "status": 400,
+            "detail": "source: a script holds at most 20 versions.",
+            "code": "invalid_parameter",
+            "param": "source",
+            "errors": [
+              {
+                "param": "source",
+                "code": "invalid_parameter",
+                "detail": "source: a script holds at most 20 versions",
+                "path": "/source",
+                "remedy": "Create a new script for further versions."
+              }
+            ],
+            "remedy": "Create a new script for further versions.",
+            "action": "edit",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#invalid_parameter"
+          }
+        }
+      },
+      {
+        "id": "script-in-use",
+        "kind": "refusal",
+        "about": "deleteScript while alerts use it: the alt_ ids in detail are read by the Dashboard (task 11)",
+        "operation_id": "deleteScript",
+        "response": {
+          "status": 409,
+          "headers": {
+            "content-type": "application/problem+json"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#conflict",
+            "title": "Conflict",
+            "status": 409,
+            "detail": "The script is used by alerts alt_1, alt_2.",
+            "code": "conflict",
+            "remedy": "Delete the alerts that use this script (or read it as a node of their series plan) first, then delete the script.",
+            "action": "discover",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#conflict"
+          }
+        }
+      },
+      {
+        "id": "unknown-future-code",
+        "kind": "synthetic",
+        "about": "A code this client does not know yet: keep it verbatim, treat an unknown action as stop",
+        "response": {
+          "status": 409,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8"
+          },
+          "body": {
+            "type": "https://data.invinite.com/docs/errors#future_code",
+            "title": "Future code",
+            "status": 409,
+            "detail": "A refusal added after this client was built.",
+            "code": "future_code",
+            "remedy": "Read the documentation of the code.",
+            "action": "reconsider",
+            "retryable": false,
+            "request_id": "<request-id>",
+            "docs_url": "https://data.invinite.com/docs/errors#future_code"
+          }
+        }
+      },
+      {
+        "id": "non-json-upstream",
+        "kind": "synthetic",
+        "about": "A proxy failure before the API answered (HTML, no request id): a typed unavailable without invented ids",
+        "response": {
+          "status": 502,
+          "headers": {
+            "content-type": "text/html",
+            "retry-after": "Thu, 01 Jan 2026 00:00:00 GMT"
+          },
+          "body": "<html><body>502 Bad Gateway</body></html>"
+        }
+      }
+    ]
+  },
   "provenance": {
     "secdoorsOpenapiSha256": "acdf9a64b115fd1a94bd2e6026a62c8122e36e277486a8a6f0b900b4b8c0ee7b",
     "repository": "https://github.com/outraday-org/invinite-data-api",
     "version": "1.0.0",
-    "specSha256": "f2241299cf7b0dda6fd54e9cc36306d3528f968bc19c3aa716938ef8f8bf5653",
+    "specSha256": "a4bfd2bec12a5d7b626e75a425c669d65818aa4b49aea627e35210bac8dd341d",
     "sourceHashes": {
-      "openapi.json": "f2241299cf7b0dda6fd54e9cc36306d3528f968bc19c3aa716938ef8f8bf5653",
+      "openapi.json": "a4bfd2bec12a5d7b626e75a425c669d65818aa4b49aea627e35210bac8dd341d",
       "package.json": "ea96a18c1c987bfee8e8daf3d0b1b3018e96f2c30d556d82c8af049e3934b315",
-      "scripts/export-reference.ts": "a979572f332c516fbd64da9e1733f43b1060488a9e95ef94a2bd03a33d9125fa",
+      "scripts/export-reference.ts": "720f14b21f25930c3d25a4b307804b48d662d3052b0004b083119a00de0bbd57",
       "scripts/gen-secdoors-types.ts": "c8dcc15d74b66a8919fd6c4bfbcfddde15b18b1c1307dbeb8f974feaf4492a2d",
       "scripts/generate-openapi.ts": "fbe46c3e37efc42efc4bfbb854f94559f17bcc1566e6d12b4b5390171881ecb0",
-      "scripts/operation-ids.snapshot.json": "2260e2105a1800e712dc62cafe12c44432c969a48153d671fd669055b418c64e",
+      "scripts/operation-ids.snapshot.json": "8b9032c8505901ea7a06e92d0a6746f29238f5bb87d9d4a15dce3a2e959f65d7",
       "scripts/reference-artifacts.ts": "0ef8e67cb5454a3f50f43de77b0be1aebb7897164ddf3f5288b58dc7d0f47255",
       "scripts/reference-env.ts": "105b341c463b24e99d349d50a96634f83b1b8dca8a669c84730dc93f24e122e0",
       "src/lib/secStore/secdoors-openapi.json": "855651a4b96cc768cf7c1a8979bcc4624a7f3412cc7cfacf3e5a1a7babde4022",
-      "src/lib/v2/problem.ts": "c42411334114dd758c5c5c2c09374547264669cc9adadff3a0d8f881eded3e92"
+      "src/lib/v2/fixtures/agent-problems.json": "282e594b4af28c4f09ab72294e7129606709115913b903724346ae22b21faa37",
+      "src/lib/v2/problem.ts": "fbdf0610ec0c7a04e83b2c8ff9fbdefe2a0cd68d9eea1e26223c457fe7457151"
     },
-    "revision": "ad1a1b7d6407b76c59ab4f825273e25f3fe4586e",
-    "fingerprint": "b250284ae20499aaa13bda22837416564f4e7dcab75d071e255341129dfa0fcf"
+    "revision": "14071bd09611088b1230a8dad848c8d3e68b61d7",
+    "fingerprint": "406c6560e88e17d78769bb2ebd963f1ef5e829e91ece3c70d31fe443b3043b77"
   }
 }

@@ -19,7 +19,7 @@ year (`period=annual`), or a quarter (`period=quarterly fiscal_quarter=…` — 
    operands. As-reported summary also includes `member_facts`. Presentation shows the breakdown in filed order,
    with stable row keys and source cells on valued nodes where available.
 2. **Find selectable renderings**: discover `listFinancialFilings` with `search_endpoints`, then
-   `call_api path=/v1/financials/filings query={company: "AAPL", basis: "as_reported",
+   `call_api operation_id=listFinancialFilings query={company: "AAPL", basis: "as_reported",
    statement: "income-statement", period: "annual"}` (Lite, 1 credit per page). Follow every cursor with unchanged
    scope and retain partial/pending coverage. This lists stored renderings including superseded history, independently
    of table dates and selected filing. Read a returned accession unchanged with `get_financials filing=<accession>`.
@@ -29,7 +29,7 @@ year (`period=annual`), or a quarter (`period=quarterly fiscal_quarter=…` — 
    filings. Optional value filters can still leave a selected rendering's display empty. For a printed breakdown,
    compare the same `key` across inventory renderings.
 3. **Every filing that stated it** (one XBRL concept and period, oldest first, `is_current` on the value in force):
-   `call_api path=/v1/financials/vintages query={company: "AAPL", concept:
+   `call_api operation_id=listFinancialVintages query={company: "AAPL", concept:
    "RevenueFromContractWithCustomerExcludingAssessedTax", period_end: "2023-09-30"}` (Pro; the concept exactly as filed,
    from step 1). Add `period_start` for one quarter rather than the year to date, `member` for one segment.
 4. **A standardized metric's lineage**: `explain_fact company=AAPL metric=is_total_revenue fiscal_year=2023` (formula

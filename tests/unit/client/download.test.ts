@@ -9,7 +9,7 @@ vi.mock('../../../src/shared/spinner.js', () => ({
 }));
 
 import { createHash } from 'node:crypto';
-import { DownloadStatusError, downloadToFile, extensionFor, saveVerified, writeTextFile } from '../../../src/client/download.js';
+import { DownloadStatusError, downloadToFile, extensionFor, saveVerified, stall, writeTextFile } from '../../../src/client/download.js';
 import { installSignalExit } from '../../../src/shared/signals.js';
 
 function streamOf(chunks: string[], failAfter?: number): ReadableStream<Uint8Array> {
@@ -138,6 +138,27 @@ describe('saveVerified', () => {
     expect(error).toBeInstanceOf(DownloadStatusError);
     expect(error).toMatchObject({ status: 403, message: 'Download failed with status 403' });
     expect(await readdir(dir)).toEqual([]);
+  });
+});
+
+describe('a download that stops sending', () => {
+  it('ends after the idle limit as a partial download and leaves no file', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'invd-stall-'));
+    const before = stall.idleMs;
+    stall.idleMs = 50;
+    try {
+      const silent = async (signal: AbortSignal) => new Response(new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('abc'));
+          signal.addEventListener('abort', () => controller.error(signal.reason));
+        },
+      }), { status: 200 });
+      await expect(saveVerified(silent, join(dir, 'f.bin'), { expected: { bytes: 9 } })).rejects.toMatchObject({ name: 'PartialDownloadError', received: 3, expected: 9, exitCode: 7 });
+      expect(await readdir(dir)).toEqual([]);
+    } finally {
+      stall.idleMs = before;
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
 

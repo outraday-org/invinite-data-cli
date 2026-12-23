@@ -178,7 +178,7 @@ describe('generated candidate CAGR command', () => {
   it('keeps network failure and a refused later page as errors with a resume cursor', async () => {
     replies.push(new TypeError('Synthetic network failure'));
     await expect(run('--expand', 'calculations', '--json')).rejects.toThrow('exit 1');
-    expect(out).toEqual([]);
+    expect(out.splice(0).map(line => JSON.parse(line))).toMatchObject([{ ok: false, error: { code: 'network_error', action: 'wait', retryable: true, origin: 'cli', exit_code: 1 } }]);
     replies.push(page([row({ m: { status: 'not_evaluated' } })], 'resume-cursor'), new Response(JSON.stringify({
       title: 'Refused', detail: 'Synthetic later-page refusal', code: 'cursor_mismatch',
     }), { status: 400, headers: { 'Content-Type': 'application/problem+json' } }));

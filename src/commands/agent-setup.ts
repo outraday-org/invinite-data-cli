@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import chalk from 'chalk';
+import { errStyle } from '../shared/style.js';
 import { Command } from 'commander';
 import { UsageError, withErrorHandling } from '../shared/errors.js';
 import { getSourceDir, promptInteractive, RUNTIMES, resolveScope, type Runtime } from './plugin.js';
@@ -110,10 +110,10 @@ export function registerAgentSetupCommand(program: Command): void {
         const skillRoot = scope === 'global' ? config.globalDir : config.localDir ? path.resolve(process.cwd(), config.localDir) : null;
         if (skillRoot && !dryRun) config.install(sourceDir, skillRoot);
         const verb = dryRun ? 'would write' : 'wrote';
-        console.error(chalk.green(`  ✓ ${config.label}`) + chalk.dim(` — ${verb} MCP ${connector.name} → ${mcp}${skillRoot ? `; skills → ${skillRoot}` : ''}`));
+        console.error(errStyle.green(`  ✓ ${config.label}`) + errStyle.dim(` — ${verb} MCP ${connector.name} → ${mcp}${skillRoot ? `; skills → ${skillRoot}` : ''}`));
       }
       console.error(dryRun
-        ? chalk.bold('\nDry run: nothing was written.')
-        : chalk.bold(`\nDone. Restart the agent; it asks you to sign in to ${connector.url} the first time it uses a tool.`));
+        ? errStyle.bold('\nDry run: nothing was written.')
+        : errStyle.bold(`\nDone. Restart the agent; it asks you to sign in to ${connector.url} the first time it uses a tool.`));
     }));
 }

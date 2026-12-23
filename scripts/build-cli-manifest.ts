@@ -17,6 +17,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import {
+  MANIFEST_FORMATS,
   MANIFEST_ITEM_TYPES,
   MANIFEST_METHODS,
   MANIFEST_PARAM_TYPES,
@@ -108,6 +109,9 @@ const schemaSchema = z.object({
   items: z.object({ type: z.unknown().optional(), enum: z.array(z.unknown()).optional() }).passthrough().optional(),
   enum: z.array(z.unknown()).optional(),
   pattern: z.string().optional(),
+  format: z.string().optional(),
+  minimum: z.number().optional(),
+  maximum: z.number().optional(),
   default: z.unknown().optional(),
 }).passthrough();
 
@@ -168,6 +172,15 @@ type JsonSchema = Record<string, unknown>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+/** The date and range constraints a flag value is checked against before a request (`src/spec-values.ts`). */
+const constraintsOf = (schema: JsonSchema): Pick<ManifestParam, 'format' | 'minimum' | 'maximum'> => {
+  const format = MANIFEST_FORMATS.find(candidate => candidate === schema.format);
+  return {
+    ...(format ? { format } : {}),
+    ...(typeof schema.minimum === 'number' ? { minimum: schema.minimum } : {}),
+    ...(typeof schema.maximum === 'number' ? { maximum: schema.maximum } : {}),
+  };
+};
 const isMethod = (value: string): value is ManifestOperation['method'] =>
   MANIFEST_METHODS.some(method => method === value);
 const isParamType = (value: unknown): value is ManifestParam['type'] =>
@@ -311,6 +324,7 @@ function manifestParam(
   }
   if (values) param.enum = values.map(value => String(value));
   if (schema.pattern !== undefined) param.pattern = schema.pattern;
+  Object.assign(param, constraintsOf(schema));
   if (schema.default !== undefined) param.default = schema.default;
   if (parameter.example !== undefined) param.example = parameter.example;
   if (parameter.description) param.description = parameter.description;
@@ -373,6 +387,7 @@ function manifestBodyField(
   if (!json && property.type === 'array' && isItemType(items)) field.items = items;
   const values = property.type === 'array' && isRecord(property.items) ? property.items.enum : property.enum;
   if (Array.isArray(values)) field.enum = values.map(String);
+  if (type === 'string' || type === 'integer' || type === 'number') Object.assign(field, constraintsOf(property));
   if (typeof property.description === 'string') field.description = property.description;
   if (alias !== undefined) field.alias = alias;
   return field;

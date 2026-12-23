@@ -26,7 +26,7 @@ Write down the independent data needs before calling anything:
 - **Earnings calls**: the latest call's results, guidance and Q&A (`get_event company=… include=[…]`).
 - **Ownership**: holders and insider trades (`get_holders`, `get_insider_trades`).
 - **Context**: dividends and splits (`get_company include=[…]`), news and announcements (`get_news`), US macro series
-  (`call_api path=/v1/macro/series` first).
+  (`call_api operation_id=listMacroSeries` first).
 
 Keep only the needs the question asks for. Each one becomes a read.
 

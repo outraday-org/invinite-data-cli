@@ -5,6 +5,7 @@ import { UsageError } from './shared/errors.js';
 import { splitList } from './shared/options.js';
 import { readStdin } from './shared/prompt.js';
 import { attributeName } from './spec-flags.js';
+import { checkValue, valueError } from './spec-values.js';
 import { commandName, type ManifestBodyField, type ManifestBodyVariant, type ManifestOperation } from './spec-manifest.js';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -39,9 +40,11 @@ function setPath(target: Record<string, unknown>, path: readonly string[], value
   setPath(child, rest, value);
 }
 
+const constrained = (field: ManifestBodyField) => ({ ...field, name: field.path.join('.') });
+
 function checkEnum(field: ManifestBodyField, value: unknown): void {
   if (field.enum && (Array.isArray(value) ? value : [value]).some(item => !field.enum?.includes(String(item)))) {
-    throw new UsageError(`--${field.flag} expects one of ${field.enum.join(', ')}`);
+    throw valueError(constrained(field), Array.isArray(value) ? value.join(',') : value);
   }
 }
 
@@ -65,12 +68,10 @@ function fieldValue(field: ManifestBodyField, raw: unknown, identityFields: read
     }
   }
   if (field.type === 'number' || field.type === 'integer') {
-    const value = Number(raw);
-    if (String(raw).trim() === '' || !Number.isFinite(value) || (field.type === 'integer' && !Number.isInteger(value))) {
-      throw new UsageError(`--${field.flag} expects ${field.type === 'integer' ? 'an integer' : 'a number'}`);
-    }
-    return value;
+    checkValue(constrained(field), raw);
+    return Number(raw);
   }
+  if (field.type === 'string' && field.format) checkValue(constrained(field), raw);
   const numeric = field.items === 'integer' || field.items === 'number';
   const value = field.type === 'array' ? splitList(String(raw)).map(item => numeric ? Number(item) : item) : raw;
   const invalidNumber = (item: unknown) => typeof item === 'number' && (!Number.isFinite(item) || (field.items === 'integer' && !Number.isInteger(item)));

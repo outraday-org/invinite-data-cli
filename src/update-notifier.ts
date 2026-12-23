@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import chalk from 'chalk';
+import { errStyle } from './shared/style.js';
 import { configDir } from './config/config-manager.js';
 
 const PACKAGE = '@invinite-org/invinite-data-cli';
@@ -30,7 +30,8 @@ interface State {
   latest?: string;
 }
 
-const statePath = () => join(configDir(), 'update-check.json');
+/** Named for `invd`: the directory is shared with the Web CLI `inv`. */
+const statePath = () => join(configDir(), 'invd-update-check.json');
 
 function readState(): State {
   try {
@@ -45,7 +46,7 @@ export async function runUpdateNotifier(current: string): Promise<void> {
   if (!updateCheckEnabled()) return;
   const state = readState();
   if (state.latest && isNewer(state.latest, current)) {
-    console.error(chalk.yellow(`invd ${state.latest} is available (you have ${current}): npm install -g ${PACKAGE}`));
+    console.error(errStyle.yellow(`invd ${state.latest} is available (you have ${current}): npm install -g ${PACKAGE}`));
   }
   if (state.checkedAt && Date.now() - state.checkedAt < DAY_MS) return;
   let latest = state.latest;

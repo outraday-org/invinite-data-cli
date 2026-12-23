@@ -45,6 +45,7 @@ invd alert-events list --json
 ```bash
 invd alert-events tail                                    # new events only, one JSON line each (polls every 2 s)
 invd alert-events tail --after evt_01JD2Q6A1B2C3D4E5F6G7H8J9K --type alert.fired
+invd alert-events tail --jsonl                            # row records, and a last one with the event to resume after
 ```
 <!-- /invd:hand:alert-events tail -->
 

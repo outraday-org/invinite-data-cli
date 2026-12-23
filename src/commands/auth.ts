@@ -4,11 +4,12 @@ import { hostname } from 'node:os';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
 import { Command } from 'commander';
-import chalk from 'chalk';
+import { errStyle } from '../shared/style.js';
 import { apiCall } from '../client/api-client.js';
 import { clearApiKey, keyHint, resolveApiKey, setApiKey, type ResolvedApiKey } from '../config/auth.js';
-import { DASHBOARD_URL, getBaseUrl } from '../config/config-manager.js';
+import { DASHBOARD_URL, getBaseUrl, requestTimeoutMs } from '../config/config-manager.js';
 import { AuthRequiredError, UsageError, withErrorHandling } from '../shared/errors.js';
+import { writeFinal } from '../shared/json-mode.js';
 import { readStdin } from '../shared/prompt.js';
 import { onInterrupt } from '../shared/signals.js';
 
@@ -123,6 +124,7 @@ export function parsePastedCallback(text: string): { code?: string; state?: stri
 
 async function exchange(dependencies: LoginDependencies, baseUrl: string, code: string): Promise<ExchangeData> {
   const exchangeResponse = await dependencies.fetch(`${baseUrl}/auth/exchange`, {
+    signal: AbortSignal.timeout(requestTimeoutMs()),
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code }),
@@ -210,7 +212,7 @@ export async function login(
   const pasteAbort = new AbortController();
 
   try {
-    const preflight = await dependencies.fetch(loginUrl, { redirect: 'manual' });
+    const preflight = await dependencies.fetch(loginUrl, { redirect: 'manual', signal: AbortSignal.timeout(requestTimeoutMs()) });
     if (preflight.status === 503) {
       throw new Error('OAuth login is not enabled on this deployment. Use `invd auth login --with-token` instead.');
     }
@@ -231,19 +233,19 @@ export async function login(
     } else {
       try {
         await dependencies.openBrowser(loginUrl.toString());
-        console.error(chalk.dim('Opening your browser to complete login...'));
+        console.error(errStyle.dim('Opening your browser to complete login...'));
       } catch {
-        console.error(chalk.yellow('Could not open a browser automatically. Open this URL:'));
+        console.error(errStyle.yellow('Could not open a browser automatically. Open this URL:'));
         console.error(loginUrl.toString());
       }
     }
     const data = await callback;
     const approximateExpiry = new Date(Date.now() + KEY_LIFETIME_MS).toLocaleDateString();
-    console.error(chalk.green('Logged in successfully.'));
+    console.error(errStyle.green('Logged in successfully.'));
     console.error(`  Key hint:   ${data.keyHint}`);
     console.error(`  Label:      ${data.label}`);
     console.error(`  Expires:    approximately ${approximateExpiry} (90 days)`);
-    console.error(chalk.dim(`This sign-in is also listed on your keys page: ${DASHBOARD_URL}/keys`));
+    console.error(errStyle.dim(`This sign-in is also listed on your keys page: ${DASHBOARD_URL}/keys`));
     return data;
   } finally {
     clearTimeout(timeout);
@@ -268,15 +270,16 @@ export async function logout(dependencies: Pick<LoginDependencies, 'fetch'> = de
   const baseUrl = getBaseUrl().replace(/\/$/u, '');
   try {
     const response = await dependencies.fetch(`${baseUrl}/auth/revoke`, {
+      signal: AbortSignal.timeout(requestTimeoutMs()),
       method: 'POST',
       headers: { Authorization: `Bearer ${resolved.key}` },
     });
     if (!response.ok) {
       const envelope = await parseEnvelope<never>(response);
-      console.warn(chalk.yellow(`Warning: remote revocation failed: ${envelope && !envelope.ok ? envelope.error : response.status}`));
+      console.warn(errStyle.yellow(`Warning: remote revocation failed: ${envelope && !envelope.ok ? envelope.error : response.status}`));
     }
   } catch (error) {
-    console.warn(chalk.yellow(`Warning: remote revocation failed: ${errorMessage(error)}`));
+    console.warn(errStyle.yellow(`Warning: remote revocation failed: ${errorMessage(error)}`));
   }
 
   if (resolved.source === 'environment') {
@@ -289,7 +292,7 @@ export async function logout(dependencies: Pick<LoginDependencies, 'fetch'> = de
   }
 
   await clearApiKey();
-  console.error(chalk.green('Logged out locally.'));
+  console.error(errStyle.green('Logged out locally.'));
 }
 
 /**
@@ -322,10 +325,10 @@ export async function status(opts: { offline?: boolean; json?: boolean } = {}): 
     summary.plan = typeof plan === 'object' && plan !== null ? (plan as Record<string, unknown>).name ?? plan : plan;
   }
   if (opts.json) {
-    console.log(JSON.stringify(summary, null, 2));
+    writeFinal(summary);
     return;
   }
-  console.error(chalk.green('Logged in.'));
+  console.error(errStyle.green('Logged in.'));
   for (const [key, entry] of Object.entries(summary)) {
     const value = key === 'plan' ? planLabel(entry) : entry;
     console.log(`  ${key.padEnd(8)}  ${typeof value === 'object' ? JSON.stringify(value) : String(value)}`);
@@ -346,7 +349,7 @@ export function registerAuthCommands(program: Command): void {
         const key = (await readStdin()).trim();
         if (!key) throw new UsageError('--with-token: stdin held no key');
         const where = await setApiKey(key);
-        console.error(chalk.green(`API key saved (${where === 'keychain' ? 'OS keychain' : 'invd.toml'}): ${keyHint(key)}`));
+        console.error(errStyle.green(`API key saved (${where === 'keychain' ? 'OS keychain' : 'invd.toml'}): ${keyHint(key)}`));
         return;
       }
       await login(defaultDependencies, { noBrowser: opts.browser === false });

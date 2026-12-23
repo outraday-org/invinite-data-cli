@@ -27,10 +27,10 @@ Rules:
 - Never mix annual and quarterly values without labelling them; use the same `period` for every company.
 - Growth units differ by tool. Worked conversion for revenue that grew 10%: the growth endpoint
   (`get_metrics kind=growth`) returns `0.10`, a fraction; `screen_companies` and Matrix
-  (`call_api path=/v1/metrics/matrix`) return `10`, in percentage points. Multiply a growth-endpoint fraction by 100
+  (`call_api operation_id=listMetricsMatrix`) return `10`, in percentage points. Multiply a growth-endpoint fraction by 100
   to compare it with Screen or Matrix, and divide a Screen or Matrix value by 100 for the fraction. A screen filter
   `{"field": "growth_total_revenue:yoy", "op": "gt", "value": 10}` means more than 10% growth, not 1,000%.
-- For a latest-values comparison of named companies, use Matrix (`call_api path=/v1/metrics/matrix`). You can keep one
+- For a latest-values comparison of named companies, use Matrix (`call_api operation_id=listMetricsMatrix`). You can keep one
   shared `basis` or compare mixed periods side by side in one call using `field@basis` pins in `metrics` (for example
   `basis=ttm` with `metrics="is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue"`). On mixed rows,
   label each basis's own date from `period_ends` (never fill an unavailable basis with another basis's date or value),

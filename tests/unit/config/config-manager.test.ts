@@ -69,6 +69,21 @@ describe('config-manager', () => {
     expect(() => config.setSetting('api_key', 'x', 'local')).toThrow('never written to a project file');
   });
 
+  it('timeout_seconds: 60 by default, 1 to 600, a wrong value refused by name', async () => {
+    const { requestTimeoutMs } = await import('../../../src/config/config-manager.js');
+    expect(requestTimeoutMs()).toBe(60_000);
+    try {
+      process.env.INVD_TIMEOUT_SECONDS = '5';
+      expect(requestTimeoutMs()).toBe(5_000);
+      for (const wrong of ['0', '601', '1.5', 'soon']) {
+        process.env.INVD_TIMEOUT_SECONDS = wrong;
+        expect(() => requestTimeoutMs(), wrong).toThrow('timeout_seconds must be a whole number from 1 to 600');
+      }
+    } finally {
+      delete process.env.INVD_TIMEOUT_SECONDS;
+    }
+  });
+
   it('a project file points base_url only at a loopback host (it would receive the key)', async () => {
     const config = await load();
     writeFileSync(join(cwd, '.invd.toml'), 'base_url = "http://localhost:4000"\n');

@@ -10,7 +10,11 @@ import { registerConfigCommands } from './commands/config.js';
 import { registerPluginCommands } from './commands/plugin.js';
 import { registerScriptsUploadCommand } from './commands/scripts.js';
 import { DASHBOARD_URL } from './config/config-manager.js';
-import { applyColorEnv } from './output/render.js';
+import { machineModeFor, type OutputFlags } from './output/options.js';
+import { issueError, type UsageError } from './shared/errors.js';
+import { machineModeOf, setMachineMode } from './shared/json-mode.js';
+import { applyColorEnv } from './shared/style.js';
+import { uniqueSuggestion } from './shared/suggest.js';
 import { registerSpecCommands } from './spec-commands.js';
 import { parseManifest, type Manifest } from './spec-manifest.js';
 import { runUpdateNotifier } from './update-notifier.js';
@@ -79,13 +83,36 @@ export function withRemovedCommandHint(text: string): string {
   return `${head}\n\`invd ${match[1]}\` was removed in invd 8.0 (Data API 7.0). Use: ${replacement}\n`;
 }
 
+/** Commander names the allowed values of a flag; a one-letter typo also gets the value it meant. */
+export function withChoiceHint(text: string): string {
+  const match = /argument '([^']*)' is invalid\. Allowed choices are (.+?)\.\s*$/s.exec(text);
+  const meant = match?.[1] && match[2] ? uniqueSuggestion(match[1], match[2].split(', ')) : undefined;
+  return meant ? `${text.trimEnd()}\n(Did you mean ${meant}?)\n` : text;
+}
+
+/** A flag without its value takes the next word, also when that is a flag of the same command: refused, never sent. */
+function swallowedFlag(command: Command): UsageError | undefined {
+  const flags = new Set(command.options.map(option => option.long));
+  for (const option of command.options) {
+    const values: unknown = command.getOptionValue(option.attributeName());
+    const taken = (Array.isArray(values) ? values : [values]).find(value => typeof value === 'string' && flags.has(value));
+    if (taken === undefined || !option.long) continue;
+    return issueError({
+      param: option.long, flag: option.long, reason: 'required', detail: `${option.long} has no value (the next word is ${String(taken)})`,
+      remedy: `Pass ${option.long} with a value.`,
+    });
+  }
+  return undefined;
+}
+
 function topHelp(): string {
   const width = Math.max(...TOP_COMMANDS.map(([command]) => command.length));
   return [
     'Most used:',
     ...TOP_COMMANDS.map(([command, what]) => `  ${command.padEnd(width)}  ${what}`),
     '',
-    'Output: table on a terminal, tab-separated when piped; --json [fields], --output json|jsonl|csv, --jq, --all.',
+    'Output: table on a terminal, tab-separated when piped; --json [fields] = one JSON object, --all --jsonl = records,',
+    '        --output json|jsonl|csv, --jq. Errors: stderr, and the JSON object / last record under --json / --jsonl.',
     `Docs: ${DASHBOARD_URL}/docs/cli · keys and usage: ${DASHBOARD_URL}`,
     '',
   ].join('\n');
@@ -106,11 +133,23 @@ export function createProgram(): Command {
     .configureHelp({ sortSubcommands: true })
     .showSuggestionAfterError()
     // Inherited by every command registered below: a removed 7.x command names its 8.0 replacement.
-    .configureOutput({ outputError: (text, write) => write(withRemovedCommandHint(text)) })
+    .configureOutput({ outputError: (text, write) => write(withChoiceHint(withRemovedCommandHint(text))) })
+    .showHelpAfterError('Run the command with --help for its arguments, flags and accepted values.')
     // Inherited by every command registered below: commander's usage errors become exit code 2 (bin/invd.ts).
     .exitOverride()
     .addHelpText('beforeAll', (context) => (context.command === program ? topHelp() : ''))
     .addHelpText('after', EXIT_HELP)
+    // Before anything can fail: which channel this command's answer and errors go to.
+    .hook('preAction', (_thisCommand, actionCommand) => {
+      const flags = actionCommand.opts<OutputFlags>();
+      const hasOutput = actionCommand.options.some(option => option.long === '--output') || actionCommand.name() === 'api';
+      setMachineMode(machineModeFor(flags, hasOutput));
+      const swallowed = swallowedFlag(actionCommand);
+      if (!swallowed) return;
+      // `--limit --json` made `--json` the limit: read the channel from the words as typed.
+      setMachineMode(machineModeOf(process.argv.slice(2)));
+      throw swallowed;
+    })
     .hook('postAction', async (_thisCommand, actionCommand) => {
       // Always drained, so a long-lived program never carries one command's cost into the next.
       const usage = takeCreditUsage();
@@ -122,7 +161,7 @@ export function createProgram(): Command {
   registerConfigCommands(program);
   registerPluginCommands(program);
   registerAgentSetupCommand(program);
-  registerApiCommand(program);
+  registerApiCommand(program, loadManifest);
   registerCompletionCommand(program, () => [...new Set(loadManifest().operations.map(operation => operation.path))].sort());
   registerSpecCommands(program, loadManifest());
   registerAlertEventsTailCommand(program, loadManifest());

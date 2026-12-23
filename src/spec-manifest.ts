@@ -9,7 +9,16 @@ import { z } from 'zod';
 export const MANIFEST_PARAM_TYPES = ['string', 'integer', 'number', 'boolean', 'array'] as const;
 export const MANIFEST_ITEM_TYPES = ['string', 'integer', 'number'] as const;
 export const MANIFEST_METHODS = ['get', 'post', 'put', 'patch', 'delete'] as const;
+/** The spec `format`s checked locally: a calendar day, a timestamp. */
+export const MANIFEST_FORMATS = ['date', 'date-time'] as const;
 export const MANIFEST_VIEWS = ['table', 'keyValue', 'json'] as const;
+
+/** What the spec demands of one value, checked before a request (`src/spec-values.ts`). */
+const constraintFields = {
+  format: z.enum(MANIFEST_FORMATS).optional(),
+  minimum: z.number().optional(),
+  maximum: z.number().optional(),
+};
 
 const manifestParamSchema = z.object({
   name: z.string().min(1),
@@ -22,6 +31,7 @@ const manifestParamSchema = z.object({
   enum: z.array(z.string()).optional(),
   /** The spec's `pattern` (comma lists like `income-statement,balance-sheet` are patterns, not arrays). */
   pattern: z.string().optional(),
+  ...constraintFields,
   /** Shown in help, never sent — the API applies its own default. */
   default: z.unknown().optional(),
   /** The spec's `example`: shown in help and in the examples, never sent. */
@@ -44,6 +54,7 @@ const bodyFieldSchema = z.object({
     operators: z.array(z.string().min(1)).min(1),
   }).strict()).optional(),
   enum: z.array(z.string()).optional(),
+  ...constraintFields,
   items: z.enum(MANIFEST_ITEM_TYPES).optional(),
   required: z.boolean(),
   description: z.string().optional(),

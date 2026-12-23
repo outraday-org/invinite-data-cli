@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import chalk from 'chalk';
+import { errStyle } from './shared/style.js';
 import { Command, Option } from 'commander';
 import { apiCall, buildUrl, type HttpMethod, type QueryValue, type RequestOptions } from './client/api-client.js';
 import { DownloadStatusError, exists, safeFileName, saveVerified } from './client/download.js';
-import { nextCursorOf, positionsPin, rowsOf, walkPages } from './client/pagination.js';
+import { nextCursorOf, parseMaxPages, positionsPin, rowsOf, walkPages } from './client/pagination.js';
 import { getSetting } from './config/config-manager.js';
 import { exampleLines, peopleHelp, positionsHelp, screenHelp } from './examples.js';
 import { JOB_WAITS, waitForJob } from './job-wait.js';
@@ -14,6 +14,7 @@ import { DEBT_SCHEDULES_LIST, debtScheduleReasonNote } from './output/debt-sched
 import { portfolioKindOf, portfolioNotes } from './output/portfolio.js';
 import { isPositionsOperation, positionsColumns, positionsEmptyTableNote, positionsNotes, POSITIONS_LIST } from './output/insider-positions.js';
 import { addOutputOptions, resolveOutput, type OutputFlags } from './output/options.js';
+import { WalkState } from './output/walk-state.js';
 import {
   bodyRows,
   csvColumns,
@@ -26,9 +27,22 @@ import {
   type OutputSettings,
   type ShapeInfo,
 } from './output/render.js';
-import { ApiError, JobEndedError, PartialResultError, resumeSuffix, UsageError, withErrorHandling } from './shared/errors.js';
+import { inPersonEffect } from './shared/consent.js';
+import {
+  EXIT,
+  issueError,
+  JobEndedError,
+  LocalError,
+  PartialResultError,
+  resumeSuffix,
+  setCallerFlags,
+  UsageError,
+  withAnswer,
+  withErrorHandling,
+} from './shared/errors.js';
+import { holdPartial, setMachineMode, writeFinal } from './shared/json-mode.js';
 import { splitList } from './shared/options.js';
-import { confirmOrRefuse } from './shared/prompt.js';
+import { confirmCost, confirmInPerson } from './shared/prompt.js';
 import { onInterrupt, resumeOnInterrupt } from './shared/signals.js';
 import { requestBody, variantHelp } from './spec-body.js';
 import {
@@ -38,6 +52,7 @@ import {
   type ScreenMatrixShape,
 } from './screen-filter.js';
 import { attributeName, GLOBAL_PARAM_FLAGS } from './spec-flags.js';
+import { checkValue, isCalendarDay, listChoices, valueError } from './spec-values.js';
 import {
   commandName,
   exampleValue,
@@ -131,9 +146,15 @@ const IMPLIED_NOTE: Record<string, string> = { period: 'quarterly with --fiscal-
 const impliedFor = (operation: ManifestOperation): string[] =>
   operation.select ? operation.params.filter(param => param.name in IMPLIED && param.required).map(param => param.name) : [];
 
-function describeParam(param: Pick<ManifestParam, 'description' | 'default' | 'example' | 'type' | 'enum' | 'pattern'>): string {
+function describeParam(param: Pick<ManifestParam, 'description' | 'default' | 'example' | 'type' | 'enum' | 'pattern' | 'format' | 'minimum' | 'maximum'>): string {
   const notes: string[] = [];
   if (param.type === 'array') notes.push(param.enum ? `comma-separated: ${param.enum.join(', ')}` : 'comma-separated');
+  const choices = param.enum ? undefined : listChoices(param.pattern);
+  if (choices) notes.push(`comma-separated: ${choices.join(', ')}`);
+  if (param.format === 'date') notes.push('YYYY-MM-DD');
+  if (param.minimum !== undefined && param.maximum !== undefined) notes.push(`${param.minimum} to ${param.maximum}`);
+  else if (param.minimum !== undefined) notes.push(`at least ${param.minimum}`);
+  else if (param.maximum !== undefined) notes.push(`at most ${param.maximum}`);
   if (param.default !== undefined) notes.push(`default: ${JSON.stringify(param.default)}`);
   if (param.example !== undefined) notes.push(`e.g. ${exampleValue(param.example)}`);
   return [param.description ?? '', notes.length ? `(${notes.join('; ')})` : ''].filter(Boolean).join(' ');
@@ -175,37 +196,28 @@ function bodyOptions(field: ManifestBodyField): Option[] {
   return [new Option(`${short}--${field.flag} <${valueName}>`, description)];
 }
 
-function expectation(param: Pick<ManifestParam, 'type' | 'items' | 'enum' | 'pattern'>): string {
-  if (param.type === 'array') return `a comma-separated list${param.enum ? ` of ${param.enum.join(', ')}` : ''}`;
-  if (param.enum) return `one of ${param.enum.join(', ')}`;
-  if (param.type === 'integer') return 'an integer';
-  if (param.type === 'number') return 'a number';
-  if (param.pattern) return `a value matching ${param.pattern}`;
-  return 'a value';
-}
-
 /** One flag value validated and converted to what goes on the wire; refuses by flag name (exit 2). */
 export function wireValue(param: ManifestParam, raw: unknown): QueryValue {
-  const fail = () => new UsageError(`--${param.flag} expects ${expectation(param)} (got ${JSON.stringify(raw)})`);
   if (param.type === 'boolean') {
-    if (typeof raw !== 'boolean') throw fail();
+    if (typeof raw !== 'boolean') throw valueError(param, raw);
     return String(raw);
   }
+  checkValue(param, raw);
   const text = String(raw);
-  if (param.type === 'array') {
-    const items = splitList(text);
-    const itemOk = (item: string) =>
-      (param.enum ? param.enum.includes(item) : true)
-      && (param.items === 'integer' ? /^-?\d+$/.test(item) : true)
-      && (param.items === 'number' ? Number.isFinite(Number(item)) : true);
-    if (items.length === 0 || !items.every(itemOk)) throw fail();
-    return items;
-  }
-  if (param.type === 'integer' && !/^-?\d+$/.test(text)) throw fail();
-  if (param.type === 'number' && (text.trim() === '' || !Number.isFinite(Number(text)))) throw fail();
-  if (param.enum && !param.enum.includes(text)) throw fail();
-  if (param.pattern && !new RegExp(param.pattern, 'u').test(text)) throw fail();
-  return param.type === 'integer' || param.type === 'number' ? String(Number(text)) : text;
+  if (param.type === 'array') return splitList(text);
+  // A decimal is sent as typed, never re-spelled; a whole number only loses its leading zeros.
+  if (param.type === 'integer' && Number.isSafeInteger(Number(text))) return String(Number(text));
+  return param.type === 'number' ? text.trim() : text;
+}
+
+/** Two flags that each choose the point in time: the person picks one, nothing is assumed. */
+function checkCutoffs(operation: ManifestOperation, values: ReadonlyMap<string, QueryValue>): void {
+  if (!values.has('as_of') || !values.has('filing') || !operation.params.some(param => param.name === 'filing')) return;
+  throw issueError({
+    param: 'filing', flag: '--filing', reason: 'conflict', expected: { conflicts_with: ['as_of'] },
+    detail: '--as-of and --filing select a point in time each; send one of them',
+    remedy: 'Pass either --as-of (a New York date) or --filing (an accession number), not both.',
+  }, 'ask');
 }
 
 /** Validate the supplied comma-list entries using the pinned producer grammar, preserving the original wire value. */
@@ -253,7 +265,12 @@ export function helpFooter(operations: readonly ManifestOperation[]): string {
       .map(operation => `${Object.values(operation.select ?? {}).join('/')}: ${operation.fields.join(', ')}`);
     fields = `\nFields (--json a,b):\n  ${perVariant.join('\n  ')}`;
   }
-  return `\n${cost}${fields}\n`;
+  const pages = operations.every(operation => operation.list)
+    ? '\nPages: one page per call (--limit); the next one with --cursor <next_cursor> and the same filters; --all reads every page, each billed'
+    : '';
+  const effect = operations.length === 1 ? inPersonEffect(first.method, first) : undefined;
+  const consent = effect ? `\nAsks first: ${effect} Only a person at a terminal can confirm it; --yes does not.` : '';
+  return `\n${cost}${pages}${consent}${fields}\n`;
 }
 
 function addPositionals(command: Command, operation: ManifestOperation): void {
@@ -462,12 +479,13 @@ async function planRequest(operation: ManifestOperation, positionals: unknown[],
     }
     values.set(param.name, value);
   }
+  checkCutoffs(operation, values);
   for (const name of impliedFor(operation)) {
     if (values.has(name)) continue;
     const value = IMPLIED[name]?.(values);
     if (value === undefined) continue;
     values.set(name, value);
-    console.error(chalk.dim(`--${name} ${value} assumed (pass --${name} to choose)`));
+    console.error(errStyle.dim(`--${name} ${value} assumed (pass --${name} to choose)`));
   }
 
   if (operation.operationId === POSITIONS_LIST && !values.has('company') && !values.has('owner')) {
@@ -526,8 +544,10 @@ async function planRequest(operation: ManifestOperation, positionals: unknown[],
 const describeRequest = (request: RequestOptions) =>
   `${request.method ?? 'GET'} ${buildUrl(request.path, request.query).replace('%7Bevent_id%7D', '<event_id>')}`;
 
-function printPlan(operation: ManifestOperation, plan: Plan, opts: Opts, all: boolean): void {
-  const asJson = opts.json !== undefined || opts.jq !== undefined || opts.output === 'json' || opts.output === 'jsonl';
+function printPlan(operation: ManifestOperation, plan: Plan, settings: OutputSettings, opts: Opts, all: boolean): void {
+  const machine = settings.format === 'json' || settings.format === 'records';
+  const asJson = machine || opts.jq !== undefined || opts.output === 'jsonl';
+  const effect = inPersonEffect(plan.request.method ?? 'GET', operation, plan.request.body);
   const steps = [
     ...(plan.lookup ? [{ step: 'resolve', request: describeRequest(plan.lookup.request), operation: 'listEvents', credits: plan.lookup.credits }] : []),
     {
@@ -547,21 +567,27 @@ function printPlan(operation: ManifestOperation, plan: Plan, opts: Opts, all: bo
     ? `${lookupCredits ? `${lookupCredits} + ` : ''}${perPage} × pages (the page count is known only during the walk)`
     : String(lookupCredits + perPage);
   if (asJson) {
-    emit(JSON.stringify({ dry_run: true, steps, all, credits_estimate: estimate, credits_estimate_basis: 'base', ...(surcharge ? { credits_estimate_note: surcharge } : {}) }, null, opts.output === 'jsonl' ? undefined : 2));
+    const described = {
+      dry_run: true, steps, all, credits_estimate: estimate, credits_estimate_basis: 'base',
+      ...(surcharge ? { credits_estimate_note: surcharge } : {}),
+      ...(effect ? { needs_person: effect } : {}),
+    };
+    if (settings.format === 'records') writeFinal({ type: 'complete', rows: 0, has_more: false, next_cursor: null, ...described });
+    else if (machine && !settings.jq) writeFinal(described);
+    else emit(JSON.stringify(described));
     return;
   }
   const lines = steps.map(step => `${step.step}: ${step.request}\n  ${step.operation}${'tier' in step ? ` (${accessLabel(operation)})` : ''} · ${creditLabel(step.credits)} base per response${'body' in step ? `\n  body: ${JSON.stringify(step.body)}` : ''}`);
   lines.push(`base credits estimate: ${estimate}`);
   if (surcharge) lines.push(surcharge);
+  if (effect) lines.push(`needs a person at a terminal: ${effect}`);
   lines.push('dry run: no request was sent');
   emit(lines.join('\n'));
 }
 
 /** Optional filing dates are whole calendar days, never a timestamp prefix or a normalized impossible day. */
 function filingDay(value: unknown): string | undefined {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return undefined;
-  const day = new Date(`${value}T00:00:00Z`);
-  return Number.isFinite(day.valueOf()) && day.toISOString().slice(0, 10) === value ? value : undefined;
+  return typeof value === 'string' && isCalendarDay(value) ? value : undefined;
 }
 
 /** An overview section's label (`meta.sections[].source`): the 13F one and, since Data API 19.0, the 13D / 13G one. */
@@ -782,8 +808,12 @@ async function resolveLookup(plan: Plan): Promise<Plan> {
   const { body } = await apiCall({ ...plan.lookup.request, silent: true });
   const row = isRecord(body) && Array.isArray(body.data) ? body.data[0] : undefined;
   const eventId = isRecord(row) && typeof row.event_id === 'string' ? row.event_id : undefined;
-  if (!eventId) throw new Error(`No event for ${plan.lookup.company} ${plan.lookup.period} (GET /v1/events)`);
-  console.error(chalk.dim(`resolved ${plan.lookup.company} ${plan.lookup.period} → event ${eventId} (GET /v1/events, ${creditLabel(plan.lookup.credits)} base)`));
+  if (!eventId) {
+    throw new LocalError(`No event for ${plan.lookup.company} ${plan.lookup.period} (GET /v1/events)`, EXIT.notFound, {
+      code: 'not_found', action: 'discover', remedy: `List the company's calls: invd events list ${plan.lookup.company}`,
+    });
+  }
+  console.error(errStyle.dim(`resolved ${plan.lookup.company} ${plan.lookup.period} → event ${eventId} (GET /v1/events, ${creditLabel(plan.lookup.credits)} base)`));
   return { request: { ...plan.request, path: plan.request.path.replace('{event_id}', encodeURIComponent(eventId)) } };
 }
 
@@ -851,7 +881,7 @@ async function saveOnce(operation: ManifestOperation, body: unknown, target: Sav
       ...(typeof record.content_type === 'string' ? { contentTypes: [record.content_type.split(';')[0]?.trim().toLowerCase() ?? ''] } : {}),
     },
   });
-  console.error(chalk.green(`${saved.skipped ? 'Already saved' : 'Saved'} ${saved.path} (${saved.bytes} bytes, sha256 ${saved.sha256})`));
+  console.error(errStyle.green(`${saved.skipped ? 'Already saved' : 'Saved'} ${saved.path} (${saved.bytes} bytes, sha256 ${saved.sha256})`));
 }
 
 /**
@@ -871,7 +901,7 @@ async function saveDownload(
   } catch (error) {
     if (!(operation.signedDownload && error instanceof DownloadStatusError && error.status === 403)) throw error;
   }
-  console.error(chalk.yellow('The download URL was refused (it expired); asking for a new one, which counts as another download'));
+  console.error(errStyle.yellow('The download URL was refused (it expired); asking for a new one, which counts as another download'));
   const fresh = await refetch();
   try {
     await saveOnce(operation, fresh, target);
@@ -885,16 +915,27 @@ async function saveDownload(
 }
 
 /** `--print-url`: the signed URL alone on stdout, nothing downloaded. */
-function printUrl(operation: ManifestOperation, body: unknown): void {
+function printUrl(operation: ManifestOperation, body: unknown, settings: OutputSettings): void {
   const found = downloadTarget(operation, body);
   const url = isRecord(found) ? found.url : undefined;
   if (typeof url !== 'string' || url === '') throw new Error('Nothing to print: this response holds no download URL');
-  emit(url);
+  if (settings.format === 'json' && !settings.jq) writeFinal({ url });
+  else emit(url);
 }
 
+/** The one JSON object of an answer: the body itself, or a body that is no object under `data`. */
+const answerObject = (body: unknown): Record<string, unknown> => (isRecord(body) ? body : { data: body });
+
+const machineOf = (settings: OutputSettings): 'json' | 'jsonl' | undefined => {
+  if (settings.jq) return undefined;
+  if (settings.format === 'json') return 'json';
+  return settings.format === 'records' ? 'jsonl' : undefined;
+};
+
 /**
- * `--all`: every page streamed in the chosen format; a failure after written rows exits 7 with the resume cursor,
- * Ctrl-C prints the cursor and exits 130 (`resumeOnInterrupt`).
+ * `--all`: every page, streamed in the row formats, held for the tables and the one `--json` object. A failure after
+ * delivered rows exits 7 with the resume cursor, Ctrl-C prints the cursor and exits 130 (`resumeOnInterrupt`); both
+ * still deliver the rows read so far, which were billed.
  */
 async function streamAll(
   request: RequestOptions,
@@ -903,73 +944,75 @@ async function streamAll(
   settings: OutputSettings,
   coverageScope: CoverageScope | undefined,
   operationId: string,
+  maxPages: number,
 ): Promise<void> {
   const positions = isPositionsOperation(operationId);
   const positionList = operationId === POSITIONS_LIST;
   const pin = positions ? positionsPin(first.body) : undefined;
   if (positions && !pin) throw new Error('The Positions page is missing its snapshot and expiry.');
   const human = !settings.jq && (settings.format === 'table' || settings.format === 'plain');
-  let written = 0;
-  let cursor = pin && typeof request.query?.cursor === 'string' ? request.query.cursor : undefined;
+  const start = pin && typeof request.query?.cursor === 'string' ? request.query.cursor : undefined;
+  const state = new WalkState(machineOf(settings), first.body, { cursor: start, pinned: positions });
   let columns: string[] | undefined;
   const collected: unknown[] = [];
   let incompleteManagerQuarter = false;
-  const unregister = resumeOnInterrupt(() => ({ written, cursor, snapshot: pin?.snapshot }));
-  const unregisterHuman = positions && human ? onInterrupt(() => {
+  const release = holdPartial(() => state.partial());
+  const unregister = resumeOnInterrupt(() => ({ written: state.written, cursor: state.cursor, snapshot: pin?.snapshot }));
+  const unregisterHuman = human ? onInterrupt(() => {
     if (collected.length > 0) emit(humanText({ data: collected }, shape, settings));
   }) : undefined;
   const header = sourceNote(first.body);
-  if (header && human) console.error(chalk.cyan(header));
+  if (header && human) console.error(errStyle.cyan(header));
   // Every page of a range states the same quarters: named once.
   const periods = periodsNote(first.body);
-  if (periods) console.error(chalk.yellow(periods));
-  if (positions) for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(chalk.cyan(note));
+  if (periods) console.error(errStyle.yellow(periods));
+  if (positions) for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(errStyle.cyan(note));
   try {
-    for await (const page of walkPages(request, first, pin)) {
+    for await (const page of walkPages(request, first, { pin, maxPages })) {
       const note = coverageNote(page.body, coverageScope);
       incompleteManagerQuarter ||= hasIncompleteManagerQuarter(page.body, coverageScope);
-      if (note) console.error(chalk.yellow(note));
+      if (note) console.error(errStyle.yellow(note));
       const debtReason = operationId === DEBT_SCHEDULES_LIST ? debtScheduleReasonNote(page.body) : undefined;
-      if (debtReason) console.error(chalk.yellow(debtReason));
+      if (debtReason) console.error(errStyle.yellow(debtReason));
       if (settings.jq) {
         const lines = runJq(settings.jq, page.body);
         const output = lines.join('\n');
         emit(output);
-        if (positions) written += output === '' ? 0 : lines.length;
-        else written += rowsOf(page.body).length || 1;
-      } else {
-        const rows = bodyRows(shapeBody(page.body, shape, settings), shape);
-        if (settings.format === 'csv') {
-          if (!columns && (rows.length || shape.csvFields)) {
-            columns = settings.select ?? settings.prune ?? settings.order ?? shape.csvFields ?? csvColumns(rows);
-            emit(csvHeader(columns));
-          }
-          emit(rows.map(row => csvRow(row, columns ?? [])).join('\n'));
-        } else if (settings.format === 'table' || settings.format === 'plain') {
-          collected.push(...bodyRows(page.body, shape));
-        } else {
-          emit(rows.map(row => JSON.stringify(row)).join('\n'));
-        }
-        written += rows.length;
+        const shown = output === '' ? 0 : lines.length;
+        state.add(page.body, [], positions ? shown : rowsOf(page.body).length || 1);
+        continue;
       }
-      cursor = nextCursorOf(page.body);
+      const rows = bodyRows(shapeBody(page.body, shape, settings), shape);
+      if (settings.format === 'csv') {
+        if (!columns && (rows.length || shape.csvFields)) {
+          columns = settings.select ?? settings.prune ?? settings.order ?? shape.csvFields ?? csvColumns(rows);
+          emit(csvHeader(columns));
+        }
+        emit(rows.map(row => csvRow(row, columns ?? [])).join('\n'));
+      } else if (human) {
+        for (const row of bodyRows(page.body, shape)) collected.push(row);
+      } else if (settings.format === 'jsonl') {
+        emit(rows.map(row => JSON.stringify(row)).join('\n'));
+      }
+      state.add(page.body, rows);
     }
   } catch (error) {
-    const expired = positions && error instanceof ApiError && error.code === 'restart_required';
-    const resumeCursor = expired ? undefined : cursor;
-    if (written > 0) {
-      if (positions && human) emit(humanText({ data: collected }, shape, settings), { human });
-      throw new PartialResultError(error, written, resumeCursor, pin?.snapshot);
+    state.failed(error);
+    if (state.written > 0) {
+      if (human) emit(humanText({ data: collected }, shape, settings), { human });
+      throw new PartialResultError(error, state.written, state.cursor, pin?.snapshot);
     }
-    if (pin && resumeCursor) console.error(chalk.yellow(`Stopped${resumeSuffix(resumeCursor, pin.snapshot)}`));
+    if (state.cursor) console.error(errStyle.yellow(`Stopped${resumeSuffix(state.cursor, pin?.snapshot)}`));
     throw error;
   } finally {
     unregisterHuman?.();
     unregister();
   }
+  release();
+  state.complete();
   if (human) {
     const emptyNote = positions && collected.length === 0 ? positionsEmptyTableNote(first.body, positionList) : undefined;
-    if (emptyNote) console.error(chalk.yellow(emptyNote));
+    if (emptyNote) console.error(errStyle.yellow(emptyNote));
     const suppressEmptyTable = settings.format === 'table' && collected.length === 0 && (incompleteManagerQuarter || emptyNote);
     if (!suppressEmptyTable) emit(humanText({ data: collected }, shape, settings), { human: true });
   }
@@ -1020,6 +1063,7 @@ const CSV_SCHEMA_OPERATIONS: ReadonlySet<string> = new Set([
 async function runOperation(operation: ManifestOperation, positionals: unknown[], opts: Opts, context: Context): Promise<void> {
   const fieldsParam = operation.params.some(param => param.name === 'fields');
   const settings = resolveOutput(opts, { knownFields: operation.fields, fieldSelection: operation.fieldSelection, fieldsParam, list: operation.list });
+  setMachineMode(machineOf(settings));
   const all = opts.all === true;
   const target = saveTargetOf(opts, all);
   const wait = context.waits?.get(operation.operationId);
@@ -1030,17 +1074,18 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   if (wait && target?.file !== undefined && !target.force && await exists(target.file)) {
     throw new UsageError(`${target.file} already exists (use --force to overwrite)`);
   }
+  const maxPages = parseMaxPages(opts.maxPages);
+  setCallerFlags(new Map(operation.params.filter(param => param.name !== operation.positional?.name).map(param => [param.name, `--${param.flag}`])));
   let plan = await planRequest(operation, positionals, opts, context);
   if (opts.dryRun) {
-    printPlan(operation, plan, opts, all);
+    printPlan(operation, plan, settings, opts, all);
     return;
   }
-  if (operation.method === 'delete') {
-    await confirmOrRefuse(`${describeRequest(plan.request)} deletes this resource.`, opts);
-  }
+  const effect = inPersonEffect(operation.method, operation, plan.request.body);
+  if (effect) await confirmInPerson(`${describeRequest(plan.request)}: ${effect}`, opts);
   const threshold = Number(getSetting('confirm_credits').value);
   if (all && Number.isFinite(threshold) && operation.credits >= threshold && threshold > 0) {
-    await confirmOrRefuse(`invd ${commandName(operation)} --all has a base cost of ${creditLabel(operation.credits)} per page. Page count and actual debit may vary. Continue?`, opts);
+    await confirmCost(`invd ${commandName(operation)} --all has a base cost of ${creditLabel(operation.credits)} per page. Page count and actual debit may vary. Continue?`, opts);
   }
   plan = await resolveLookup(plan);
   const columns = operation.group === 'macro' && operation.columns?.includes('reference_date')
@@ -1060,19 +1105,20 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   const first = await apiCall(plan.request);
   const coverageScope = coverageScopeOf(operation, plan.request);
   if (all) {
-    await streamAll(plan.request, first, shape, settings, coverageScope, operation.operationId);
+    await streamAll(plan.request, first, shape, settings, coverageScope, operation.operationId, maxPages);
     return;
   }
   const note = coverageNote(first.body, coverageScope);
-  if (note) console.error(chalk.yellow(note));
+  if (note) console.error(errStyle.yellow(note));
   const debtReason = operation.operationId === DEBT_SCHEDULES_LIST ? debtScheduleReasonNote(first.body) : undefined;
-  if (debtReason) console.error(chalk.yellow(debtReason));
+  if (debtReason) console.error(errStyle.yellow(debtReason));
   const periods = periodsNote(first.body);
-  if (periods) console.error(chalk.yellow(periods));
+  if (periods) console.error(errStyle.yellow(periods));
   const header = sourceNote(first.body);
-  if (header && (settings.format === 'table' || settings.format === 'plain') && !settings.jq) console.error(chalk.cyan(header));
+  if (header && (settings.format === 'table' || settings.format === 'plain') && !settings.jq) console.error(errStyle.cyan(header));
   if (first.body === undefined) {
-    if (settings.format === 'table' || settings.format === 'plain') console.error(chalk.green('Done.'));
+    if (settings.format === 'table' || settings.format === 'plain') console.error(errStyle.green('Done.'));
+    if (machineOf(settings) === 'json') writeFinal({ ok: true, status: first.status });
     return;
   }
   if (wait && opts.wait === true) {
@@ -1080,20 +1126,27 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     return;
   }
   if (opts.printUrl === true) {
-    printUrl(operation, first.body);
+    printUrl(operation, first.body, settings);
     return;
   }
   const human = !settings.jq && (settings.format === 'table' || settings.format === 'plain');
   if (positions) {
-    for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(chalk.cyan(note));
+    for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(errStyle.cyan(note));
   }
   if (human && portfolioKindOf(operation.operationId) === 'positions') {
-    for (const note of portfolioNotes(first.body)) console.error(chalk.cyan(note));
+    for (const note of portfolioNotes(first.body)) console.error(errStyle.cyan(note));
   }
   let body: unknown = first.body;
-  if (target) body = await saveDownload(operation, body, target, async () => (await apiCall(plan.request)).body);
+  if (target) {
+    try {
+      body = await saveDownload(operation, body, target, async () => (await apiCall(plan.request)).body);
+    } catch (error) {
+      // The answer was billed: under --json it stands beside the error of its file.
+      throw error instanceof Error ? withAnswer(error, withHiddenUrl(operation, body)) : error;
+    }
+  }
   const coverage = operation.list ? undefined : jobCoverageNote(body);
-  if (coverage && human) console.error(chalk.yellow(coverage));
+  if (coverage && human) console.error(errStyle.yellow(coverage));
   if (operation.operationId === 'getAlertEvent' && pick(body, 'type') === 'alert.fired') {
     const details = pick(body, 'payload.reason.details');
     shape.columns = [...(shape.columns ?? operation.fields), 'payload.alert_type', ...(isRecord(details) ? Object.keys(details).map(key => `payload.reason.details.${key}`) : [])];
@@ -1101,13 +1154,22 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   }
   const emptyTable = human && settings.format === 'table' && operation.list && bodyRows(body, shape).length === 0;
   const emptyNote = emptyTable && positions ? positionsEmptyTableNote(body, positionList) : undefined;
-  if (emptyNote) console.error(chalk.yellow(emptyNote));
+  if (emptyNote) console.error(errStyle.yellow(emptyNote));
   const suppressEmptyTable = emptyTable && (hasIncompleteManagerQuarter(body, coverageScope) || emptyNote);
-  if (!suppressEmptyTable) emit(renderBody(withHiddenUrl(operation, body), shape, settings), { human });
+  const shown = withHiddenUrl(operation, body);
+  if (machineOf(settings) === 'json') {
+    writeFinal(answerObject(shapeBody(shown, shape, settings)));
+  } else if (machineOf(settings) === 'jsonl') {
+    const page = new WalkState('jsonl', first.body, { pinned: positions });
+    page.add(shown, bodyRows(shapeBody(shown, shape, settings), shape));
+    page.complete();
+  } else if (!suppressEmptyTable) {
+    emit(renderBody(shown, shape, settings), { human });
+  }
   const cursor = operation.list ? nextCursorOf(first.body) : undefined;
   if (cursor && human) {
     const pin = positions ? positionsPin(first.body) : undefined;
-    console.error(chalk.dim(
+    console.error(errStyle.dim(
       pin ? `More rows${resumeSuffix(cursor, pin.snapshot)}.`
         : `More rows: --all for every page, or --cursor ${cursor} (same flags) for the next one.`,
     ));
@@ -1137,27 +1199,31 @@ async function finishJob(
   const fetchFile = `invd ${commandName(wait.download)} ${id} ${wait.download.downloadNamed ? '--out <dir>' : '--save <file>'}`;
   const resumeHint = (status: string) => `${id} is ${status} and keeps running; follow it with ${follow}, then ${fetchFile}`;
   // On stderr in every format (the spinner is silent under --json and without a terminal): the handle on the job.
-  console.error(chalk.dim(`${commandName(operation)}: ${id} created; waiting (Ctrl-C stops waiting, the job keeps running)`));
-  let job: unknown;
+  console.error(errStyle.dim(`${commandName(operation)}: ${id} created; waiting (Ctrl-C stops waiting, the job keeps running)`));
+  let job: unknown = created;
+  // Whatever ends the wait, the one --json object keeps the job and its id.
+  const release = holdPartial(() => ({ written: 0, members: answerObject(job) }));
   try {
     job = await waitForJob(created, { id, read: read(wait.status), resumeHint: status => `Stopped waiting; ${resumeHint(status)}` });
   } catch (error) {
-    console.error(chalk.yellow(`Stopped waiting; ${resumeHint('not finished yet')}`));
+    console.error(errStyle.yellow(`Stopped waiting; ${resumeHint('not finished yet')}`));
     throw error;
   }
   const status = isRecord(job) && typeof job.status === 'string' ? job.status : 'unknown';
   const human = !settings.jq && (settings.format === 'table' || settings.format === 'plain');
   const coverage = jobCoverageNote(job);
-  if (coverage && human) console.error(chalk.yellow(coverage));
+  if (coverage && human) console.error(errStyle.yellow(coverage));
   const shape: ShapeInfo = { list: false, view: wait.status.view, ...(wait.status.columns ? { columns: wait.status.columns } : {}) };
-  emit(renderBody(job, shape, settings), { human });
+  // Under --json the job is written once, at the end: with the error when its file could not be had.
+  const machine = machineOf(settings) === 'json';
+  if (!machine) emit(renderBody(job, shape, settings), { human });
   if (status === 'ready' && target) {
     const retry = `${id} is ready; download it with ${fetchFile}`;
     const unregister = onInterrupt(() => console.error(retry));
     try {
       await saveDownload(wait.download, await read(wait.download)(), target, read(wait.download));
     } catch (error) {
-      console.error(chalk.yellow(retry));
+      console.error(errStyle.yellow(retry));
       throw error;
     } finally {
       unregister();
@@ -1171,4 +1237,6 @@ async function finishJob(
     throw new JobEndedError(`${id} expired and its file was deleted (create a new one with invd ${commandName(operation)})`, status);
   }
   if (status !== 'ready') throw new JobEndedError(`${id} answered the unknown status ${status}; follow it with ${follow}`, status);
+  release();
+  if (machine) writeFinal(answerObject(shapeBody(job, shape, settings)));
 }

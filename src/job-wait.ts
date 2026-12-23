@@ -1,5 +1,5 @@
 import { isRetryable } from './client/pagination.js';
-import { ApiError } from './shared/errors.js';
+import { ApiError, NoAnswerError } from './shared/errors.js';
 import { onInterrupt } from './shared/signals.js';
 import { createSpinner } from './shared/spinner.js';
 
@@ -41,8 +41,8 @@ export const MAX_FAILED_READS = 3;
 const transient = (error: unknown): boolean =>
   // `isRetryable` keeps a `free_ip_credits_exhausted` 429 out (it waits for the month's end); any 5xx is transient.
   isRetryable(error) || (error instanceof ApiError && error.statusCode >= 500)
-  // `fetch` rejects a network failure with a TypeError.
-  || error instanceof TypeError;
+  // The reads of a job are free and change nothing: a lost answer is asked for again.
+  || error instanceof NoAnswerError || error instanceof TypeError;
 
 const statusOf = (job: unknown): string | undefined => {
   if (typeof job !== 'object' || job === null) return undefined;

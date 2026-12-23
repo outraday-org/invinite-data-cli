@@ -17,13 +17,127 @@ invd holders NVDA --source 13f
 invd search filings "supply chain risk" --symbol AAPL
 ```
 
-Version 6.0 keeps the 5.0 commands and follows the conventions shared with the Web CLI `inv`: one exit-code table
-(not found 3, partial 7, interrupted 130 / 143), a three-line error with the API's remedy, and the config file in
-`~/.config/invinite/invd.toml`. Version 7.0 replaces webhooks with alerts
+Version 21.0 gives scripts one output contract: `--json` is exactly one object, errors included
+([Changes in 21.0.0](#changes-in-2100-one-output-contract-for-scripts), breaking). Version 6.0 keeps the 5.0 commands and
+follows the conventions shared with the Web CLI `inv`: one exit-code table (not found 3, partial 7, interrupted 130 / 143), a
+three-line error with the API's remedy, and the config file in `~/.config/invinite/invd.toml`. Version 7.0 replaces webhooks with alerts
 ([Upgrading from 6.x](#upgrading-from-6x)). Version 8.0 follows Data API 7.0: instruments, funds and one holders
 command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading from 5.x](#upgrading-from-5x); from 4.x,
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
+
+## Changes in 21.0.0 (one output contract for scripts)
+
+CLI 21.0.0 and plugin 0.59.0 make every command predictable for scripts and agents. Command names, the flags of the API's
+parameters and the exit-code numbers are unchanged. **Breaking**, each with the line to change:
+
+**1. A failure under `--json` is on stdout, as the one JSON object.** It was a JSON line on stderr after the message.
+stderr now holds text for people only, in every format. `ok` is `false`; `error` holds the API's problem unchanged
+plus `origin` (`api` or `cli`) and `exit_code`. A wrong flag, a missing key and a timeout answer the same way.
+
+```bash
+# before (20.x)
+invd companies get NOPE --json 2>&1 >/dev/null | tail -n 1 | jq -r .code
+# after (21.0)
+invd companies get NOPE --json | jq -r 'if .ok == false then .error.code else .ticker end'
+```
+
+**2. `--json` is one line.** It was indented.
+
+```bash
+# before
+invd companies get AAPL --json
+# after, to read it yourself
+invd companies get AAPL --json | jq .
+```
+
+**3. `--json --all` is one object with every row in `data`.** It silently became one row per line.
+
+```bash
+# before
+invd filings AAPL --all --json accession | jq -r '.accession'
+# after: one object
+invd filings AAPL --all --json accession | jq -r '.data[].accession'
+# after: a stream, with a last record that says whether it is complete
+invd filings AAPL --all --jsonl accession | jq -r 'select(.type == "row") | .data.accession'
+```
+
+`--all` without a format and `--output jsonl` still print the raw rows, one per line.
+
+**4. Two different formats are refused** (exit 2), such as `--json` with `--output jsonl` or `--plain`.
+
+```bash
+# before
+invd filings AAPL --json accession --output jsonl
+# after
+invd filings AAPL --fields accession --output jsonl
+```
+
+**5. `--yes` no longer confirms a delete, and a secret rotation or a test delivery now asks too.** Only a person at a terminal can
+answer, also through `invd api`; in a pipe, in CI and with `--no-input` these commands exit 2 and send nothing. `--yes`
+still accepts the cost of an `--all` walk. `alerts batch` asks when an item has `op: "delete"`. A program that has to do this on its own calls the REST operation or an SDK.
+
+```bash
+# before
+invd webhooks delete <whk-id> --yes
+invd webhooks rotate-secret <whk-id> --json
+invd api DELETE /v1/alerts/<id> --yes
+# after: run it in a terminal and answer the question
+invd webhooks delete <whk-id>
+```
+
+**6. `--all` stops after 1,000 pages** as a partial result (exit 7 with the cursor). Every page is billed.
+
+```bash
+# before
+invd filings --all > filings.jsonl
+# after, for a longer list
+invd filings --all --max-pages 5000 > filings.jsonl
+```
+
+**7. Wrong values are refused before a request.** A number out of range, an impossible day, and `--as-of` together with
+`--filing` were sent and refused by the API. The exit code stays 2; the error has `origin: "cli"` and no request id.
+
+```bash
+# before: the API answered "limit: must be <= 200" with a request id
+invd filings AAPL --limit 500
+# after
+invd filings AAPL --limit 200
+```
+
+**8. A request ends after 60 s** (`timeout_seconds`, 1 to 600), and a download after 60 s without a byte. Both waited without
+limit. A write without an answer reports `outcome_unknown` and is never sent again by itself.
+
+```bash
+# before
+invd holders AAPL --source 13f --json
+# after, on a slow connection
+INVD_TIMEOUT_SECONDS=300 invd holders AAPL --source 13f --json
+```
+
+**9. A command group without its subcommand exits 2;** it was 1. A proxy's error page gets the exit code of its status (400 → 2,
+403 → 4); it was 1.
+
+```bash
+# before
+invd auth || test $? -eq 1
+# after
+invd auth || test $? -eq 2
+```
+
+**10. `invd api -F` keeps identifiers.** `-F symbol=0000320193` was sent as `320193`.
+
+```bash
+# before: the leading zeros had to be protected with -f
+invd api /v1/filings -f symbol=0000320193
+# after: -F sends them too
+invd api /v1/filings -F symbol=0000320193
+```
+
+New: `--jsonl` on every list, on `alert-events tail` and on `api --paginate`; `--json`, `--jsonl` and `--max-pages` on `invd api`;
+one-letter typos name the value meant; a wrong `--jq` is refused before the billed request. Fixed: a proxy's or sign-in page
+answered with 200 counted as data; output above 64 KB into a pipe was cut when a command failed; a cut `--all` table lost
+the rows it had already paid for; colour codes in a redirected stderr; a crash after `| head` closed the pipe.
 
 ## Changes in 20.0.1 (mixed-period screening)
 
@@ -1018,7 +1132,7 @@ currency unknown rather than guessing them from the statement name or a raw `$` 
 the same offering. These periods are not part of `invd financials`.
 
 A 404 `not_covered` with `meta.reason: no_structured_statements` is confirmed absence, not an outage. The
-structured problem is on stderr under `--json` (exit 3). Successful `pending` and `partial` coverage does not
+structured problem is the `error` of the `--json` object (exit 3). Successful `pending` and `partial` coverage does not
 establish absence even when the period list is empty; a 503 `unavailable` is a retryable failure (exit 1). If
 using the API-side projection `--fields`, request `--fields periods,meta,coverage_gaps` to retain coverage and any
 known HTML gaps. An omitted `coverage_gaps` list does not prove complete coverage. A period can contain undated
@@ -1043,7 +1157,8 @@ invd alert-events tail
 An alert fires an event into the pull feed (`invd alert-events list --after <event-id>`) and to its webhooks. A
 webhook's signing secret is printed once on create (`invd webhooks rotate-secret` issues a new one).
 `invd alert-events tail` polls the feed every 2 s (one metered request each, `--interval` changes it) and prints each
-new event as one JSON line; Ctrl-C prints the `--after` that resumes.
+new event as one JSON line; Ctrl-C prints the `--after` that resumes. With `--jsonl` each event is a `row` record and the last
+record names the event to resume `after`.
 
 End users (Data API 6.5): alerts you create for your own customers name them in `--external-user-id`; each id is an
 end user with its own limits (unset = the account default, else none).
@@ -1056,7 +1171,7 @@ invd alerts create --validate-only --body '{"type":"filing","condition":{"symbol
 invd alert-users list
 invd alert-users pause user_8812                                    # no fires, no creates; resume re-arms
 invd alert-users resume user_8812
-invd alert-users delete user_8812                                   # erasure: alerts, events, deliveries (asks unless --yes)
+invd alert-users delete user_8812                                   # erasure: alerts, events, deliveries (asks a person)
 ```
 
 A create beyond a limit answers `403 alert_user_limit_reached`, a create for a paused user `403 alert_user_paused`.
@@ -1084,7 +1199,7 @@ invd alerts create --validate-only --body '{"type":"indicator","condition":{"sym
 `POST /v1/scripts/{id}/versions`. The API compiles it; the command prints the script id, the version id (`scv_…`, the
 `script_version_id` of a `script` alert) and its alert ids (what `condition.alert_ids` may name, empty = all), then
 one `file:line:column severity message` line per diagnostic. A compile error is still stored as a version but exits 1;
-`--json` prints the API's answer. A script holds at most 20 versions and an existing alert keeps its version. A
+`--json` prints the API's answer as one object (with `ok: false` and `error` beside it on a compile error). A script holds at most 20 versions and an existing alert keeps its version. A
 `script` alert takes the script's `inputs` and a `frequency` (`once_per_bar_close` default); an `indicator` alert
 takes a `template` (`key` + `inputs` from `invd alert-templates list`) or a structured `condition` (`lhs`,
 `comparator`, `rhs`) with optional `filters`. The last line checks a close entering the live first support band of
@@ -1094,16 +1209,17 @@ plan's shortest: LITE and pay as you go 1h, STANDARD 5m, PRO 1m; FREE has no ale
 
 ## Output
 
-Data goes to stdout; progress, cost lines, confirmations and coverage notes go to stderr, so a pipe only ever sees
-data.
+Data goes to stdout; progress, cost lines, questions, coverage notes and error messages go to stderr, so a pipe only ever
+sees data. stderr has colour only when it is a terminal itself.
 
 | Flag | Effect |
 |---|---|
 | (none) | a table on a terminal, tab-separated rows when piped |
 | `--plain` | tab-separated rows without colour or decoration |
-| `--json` | the whole response body |
-| `--json a,b` | only those fields of each row (the fields are listed at the bottom of each command's `--help`) |
-| `--output table\|plain\|json\|jsonl\|csv` | pick the format explicitly |
+| `--json` | exactly one compact JSON object: the whole response body, or `{"ok":false,"error":{…}}` |
+| `--json a,b` | the same with only those fields of each row (the fields are listed at the bottom of each command's `--help`) |
+| `--jsonl`, `--jsonl a,b` | lists: one record per row, then one last record: `complete`, `partial` or `error` |
+| `--output table\|plain\|json\|jsonl\|csv` | pick the format explicitly (`json` = `--json`; `jsonl` and `csv` are the rows alone) |
 | `--jq <expr>` | filter the JSON (a built-in subset; falls back to a `jq` binary on the PATH) |
 | `--fields a,b` | ask the server to prune the response (where the operation supports `fields=`) |
 
@@ -1113,6 +1229,38 @@ invd financials AAPL --jq '.data[0].period_end'
 invd companies list -q bank --output csv > banks.csv
 invd events AAPL --plain | cut -f1
 ```
+
+### For scripts and agents
+
+Read stdout and the exit code; never parse stderr.
+
+| | `--json` | `--all --jsonl` |
+|---|---|---|
+| success | the API's body (an empty answer: `{"ok":true,"status":204}`) | `{"type":"row","data":{…}}` per row, then `{"type":"complete","rows":120,"has_more":false,"next_cursor":null,…}` |
+| failure | `{"ok":false,"error":{…}}` | `{"type":"error","rows":0,"ok":false,"error":{…}}` |
+| cut after some rows (exit 7, 130, 143) | the rows in `data`, `has_more`, the exact `next_cursor`, `ok: false` and `error` | the rows, then `{"type":"partial","rows":50,"next_cursor":"…","ok":false,"error":{…}}` |
+
+`error` has `code`, `detail`, `remedy`, `action` (`edit`, `discover`, `wait`, `authenticate`, `ask`, `stop`), `retryable` (the
+unchanged request may be sent again), and for wrong arguments `errors[]` with the parameter, the reason, what is expected and,
+for a one-letter typo, the `suggestion`. An API error keeps every member the API sent, `request_id` for support included; an
+error of `invd` itself has `origin: "cli"` and no request id. Treat an `action` you do not know as `stop`.
+
+```bash
+if answer=$(invd financials AAPL --period annual --limit 4 --json); then
+  jq '.data[0]' <<< "$answer"
+else
+  code=$?                                       # the exit code of invd
+  jq -r '.error | "\(.code): \(.remedy)"' <<< "$answer" >&2
+  exit "$code"
+fi
+```
+
+`--jq` and the row formats (`--output jsonl`, `--output csv`, plain `--all`) print rows only: on a failure read the exit code. When a
+`jq` binary fails on an answer, the unfiltered answer is kept in a private temporary file named on stderr, because it was billed.
+Without `--json` or `--jsonl` errors are on stderr alone. `output = json` in the configuration counts as `--json` on every
+command that takes `--output`, and on `invd api`.
+
+### Notes on the data
 
 `NO_COLOR` / `FORCE_COLOR` control colour; `INVD_PAGER` (then `PAGER`) pages long output on a terminal. When a response's
 `meta.coverage` is `pending` or `partial`, invd prints a note on stderr: few or no rows are then not proof of absence.
@@ -1133,17 +1281,20 @@ included), never to stdout; scripts read the same facts from the answer's `meta.
 ### Pagination
 
 Lists are cursor-paged. `--limit` sets the page size; `--cursor` takes the previous page's `next_cursor` (reuse it with
-the same filters, or the API answers `cursor_mismatch`; `screen` and `metrics matrix` cursors also expire when the rows change). `--all` walks every page and streams the rows as JSONL (CSV with
-`--output csv`):
+the same filters, or the API answers `cursor_mismatch`; `screen` and `metrics matrix` cursors also expire when the rows change). `--all` walks every page: the raw rows as JSONL, one object with `--json`, records
+with `--jsonl`, or CSV with `--output csv`:
 
 ```bash
 invd filings AAPL --all > aapl-filings.jsonl
 invd holders AAPL --source 13f --all --output csv > aapl-holders.csv
+invd filings AAPL --all --max-pages 5 --jsonl
 invd filings AAPL --cursor eyJ2IjoyfQ
 ```
 
-An `--all` cut short by a failure after some rows exits 7 and prints the `--cursor` to resume from; Ctrl-C prints the
-same resume line and exits 130.
+An `--all` cut short by a failure after some rows exits 7 and names the `--cursor` to resume from, so no page is paid for
+twice; the rows already read are printed in every format. Ctrl-C does the same and exits 130. A walk ends after 1,000 pages
+(`--max-pages`), and when the API repeats a cursor. A throttled page is asked for again after the API's `Retry-After` (at most
+5 times, 30 s each); a page that timed out is not, because it may have been billed.
 
 ### Credits
 
@@ -1155,8 +1306,15 @@ invd me usage                            # plan, included credits left, spend by
 
 `--dry-run` prints the request(s) and the estimate from the spec's `x-credits` without sending anything.
 `--show-cost` (or `INVD_SHOW_COST=1`) prints the credits a command cost to stderr. An `--all` walk whose page costs at
-least `confirm_credits` (default 10) and every delete ask before running; `--yes` skips the question and `--no-input`
-fails instead of asking. Review the estimate before confirming an `--all` search.
+least `confirm_credits` (default 10) asks before running; `--yes` accepts the cost, `--no-input` fails instead of asking.
+Review the estimate before confirming an `--all` search.
+
+### What asks a person
+
+A delete (also inside `alerts batch`), `webhooks rotate-secret`, `webhooks test` and `alerts test` cannot be undone or reach a third party. They ask at the
+terminal, `invd api` included, and no flag answers for the person: in a pipe, in CI and with `--no-input` they exit 2 with
+`code: "approval_required"` and send nothing. `--dry-run` shows the request and what it does. A change an AI assistant
+prepared is decided on its approval page, never with `invd`.
 
 ### Files
 
@@ -1183,12 +1341,15 @@ invd api /v1/companies/AAPL
 invd api GET /v1/filings?symbol=AAPL --paginate --jq '.data[].accession'
 invd api GET /v1/holders -F symbol=AAPL -F source=13f -F limit=100
 invd api POST /v1/alerts --input alert.json
-invd api DELETE /v1/alerts/<id> --yes
+invd api DELETE /v1/alerts/<id>                      # asks a person
+invd api /v1/filings?symbol=AAPL --paginate --jsonl
 invd api GET /v1/me -H 'Accept: application/json' --dry-run
 ```
 
-`-F key=value` is typed (numbers, `true` / `false`, `null`, `@file`), `-f key=value` always a string; both are query
-parameters on GET / DELETE and JSON body fields otherwise. `--paginate` follows `next_cursor`.
+`-F key=value` and `-f key=value` are query parameters on GET / DELETE, sent as typed, and JSON body fields otherwise. In a
+body `-F` is typed (numbers, `true` / `false`, `null`; a number that would lose digits, such as a CIK with leading zeros, stays text) and
+`-f` always a string; `-F key=@file` reads a file. `--paginate` follows `next_cursor` of a read (`--max-pages` bounds it).
+`--json` and `--jsonl` are the same channel as on every other command; without them the body is printed indented.
 
 ## Configuration
 
@@ -1207,12 +1368,13 @@ invd config path
 | `base_url` | `INVD_BASE_URL` | API base URL |
 | `output` | `INVD_OUTPUT` | default output format |
 | `confirm_credits` | `INVD_CONFIRM_CREDITS` | page cost at which an `--all` walk asks first (default 10) |
+| `timeout_seconds` | `INVD_TIMEOUT_SECONDS` | longest wait for one API answer (default 60, 1 to 600) |
 | `pager` | `INVD_PAGER` | pager for long terminal output |
 | `api_key` | `INVD_API_KEY` | the key (global file only; prefer `invd auth login`) |
 
 The global file is `$XDG_CONFIG_HOME/invinite/invd.toml` (`~/.config/invinite/invd.toml`; `%APPDATA%\invinite` on
 Windows; `INVD_CONFIG_DIR` replaces the directory). The directory is shared with the Web CLI `inv` (`config.json`); invd
-touches only `invd.toml` there, and keys are never shared. `--local` writes `./.invd.toml` for this project.
+touches only `invd.toml` and its update check (`invd-update-check.json`) there, and keys are never shared. `--local` writes `./.invd.toml` for this project.
 Precedence: flags > environment > `./.invd.toml` > `invd.toml`. A project file
 never holds `api_key`, and its `base_url` may only name a loopback host (`localhost`, `127.0.0.1`, `[::1]`): a cloned
 repository cannot send your key elsewhere. `invd api` likewise refuses an absolute URL on another host. The settings of
@@ -1290,15 +1452,20 @@ Completion covers commands, flags, and the `/v1` paths after `invd api`.
 
 ## Errors and exit codes
 
-An error prints at most three lines on stderr: what failed (with the problem `code`), what to do (an `invd` command
+An error prints a few short lines on stderr: what failed (with the problem `code`), what to do (an `invd` command
 where invd knows one, else the API's `remedy`), and the request id with the docs link. No HTTP status number. Under
-`--json` the whole problem body follows as one JSON line on stderr.
+`--json` / `--jsonl` the same error is also on stdout for scripts ([For scripts and agents](#for-scripts-and-agents)).
 
 ```
+$ invd filings get 0000320193-26-999999
+✗ No such filing.  (not_found)
+  Check the id, or list the collection to find a valid one.
+  req_01JC…  ·  https://data.invinite.com/docs/errors#not_found
+$ echo $?
+3
 $ invd filings AAPL --limit 500
-✗ limit: must be <= 200.  (invalid_parameter)
-  Pass a limit of at most 200, or walk the pages with next_cursor.
-  req_01JC…  ·  https://data.invinite.com/docs/errors#invalid_parameter
+✗ --limit expects an integer from 1 to 200 (got "500")
+  Pass --limit as an integer from 1 to 200.
 $ echo $?
 2
 ```
@@ -1308,13 +1475,13 @@ The exit codes are the same in `invd` and the Web CLI `inv`:
 | Code | Meaning |
 |---|---|
 | 0 | ok |
-| 1 | refused or failed (any other problem `code`, a network error) |
-| 2 | usage: a bad flag or argument, the API's `invalid_parameter` / `unknown_parameter` / `cursor_mismatch`, or an answer is needed under `--no-input` |
+| 1 | refused or failed (any other problem `code`, a rate limit, a network error, a timeout) |
+| 2 | usage: a bad flag or argument, the API's `invalid_parameter` / `unknown_parameter` / `cursor_mismatch`, or a question nobody can answer (`--no-input`, a pipe) or that was answered with no |
 | 3 | not found: `not_found`, `not_covered`, a 404 |
 | 4 | auth required: no key, 401, `unauthorized` / `forbidden` |
 | 5 | integrity: a download's checksum or size does not match |
 | 6 | credits exhausted or plan required: 402, `plan_required`, `insufficient_credits`, `free_ip_credits_exhausted` |
-| 7 | partial: an `--all` cut short by a failure (resume with the printed `--cursor`) or a short download |
+| 7 | partial: an `--all` cut short by a failure or by `--max-pages` (resume with the printed `--cursor`), a short download, or a reader that closed the pipe |
 | 130 / 143 | interrupted (Ctrl-C / SIGTERM); an `--all` walk prints its resume cursor first |
 
 ## Changes in 8.0
@@ -1351,7 +1518,7 @@ answer. A command that takes one value (`holders`, a member id) refuses a second
 
 - `invd alert-users` with `list`, `get`, `update`, `batch`, `pause`, `resume`, `delete`: per-user limits (`--max-active-alerts`,
   `--max-script-alerts`, `--max-fires-per-day`), usage and effective limits, pause / resume, erasure (`delete` asks
-  unless `--yes`).
+  first).
 - `invd me alert-user-defaults-get` / `invd me alert-user-defaults-update`: the account defaults every end user without its own
   value gets.
 - `invd alerts create --validate-only`: every check of a create, nothing written.

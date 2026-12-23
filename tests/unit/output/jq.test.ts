@@ -1,5 +1,6 @@
+import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { evaluateJq, jqLine, runJq, UnsupportedJqError } from '../../../src/output/jq.js';
+import { checkJq, evaluateJq, jqLine, runJq, UnsupportedJqError } from '../../../src/output/jq.js';
 
 const body = { data: [{ accession: 'a1', form: '10-K', n: 3 }, { accession: 'a2', form: '8-K', n: 1 }], has_more: false, meta: { 'form-facet': 2 } };
 
@@ -33,5 +34,14 @@ describe('built-in jq subset', () => {
   it('refuses outside the subset (a usage error when no jq binary can take over)', () => {
     expect(() => evaluateJq('map(.n)', body)).toThrow(UnsupportedJqError);
     expect(() => evaluateJq('.data[] | .n + 1', body)).toThrow(UnsupportedJqError);
+  });
+});
+
+describe('a jq binary on PATH', () => {
+  it.skipIf(spawnSync('jq', ['--version']).error !== undefined)('passes on more than 1 MB: the answer was billed', () => {
+    const input = Array.from({ length: 30_000 }, (_, id) => ({ id: `${id}`.padEnd(60, 'x') }));
+    expect(runJq('map(.id) | .[]', input)).toHaveLength(30_000);
+    expect(() => checkJq('foo(')).toThrow('--jq');
+    expect(() => checkJq('map(.id) # comment')).not.toThrow();
   });
 });

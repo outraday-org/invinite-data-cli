@@ -145,9 +145,9 @@ describe('typed alert manifest and request dispatch', () => {
 
   it('validates merged raw enums against the effective type while raw-only keeps server authority', async () => {
     await expect(run('alerts', 'create', '--body', '{"type":"news","condition":{"kinds":["guidance"]}}', '--type', 'dividend')).rejects.toThrow('exited');
-    expect(errors.join('\n')).toContain('--kinds expects one of');
+    expect(errors.join('\n')).toContain('--kinds expects a comma-separated list of');
     await expect(run('alerts', 'create', '--body', '{"type":"halt","condition":{"reason_codes":["TYPO"]}}', '--metadata', '{}')).rejects.toThrow('exited');
-    expect(errors.join('\n')).toContain('--reason-codes expects one of');
+    expect(errors.join('\n')).toContain('--reason-codes expects a comma-separated list of');
     expect(fetch).not.toHaveBeenCalled();
     vi.mocked(fetch).mockResolvedValueOnce(json({ id: 'alt_test' }));
     await run('alerts', 'create', '--body', '{"type":"halt","condition":{"reason_codes":["TYPO"]}}');

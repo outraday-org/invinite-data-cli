@@ -57,10 +57,25 @@ describe('invd api', () => {
     expect(String(vi.mocked(fetch).mock.calls[1]?.[0])).toBe('https://api.example.com/v1/filings?company=AAPL&cursor=c2');
   });
 
-  it('--dry-run sends nothing; DELETE needs --yes without a terminal', async () => {
+  it('keeps identifiers: a query value as typed, leading zeros and long digits in a body as text', async () => {
+    expect(await apiRequestFrom('/v1/filings', undefined, { field: ['cik=0000320193', 'since=null'] }))
+      .toMatchObject({ query: { cik: ['0000320193'], since: ['null'] } });
+    expect(await apiRequestFrom('POST', '/v1/x', { field: ['cik=0000320193', 'id=12345678901234567890', 'n=-3', 'price=1.25', 'zero=0', 'exact=0.12345678901234567890'] }))
+      .toMatchObject({ body: { cik: '0000320193', id: '12345678901234567890', n: -3, price: 1.25, zero: 0, exact: '0.12345678901234567890' } });
+  });
+
+  it('a page walk never repeats a write, and streams records only over pages', async () => {
+    for (const args of [['POST', '/v1/alerts', '--paginate'], ['/v1/filings', '--jsonl'], ['/v1/filings', '--max-pages', '2'], ['/v1/filings', '--paginate', '--max-pages', '0'], ['/v1/filings', '--paginate', '--jsonl', '--jq', '.data']]) {
+      await expect(createProgram().parseAsync(['node', 'invd', 'api', ...args]), args.join(' ')).rejects.toThrow('exit 2');
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('--dry-run sends nothing and names the operation and its cost; no flag confirms a DELETE', async () => {
     await createProgram().parseAsync(['node', 'invd', 'api', '/v1/companies/AAPL', '--dry-run']);
-    expect(out.join('\n')).toContain('GET https://api.example.com/v1/companies/AAPL');
+    expect(out.join('\n')).toContain('GET https://api.example.com/v1/companies/AAPL\ngetCompany (plan: ');
     await expect(createProgram().parseAsync(['node', 'invd', 'api', 'DELETE', '/v1/webhooks/whk_1'])).rejects.toThrow('exit 2');
+    await expect(createProgram().parseAsync(['node', 'invd', 'api', 'DELETE', '/v1/webhooks/whk_1', '--yes'])).rejects.toThrow('exit 2');
     expect(fetch).not.toHaveBeenCalled();
   });
 });

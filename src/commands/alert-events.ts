@@ -3,6 +3,7 @@ import { Command } from 'commander';
 import { apiCall, type RequestOptions } from '../client/api-client.js';
 import { isRetryable, PAGE_RETRY, pageRetryDelayMs, rowsOf } from '../client/pagination.js';
 import { UsageError, withErrorHandling } from '../shared/errors.js';
+import { holdPartial, machineMode, writeRecord } from '../shared/json-mode.js';
 import { onInterrupt } from '../shared/signals.js';
 
 /** The largest page the feed serves: a backlog is read in as few requests as possible. */
@@ -62,7 +63,8 @@ export function registerAlertEventsTailCommand(program: Command, manifest: Manif
     .option('--alert-id <id>', 'Only the events of this alert')
     .option('--type <type>', `Only events of this type (${EVENT_TYPES.join(', ')})`)
     .option('--external-user-id <id>', 'Only the events of this end user\'s alerts')
-    .option('--interval <seconds>', `Seconds between polls (default ${DEFAULT_INTERVAL_SECONDS}, min 1); every poll is one metered request`)
+    .option('--interval <seconds>', `Seconds between polls (default ${DEFAULT_INTERVAL_SECONDS}, 1 to 86400); every poll is one metered request`)
+    .option('--jsonl', 'Typed records ({"type":"row"}) and a last one with the event id to resume after')
     .addHelpText('before', [
       'Examples:',
       '  $ invd alert-events tail',
@@ -78,6 +80,9 @@ export function registerAlertEventsTailCommand(program: Command, manifest: Manif
       }
       const intervalSeconds = parseInterval(flags.interval);
       let lastEventId = flags.after;
+      let written = 0;
+      const records = machineMode() === 'jsonl';
+      holdPartial(() => ({ written, members: { rows: written, has_more: true, after: lastEventId ?? null } }));
       const unregister = onInterrupt(() => {
         if (lastEventId) console.error(`Stopped — resume with --after ${lastEventId}`);
       });
@@ -85,12 +90,19 @@ export function registerAlertEventsTailCommand(program: Command, manifest: Manif
         await tailAlertEvents(
           { after: flags.after, fromStart: flags.fromStart, alertId: flags.alertId, type: flags.type, externalUserId: flags.externalUserId, intervalSeconds },
           {
-            write: line => { process.stdout.write(`${line}\n`); },
+            write: line => {
+              written += 1;
+              if (records) writeRecord({ type: 'row', data: JSON.parse(line) });
+              else process.stdout.write(`${line}\n`);
+            },
             note: line => { console.error(line); },
             sleep: ms => new Promise<void>(done => setTimeout(done, ms)),
             onProgress: id => { lastEventId = id; },
           },
         );
+      } catch (error) {
+        if (lastEventId) console.error(`Stopped — resume with --after ${lastEventId}`);
+        throw error;
       } finally {
         unregister();
       }
@@ -150,6 +162,7 @@ export async function tailAlertEvents(options: TailOptions, deps: TailDeps): Pro
 export function parseInterval(raw: string | undefined): number {
   if (raw === undefined) return DEFAULT_INTERVAL_SECONDS;
   const seconds = Number(raw);
-  if (!Number.isFinite(seconds) || seconds < 1) throw new UsageError(`--interval expects a number of seconds of at least 1 (got ${raw})`);
+  // A timer beyond 24.8 days fires at once: a day is the longest wait accepted.
+  if (!Number.isFinite(seconds) || seconds < 1 || seconds > 86_400) throw new UsageError(`--interval expects a number of seconds of at least 1 and at most 86400 (got ${raw})`);
   return seconds;
 }

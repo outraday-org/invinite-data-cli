@@ -11,6 +11,9 @@ import { exitCodeOfCommanderError, UsageError } from '../../src/shared/errors.js
 import { setJsonMode } from '../../src/shared/spinner.js';
 import type { ManifestParam } from '../../src/spec-manifest.js';
 
+const { prompt } = vi.hoisted(() => ({ prompt: vi.fn() }));
+vi.mock('node:readline/promises', () => ({ createInterface: (streams: { output: unknown }) => ({ question: (text: string) => prompt(text, streams.output), once: () => undefined, close: () => undefined }) }));
+
 const retiredInputs: { command: string; flag: string } = process.env.WEBHOOK_PRE_CUTOVER_INPUTS
   ? JSON.parse(readFileSync(process.env.WEBHOOK_PRE_CUTOVER_INPUTS, 'utf8'))
   : { command: 'unknown-webhook-command', flag: '--unknown-webhook-flag' };
@@ -46,10 +49,34 @@ beforeEach(() => {
   process.env.INVD_BASE_URL = 'https://api.example.com';
   out = [];
   err = [];
+  prompt.mockReset();
   vi.spyOn(console, 'log').mockImplementation((line?: unknown) => { out.push(String(line ?? '')); });
   vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => { err.push(parts.map(String).join(' ')); });
   vi.spyOn(process, 'exit').mockImplementation(((code?: number) => { throw new Error(`exit ${code ?? 0}`); }) as never);
 });
+
+/** The `error` of the one JSON object a failed `--json` command wrote on stdout; stderr holds no JSON. */
+const jsonError = (): Record<string, unknown> => {
+  expect(out).toHaveLength(1);
+  expect(err.filter(line => line.startsWith('{'))).toEqual([]);
+  const answer = JSON.parse(out[0] ?? '');
+  expect(answer.ok).toBe(false);
+  return answer.error;
+};
+
+/** A person at a terminal who answers every question with `answer`. */
+const atTerminal = async (answer: boolean, action: () => Promise<unknown>) => {
+  const before = [process.stdin.isTTY, process.stderr.isTTY];
+  process.stdin.isTTY = true;
+  process.stderr.isTTY = true;
+  // Answered: the spinner of the request that follows must not draw on the test's stderr.
+  prompt.mockImplementation(async () => { process.stderr.isTTY = false; return answer ? 'y' : ''; });
+  try {
+    return await action();
+  } finally {
+    [process.stdin.isTTY, process.stderr.isTTY] = before as [boolean, boolean];
+  }
+};
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -68,7 +95,7 @@ describe('flag values', () => {
     expect(wireValue(param({ enum: ['annual', 'quarterly'] }), 'annual')).toBe('annual');
     expect(() => wireValue(param({ enum: ['annual'] }), 'weekly')).toThrow(UsageError);
     expect(wireValue(param({ pattern: '^(a|b)(,(a|b))*$' }), 'a,b')).toBe('a,b');
-    expect(() => wireValue(param({ pattern: '^(a|b)(,(a|b))*$' }), 'a,c')).toThrow('matching');
+    expect(() => wireValue(param({ pattern: '^(a|b)(,(a|b))*$' }), 'a,c')).toThrow('--x expects one or more of a, b, comma-separated (got "a,c")');
     expect(wireValue(param({ type: 'boolean' }), false)).toBe('false');
     expect(wireValue(param({ type: 'array', items: 'string', enum: ['x', 'y'] }), 'x, y')).toEqual(['x', 'y']);
   });
@@ -221,12 +248,11 @@ describe('generated IPO financials', () => {
     expect(await exitOf('ipos', 'financials', ipoId, '--json', 'periods.0.facts.0.derived')).toBe(2);
     expect(calls()).toHaveLength(1);
 
-    // Conflicting --filing and --as-of refusal from API exits 2 with no fallback
-    vi.mocked(fetch).mockResolvedValueOnce(json({
-      title: 'Invalid parameter', status: 400, code: 'invalid_parameter', detail: 'Pass either filing or as_of, not both.',
-    }, 400));
+    // Two cutoffs are refused before any request: the person picks one
+    out = [];
     expect(await exitOf('ipos', 'financials', ipoId, '--filing', filing, '--as-of', '2026-04-03', '--json')).toBe(2);
-    expect(err.join('\n')).toContain('Pass either filing or as_of');
+    expect(jsonError()).toMatchObject({ code: 'invalid_parameter', action: 'ask', origin: 'cli', errors: [{ param: 'filing', reason: 'conflict' }] });
+    expect(calls()).toHaveLength(1);
   });
 
   it.each([['--filing', '1234567'], ['--statement', 'cash-flow']])('rejects invalid %s before any request', async (flag, value) => {
@@ -267,10 +293,9 @@ describe('generated IPO financials', () => {
     };
     vi.mocked(fetch).mockResolvedValueOnce(json(body, 404));
     expect(await exitOf('ipos', 'financials', ipoId, '--json')).toBe(3);
-    expect(out).toEqual([]);
     expect(err[0]).toContain(detail);
     expect(err[1]).toContain('invd ipos get <ipo-id> --json');
-    expect(JSON.parse(err.at(-1) ?? '')).toEqual(body);
+    expect(jsonError()).toEqual({ ...body, origin: 'api', exit_code: 3 });
     expect(REASON_LABELS[reason]).toBeTruthy();
   });
 
@@ -278,9 +303,8 @@ describe('generated IPO financials', () => {
     const body = { title: 'Not found', status: 404, code: 'not_found', detail: 'No such filing on this offering.', param: 'filing' };
     vi.mocked(fetch).mockResolvedValueOnce(json(body, 404));
     expect(await exitOf('ipos', 'financials', ipoId, '--filing', filing, '--json')).toBe(3);
-    expect(out).toEqual([]);
     expect(err[0]).toContain(body.detail);
-    expect(JSON.parse(err.at(-1) ?? '')).toEqual(body);
+    expect(jsonError()).toEqual({ ...body, origin: 'api', exit_code: 3 });
   });
 
   it('reports an outage as a retryable failure, not a 404 or empty result', async () => {
@@ -290,9 +314,8 @@ describe('generated IPO financials', () => {
     };
     vi.mocked(fetch).mockResolvedValueOnce(json(body, 503, { 'Retry-After': '60' }));
     expect(await exitOf('ipos', 'financials', ipoId, '--json')).toBe(1);
-    expect(out).toEqual([]);
     expect(err[1]).toContain(body.remedy);
-    expect(JSON.parse(err.at(-1) ?? '')).toEqual(body);
+    expect(jsonError()).toEqual({ ...body, retry_after_ms: 60_000, origin: 'api', exit_code: 1 });
   });
 
   it('keeps true, false, null and omitted availability distinct on list and detail', async () => {
@@ -527,7 +550,8 @@ describe('webhook command surface', () => {
     [['test', 'whk_one'], 'POST', '/v1/webhooks/whk_one:test'],
   ])('dispatches %j', async (args, method, path) => {
     vi.mocked(fetch).mockImplementation(async () => json({ data: [], id: 'whk_one' }));
-    await run('webhooks', ...args, '--yes', '--json');
+    await atTerminal(true, () => run('webhooks', ...args, '--json'));
+    expect(prompt).toHaveBeenCalledTimes(['delete', 'rotate-secret', 'test'].includes(args[0] ?? '') ? 1 : 0);
     expect(calls()[0]?.url).toBe(`https://api.example.com${path}`);
     expect(calls()[0]?.init?.method ?? 'GET').toBe(method);
   });
@@ -745,6 +769,7 @@ describe('requests', () => {
           },
         },
       };
+      out = [];
       vi.mocked(fetch).mockResolvedValueOnce(page([arDetailedRow]));
       await run(
         'financials', 'AAPL', '--basis', 'as-reported', '--view', 'detailed', '-p', 'quarterly', '--json',
@@ -1088,21 +1113,45 @@ describe('--dry-run, confirmation, delete', () => {
     expect(err.join('\n')).toContain('Stopped after 1 row(s)');
   });
 
-  it('a delete under --no-input exits 2 naming --yes; --dry-run of a delete sends nothing', async () => {
-    expect(await exitOf('webhooks', 'delete', 'whk_1', '--no-input')).toBe(2);
-    expect(err.join('\n')).toContain('--yes');
-    await run('webhooks', 'delete', 'whk_1', '--dry-run');
-    expect(out.join('\n')).toContain('DELETE https://api.example.com/v1/webhooks/whk_1');
+  it.each([
+    ['webhooks', 'delete', 'whk_1'], ['webhooks', 'rotate-secret', 'whk_1'], ['webhooks', 'test', 'whk_1'],
+    ['alerts', 'delete', 'alt_1'], ['alerts', 'test', 'alt_1'], ['alert-users', 'delete', 'user_1'], ['scripts', 'delete', 'scr_1'],
+  ])('invd %s %s needs a person: --yes, --no-input and a pipe exit 2 and send nothing', async (...args) => {
+    for (const flags of [[], ['--yes'], ['--no-input'], ['--yes', '--no-input']]) {
+      out = [];
+      err = [];
+      expect(await exitOf(...args, ...flags, '--json'), flags.join(' ')).toBe(2);
+      expect(jsonError()).toMatchObject({ code: 'approval_required', action: 'ask', retryable: false, origin: 'cli' });
+      expect(err.join('\n')).toContain('A person has to confirm this in a terminal');
+    }
+    // --no-input at a terminal still refuses; --yes there still asks.
+    expect(await atTerminal(true, () => exitOf(...args, '--no-input'))).toBe(2);
+    expect(prompt).not.toHaveBeenCalled();
+    expect(await atTerminal(false, () => exitOf(...args, '--yes'))).toBe(2);
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(err.join('\n')).toContain('Cancelled; nothing was sent.');
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('a delete needs --yes without a terminal', async () => {
-    expect(await exitOf('webhooks', 'delete', 'whk_1')).toBe(2);
+  it('--dry-run of a delete sends nothing, asks nothing and says a person is needed', async () => {
+    await run('webhooks', 'delete', 'whk_1', '--dry-run');
+    expect(out.join('\n')).toContain('DELETE https://api.example.com/v1/webhooks/whk_1');
+    expect(out.join('\n')).toContain('needs a person at a terminal: It deletes the webhook');
+    await run('webhooks', 'delete', 'whk_1', '--dry-run', '--json');
+    expect(JSON.parse(out.at(-1) ?? '')).toMatchObject({ dry_run: true, needs_person: expect.stringContaining('deletes the webhook') });
     expect(fetch).not.toHaveBeenCalled();
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
-    await run('webhooks', 'delete', 'whk_1', '--yes');
+  });
+
+  it('a confirmed delete is sent once; an empty answer is one JSON object under --json', async () => {
+    vi.mocked(fetch).mockImplementation(async () => new Response(null, { status: 204 }));
+    await atTerminal(true, () => run('webhooks', 'delete', 'whk_1'));
     expect(calls()[0]?.init?.method).toBe('DELETE');
+    expect(prompt.mock.calls[0]).toEqual([expect.stringContaining('It deletes the webhook for good; alerts stop delivering to it. Continue? (y/N)'), process.stderr]);
     expect(err.join('\n')).toContain('Done.');
+    expect(out).toEqual([]);
+    await atTerminal(true, () => run('webhooks', 'delete', 'whk_1', '--json'));
+    expect(out).toEqual(['{"ok":true,"status":204}']);
+    expect(calls()).toHaveLength(2);
   });
 });
 
@@ -1116,9 +1165,10 @@ describe('output', () => {
     ]) {
       expect(await exitOf(group ?? '', action ?? '', id ?? '', flag, field ?? '')).toBe(2);
       expect(err.join('\n')).toContain(field);
+      if (flag === '--json') expect(jsonError()).toMatchObject({ code: 'invalid_parameter', origin: 'cli' });
+      out = [];
     }
     expect(fetch).not.toHaveBeenCalled();
-    expect(out).toEqual([]);
     expect(err.join('\n')).not.toContain('Authorization');
   });
 
@@ -1163,9 +1213,10 @@ describe('output', () => {
     for (const field of ['sources.origin', 'sources.00.origin']) {
       expect(await exitOf('guidance', 'NVDA', '--json', field)).toBe(2);
       expect(err.join('\n')).toContain(field);
+      expect(jsonError().detail).toContain(field);
+      out = [];
     }
     expect(fetch).not.toHaveBeenCalled();
-    expect(out).toEqual([]);
     vi.mocked(fetch).mockResolvedValueOnce(page([{ sources: [{ origin: 'transcript' }] }]));
     await run('guidance', 'NVDA', '--json', 'sources.0.origin');
     expect(JSON.parse(out.pop() ?? '')).toMatchObject({ data: [{ 'sources.0.origin': 'transcript' }] });
@@ -1188,8 +1239,8 @@ describe('output', () => {
     expect(await exitOf('guidance', 'NVDA', '--fields', 'review_status', '--json')).toBe(2);
     expect(new URL(calls()[0]?.url ?? '').searchParams.get('fields')).toBe('review_status');
     expect(err.join('\n')).toContain('invalid_parameter');
-    expect(err.join('\n')).not.toContain('Authorization');
-    expect(out).toEqual([]);
+    expect([...err, ...out].join('\n')).not.toContain('Authorization');
+    expect(jsonError()).toMatchObject({ detail: 'Unknown fields', code: 'invalid_parameter', origin: 'api', exit_code: 2 });
   });
 
   it('piped: tab-separated rows of the operation columns; the next cursor on stderr', async () => {
@@ -1255,8 +1306,9 @@ describe('output', () => {
     const text = err.join('\n');
     expect(text).toContain('✗ Try later  (unavailable)');
     expect(text).toContain('Stopped after 1 row(s) — resume with --cursor c2');
-    // --all streams JSONL (machine mode), so the problem body follows as one JSON line; the human lines carry no status.
-    expect(err.filter(line => !line.startsWith('{')).join('\n')).not.toContain('503');
+    // stderr is people's text only: no JSON line, no HTTP status.
+    expect(err.filter(line => line.startsWith('{'))).toEqual([]);
+    expect(text).not.toContain('503');
   });
 
   it.each([['SIGINT', 130], ['SIGTERM', 143]] as const)('%s in a walk prints the resume cursor and exits %i', async (signal, code) => {
@@ -1713,7 +1765,14 @@ describe('exit codes from problem codes', () => {
     expect(await exitOf('companies', 'get', 'NOSUCHCO')).toBe(3);
   });
 
-  it('invd filings AAPL --limit 500: exit 2, three lines (detail + code, the API remedy, request id + docs), no "400"', async () => {
+  it('invd filings AAPL --limit 500 is refused before any request, naming the range', async () => {
+    expect(await exitOf('filings', 'AAPL', '--limit', '500', '--json')).toBe(2);
+    expect(err).toEqual(['✗ --limit expects an integer from 1 to 200 (got "500")', '  Pass --limit as an integer from 1 to 200.']);
+    expect(jsonError()).toMatchObject({ errors: [{ param: 'limit', flag: '--limit', reason: 'range', expected: { type: 'integer', minimum: 1, maximum: 200 } }] });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('an API refusal: exit 2, three lines (detail + code, the API remedy, request id + docs), no "400"', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(json({
       type: 'https://data.invinite.com/docs/errors#invalid_parameter', title: 'Invalid parameter', status: 400,
       detail: 'limit: must be <= 200', code: 'invalid_parameter', param: 'limit',
@@ -1721,7 +1780,7 @@ describe('exit codes from problem codes', () => {
       remedy: 'Pass a limit of at most 200.', request_id: 'req_01JC',
       docs_url: 'https://data.invinite.com/docs/errors#invalid_parameter',
     }, 400));
-    expect(await exitOf('filings', 'AAPL', '--limit', '500')).toBe(2);
+    expect(await exitOf('filings', 'AAPL', '--limit', '200')).toBe(2);
     expect(err).toEqual([
       '✗ limit: must be <= 200  (invalid_parameter)',
       '  Pass a limit of at most 200.',
@@ -1729,15 +1788,15 @@ describe('exit codes from problem codes', () => {
     ]);
   });
 
-  it('several errors[] print one line each, capped at five; uncovered subjects retain API remedies', async () => {
-    const errors = Array.from({ length: 7 }, (_, index) => ({ param: `p${index}`, code: 'invalid_parameter', detail: `p${index}: is invalid` }));
-    vi.mocked(fetch).mockResolvedValueOnce(json({ title: 'Invalid parameter', status: 400, detail: 'x', code: 'invalid_parameter', errors, remedy: 'Fix p0.' }, 400));
+  it('several errors[] print one line each, capped at eight, the omitted ones counted; uncovered subjects retain API remedies', async () => {
+    const errors = Array.from({ length: 8 }, (_, index) => ({ param: `p${index}`, code: 'invalid_parameter', detail: `p${index}: is invalid` }));
+    vi.mocked(fetch).mockResolvedValueOnce(json({ title: 'Invalid parameter', status: 400, detail: 'x', code: 'invalid_parameter', errors, omitted_count: 2, remedy: 'Fix p0.' }, 400));
     expect(await exitOf('filings', 'AAPL')).toBe(2);
-    expect(err.slice(0, 6)).toEqual([
-      ...errors.slice(0, 5).map(issue => `✗ ${issue.detail}  (invalid_parameter)`),
+    expect(err.slice(0, 9)).toEqual([
+      ...errors.map(issue => `✗ ${issue.detail}  (invalid_parameter)`),
       '  … and 2 more',
     ]);
-    expect(err[6]).toBe('  Fix p0.');
+    expect(err[9]).toBe('  Fix p0.');
     err = [];
     vi.mocked(fetch).mockResolvedValueOnce(problem(404, 'not_covered'));
     await exitOf('companies', 'get', 'ZZZZ');
@@ -1748,13 +1807,13 @@ describe('exit codes from problem codes', () => {
     expect(err[1]).toBe('  Find the company: invd companies list --q <name>');
   });
 
-  it('under --json the problem body follows as one JSON line on stderr; NO_COLOR prints Error: for ✗', async () => {
+  it('under --json the problem is the one JSON object on stdout; NO_COLOR prints Error: for ✗', async () => {
     process.env.NO_COLOR = '1';
     try {
       vi.mocked(fetch).mockResolvedValueOnce(problem(404, 'not_found'));
       expect(await exitOf('companies', 'get', 'AAPL', '--json')).toBe(3);
       expect(err[0]).toBe('Error: d  (not_found)');
-      expect(JSON.parse(err.at(-1) ?? '')).toMatchObject({ code: 'not_found', remedy: 'API remedy.', request_id: 'req_1' });
+      expect(jsonError()).toMatchObject({ code: 'not_found', remedy: 'API remedy.', request_id: 'req_1', origin: 'api', exit_code: 3 });
     } finally {
       delete process.env.NO_COLOR;
     }

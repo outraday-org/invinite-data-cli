@@ -47,7 +47,7 @@ routing guide; read a file under `references/` when the question goes deep into 
 | What was said on calls / in investor documents | `search_transcripts` |
 | Company news, newsroom announcements | `get_news` |
 | Credits left, plan | `get_account` (free) |
-| Alerts, webhooks, end users | `resolve_alert_subjects`, `manage_alerts`, `manage_webhooks`, `manage_alert_users` (load `alert-setup`) |
+| Alerts, webhooks, end users | read with `call_api`; change with `prepare_change`, then `apply_change`; `resolve_alert_subjects` first (load `alert-setup`) |
 | Anything else (IPOs, market holidays, insider holdings, fact vintages, debt maturity schedules, macro, people) | `search_endpoints`, then `call_api` |
 
 Use the dedicated tool before `call_api`. `search_endpoints` is free and prints each operation's exact path, query
@@ -55,9 +55,9 @@ names and accepted values; `call_api` sends GET requests only, with those names 
 `<field>.gte` / `<field>.lte`).
 
 **US macro data** (CPI, PCE, GDP, payrolls, unemployment, jobless claims, Treasury yields): `call_api`
-`path=/v1/macro/series` lists the series ids (every plan, the Free trial included); then `/v1/macro/inflation`, `/v1/macro/gdp` or
-`/v1/macro/labor` with `query={series: "cpi_all_sa"}` for a history, `/v1/macro/yield-curve` for daily curves, and
-the `/snapshot` path of each family for the latest values. No company resolution is needed. Keep each value's
+`operation_id=listMacroSeries` lists the series ids (every plan, the Free trial included); then `listMacroInflation`,
+`listMacroGdp` or `listMacroLabor` with `query={series: "cpi_all_sa"}` for a history, `listTreasuryYieldCurves` for
+daily curves, and each family's snapshot operation (`getMacroInflationSnapshot`, …) for the latest values. No company resolution is needed. Keep each value's
 reference date, source and unit; a null tenor on the yield curve is no quote, not zero.
 
 ## 3. Periods and bases
@@ -91,7 +91,11 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
   (standardized fact ids, accessions and other lineage where available). Use it to inspect source or row identifiers.
 - Lists page by cursor: while `has_more` is true, pass `next_cursor` as `cursor` with every other argument unchanged.
   Stop paging once the question is answered.
-- A text cut at `max_chars` says so; narrow the request or page instead of raising the limit by default.
+- An answer too large for one result is never cut silently: `state: "partial"` with `truncation` keeps whole rows (or
+  whole blocks of a filing passage) and gives the exact next call in `truncation.retry` (the same page with a smaller
+  `limit`, the next block range, or `piece_from` for one long text or list); follow it instead of the cursor, which
+  is withheld then. Each continuation re-reads and re-bills the operation. A part of `get_company`
+  or `get_event` with more rows names its next page in `continuations`. `result_too_large` asks for a narrower request.
 - A `Coverage: pending` or `partial` line means the store is still filling: few or no rows are then not proof that
   something does not exist. Say the data is incomplete instead of "nothing found".
 - An error carries the API's own detail and remedy. A plan refusal names the plan the operation needs: tell the user,
@@ -120,9 +124,9 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
 
 ## 7. Changes to the user's account
 
-Only `manage_alerts`, `manage_webhooks` and `manage_alert_users` write, and only the user's own alert resources.
-A delete or a secret rotation is permanent: call it without `confirm` (the host asks the user where it can), and
-send `confirm=true` only after the user's explicit yes in this conversation; the `alert-setup` skill has the full flow.
+Only `prepare_change` and `apply_change` can change anything, and only the user's own alerts, end users and existing
+webhooks. A prepared change runs once, after the user approved it; nothing you send is an approval. Creating or
+deleting a webhook, its address and its secret are the user's own to handle. The `alert-setup` skill has the full flow.
 
 ## References
 

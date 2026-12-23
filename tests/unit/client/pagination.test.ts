@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { linkNext, nextCursorOf, nextRequest, pageRetryDelayMs, PAGE_RETRY, walkPages } from '../../../src/client/pagination.js';
+import { isRetryable, linkNext, nextCursorOf, nextRequest, pageRetryDelayMs, PAGE_RETRY, walkPages } from '../../../src/client/pagination.js';
 import { ApiError } from '../../../src/shared/errors.js';
 
 const page = (body: unknown, headers: Record<string, string> = {}) =>
@@ -81,6 +81,13 @@ describe('cursor pagination', () => {
     };
     await expect(walk()).rejects.toMatchObject({ statusCode: status, code });
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('believes a problem that says it is not retryable', () => {
+    const throttled = (retryable?: boolean) => new ApiError(429, 'T', 'd', 0, 'rate_limited', { code: 'rate_limited', ...(retryable === undefined ? {} : { retryable }) });
+    expect(isRetryable(throttled())).toBe(true);
+    expect(isRetryable(throttled(true))).toBe(true);
+    expect(isRetryable(throttled(false))).toBe(false);
   });
 
   it('throws a non-retryable page failure', async () => {

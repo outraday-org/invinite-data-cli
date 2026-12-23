@@ -15,54 +15,55 @@ Read [references/commands.md](references/commands.md) for one example of every c
 
 1. Prefer the MCP tools when an Invinite Data connector is connected: call the domain tool matching the request.
    `search_endpoints` + `call_api` reach any operation without a dedicated tool.
-2. Otherwise use the CLI (11.4 or later). Pass `--json` (or `--json a,b` for only the fields you need) for data you
-   analyse.
+2. Otherwise use the CLI (21.0 or later). Pass `--json` (or `--json a,b` for only the fields you need) for data you
+   analyse, and read stdout and the exit code, never stderr.
 3. Do not repeat a successful request over the other transport.
 
 ## MCP and CLI mapping
 
-The v2 tool roster of the MCP server and the matching CLI commands. A connector that still lists older tool names
-serves the earlier roster; use whatever tools it lists, or the CLI.
+The tool roster of the MCP server 3.0 and the matching CLI commands. A connector that lists other tool names serves another
+version; use whatever tools it lists, or the CLI. `call_api` takes an `operation_id` with that operation's own `path_params` and
+`query` names, never a path; `search_endpoints query=…` finds the operation.
 
 | Data need | MCP tool (v2 roster) | CLI |
 |---|---|---|
-| US inflation, GDP and income, employment, weekly claims or Treasury yields | `search_endpoints` with `q=macro`, then `call_api` | `invd macro series`, `invd macro inflation --series cpi_all_sa`, `invd macro gdp-snapshot`, `invd macro labor --series initial_claims_sa`, `invd macro yield-curve-snapshot` |
+| US inflation, GDP and income, employment, weekly claims or Treasury yields | `search_endpoints query="macro"`, then `call_api` | `invd macro series`, `invd macro inflation --series cpi_all_sa`, `invd macro gdp-snapshot`, `invd macro labor --series initial_claims_sa`, `invd macro yield-curve-snapshot` |
 | What a ticker is (stock, ETF, closed-end fund, ETN) and what is served for it; find an instrument (also by CUSIP / ISIN) or filer | `search_instruments` | `invd instruments get TQQQ`, `invd instruments list -q apple`, `invd instruments list --cusip 543518104`, `invd filers list -q berkshire` |
 | Company profile, fiscal periods, dividends, splits | `get_company` | `invd companies get\|fiscal-periods`, `invd dividends`, `invd dividends summary`, `invd splits` |
 | Fund profile, holdings, weights (ETFs, closed-end funds) | `get_fund` | `invd funds get\|holdings\|weights`, `invd funds list --type etf` |
 | Statements (standardized / as-reported; summary / detailed / presentation) | `get_financials` | `invd financials AAPL --basis … --view …` |
-| Selectable stored statement renderings | `search_endpoints` + `call_api` (`/v1/financials/filings`) | `invd filings financials AAPL --basis as_reported --period annual --all` |
-| Debt maturity schedules a company printed in its 10-K / 10-Q filings | `search_endpoints` + `call_api` (`/v1/financials/debt-schedules`) | `invd financials debt-schedules AAPL -p annual` |
+| Selectable stored statement renderings | `call_api operation_id=listFinancialFilings` | `invd filings financials AAPL --basis as_reported --period annual --all` |
+| Debt maturity schedules a company printed in its 10-K / 10-Q filings | `call_api operation_id=listDebtSchedules` | `invd financials debt-schedules AAPL -p annual` |
 | Ratios, growth, CAGR, segments | `get_metrics` | `invd metrics ratios\|growth\|cagr`, `invd segments list\|list-detailed` |
-| Screen companies by latest metrics (5 base credits per page); the screen fields (every plan) | `screen_companies`; `call_api` (`/v1/catalog/screen-fields`) | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd catalog screen-fields --all` |
-| Latest metrics of named companies side by side | `search_endpoints` + `call_api` (`/v1/metrics/matrix`) | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
+| Screen companies by latest metrics (5 base credits per page); the screen fields (every plan) | `screen_companies`; `call_api operation_id=listScreenFields` | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd catalog screen-fields --all` |
+| Latest metrics of named companies side by side | `call_api operation_id=listMetricsMatrix` | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
 | Where a number comes from | `explain_fact` | `invd metrics explain`, `invd documents fact-places` |
-| Every value filed for one XBRL fact (restatements, by filing) | `search_endpoints` + `call_api` (`/v1/financials/vintages`) | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
+| Every value filed for one XBRL fact (restatements, by filing) | `call_api operation_id=listFinancialVintages` | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
 | SEC filings of a stock or a fund | `list_filings` | `invd filings list` |
 | Read a filing or document version | `read_filing` | `invd filings get`, `invd documents get\|sections\|figure` |
 | Full-text search of filings (2 base credits) | `search_filings` | `invd search filings` |
 | Who holds a stock or a fund (13F, N-PORT, issuer files, 13D / 13G holders above 5 %), 13F changes, a manager's portfolio | `get_holders` | `invd holders list\|changes`, `--source 13dg`, `invd filers holdings\|holding-changes`, `invd filings holdings` |
 | Form 4 insider trades, one insider across issuers | `get_insider_trades` (`company` or `owner`) | `invd insider-trades list\|get`, `--owner <cik>` |
-| Form 3/4/5 insider holdings (by company or by insider) | `search_endpoints` + `call_api` (`/v1/insider-holdings`) | `invd insider-trades holdings`, `--owner <cik>` |
-| Latest reported insider positions and observations | `search_endpoints` + `call_api` (`/v1/insider-positions`) | `invd insider-trades positions AAPL` |
+| Form 3/4/5 insider holdings (by company or by insider) | `call_api operation_id=listInsiderHoldings` | `invd insider-trades holdings`, `--owner <cik>` |
+| Latest reported insider positions and observations | `call_api operation_id=listInsiderPositions` | `invd insider-trades positions AAPL` |
 | Find an insider by name; an insider's valued portfolio, its changes and time-weighted performance | `get_insider` | `invd insider-trades insiders jobs`, `insider-trades portfolio <cik\|name> --as-of`, `insider-trades changes`, `insider-trades performance` |
 | Trades of members of Congress (STOCK Act), their estimated portfolios and performance | `get_politician_trades`, `get_politician` | `invd politicians trades P000197`, `politicians portfolio nancy-pelosi --as-of 2026-01-02`, `politicians performance` |
-| Holders above 5 % (Schedule 13D activist / 13G passive), the amendment chain, the market's filings of one week | `search_endpoints` + `call_api` (`/v1/beneficial-ownership`) | `invd ownership beneficial`, `--filer <cik>`, `--type`, `--no-current`; without a company or `--filer`: the last 7 days |
-| Planned insider sales (Form 144) and the Form 4 sales matching them (`executed_trades`) | `search_endpoints` + `call_api` (`/v1/insider-sale-notices`) | `invd ownership sale-notices`, `--owner <cik>`; without a company or `--owner`: the last 7 days |
+| Holders above 5 % (Schedule 13D activist / 13G passive), the amendment chain, the market's filings of one week | `call_api operation_id=listBeneficialOwnershipFilings` | `invd ownership beneficial`, `--filer <cik>`, `--type`, `--no-current`; without a company or `--filer`: the last 7 days |
+| Planned insider sales (Form 144) and the Form 4 sales matching them (`executed_trades`) | `call_api operation_id=listInsiderSaleNotices` | `invd ownership sale-notices`, `--owner <cik>`; without a company or `--owner`: the last 7 days |
 | Earnings-call calendar and history | `list_events` | `invd events list` |
 | One event: transcript, Q&A, stats, comparison, press release, slides … | `get_event` | `invd events get\|transcript\|transcript-text\|qa\|stats\|comparison\|press-release\|slides\|price-attribution` |
 | Search transcripts and investor documents | `search_transcripts` | `invd search transcripts`, `invd search investor-documents` |
 | News items, text, announcements, news search | `get_news` | `invd news list` (omit company for the seven-day market window), `invd news get\|text\|announcements`, `invd search news` |
 | Account and usage | `get_account` | `invd me show\|usage` |
 | Check alert subjects before creating a rule | `resolve_alert_subjects` | `invd alerts resolve-subjects --body '{…}'` |
-| Alerts, their event log | `manage_alerts` | `invd alerts …`, `invd alert-events list\|get\|tail` |
-| Alert webhooks (webhook endpoints) | `manage_webhooks` | `invd webhooks …` |
-| End users of your alerts, their limits and the account defaults | `manage_alert_users` | `invd alert-users …`, `invd me alert-user-defaults-get\|alert-user-defaults-update` |
-| Hosted chartlang scripts, indicator templates | `call_api` (`/v1/scripts`, `/v1/alert-templates`) | `invd scripts list\|get\|upload\|delete`, `invd script-versions list`, `invd alert-templates list` |
+| Valid values with their ids (metrics, sections, forms, event types, KPIs, alert types …) | `lookup_catalog` | `invd catalog metrics`, `invd catalog sections --form 10-K`, … |
+| Read alerts, their events, webhooks and end users | `call_api` (`listAlerts`, `listAlertEvents`, `listWebhooks`, `listAlertUsers` …) | `invd alerts list\|get`, `invd alert-events list\|get\|tail`, `invd webhooks list\|get\|deliveries`, `invd alert-users list\|get`, `invd me alert-user-defaults-get` |
+| Change alerts, end users or an existing webhook | `prepare_change`, then `apply_change` after the user approved | `--dry-run` first, then `invd alerts create\|update\|pause\|resume`, `invd alert-users update\|pause\|resume`, `invd me alert-user-defaults-update`; what only the user runs is below |
+| Hosted chartlang scripts, indicator templates | `call_api` (`listScripts`, `listAlertTemplates`) | `invd scripts list\|get\|upload\|delete`, `invd script-versions list`, `invd alert-templates list` |
 | Any other operation | `search_endpoints` + `call_api` | `invd api GET /v1/…` |
 
-MCP resources `invinite://catalog/metrics`, `invinite://catalog/sections`, `invinite://catalog/event-types`,
-`invinite://catalog/forms` and `invinite://catalog/document-kinds` are the catalogs (`invd catalog metrics`, `invd catalog sections`, `invd catalog event-types`, `invd catalog forms`,
+`lookup_catalog` and the MCP resources `invinite://catalog/metrics`, `invinite://catalog/sections`,
+`invinite://catalog/event-types`, `invinite://catalog/forms` and `invinite://catalog/document-kinds` are the catalogs (`invd catalog metrics`, `invd catalog sections`, `invd catalog event-types`, `invd catalog forms`,
 `invd catalog document-kinds`); `invd catalog exchanges` and `invd catalog sectors` list the exchanges and sectors.
 The server's prompts are `analyse_earnings_call`, `compare_companies`, `summarise_10k_risk_factors`, `earnings_preview`,
 `ownership_and_insiders`, `what_changed_since_last_report` and `restatement_history`.
@@ -112,18 +113,19 @@ An auth failure exits 4: reconnect the MCP connector, or tell the user to run `i
 
 | Flag | Effect |
 |---|---|
-| `--json` / `--json a,b` | the whole body / only those fields of each row (fields listed in `--help`) |
+| `--json` / `--json a,b` | exactly one JSON object on stdout, a failure included / with only those fields of each row (listed in `--help`) |
+| `--jsonl` / `--jsonl a,b` | lists: `{"type":"row","data":{…}}` per row, then one last record `complete`, `partial` or `error` |
 | `--output table\|plain\|json\|jsonl\|csv`, `--plain` | explicit format (default: table on a terminal, tab-separated when piped) |
 | `--jq <expr>` | filter the JSON |
 | `--fields a,b` | server-side prune where the operation supports `fields=` |
 | `--limit`, `--cursor` | page size; the previous page's `next_cursor`, with the SAME filters |
-| `--all` | every page, streamed as JSONL (CSV with `--output csv`) |
+| `--all`, `--max-pages <n>` | every page, each billed, at most 1,000 unless `--max-pages` says otherwise: one object with `--json`, records with `--jsonl`, else the raw rows as JSONL (CSV with `--output csv`) |
 | `--dry-run` | the request plan and credit estimate; sends nothing |
 | `--show-cost` | the credits the command cost, on stderr (or `INVD_SHOW_COST=1`) |
-| `--yes`, `--no-input` | skip / refuse the confirmation of a costly `--all` walk or a delete |
+| `--yes`, `--no-input` | accept the cost of a costly `--all` walk / never ask, fail instead. Neither confirms a delete, a secret rotation or a test |
 | `--save <file>` | save the file a response points to (transcript PDF, audio, news PDF, investor document, a bulk data file); size and SHA-256 verified; the bulk downloads also take `--out <dir>` (saved under the file's own name) |
 
-Data is on stdout; progress, cost and coverage notes on stderr, so `--json` output stays clean. When a response's
+Data is on stdout; progress, cost, coverage notes and messages for people on stderr, so `--json` output stays clean. When a response's
 `meta.coverage` is `pending` or `partial`, few or no rows are not proof that something does not exist: say the data is
 incomplete instead of "nothing found".
 
@@ -165,12 +167,31 @@ retrying. The CLI applies its bounded retries during `--all` pagination.
 
 Exit codes: 0 ok, 1 refused or failed, 2 usage (incl. `invalid_parameter`, `unknown_parameter`, `cursor_mismatch`, or
 a needed answer under `--no-input`), 3 not found (`not_found`, `not_covered`), 4 auth required, 5 download integrity,
-6 credits exhausted or plan required (`plan_required`, `insufficient_credits`), 7 partial (an `--all` cut by a failure:
-resume with the printed `--cursor`), 130 / 143 interrupted.
+6 credits exhausted or plan required (`plan_required`, `insufficient_credits`), 7 partial (an `--all` cut by a failure or by
+`--max-pages`: resume with `next_cursor`), 130 / 143 interrupted.
 
-An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to do (an `invd` command, else the API's
-`remedy`), then the request id and docs link. Follow the remedy line; with `--json` the problem body (`code`, `param`,
-`remedy`, `request_id`) follows as one JSON line on stderr.
+A failure under `--json` is `{"ok":false,"error":{…}}` on stdout. Follow `error.action`, never the wording:
+
+| `action` | Do |
+|---|---|
+| `edit` | correct the arguments named in `errors[]` (`suggestion` is offered, never applied) and send a new call |
+| `discover` | look the right id or the current state up first |
+| `wait` | wait `retry_after_ms`, then repeat only when `retryable` is true |
+| `authenticate` | tell the user to run `invd auth login` |
+| `ask` | let the user decide; do not pick for them |
+| `stop`, or one you do not know | stop and tell the user `detail` and `remedy` |
+
+`error.origin` is `api` (the API refused; quote `request_id` for support) or `cli` (`invd` itself: a wrong argument, no answer, a
+failed download, a script that did not compile). A cut `--all` keeps its
+rows in `data` with `has_more: true` and the exact `next_cursor`: go on from there, never from the start. `outcome_unknown` means a
+write may have run: read the resource back, never send it again blindly.
+
+### What only the user runs
+
+Deletes (also `op: "delete"` in `alerts batch`), `webhooks rotate-secret`, `webhooks test` and `alerts test` ask a person at a terminal; for you they exit 2 with
+`code: "approval_required"`, whatever the flags, `invd api` included. Show the user the `--dry-run`, give them the command to run in
+their own terminal, and wait. Creating a webhook or changing its address is theirs too: it decides where their data goes. Never
+reach these operations another way (curl, an SDK, a script), and never approve a change an assistant prepared.
 
 ## CLI specifics the MCP-oriented skills do not cover
 
@@ -237,8 +258,8 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
   prints the raw answer) to put it in an answer. Each download and
   each new export counts against a daily limit, so download only what the user asked for.
 - **Alerts**: `invd alert-events tail` follows new events live as JSON lines (no MCP equivalent);
-  `invd alerts batch --body-file alerts.json` upserts many alerts by `client_reference_id`; a delete asks first unless
-  `--yes`. The `alert-setup` skill walks through choosing a type, a webhook, testing and changing an alert.
+  `invd alerts batch --body-file alerts.json` upserts many alerts by `client_reference_id`; a delete and a test need the user
+  at a terminal ("What only the user runs"). The `alert-setup` skill walks through choosing a type, a webhook, testing and changing an alert.
 - **Hosted chartlang scripts** (CLI and REST only): `invd scripts upload ema-cross.chart --json` compiles server-side
   and prints the version (`scv_…`, the alert's `script_version_id`), its `alert_ids` (what `condition.alert_ids` may
   name) and each diagnostic as `file:line:column severity message`; a compile error exits 1 (the version is stored with
@@ -258,7 +279,7 @@ An error is at most three stderr lines: `✗ <detail>  (<code>)`, then what to d
   (`sic:between:3570,3579`); any other key is a numeric catalog key (`closing_price_to_earnings_ratio:lte:15`). A malformed filter exits 2 before any request.
   For grouped AND/OR logic (`where`) or a value holding `:` or `,`, pass JSON with `--body <json>`, `--body-file <path>`, or stdin (`--body-file -`).
   Never combine `--filter` (or `"filters"`) with `"where"` — `invd` refuses both forms locally with exit 2 before sending a request.
-  Shared flags such as `--basis`, `--columns`, and `--sort` merge into the JSON body; `--json` returns one page (with `next_cursor`), `--cursor <token>` resumes with the same body, `--all` resends the same body across every page, and `--dry-run` previews without sending a request. Growth is in percentage points there (10 = 10 %), a fraction
+  Shared flags such as `--basis`, `--columns`, and `--sort` merge into the JSON body; `--json` returns one page (with `next_cursor`), `--cursor <token>` resumes with the same body, `--all` resends the same body across every page (one object with `--json`), and `--dry-run` previews without sending a request. Growth is in percentage points there (10 = 10 %), a fraction
   (0.10) on `invd metrics growth`.
 
 ## Common patterns
@@ -377,7 +398,7 @@ structured registration statements (S-1, S-1/A, F-1, F-1/A) separately from `inv
 
 `has_financials: false` is confirmed absence; null or a missing field is not. Pending or partial coverage with no
 periods is not confirmed absence. Exit 3 with problem `meta.reason: no_structured_statements` is a coverage refusal;
-503 `unavailable` is an outage. The `--json` problem is on stderr. When projecting on the server, use
+503 `unavailable` is an outage. The problem is the `error` of the `--json` object. When projecting on the server, use
 `--fields periods,meta,coverage_gaps` to keep known gaps and coverage; an omitted gap list does not prove complete
 coverage. Keep `undated_positions` as separately cited display evidence, even when it is all that is returned
 while coverage is pending. Do not assign those amounts a date, combine them with dated facts, or total them.
@@ -393,7 +414,7 @@ may omit companies for a market-wide rule; holder_change requires subjects. Insi
 Preview with `invd alerts create --type insider_trade --symbols AAPL --sides buy --min-value-usd 10000 --dry-run`
 or `invd alerts create --type ipo_stage --stages registered,priced --dry-run`. Use STANDARD for insider/ownership/
 sale-notice rules, PRO for holder changes and LITE for IPO stages. Read the API's refusal instead of inferring
-coverage from a ticker. Configure a webhook before writing and use `invd alerts test <alert-id>` to test it.
+coverage from a ticker. The user configures the webhook first and runs `invd alerts test <alert-id>` to test it.
 
 ## Select a filing rendering
 

@@ -1,5 +1,12 @@
 # invinite-data-cli (`invd`)
 
+CLI **21.0.0 / plugin 0.59.0** (source update, not yet published; backend `tasks/4-api-cli-alignment/` task 7) adopt the API
+reference of commit `d4f043e916a3528de7a18b4b6c73d2228379199a` (typed problems: `action`, `errors[]` with reason / expected /
+suggestion; the skills pinned there use `prepare_change` / `apply_change` and `call_api operation_id=`). Breaking: the output
+channel, `--yes`, `--json --all`, page and time limits; the README's "Changes in 21.0.0" has every change with before / after
+lines, "Output, errors, exit codes" below the rules. The three change-approval operations carry `x-cli.exclude`: no command, 179
+operations as before. The package version is independent of the SDK's (20.1.0).
+
 CLI **20.0.1 / plugin 0.58.1** (mixed-period screening; 20.0.0 / 0.58.0 published 2026-12-22 from `7a5cbcf` without it):
 - **Mixed-period Screen & Matrix** (Task 6 candidate): adopts Task 5 Data API bundle (`openapi.json` SHA-256 `52cc38ec…`,
   `api-contract.json` fingerprint `a739fd9b…`). `scripts/build-cli-manifest.ts` and `src/spec-manifest.ts` retain
@@ -369,21 +376,26 @@ Every plain command — one REST call, printed as a table, a key/value list or J
   word is the selector's positional; a selector group cannot have a default `list`. `IMPLIED` in `src/spec-commands.ts`
   fills the spec-required `period` there (proposal D10).
 - The program uses positional options: every data command carries its own output / paging / metering flags
-  (`src/output/options.ts`: `--json [fields]`, `--output`, `--jq`, `--plain`, `--fields`, `--all`, `--dry-run`, `--yes`,
-  `--no-input`, `--show-cost`), so an operation's own `--version` never meets the root's.
+  (`src/output/options.ts`: `--json [fields]`, `--output`, `--jq`, `--plain`, `--fields`, `--dry-run`, `--yes`, `--no-input`,
+  `--show-cost`, and on lists `--jsonl [fields]`, `--all`, `--max-pages`), so an operation's own `--version` never meets the root's.
 - `--all` confirmation and `--dry-run` use base quotes from `x-credits`; `--show-cost` sums reported debits from
   `X-Credits-Charged`, not estimates. Only specs that supply `x-free-trial` opt into the Free reach label in `--help`:
   the absent per-operation marker then means excluded, independently of the tier or any delivery hold.
 - `--all` walks `next_cursor` / `Link rel="next"` (`src/client/pagination.ts`). A retryable 429 / 503 honors
   `Retry-After`; if the delay exceeds `PAGE_RETRY`'s budget the walk stops instead of retrying early. Neither a
-  402 credit refusal nor the older `free_ip_credits_exhausted` 429 is retried. A failure after written rows exits 7
-  with the resume cursor; Ctrl-C prints the same cursor (`resumeOnInterrupt`) and exits 130.
+  402 credit refusal nor the older `free_ip_credits_exhausted` 429, nor a problem with `retryable: false`, is retried. A page
+  without an answer (timeout, broken connection) is never asked for again: it may have been billed. The walk ends at `--max-pages`
+  (`DEFAULT_MAX_PAGES` 1,000, `PageLimitError`) and when a cursor repeats. A failure after written rows exits 7 with the resume
+  cursor; Ctrl-C prints the same cursor (`resumeOnInterrupt`) and exits 130; both still deliver the rows read, in every format.
+- Flag values are checked against the spec before a request (`src/spec-values.ts`): the manifest carries `format` (`date`,
+  `date-time`), `minimum`, `maximum`, `pattern` and `enum` of parameters and body fields. `--as-of` with `--filing` is refused
+  with `action: ask`. Raw-only JSON bodies stay the server's to judge.
 - An operation whose spec `security` is empty sends no key (`auth: false` in the manifest).
 
 ## The hand-written ROSTER
 
 `src/hand-written-commands.ts` lists the commands that are NOT one call plus one view (`api`, `auth`, `config`,
-`plugin`, `agent-setup`, `completion`), each with its reason. `tests/unit/command-roster.test.ts` fails on a
+`plugin`, `agent-setup`, `completion`, `alert-events tail`, `scripts upload`), each with its reason. `tests/unit/command-roster.test.ts` fails on a
 hand-written command missing from it, on a stale entry, on an entry that is also a manifest operation, and on a tree
 that differs from the v2 groups + the roster. There is no WebSocket command in 4.0 (`WS /v1/stream` has no `x-cli`).
 
@@ -403,20 +415,38 @@ that differs from the v2 groups + the roster. There is no WebSocket command in 4
   than the terminal goes through `INVD_PAGER` / `PAGER`.
 - `REASON_LABELS` (`src/spec-commands.ts`) words every `meta.reason` of the contract on the stderr source header (a test
   reads the enums from `openapi.json`: a new value fails until it has a label).
-- Errors are RFC 9457 problems: `ApiError` keeps `title`, `detail`, `code` and the whole body. `printError` prints at
-  most three lines (C2): `✗ <detail>  (<code>)` (one per `errors[]` item, max 5), the remedy (`apiErrorHint`'s `invd`
+- **The machine channel** (`src/shared/json-mode.ts`, 21.0): `--json` writes exactly one compact object on stdout, a failure
+  included; `--jsonl` typed `row` records and one terminal `complete` / `partial` / `error` record. The mode is set by the program's
+  `preAction` hook (`machineModeFor`), or read from the raw words when commander refused the line (`machineModeOf`). Write it only
+  through `writeFinal` (a second call is ignored) and `writeRecord`; a walk registers what it holds with `holdPartial`
+  (`src/output/walk-state.ts`), an error that follows an answer carries it with `withAnswer`. `problemOf` builds `error`: the API's
+  body with every member as sent, or a local problem of the same names without `status`, `request_id`, `docs_url`; both plus
+  `origin` and `exit_code`. The row formats (`--output jsonl|csv`, `--jq`, bare `--all`) have no machine error: exit code only.
+  stderr is people's text in every mode, coloured by `errStyle` (`src/shared/style.ts`), never by `chalk`, which follows stdout.
+- A failing command ends through `failWith`: it waits until a pipe took everything (`process.exit` cuts at 64 KiB). Never call
+  `process.exit` after writing. `EPIPE` on stdout ends the process at once with 7.
+- `tests/process/` runs the compiled binary (its own `tsc` copy, never `dist/`) through pipes and on a pseudo-terminal
+  (`pty_run.py`, needs `python3`) with a clean home, config directory and environment. A change of the channel is proved there.
+- No answer (`NoAnswerError`): `timeout_seconds` (60) per request, 60 s without a byte for a download. A write that may have
+  arrived is `outcome_unknown`; nothing but the pages of a walk, `tail` and `--wait` reads is ever sent twice.
+- Errors are RFC 9457 problems: `ApiError` keeps `title`, `detail`, `code` and the whole body. `printError` prints a few
+  lines (C2): `✗ <detail>  (<code>)` (one per `errors[]` item, max 8, plus `omitted_count`), the remedy (`apiErrorHint`'s `invd`
   command for `unauthorized` / 401, `plan_required`, `insufficient_credits`, else the body's `remedy`; `not_covered` uses the API remedy with a company-search fallback),
-  then `request_id  ·  docs_url`; never the HTTP status; `Error:` for `✗` under `NO_COLOR` / `TERM=dumb`. `--json`
-  adds the body as one JSON line on stderr. Exit codes (`EXIT` in `src/shared/errors.ts`, shared with `inv`): 0 ok, 1
-  refused / failed, 2 usage (commander errors via `bin/invd.ts`, `UsageError`, problem codes `invalid_parameter` /
+  `Try: --period quarterly` for the API's one-edit suggestions (`setCallerFlags`), then `request_id  ·  docs_url`; never the HTTP
+  status; `Error:` for `✗` under `NO_COLOR` / `TERM=dumb`. An answer without a `code` (a proxy page) is typed from its status like
+  the SDKs do (`upstream: true`), no id invented. Exit codes (`EXIT` in `src/shared/errors.ts`, shared with `inv`): 0 ok, 1
+  refused / failed, 2 usage (commander errors via `bin/invd.ts`, a group without its subcommand, `UsageError`, problem codes `invalid_parameter` /
   `unknown_parameter` / `cursor_mismatch`, a needed answer under `--no-input`), 3 not found (`not_found`,
   `not_covered`, 404), 4 auth (no key, 401, `unauthorized` / `forbidden`), 5 integrity, 6 credits / plan (402,
-  `plan_required`, `insufficient_credits`), 7 partial (an `--all` cut by a failure, short download).
+  `plan_required`, `insufficient_credits`), 7 partial (an `--all` cut by a failure or `--max-pages`, short download, closed pipe).
 - Interrupts: `src/shared/signals.ts` is the one SIGINT / SIGTERM handler (`installSignalExit` in `bin/invd.ts`): it stops
   the spinners, runs the cleanups registered with `onInterrupt` (download `.part` removal, `auth login` server, walk
   resume line) and exits 130 / 143. Never add a `process.on('SIGINT')` elsewhere.
-- Prompts: `confirmOrRefuse` (`--yes` / `--no-input`) and `promptInteractive` (`plugin`, `agent-setup`) refuse with exit
-  2 naming the flags that answer them under `--no-input` or without a terminal.
+- Prompts are written to stderr and need stdin and stderr to be a terminal. `confirmCost` (a costly `--all`) takes `--yes`.
+  `confirmInPerson` never does: `src/shared/consent.ts` `IN_PERSON` lists the operations only a person may run (deletes, secret
+  rotation, test deliveries), for the generated commands and, by path, for `invd api`, which also refuses to approve or decline a
+  change an assistant prepared. A new operation of that kind goes into that list (a test fails on a missing DELETE, `:test` or
+  `:rotate-secret`). `promptInteractive` (`plugin`, `agent-setup`) refuses with exit 2 naming the flags that answer it.
 - Downloads go through `saveVerified` (`src/client/download.ts`): `.part` + rename after the size / SHA-256 / media
   type checks; files are fetched keyless from their stated `url` (public, or a short-lived signed one; a non-2xx is a
   `DownloadStatusError` carrying the status).
@@ -427,7 +457,7 @@ that differs from the v2 groups + the roster. There is no WebSocket command in 4
 `INVD_CONFIG_DIR` replaces the directory; `vitest.config.ts` sets it, and `tests/setup.ts` gives every test file a
 temporary home, XDG roots and working directory — `tests/unit/shared/test-home.test.ts` guards it), `./.invd.toml` (`--local`), precedence flags > env >
 local > global; flat TOML only (`src/config/toml.ts`). The directory is shared with the Web CLI `inv`
-(`config.json`): invd reads, writes and deletes only `invd.toml` there and never removes the directory. An older
+(`config.json`): invd reads, writes and deletes only `invd.toml` (and its `invd-update-check.json`) there and never removes the directory. An older
 install is carried over once (5.x / 4.x `invd/config.toml`, else the 3.x `conf` JSON from its platform path, never
 from `INVD_CONFIG_DIR`), old file kept, one stderr line. Keys (`src/config/auth.ts`): `INVD_API_KEY` >
 `INVINITE_DATA_API_KEY` > `./.env` (either name) > keychain (optional `keytar`) > `invd.toml api_key` (never a project

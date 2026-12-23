@@ -94,13 +94,13 @@ insiders bought, sold or hold.
 
 ## Insider holdings (historical holding-only lines)
 
-`call_api path=/v1/insider-holdings query={company: "AAPL"}` (or `owner: "<cik>"`): the holdings stated on Forms 3,
+`call_api operation_id=listInsiderHoldings query={company: "AAPL"}` (or `owner: "<cik>"`): the holdings stated on Forms 3,
 4 and 5 without a transaction, direct or indirect, with derivative terms (options, RSUs); `as_of` is the reported
 date. These are historical lines, not a current portfolio. Standard, 1 credit.
 
 ## Insider positions (latest reported state)
 
-`call_api path=/v1/insider-positions query={company: "AAPL"}` reconstructs the latest publicly reported state from
+`call_api operation_id=listInsiderPositions query={company: "AAPL"}` reconstructs the latest publicly reported state from
 holdings and trade closing balances. Use `owner: "<cik>"` for one person across issuers; supplying both filters
 selects their intersection. This is reported evidence, not guaranteed present-day ownership or complete coverage.
 Trades remain historical movements and Holdings remain historical holding-only lines. Never derive a current
@@ -119,12 +119,13 @@ beneficial-ownership overlaps; the total is reported interests, not necessarily 
 owners bucket covers the remaining eligible owners, not unloaded pages. Narrow an over-broad query when requested.
 
 Keep the returned `snapshot` and filters for list continuation, and pass the same snapshot to
-`/v1/insider-positions/{id}` and `/v1/insider-positions/{id}/observations` (including observation pagination).
+`call_api operation_id=getInsiderPosition` and `operation_id=listInsiderPositionObservations` (`path_params={id:
+"<row id>"}`, including observation pagination).
 If a pin expires and returns `restart_required`, restart the list; do not append fresh rows to old results.
 
 ## Holders above 5 % (Schedule 13D / 13G)
 
-`call_api path=/v1/beneficial-ownership query={company: "AAPL"}` (or `filer: "<cik>"` for one reporting person
+`call_api operation_id=listBeneficialOwnershipFilings query={company: "AAPL"}` (or `filer: "<cik>"` for one reporting person
 across companies): one row per filing with every reporting person of its cover pages (shares with sole and shared
 voting and dispositive power, aggregate amount, percent of class). 13D = activist, 13G = passive (`type`). By default
 only the latest filing per company, primary reporting person and class (`current: true`); `current: false` returns
@@ -143,7 +144,7 @@ it, never read an empty page as "no 5 % holder".
 
 ## Planned insider sales (Form 144)
 
-`call_api path=/v1/insider-sale-notices query={company: "AAPL"}` (or `owner: "<cik>"`): notices of a proposed sale
+`call_api operation_id=listInsiderSaleNotices query={company: "AAPL"}` (or `owner: "<cik>"`): notices of a proposed sale
 of restricted or control securities, with the securities to be sold, how they were acquired and the seller's sales
 of the past three months. A notice is a proposed sale, not an executed one; a 144/A names the notice it replaces in
 `replaces_accession` (how it is known: `replaces_note`) and the replaced notice names it in `replaced_by`.

@@ -9,7 +9,7 @@ export function flagName(parameterName: string): string {
  * is added too, but an operation's own `fields` parameter IS what it sends (see `GLOBAL_PARAM_FLAGS`).
  */
 export const RESERVED_FLAGS: readonly string[] = [
-  'json', 'output', 'jq', 'plain', 'all', 'dry-run', 'yes', 'no-input', 'show-cost', 'help',
+  'json', 'jsonl', 'output', 'jq', 'plain', 'all', 'max-pages', 'dry-run', 'yes', 'no-input', 'show-cost', 'help',
 ];
 
 /** Global flags that fill the operation's parameter of the same name when it has one (`--fields` → `fields=`). */

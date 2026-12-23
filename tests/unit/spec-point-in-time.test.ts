@@ -88,12 +88,12 @@ describe('point-in-time selectors', () => {
     });
   });
 
-  it('reports the API refusal of two selectors without a fallback request', async () => {
-    replies.push(json({ status: 400, title: 'Invalid parameter', code: 'invalid_parameter', detail: 'Send one selector.' }, 400));
+  it('refuses two selectors before any request and asks which one is meant', async () => {
     await expect(run('metrics', 'ratios', 'AAPL', '-p', 'annual', '--as-of', day, '--filing', accession, '--json'))
       .rejects.toThrow('exit 2');
-    expect(sent).toHaveLength(1);
-    expect(stderr.join('\n')).toContain('Send one selector.');
+    expect(sent).toHaveLength(0);
+    expect(stderr.join('\n')).toContain('--as-of and --filing select a point in time each');
+    expect(JSON.parse(out.join('\n'))).toMatchObject({ ok: false, error: { action: 'ask', errors: [{ reason: 'conflict' }] } });
   });
 
   it('keeps JSON output the response and explains missing prices on stderr', async () => {

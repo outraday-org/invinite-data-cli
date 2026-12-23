@@ -176,6 +176,39 @@ describe('buildManifest', () => {
     expect(manifest.specVersion).toBe('2026-11-09');
   });
 
+  it('an operation with x-cli.exclude gets no command; one without x-cli fails the build by name', () => {
+    const spec = fixture();
+    const paths = spec.paths as Record<string, unknown>;
+    paths['/v1/me/change-approvals/{preview_id}'] = {
+      get: {
+        operationId: 'getChangeApproval', summary: 'Get a change to approve', tags: ['Account'], ...stamps, responses: object('Thing'),
+        'x-cli': { exclude: 'human approval route: no invd command' },
+      },
+    };
+    expect(op(build(spec), 'getChangeApproval')).toBeUndefined();
+    expect(build(spec).operations).toEqual(build(fixture()).operations);
+    paths['/v1/unlabelled'] = { get: { operationId: 'unlabelled', ...stamps, responses: object('Thing') } };
+    expect(() => build(spec)).toThrow('GET /v1/unlabelled: no x-cli');
+  });
+
+  it('the approval routes of the adopted contract are its only excluded operations', () => {
+    const text = readFileSync(DEFAULT_SPEC_PATH, 'utf8');
+    const spec = JSON.parse(text) as { paths: Record<string, Record<string, { operationId?: string; 'x-cli'?: { exclude?: string } }>> };
+    const excluded = Object.values(spec.paths).flatMap(item => Object.values(item)).filter(operation => operation['x-cli']?.exclude);
+    expect(excluded.map(operation => operation.operationId).sort()).toEqual(['approveChange', 'declineChange', 'getChangeApproval']);
+    const manifest = buildManifest(JSON.parse(text), text);
+    for (const { operationId } of excluded) expect(op(manifest, operationId ?? '')).toBeUndefined();
+  });
+
+  it('carries the dates and ranges the spec demands of a value, on parameters and body fields', () => {
+    const text = readFileSync(DEFAULT_SPEC_PATH, 'utf8');
+    const manifest = buildManifest(JSON.parse(text), text);
+    const filings = op(manifest, 'listFilings')?.params;
+    expect(filings?.find(param => param.name === 'limit')).toMatchObject({ minimum: 1, maximum: 200 });
+    expect(filings?.find(param => param.name === 'filed_at.gte')).toMatchObject({ format: 'date' });
+    expect(op(manifest, 'screenCompanies')?.body?.fields.find(field => field.flag === 'as-of')).toMatchObject({ format: 'date' });
+  });
+
   it('a list: positional company (comma-variadic), flags with dots → dashes, pattern, boolean, alias, row fields, table view', () => {
     const list = op(build(), 'listThings');
     expect(list).toMatchObject({ group: 'things', action: 'list', list: true, view: 'table', columns: ['id', 'name'], fields: ['id', 'name'], credits: 1, tier: 'standard', auth: true });

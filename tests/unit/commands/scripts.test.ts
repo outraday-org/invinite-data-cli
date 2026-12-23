@@ -27,6 +27,7 @@ describe('invd scripts upload', () => {
     file = join(dir, 'ema-cross.chart');
     writeFileSync(file, SOURCE);
     stdout = [];
+    vi.spyOn(console, 'log').mockImplementation((line?: unknown) => { stdout.push(`${String(line)}\n`); });
     vi.spyOn(process.stdout, 'write').mockImplementation(((chunk: string) => { stdout.push(String(chunk)); return true; }) as never);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.spyOn(process, 'exit').mockImplementation(((code?: number) => { throw new Error(`exit ${code ?? 0}`); }) as never);
@@ -71,7 +72,16 @@ describe('invd scripts upload', () => {
     const body = { id: 'scr_1', name: 'ema-cross', description: null, version_count: 1, latest_version: version() };
     vi.mocked(fetch).mockResolvedValueOnce(json(body));
     await createProgram().parseAsync(['node', 'invd', 'scripts', 'upload', file, '--json']);
-    expect(JSON.parse(stdout.join(''))).toEqual(body);
+    expect(stdout).toEqual([`${JSON.stringify(body)}\n`]);
+  });
+
+  it('--json of a compile error is still ONE object: the stored script with ok and error', async () => {
+    const diagnostics = [{ line: 4, column: 9, message: 'Cannot find name "foo"', code: 'type-error', severity: 'error' }];
+    const body = { id: 'scr_1', name: 'n', description: null, version_count: 1, latest_version: version({ status: 'error', diagnostics, alert_ids: [] }) };
+    vi.mocked(fetch).mockResolvedValueOnce(json(body));
+    await expect(createProgram().parseAsync(['node', 'invd', 'scripts', 'upload', file, '--json'])).rejects.toThrow('exit 1');
+    expect(stdout).toHaveLength(1);
+    expect(JSON.parse(stdout[0] ?? '')).toMatchObject({ ...body, ok: false, error: { code: 'compile_failed', action: 'edit', origin: 'cli', exit_code: 1 } });
   });
 
   it('refuses a missing, empty or oversized file before any request', async () => {

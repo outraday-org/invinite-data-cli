@@ -1,10 +1,11 @@
 import { Command } from 'commander';
-import chalk from 'chalk';
+import { errStyle } from '../shared/style.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { UsageError, withErrorHandling } from '../shared/errors.js';
+import { choose } from '../shared/prompt.js';
 
 /** The flags that answer `promptInteractive`'s two questions on `plugin install` / `uninstall`. */
 const PLUGIN_ANSWERS = 'the runtimes (--claude, --opencode, --codex, --copilot or --all) and the scope (--global or --local)';
@@ -110,7 +111,7 @@ export function throughSymlink(targetDir: string, rel: string): boolean {
 function warnSkipped(targetDir: string, skipped: readonly string[]): void {
   if (skipped.length === 0) return;
   const folders = [...new Set(skipped.map(rel => rel.split('/').slice(0, 2).join('/')))];
-  console.error(chalk.yellow(`  ${targetDir}: left ${folders.join(', ')} alone (a symbolic link; update or remove it by hand)`));
+  console.error(errStyle.yellow(`  ${targetDir}: left ${folders.join(', ')} alone (a symbolic link; update or remove it by hand)`));
 }
 
 function installRuntime(runtime: Runtime, sourceDir: string, targetDir: string): void {
@@ -317,8 +318,7 @@ export function registerPluginCommands(program: Command): void {
 
       const sourceDir = getSourceDir();
       if (!fs.existsSync(sourceDir)) {
-        console.error(chalk.red('Plugin source files not found. Make sure the package is installed correctly.'));
-        process.exit(1);
+        throw new Error('Plugin source files not found. Make sure the package is installed correctly.');
       }
 
       for (const runtime of runtimes) {
@@ -326,16 +326,16 @@ export function registerPluginCommands(program: Command): void {
         const targetDir = scope === 'global' ? config.globalDir : config.localDir;
 
         if (!targetDir) {
-          console.error(chalk.yellow(`  ${config.label} does not support ${scope} install, skipping.`));
+          console.error(errStyle.yellow(`  ${config.label} does not support ${scope} install, skipping.`));
           continue;
         }
 
         const resolvedTarget = scope === 'local' ? path.resolve(process.cwd(), targetDir) : targetDir;
         config.install(sourceDir, resolvedTarget);
-        console.error(chalk.green(`  ✓ ${config.label}`) + chalk.dim(` → ${resolvedTarget}`));
+        console.error(errStyle.green(`  ✓ ${config.label}`) + errStyle.dim(` → ${resolvedTarget}`));
       }
 
-      console.error(chalk.bold('\nPlugin installed successfully.'));
+      console.error(errStyle.bold('\nPlugin installed successfully.'));
     }));
 
   pluginCmd
@@ -364,7 +364,7 @@ export function registerPluginCommands(program: Command): void {
         const targetDir = scope === 'global' ? config.globalDir : config.localDir;
 
         if (!targetDir) {
-          console.error(chalk.yellow(`  ${config.label} does not support ${scope} uninstall, skipping.`));
+          console.error(errStyle.yellow(`  ${config.label} does not support ${scope} uninstall, skipping.`));
           continue;
         }
 
@@ -372,13 +372,13 @@ export function registerPluginCommands(program: Command): void {
         const removed = uninstallRuntime(runtime, resolvedTarget);
 
         if (removed > 0) {
-          console.error(chalk.green(`  ✓ ${config.label}`) + chalk.dim(` — removed ${removed} file(s) from ${resolvedTarget}`));
+          console.error(errStyle.green(`  ✓ ${config.label}`) + errStyle.dim(` — removed ${removed} file(s) from ${resolvedTarget}`));
         } else {
-          console.error(chalk.dim(`  ${config.label} — nothing to remove`));
+          console.error(errStyle.dim(`  ${config.label} — nothing to remove`));
         }
       }
 
-      console.error(chalk.bold('\nPlugin uninstalled.'));
+      console.error(errStyle.bold('\nPlugin uninstalled.'));
     }));
 }
 
@@ -412,7 +412,8 @@ export async function promptInteractive(
   const enquirer = new Enquirer();
 
   if (!runtimes) {
-    const response = await enquirer.prompt({
+    const response = await choose(() => enquirer.prompt({
+      stdout: process.stderr,
       type: 'multiselect',
       name: 'runtimes',
       message: 'Which runtimes do you want to install for?',
@@ -420,17 +421,18 @@ export async function promptInteractive(
         name: key,
         message: cfg.label,
       })),
-    }) as { runtimes: Runtime[] };
+    } as Parameters<typeof enquirer.prompt>[0])) as { runtimes: Runtime[] };
     runtimes = response.runtimes;
 
     if (runtimes.length === 0) {
-      console.error(chalk.yellow('No runtimes selected.'));
+      console.error(errStyle.yellow('No runtimes selected.'));
       process.exit(0);
     }
   }
 
   if (!scope) {
-    const response = await enquirer.prompt({
+    const response = await choose(() => enquirer.prompt({
+      stdout: process.stderr,
       type: 'select',
       name: 'scope',
       message: 'Install globally or locally?',
@@ -438,7 +440,7 @@ export async function promptInteractive(
         { name: 'global', message: 'Global (user home)' },
         { name: 'local', message: 'Local (current directory)' },
       ],
-    }) as { scope: 'global' | 'local' };
+    } as Parameters<typeof enquirer.prompt>[0])) as { scope: 'global' | 'local' };
     scope = response.scope;
   }
 

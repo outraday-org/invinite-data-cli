@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-21",
-  "specSha256": "f2241299cf7b0dda6fd54e9cc36306d3528f968bc19c3aa716938ef8f8bf5653",
+  "specSha256": "a4bfd2bec12a5d7b626e75a425c669d65818aa4b49aea627e35210bac8dd341d",
   "groups": [
     {
       "name": "alert-events",
@@ -2744,6 +2744,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -5374,6 +5376,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -5884,6 +5888,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -6273,6 +6279,8 @@
               "max_active_alerts"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
             "required": false,
             "description": "Alerts that may count (active, paused, scheduled) for this end user; null = the account default",
             "flag": "max-active-alerts"
@@ -6282,6 +6290,8 @@
               "max_script_alerts"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
             "required": false,
             "description": "Script and indicator alerts among them; null = the account default",
             "flag": "max-script-alerts"
@@ -6291,6 +6301,8 @@
               "max_fires_per_day"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
             "required": false,
             "description": "Fires per UTC day of this end user's alerts before their deliveries pause; null = the account default",
             "flag": "max-fires-per-day"
@@ -6418,6 +6430,7 @@
               "bar_time"
             ],
             "type": "string",
+            "format": "date-time",
             "required": true,
             "description": "The UTC start of one closed minute bar.",
             "alias": "a",
@@ -10185,6 +10198,8 @@
               "cooldown_seconds"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 31622400,
             "required": false,
             "description": "Minimum seconds between fires (at most 366 days)",
             "flag": "cooldown-seconds"
@@ -10195,6 +10210,8 @@
               "max_fires"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
             "required": false,
             "description": "The alert becomes `triggered` after this many fires",
             "flag": "max-fires"
@@ -10205,6 +10222,7 @@
               "expires_at"
             ],
             "type": "string",
+            "format": "date-time",
             "required": false,
             "description": "The alert becomes `expired` then",
             "flag": "expires-at"
@@ -10225,6 +10243,7 @@
               "activate_at"
             ],
             "type": "string",
+            "format": "date-time",
             "required": false,
             "description": "The alert is `scheduled` until then",
             "flag": "activate-at"
@@ -10235,6 +10254,7 @@
               "pause_until"
             ],
             "type": "string",
+            "format": "date-time",
             "required": false,
             "description": "No fires until then",
             "flag": "pause-until"
@@ -10408,6 +10428,8 @@
               "min_mentions"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
             "required": false,
             "description": "Fire at this many mentions.",
             "flag": "min-mentions"
@@ -10598,6 +10620,8 @@
               "days_before"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 90,
             "required": true,
             "description": "Days before (0 = on the day).",
             "flag": "days-before"
@@ -10619,6 +10643,8 @@
               "minutes_before"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
             "required": false,
             "description": "Minutes before the call starts (event earnings_call only).",
             "flag": "minutes-before"
@@ -10629,6 +10655,8 @@
               "time_of_day_minutes"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 1439,
             "required": false,
             "description": "Local minute of the day the reminder fires.",
             "flag": "time-of-day-minutes"
@@ -10691,6 +10719,7 @@
               "level"
             ],
             "type": "number",
+            "minimum": 0,
             "required": true,
             "description": "The price level (> 0).",
             "flag": "level"
@@ -10715,6 +10744,8 @@
               "rearm_distance_pct"
             ],
             "type": "number",
+            "minimum": 0,
+            "maximum": 100,
             "required": false,
             "description": "Hysteresis in percent.",
             "flag": "rearm-distance-pct"
@@ -10740,6 +10771,8 @@
               "pct"
             ],
             "type": "number",
+            "minimum": 0.1,
+            "maximum": 1000,
             "required": true,
             "description": "The move in percent of the baseline.",
             "flag": "pct"
@@ -10767,6 +10800,8 @@
               "window_minutes"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
             "required": false,
             "description": "Measure the move against the price this many minutes ago instead of the baseline.",
             "flag": "window-minutes"
@@ -10813,6 +10848,8 @@
               "multiple"
             ],
             "type": "number",
+            "minimum": 1.1,
+            "maximum": 100,
             "required": false,
             "description": "Volume multiple of the baseline (relative / session).",
             "flag": "multiple"
@@ -10823,6 +10860,7 @@
               "threshold"
             ],
             "type": "number",
+            "minimum": 0,
             "required": false,
             "description": "Bar volume threshold, > 0 (absolute).",
             "flag": "threshold"
@@ -10833,6 +10871,8 @@
               "lookback_bars"
             ],
             "type": "integer",
+            "minimum": 2,
+            "maximum": 200,
             "required": false,
             "description": "Bars in the baseline, 5–200 (rvol_slot: sessions, 2–20).",
             "flag": "lookback-bars"
@@ -10889,6 +10929,7 @@
               "at"
             ],
             "type": "string",
+            "format": "date-time",
             "required": false,
             "description": "The instant of a `once` reminder (ISO 8601 date-time with offset, e.g. 2026-12-01T14:30:00Z).",
             "flag": "at"
@@ -10899,6 +10940,8 @@
               "weekday"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
             "required": false,
             "description": "Day of a weekly reminder, 0 = Sunday.",
             "flag": "weekday"
@@ -10960,6 +11003,8 @@
               "cooldown_bars"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
             "required": false,
             "description": "Minimum bars between fires, counted like chartlang: the bar of a fire must start at least cooldown_bars × the interval after the bar of the last fire, so a night or a weekend counts as time (half a bar of slack: a calendar `1mo` / `1w` / `1d` bar shorter than the nominal interval still counts as a whole bar).",
             "flag": "cooldown-bars"
@@ -11204,6 +11249,7 @@
               "min_value_usd"
             ],
             "type": "number",
+            "minimum": 0,
             "required": false,
             "flag": "min-value-usd"
           },
@@ -11251,6 +11297,7 @@
               "min_change_pct"
             ],
             "type": "number",
+            "minimum": 0,
             "required": false,
             "flag": "min-change-pct"
           },
@@ -11301,6 +11348,8 @@
               "min_percent_of_class"
             ],
             "type": "number",
+            "minimum": 0,
+            "maximum": 100,
             "required": false,
             "flag": "min-percent-of-class"
           },
@@ -11323,6 +11372,7 @@
               "min_market_value_usd"
             ],
             "type": "number",
+            "minimum": 0,
             "required": false,
             "flag": "min-market-value-usd"
           },
@@ -11352,6 +11402,7 @@
               "amount_gte"
             ],
             "type": "number",
+            "minimum": 0,
             "required": false,
             "description": "The low end of the filed amount range is at least this many USD.",
             "flag": "amount-gte"
@@ -11520,6 +11571,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -11530,6 +11583,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -11540,6 +11595,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -11560,6 +11616,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -11570,6 +11627,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -11762,6 +11820,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -11772,6 +11832,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -11782,6 +11844,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -11802,6 +11865,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -11812,6 +11876,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -12002,6 +12067,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -12012,6 +12079,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -12022,6 +12091,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -12042,6 +12112,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -12052,6 +12123,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -12248,6 +12320,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -12258,6 +12332,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -12268,6 +12344,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -12288,6 +12365,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -12298,6 +12376,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -12472,6 +12551,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -12482,6 +12563,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -12492,6 +12575,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -12512,6 +12596,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -12522,6 +12607,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -12706,6 +12792,8 @@
                   "min_mentions"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
                 "required": false,
                 "description": "Fire at this many mentions.",
                 "flag": "min-mentions"
@@ -12740,6 +12828,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -12750,6 +12840,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -12760,6 +12852,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -12780,6 +12873,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -12790,6 +12884,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -12996,6 +13091,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -13006,6 +13103,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -13016,6 +13115,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -13036,6 +13136,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -13046,6 +13147,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -13272,6 +13374,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -13282,6 +13386,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -13292,6 +13398,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -13312,6 +13419,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -13322,6 +13430,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -13462,6 +13571,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -13472,6 +13583,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -13482,6 +13595,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -13502,6 +13616,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -13512,6 +13627,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -13705,6 +13821,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -13715,6 +13833,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -13725,6 +13845,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -13745,6 +13866,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -13755,6 +13877,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -13913,6 +14036,8 @@
                   "days_before"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 90,
                 "required": true,
                 "description": "Days before (0 = on the day).",
                 "flag": "days-before"
@@ -13934,6 +14059,8 @@
                   "minutes_before"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1440,
                 "required": false,
                 "description": "Minutes before the call starts (event earnings_call only).",
                 "flag": "minutes-before"
@@ -13944,6 +14071,8 @@
                   "time_of_day_minutes"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 1439,
                 "required": false,
                 "description": "Local minute of the day the reminder fires (event_countdown: default 540 = 09:00).",
                 "flag": "time-of-day-minutes"
@@ -13988,6 +14117,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -13998,6 +14129,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -14008,6 +14141,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -14028,6 +14162,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -14038,6 +14173,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -14188,6 +14324,7 @@
                   "level"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": true,
                 "description": "The price level (> 0).",
                 "flag": "level"
@@ -14212,6 +14349,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
                 "flag": "cooldown-seconds"
@@ -14222,6 +14361,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -14232,6 +14373,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -14252,6 +14394,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -14262,6 +14405,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -14296,6 +14440,8 @@
                   "rearm_distance_pct"
                 ],
                 "type": "number",
+                "minimum": 0,
+                "maximum": 100,
                 "required": false,
                 "description": "Hysteresis in percent of the level (default 0.1).",
                 "flag": "rearm-distance-pct"
@@ -14438,6 +14584,8 @@
                   "pct"
                 ],
                 "type": "number",
+                "minimum": 0.1,
+                "maximum": 1000,
                 "required": true,
                 "description": "The move in percent of the baseline.",
                 "flag": "pct"
@@ -14465,6 +14613,8 @@
                   "window_minutes"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1440,
                 "required": false,
                 "description": "Measure the move against the price this many minutes ago instead of the baseline.",
                 "flag": "window-minutes"
@@ -14489,6 +14639,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
                 "flag": "cooldown-seconds"
@@ -14499,6 +14651,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -14509,6 +14663,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -14529,6 +14684,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -14539,6 +14695,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -14573,6 +14730,8 @@
                   "rearm_distance_pct"
                 ],
                 "type": "number",
+                "minimum": 0,
+                "maximum": 100,
                 "required": false,
                 "description": "Hysteresis in percent of the level (default 0.1).",
                 "flag": "rearm-distance-pct"
@@ -14740,6 +14899,8 @@
                   "multiple"
                 ],
                 "type": "number",
+                "minimum": 1.1,
+                "maximum": 100,
                 "required": false,
                 "description": "Volume multiple of the baseline (relative / session).",
                 "flag": "multiple"
@@ -14750,6 +14911,7 @@
                   "threshold"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "description": "Bar volume threshold, > 0 (absolute).",
                 "flag": "threshold"
@@ -14760,6 +14922,8 @@
                   "lookback_bars"
                 ],
                 "type": "integer",
+                "minimum": 2,
+                "maximum": 200,
                 "required": false,
                 "description": "Bars in the baseline, 5–200 (rvol_slot: sessions, 2–20).",
                 "flag": "lookback-bars"
@@ -14814,6 +14978,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -14824,6 +14990,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -14834,6 +15002,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -14854,6 +15023,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -14864,6 +15034,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -14898,6 +15069,8 @@
                   "rearm_distance_pct"
                 ],
                 "type": "number",
+                "minimum": 0,
+                "maximum": 100,
                 "required": false,
                 "description": "Hysteresis in percent.",
                 "flag": "rearm-distance-pct"
@@ -15039,6 +15212,7 @@
                   "at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The instant of a `once` reminder (ISO 8601 date-time with offset, e.g. 2026-12-01T14:30:00Z).",
                 "flag": "at"
@@ -15049,6 +15223,8 @@
                   "time_of_day_minutes"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 1439,
                 "required": false,
                 "description": "Local minute of the day the reminder fires.",
                 "flag": "time-of-day-minutes"
@@ -15059,6 +15235,8 @@
                   "weekday"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 6,
                 "required": false,
                 "description": "Day of a weekly reminder, 0 = Sunday.",
                 "flag": "weekday"
@@ -15104,6 +15282,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -15114,6 +15294,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -15124,6 +15306,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -15144,6 +15327,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -15154,6 +15338,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -15379,6 +15564,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -15389,6 +15576,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -15399,6 +15588,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -15419,6 +15609,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -15429,6 +15620,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -15449,6 +15641,8 @@
                   "cooldown_bars"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "Minimum bars between fires, counted like chartlang: the bar of a fire must start at least cooldown_bars × the interval after the bar of the last fire, so a night or a weekend counts as time (half a bar of slack: a calendar `1mo` / `1w` / `1d` bar shorter than the nominal interval still counts as a whole bar).",
                 "flag": "cooldown-bars"
@@ -15852,6 +16046,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -15862,6 +16058,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -15872,6 +16070,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -15892,6 +16091,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -15902,6 +16102,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -15922,6 +16123,8 @@
                   "cooldown_bars"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "Minimum bars between fires, counted like chartlang: the bar of a fire must start at least cooldown_bars × the interval after the bar of the last fire, so a night or a weekend counts as time (half a bar of slack: a calendar `1mo` / `1w` / `1d` bar shorter than the nominal interval still counts as a whole bar).",
                 "flag": "cooldown-bars"
@@ -16188,6 +16391,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -16198,6 +16403,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -16208,6 +16415,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -16228,6 +16436,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -16238,6 +16447,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -16449,6 +16659,7 @@
                   "min_value_usd"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "flag": "min-value-usd"
               },
@@ -16492,6 +16703,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -16502,6 +16715,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -16512,6 +16727,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -16532,6 +16748,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -16542,6 +16759,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -16695,6 +16913,7 @@
                   "min_value_usd"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "flag": "min-value-usd"
               },
@@ -16704,6 +16923,7 @@
                   "min_change_pct"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "flag": "min-change-pct"
               },
@@ -16727,6 +16947,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -16737,6 +16959,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -16747,6 +16971,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -16767,6 +16992,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -16777,6 +17003,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -16945,6 +17172,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -16955,6 +17184,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -16965,6 +17196,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -16985,6 +17217,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -16995,6 +17228,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -17140,6 +17374,8 @@
                   "min_percent_of_class"
                 ],
                 "type": "number",
+                "minimum": 0,
+                "maximum": 100,
                 "required": false,
                 "flag": "min-percent-of-class"
               },
@@ -17176,6 +17412,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -17186,6 +17424,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -17196,6 +17436,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -17216,6 +17457,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -17226,6 +17468,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -17350,6 +17593,7 @@
                   "min_market_value_usd"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "flag": "min-market-value-usd"
               },
@@ -17383,6 +17627,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -17393,6 +17639,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -17403,6 +17651,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -17423,6 +17672,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -17433,6 +17683,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -17600,6 +17851,7 @@
                   "amount_gte"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "description": "The low end of the filed amount range is at least this many USD.",
                 "flag": "amount-gte"
@@ -17624,6 +17876,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -17634,6 +17888,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -17644,6 +17900,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -17664,6 +17921,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -17674,6 +17932,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -21594,6 +21853,7 @@
               "bar_time"
             ],
             "type": "string",
+            "format": "date-time",
             "required": true,
             "description": "The UTC start of one closed minute bar.",
             "alias": "a",
@@ -21653,6 +21913,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -27737,6 +27999,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -38625,6 +38889,8 @@
               "cooldown_seconds"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 31622400,
             "required": false,
             "description": "Minimum seconds between fires (at most 366 days)",
             "flag": "cooldown-seconds"
@@ -38635,6 +38901,8 @@
               "max_fires"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
             "required": false,
             "description": "The alert becomes `triggered` after this many fires",
             "flag": "max-fires"
@@ -38645,6 +38913,7 @@
               "expires_at"
             ],
             "type": "string",
+            "format": "date-time",
             "required": false,
             "description": "The alert becomes `expired` then",
             "flag": "expires-at"
@@ -38665,6 +38934,7 @@
               "activate_at"
             ],
             "type": "string",
+            "format": "date-time",
             "required": false,
             "description": "The alert is `scheduled` until then",
             "flag": "activate-at"
@@ -38675,6 +38945,7 @@
               "pause_until"
             ],
             "type": "string",
+            "format": "date-time",
             "required": false,
             "description": "No fires until then",
             "flag": "pause-until"
@@ -38731,6 +39002,7 @@
               "version"
             ],
             "type": "integer",
+            "minimum": 1,
             "required": false,
             "description": "Apply only to this version (409 conflict otherwise)",
             "flag": "version"
@@ -38857,6 +39129,8 @@
               "min_mentions"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
             "required": false,
             "description": "Fire at this many mentions.",
             "flag": "min-mentions"
@@ -39047,6 +39321,8 @@
               "days_before"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 90,
             "required": true,
             "description": "Days before (0 = on the day).",
             "flag": "days-before"
@@ -39068,6 +39344,8 @@
               "minutes_before"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
             "required": false,
             "description": "Minutes before the call starts (event earnings_call only).",
             "flag": "minutes-before"
@@ -39078,6 +39356,8 @@
               "time_of_day_minutes"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 1439,
             "required": false,
             "description": "Local minute of the day the reminder fires.",
             "flag": "time-of-day-minutes"
@@ -39140,6 +39420,7 @@
               "level"
             ],
             "type": "number",
+            "minimum": 0,
             "required": true,
             "description": "The price level (> 0).",
             "flag": "level"
@@ -39164,6 +39445,8 @@
               "rearm_distance_pct"
             ],
             "type": "number",
+            "minimum": 0,
+            "maximum": 100,
             "required": false,
             "description": "Hysteresis in percent.",
             "flag": "rearm-distance-pct"
@@ -39189,6 +39472,8 @@
               "pct"
             ],
             "type": "number",
+            "minimum": 0.1,
+            "maximum": 1000,
             "required": true,
             "description": "The move in percent of the baseline.",
             "flag": "pct"
@@ -39216,6 +39501,8 @@
               "window_minutes"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
             "required": false,
             "description": "Measure the move against the price this many minutes ago instead of the baseline.",
             "flag": "window-minutes"
@@ -39262,6 +39549,8 @@
               "multiple"
             ],
             "type": "number",
+            "minimum": 1.1,
+            "maximum": 100,
             "required": false,
             "description": "Volume multiple of the baseline (relative / session).",
             "flag": "multiple"
@@ -39272,6 +39561,7 @@
               "threshold"
             ],
             "type": "number",
+            "minimum": 0,
             "required": false,
             "description": "Bar volume threshold, > 0 (absolute).",
             "flag": "threshold"
@@ -39282,6 +39572,8 @@
               "lookback_bars"
             ],
             "type": "integer",
+            "minimum": 2,
+            "maximum": 200,
             "required": false,
             "description": "Bars in the baseline, 5–200 (rvol_slot: sessions, 2–20).",
             "flag": "lookback-bars"
@@ -39338,6 +39630,7 @@
               "at"
             ],
             "type": "string",
+            "format": "date-time",
             "required": false,
             "description": "The instant of a `once` reminder (ISO 8601 date-time with offset, e.g. 2026-12-01T14:30:00Z).",
             "flag": "at"
@@ -39348,6 +39641,8 @@
               "weekday"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
             "required": false,
             "description": "Day of a weekly reminder, 0 = Sunday.",
             "flag": "weekday"
@@ -39409,6 +39704,8 @@
               "cooldown_bars"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
             "required": false,
             "description": "Minimum bars between fires, counted like chartlang: the bar of a fire must start at least cooldown_bars × the interval after the bar of the last fire, so a night or a weekend counts as time (half a bar of slack: a calendar `1mo` / `1w` / `1d` bar shorter than the nominal interval still counts as a whole bar).",
             "flag": "cooldown-bars"
@@ -39653,6 +39950,7 @@
               "min_value_usd"
             ],
             "type": "number",
+            "minimum": 0,
             "required": false,
             "flag": "min-value-usd"
           },
@@ -39700,6 +39998,7 @@
               "min_change_pct"
             ],
             "type": "number",
+            "minimum": 0,
             "required": false,
             "flag": "min-change-pct"
           },
@@ -39750,6 +40049,8 @@
               "min_percent_of_class"
             ],
             "type": "number",
+            "minimum": 0,
+            "maximum": 100,
             "required": false,
             "flag": "min-percent-of-class"
           },
@@ -39772,6 +40073,7 @@
               "min_market_value_usd"
             ],
             "type": "number",
+            "minimum": 0,
             "required": false,
             "flag": "min-market-value-usd"
           },
@@ -39801,6 +40103,7 @@
               "amount_gte"
             ],
             "type": "number",
+            "minimum": 0,
             "required": false,
             "description": "The low end of the filed amount range is at least this many USD.",
             "flag": "amount-gte"
@@ -39968,6 +40271,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -39978,6 +40283,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -39988,6 +40295,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -40008,6 +40316,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -40018,6 +40327,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -40074,6 +40384,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -40203,6 +40514,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -40213,6 +40526,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -40223,6 +40538,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -40243,6 +40559,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -40253,6 +40570,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -40309,6 +40627,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -40437,6 +40756,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -40447,6 +40768,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -40457,6 +40780,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -40477,6 +40801,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -40487,6 +40812,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -40543,6 +40869,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -40680,6 +41007,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -40690,6 +41019,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -40700,6 +41031,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -40720,6 +41052,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -40730,6 +41063,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -40786,6 +41120,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -40898,6 +41233,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -40908,6 +41245,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -40918,6 +41257,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -40938,6 +41278,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -40948,6 +41289,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -41004,6 +41346,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -41126,6 +41469,8 @@
                   "min_mentions"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
                 "required": false,
                 "description": "Fire at this many mentions.",
                 "flag": "min-mentions"
@@ -41160,6 +41505,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -41170,6 +41517,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -41180,6 +41529,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -41200,6 +41550,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -41210,6 +41561,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -41266,6 +41618,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -41410,6 +41763,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -41420,6 +41775,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -41430,6 +41787,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -41450,6 +41808,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -41460,6 +41819,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -41516,6 +41876,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -41680,6 +42041,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -41690,6 +42053,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -41700,6 +42065,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -41720,6 +42086,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -41730,6 +42097,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -41786,6 +42154,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -41871,6 +42240,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -41881,6 +42252,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -41891,6 +42264,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -41911,6 +42285,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -41921,6 +42296,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -41977,6 +42353,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -42105,6 +42482,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -42115,6 +42494,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -42125,6 +42506,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -42145,6 +42527,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -42155,6 +42538,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -42211,6 +42595,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -42309,6 +42694,8 @@
                   "days_before"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 90,
                 "required": true,
                 "description": "Days before (0 = on the day).",
                 "flag": "days-before"
@@ -42330,6 +42717,8 @@
                   "minutes_before"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1440,
                 "required": false,
                 "description": "Minutes before the call starts (event earnings_call only).",
                 "flag": "minutes-before"
@@ -42340,6 +42729,8 @@
                   "time_of_day_minutes"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 1439,
                 "required": false,
                 "description": "Local minute of the day the reminder fires (event_countdown: default 540 = 09:00).",
                 "flag": "time-of-day-minutes"
@@ -42384,6 +42775,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -42394,6 +42787,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -42404,6 +42799,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -42424,6 +42820,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -42434,6 +42831,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -42490,6 +42888,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -42581,6 +42980,7 @@
                   "level"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": true,
                 "description": "The price level (> 0).",
                 "flag": "level"
@@ -42605,6 +43005,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
                 "flag": "cooldown-seconds"
@@ -42615,6 +43017,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -42625,6 +43029,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -42645,6 +43050,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -42655,6 +43061,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -42689,6 +43096,8 @@
                   "rearm_distance_pct"
                 ],
                 "type": "number",
+                "minimum": 0,
+                "maximum": 100,
                 "required": false,
                 "description": "Hysteresis in percent of the level (default 0.1).",
                 "flag": "rearm-distance-pct"
@@ -42735,6 +43144,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -42828,6 +43238,8 @@
                   "pct"
                 ],
                 "type": "number",
+                "minimum": 0.1,
+                "maximum": 1000,
                 "required": true,
                 "description": "The move in percent of the baseline.",
                 "flag": "pct"
@@ -42855,6 +43267,8 @@
                   "window_minutes"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1440,
                 "required": false,
                 "description": "Measure the move against the price this many minutes ago instead of the baseline.",
                 "flag": "window-minutes"
@@ -42879,6 +43293,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days). price and price_move in every_time mode default to 60; send 0 for no cooldown.",
                 "flag": "cooldown-seconds"
@@ -42889,6 +43305,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -42899,6 +43317,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -42919,6 +43338,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -42929,6 +43349,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -42963,6 +43384,8 @@
                   "rearm_distance_pct"
                 ],
                 "type": "number",
+                "minimum": 0,
+                "maximum": 100,
                 "required": false,
                 "description": "Hysteresis in percent of the level (default 0.1).",
                 "flag": "rearm-distance-pct"
@@ -43009,6 +43432,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -43126,6 +43550,8 @@
                   "multiple"
                 ],
                 "type": "number",
+                "minimum": 1.1,
+                "maximum": 100,
                 "required": false,
                 "description": "Volume multiple of the baseline (relative / session).",
                 "flag": "multiple"
@@ -43136,6 +43562,7 @@
                   "threshold"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "description": "Bar volume threshold, > 0 (absolute).",
                 "flag": "threshold"
@@ -43146,6 +43573,8 @@
                   "lookback_bars"
                 ],
                 "type": "integer",
+                "minimum": 2,
+                "maximum": 200,
                 "required": false,
                 "description": "Bars in the baseline, 5–200 (rvol_slot: sessions, 2–20).",
                 "flag": "lookback-bars"
@@ -43200,6 +43629,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -43210,6 +43641,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -43220,6 +43653,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -43240,6 +43674,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -43250,6 +43685,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -43284,6 +43720,8 @@
                   "rearm_distance_pct"
                 ],
                 "type": "number",
+                "minimum": 0,
+                "maximum": 100,
                 "required": false,
                 "description": "Hysteresis in percent.",
                 "flag": "rearm-distance-pct"
@@ -43330,6 +43768,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -43420,6 +43859,7 @@
                   "at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The instant of a `once` reminder (ISO 8601 date-time with offset, e.g. 2026-12-01T14:30:00Z).",
                 "flag": "at"
@@ -43430,6 +43870,8 @@
                   "time_of_day_minutes"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 1439,
                 "required": false,
                 "description": "Local minute of the day the reminder fires.",
                 "flag": "time-of-day-minutes"
@@ -43440,6 +43882,8 @@
                   "weekday"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 6,
                 "required": false,
                 "description": "Day of a weekly reminder, 0 = Sunday.",
                 "flag": "weekday"
@@ -43485,6 +43929,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -43495,6 +43941,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -43505,6 +43953,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -43525,6 +43974,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -43535,6 +43985,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -43591,6 +44042,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -43756,6 +44208,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -43766,6 +44220,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -43776,6 +44232,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -43796,6 +44253,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -43806,6 +44264,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -43826,6 +44285,8 @@
                   "cooldown_bars"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "Minimum bars between fires, counted like chartlang: the bar of a fire must start at least cooldown_bars × the interval after the bar of the last fire, so a night or a weekend counts as time (half a bar of slack: a calendar `1mo` / `1w` / `1d` bar shorter than the nominal interval still counts as a whole bar).",
                 "flag": "cooldown-bars"
@@ -43872,6 +44333,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -44224,6 +44686,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -44234,6 +44698,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -44244,6 +44710,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -44264,6 +44731,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -44274,6 +44742,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -44294,6 +44763,8 @@
                   "cooldown_bars"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "Minimum bars between fires, counted like chartlang: the bar of a fire must start at least cooldown_bars × the interval after the bar of the last fire, so a night or a weekend counts as time (half a bar of slack: a calendar `1mo` / `1w` / `1d` bar shorter than the nominal interval still counts as a whole bar).",
                 "flag": "cooldown-bars"
@@ -44340,6 +44811,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -44557,6 +45029,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -44567,6 +45041,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -44577,6 +45053,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -44597,6 +45074,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -44607,6 +45085,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -44663,6 +45142,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -44812,6 +45292,7 @@
                   "min_value_usd"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "flag": "min-value-usd"
               },
@@ -44855,6 +45336,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -44865,6 +45348,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -44875,6 +45360,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -44895,6 +45381,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -44905,6 +45392,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -44961,6 +45449,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -45050,6 +45539,7 @@
                   "min_value_usd"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "flag": "min-value-usd"
               },
@@ -45059,6 +45549,7 @@
                   "min_change_pct"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "flag": "min-change-pct"
               },
@@ -45082,6 +45573,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -45092,6 +45585,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -45102,6 +45597,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -45122,6 +45618,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -45132,6 +45629,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -45188,6 +45686,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -45293,6 +45792,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -45303,6 +45804,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -45313,6 +45816,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -45333,6 +45837,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -45343,6 +45848,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -45399,6 +45905,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -45485,6 +45992,8 @@
                   "min_percent_of_class"
                 ],
                 "type": "number",
+                "minimum": 0,
+                "maximum": 100,
                 "required": false,
                 "flag": "min-percent-of-class"
               },
@@ -45521,6 +46030,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -45531,6 +46042,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -45541,6 +46054,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -45561,6 +46075,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -45571,6 +46086,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -45627,6 +46143,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -45690,6 +46207,7 @@
                   "min_market_value_usd"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "flag": "min-market-value-usd"
               },
@@ -45723,6 +46241,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -45733,6 +46253,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -45743,6 +46265,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -45763,6 +46286,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -45773,6 +46297,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -45829,6 +46354,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -45936,6 +46462,7 @@
                   "amount_gte"
                 ],
                 "type": "number",
+                "minimum": 0,
                 "required": false,
                 "description": "The low end of the filed amount range is at least this many USD.",
                 "flag": "amount-gte"
@@ -45960,6 +46487,8 @@
                   "cooldown_seconds"
                 ],
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 31622400,
                 "required": false,
                 "description": "Minimum seconds between fires (at most 366 days)",
                 "flag": "cooldown-seconds"
@@ -45970,6 +46499,8 @@
                   "max_fires"
                 ],
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
                 "required": false,
                 "description": "The alert becomes `triggered` after this many fires",
                 "flag": "max-fires"
@@ -45980,6 +46511,7 @@
                   "expires_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert becomes `expired` then",
                 "flag": "expires-at"
@@ -46000,6 +46532,7 @@
                   "activate_at"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "The alert is `scheduled` until then",
                 "flag": "activate-at"
@@ -46010,6 +46543,7 @@
                   "pause_until"
                 ],
                 "type": "string",
+                "format": "date-time",
                 "required": false,
                 "description": "No fires until then",
                 "flag": "pause-until"
@@ -46066,6 +46600,7 @@
                   "version"
                 ],
                 "type": "integer",
+                "minimum": 1,
                 "required": false,
                 "description": "Apply only to this version (409 conflict otherwise)",
                 "flag": "version"
@@ -50081,6 +50616,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -50245,6 +50782,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -50315,6 +50854,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`released_at` on or after this day",
           "flag": "released-at-gte"
@@ -50324,6 +50864,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-11-26",
           "description": "`released_at` on or before this day",
           "flag": "released-at-lte"
@@ -50437,6 +50978,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -50639,6 +51182,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -50709,6 +51254,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -50779,6 +51326,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -50848,6 +51397,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -50922,6 +51473,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -50995,6 +51548,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -51068,6 +51623,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -51137,6 +51694,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -51213,6 +51772,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -51434,6 +51995,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -51533,6 +52096,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -51618,6 +52183,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -51709,6 +52276,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -51782,6 +52351,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -51898,6 +52469,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -51968,6 +52541,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -52070,6 +52645,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -52416,6 +52993,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -52503,6 +53082,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`ex_date` on or after this value",
           "flag": "ex-date-gte"
@@ -52512,6 +53092,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`ex_date` after this value",
           "flag": "ex-date-gt"
@@ -52521,6 +53102,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`ex_date` on or before this value",
           "flag": "ex-date-lte"
@@ -52530,6 +53112,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`ex_date` before this value",
           "flag": "ex-date-lt"
@@ -52564,6 +53147,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -52957,6 +53542,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -52975,6 +53561,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
           "example": 4,
           "description": "Operand tree depth (fact branch only)",
           "flag": "max-depth"
@@ -52984,6 +53572,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "example": 64,
           "description": "Maximum operands expanded across nested proofs (fact branch only)",
           "flag": "max-members"
@@ -52993,6 +53583,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -53192,6 +53784,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 0,
+          "maximum": 20,
           "default": 0,
           "example": 0,
           "description": "Blocks around each selected one",
@@ -53324,6 +53918,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -53976,6 +54572,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-11-01",
           "description": "`scheduled_at` on or after this value",
           "flag": "scheduled-at-gte"
@@ -53985,6 +54582,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-11-01",
           "description": "`scheduled_at` after this value",
           "flag": "scheduled-at-gt"
@@ -53994,6 +54592,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-11-01",
           "description": "`scheduled_at` on or before this value",
           "flag": "scheduled-at-lte"
@@ -54003,6 +54602,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-11-01",
           "description": "`scheduled_at` before this value",
           "flag": "scheduled-at-lt"
@@ -54021,6 +54621,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
           "example": 3,
           "description": "Fiscal quarter",
           "flag": "fiscal-quarter"
@@ -54078,6 +54680,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -54790,6 +55394,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -55156,6 +55762,7 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
           "example": 2,
           "description": "Version (default current)",
           "alias": "v",
@@ -55342,6 +55949,7 @@
           "in": "query",
           "required": true,
           "type": "integer",
+          "minimum": 1,
           "example": 1,
           "description": "Older version",
           "alias": "f",
@@ -55352,6 +55960,7 @@
           "in": "query",
           "required": true,
           "type": "integer",
+          "minimum": 1,
           "example": 2,
           "description": "Newer version",
           "alias": "t",
@@ -55439,6 +56048,7 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
           "example": 2,
           "description": "Version (default current)",
           "flag": "version"
@@ -55541,6 +56151,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -56023,6 +56635,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-06-30",
           "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed); not with period_end.gte / period_end.lte",
           "alias": "p",
@@ -56033,6 +56646,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-03-31",
           "description": "Quarter compared against (default the previous one); not with comparison or period_end.gte / period_end.lte",
           "flag": "prior-period-end"
@@ -56055,6 +56669,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-06-30",
           "description": "13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). The range bounds the current date only; the rows come newest current quarter first. Without comparison, each quarter is compared with the quarter before it. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
           "flag": "period-end-gte"
@@ -56064,6 +56679,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-09-30",
           "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end",
           "flag": "period-end-lte"
@@ -56093,6 +56709,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 100,
           "description": "Rows per page (default 25, max 1 000)",
@@ -56264,6 +56882,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-06-30",
           "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed); not with period_end.gte / period_end.lte",
           "alias": "p",
@@ -56274,6 +56893,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-06-30",
           "description": "13F history: the oldest quarter end of a range (a calendar quarter end; default the upper bound minus 39 quarters). With a range the rows of every quarter come newest quarter first and meta.periods lists each quarter's availability. At most 40 quarters; not with period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
           "flag": "period-end-gte"
@@ -56283,6 +56903,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-09-30",
           "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end",
           "flag": "period-end-lte"
@@ -56328,6 +56949,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 100,
           "description": "Rows per page (default 25, max 1 000)",
@@ -56569,6 +57192,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -56677,6 +57302,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -56762,6 +57389,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -56942,6 +57571,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -57183,6 +57814,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 100,
           "description": "Rows per page (default 25, max 1 000)",
@@ -57382,6 +58015,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or after this value",
           "flag": "filed-at-gte"
@@ -57391,6 +58025,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` after this value",
           "flag": "filed-at-gt"
@@ -57400,6 +58035,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or before this value",
           "flag": "filed-at-lte"
@@ -57409,6 +58045,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` before this value",
           "flag": "filed-at-lt"
@@ -57441,6 +58078,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -57639,6 +58278,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -57733,6 +58374,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
           "default": 1,
           "example": 1,
           "description": "Hops (1 = direct relations)",
@@ -57744,6 +58387,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
           "default": 100,
           "example": 100,
           "description": "Node cap",
@@ -57896,6 +58541,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
           "example": 4,
           "description": "Fiscal quarter",
           "alias": "q",
@@ -57942,6 +58589,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -57993,6 +58641,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -58337,6 +58987,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
           "example": 4,
           "description": "Fiscal quarter",
           "alias": "q",
@@ -58383,6 +59035,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -58434,6 +59087,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -59048,6 +59703,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
           "example": 4,
           "description": "Fiscal quarter",
           "alias": "q",
@@ -59094,6 +59751,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -59145,6 +59803,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -59472,6 +60132,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
           "example": 4,
           "description": "Fiscal quarter",
           "alias": "q",
@@ -59518,6 +60180,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -59569,6 +60232,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -59822,6 +60487,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
           "example": 4,
           "description": "Fiscal quarter",
           "alias": "q",
@@ -59868,6 +60535,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -59919,6 +60587,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -60410,6 +61080,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
           "example": 4,
           "description": "Fiscal quarter",
           "alias": "q",
@@ -60456,6 +61128,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -60507,6 +61180,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -60776,6 +61451,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2016-01-01",
           "description": "Reports whose period ended on or after this date (default: 3,659 days before the upper bound)",
           "flag": "period-end-gte"
@@ -60785,6 +61461,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-12-31",
           "description": "Reports whose period ended on or before this date (default: today, New York; or 3,659 days after period_end.gte)",
           "flag": "period-end-lte"
@@ -60803,6 +61480,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
           "default": 10,
           "example": 10,
           "description": "Filings per page (default 10, max 50)",
@@ -61172,6 +61851,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-11-12",
           "description": "The composition stored on or before this date (issuer files about 30 days back, older dates from the N-PORT report); default the freshest",
           "alias": "a",
@@ -61204,6 +61884,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -61422,6 +62104,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -61518,6 +62202,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-11-12",
           "description": "The composition stored on or before this date (issuer files about 30 days back, older dates from the N-PORT report); default the freshest",
           "alias": "a",
@@ -61537,6 +62222,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -61667,6 +62354,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "Period ending on or after this day",
           "flag": "period-end-gte"
@@ -61676,6 +62364,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "Period ending after this day",
           "flag": "period-end-gt"
@@ -61685,6 +62374,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "Period ending on or before this day",
           "flag": "period-end-lte"
@@ -61694,6 +62384,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "Period ending before this day",
           "flag": "period-end-lt"
@@ -61735,6 +62426,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -61918,6 +62611,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -62174,6 +62869,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -62612,6 +63309,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "Period ending on or after this day",
           "flag": "period-end-gte"
@@ -62621,6 +63319,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "Period ending after this day",
           "flag": "period-end-gt"
@@ -62630,6 +63329,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "Period ending on or before this day",
           "flag": "period-end-lte"
@@ -62639,6 +63339,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "Period ending before this day",
           "flag": "period-end-lt"
@@ -62671,6 +63372,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -62848,6 +63551,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-06-30",
           "description": "Quarter end (default the newest whose 13F deadline, 45 days, has passed); not with period_end.gte / period_end.lte",
           "alias": "p",
@@ -62858,6 +63562,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-03-31",
           "description": "Quarter compared against (default the previous one); not with comparison or period_end.gte / period_end.lte",
           "flag": "prior-period-end"
@@ -62880,6 +63585,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-06-30",
           "description": "With a range `filer` takes one CIK. 13F change history: the oldest current quarter of a range (a calendar quarter end; default the upper bound minus 39 quarters). The range bounds the current date only; the rows come newest current quarter first. Without comparison, each quarter is compared with the quarter before it. At most 40 quarters; not with period_end or prior_period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
           "flag": "period-end-gte"
@@ -62889,6 +63595,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-09-30",
           "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end",
           "flag": "period-end-lte"
@@ -62918,6 +63625,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 100,
           "description": "Rows per page (default 25, max 1 000)",
@@ -63105,6 +63814,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-06-30",
           "description": "13F: the quarter end (default the newest whose 13F deadline, 45 days, has passed); N-PORT: each fund's latest report on or before it (default today); on the overview (no `source`), applies to `13f` and `nport` while `issuer_file` and `13dg` always show their current state (see each section's `as_of`); not with period_end.gte / period_end.lte, source=issuer_file or source=13dg",
           "alias": "p",
@@ -63115,6 +63825,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-06-30",
           "description": "13F only: give source=13f with a range. 13F history: the oldest quarter end of a range (a calendar quarter end; default the upper bound minus 39 quarters). With a range the rows of every quarter come newest quarter first and meta.periods lists each quarter's availability. At most 40 quarters; not with period_end. Each page is billed as one call: 13F history is still being loaded (to 8 quarters), and a quarter not loaded yet reads quarter_unavailable, so keep the range to the quarters you need.",
           "flag": "period-end-gte"
@@ -63124,6 +63835,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-09-30",
           "description": "13F history: the newest quarter end of a range (a calendar quarter end; default the newest whose 13F deadline, 45 days, has passed). Not with period_end",
           "flag": "period-end-lte"
@@ -63169,6 +63881,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 100,
           "description": "Rows per page (default 25, max 1 000)",
@@ -63423,6 +64137,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`date` on or after this value",
           "flag": "date-gte"
@@ -63432,6 +64147,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`date` on or before this value",
           "flag": "date-lte"
@@ -63450,6 +64166,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -63837,6 +64555,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`as_of` on or after this value (rows without a reported date are excluded)",
           "flag": "as-of-gte"
@@ -63846,6 +64565,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`as_of` after this value (rows without a reported date are excluded)",
           "flag": "as-of-gt"
@@ -63855,6 +64575,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`as_of` on or before this value (rows without a reported date are excluded)",
           "flag": "as-of-lte"
@@ -63864,6 +64585,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`as_of` before this value (rows without a reported date are excluded)",
           "flag": "as-of-lt"
@@ -63905,6 +64627,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -64454,6 +65178,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 5,
           "example": 5,
           "description": "Smallest number of trades behind a ranking value, so one lucky trade does not top the list (default 5). Only used with a ranking sort",
@@ -64521,6 +65247,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -64664,6 +65392,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or after this value",
           "flag": "filed-at-gte"
@@ -64673,6 +65402,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` after this value",
           "flag": "filed-at-gt"
@@ -64682,6 +65412,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or before this value",
           "flag": "filed-at-lte"
@@ -64691,6 +65422,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` before this value",
           "flag": "filed-at-lt"
@@ -64700,6 +65432,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`transaction_date` on or after this value (rows without a transaction date are excluded)",
           "flag": "transaction-date-gte"
@@ -64709,6 +65442,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`transaction_date` on or before this value (rows without a transaction date are excluded)",
           "flag": "transaction-date-lte"
@@ -64750,6 +65484,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -64991,6 +65727,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2024-01-01",
           "description": "First day of the series (default the start of the index)",
           "alias": "f",
@@ -65001,6 +65738,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-12-31",
           "description": "Last day of the series (default the latest)",
           "alias": "t",
@@ -65146,6 +65884,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-06-30",
           "description": "Value the portfolio at this date (any date within the insider data); default the latest",
           "alias": "a",
@@ -66024,6 +66763,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -66286,6 +67027,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -66992,6 +67735,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -67328,6 +68073,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -67521,6 +68268,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -68497,6 +69245,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`listing_date` on or after this value",
           "flag": "listing-date-gte"
@@ -68506,6 +69255,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`listing_date` after this value",
           "flag": "listing-date-gt"
@@ -68515,6 +69265,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`listing_date` on or before this value",
           "flag": "listing-date-lte"
@@ -68524,6 +69275,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`listing_date` before this value",
           "flag": "listing-date-lt"
@@ -68567,6 +69319,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -68932,6 +69686,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` on or after this value",
           "flag": "reference-date-gte"
@@ -68941,6 +69696,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` after this value",
           "flag": "reference-date-gt"
@@ -68950,6 +69706,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` on or before this value",
           "flag": "reference-date-lte"
@@ -68959,6 +69716,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` before this value",
           "flag": "reference-date-lt"
@@ -68991,6 +69749,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, maximum 1000)",
@@ -69140,6 +69900,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, maximum 1000)",
@@ -69287,6 +70049,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` on or after this value",
           "flag": "reference-date-gte"
@@ -69296,6 +70059,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` after this value",
           "flag": "reference-date-gt"
@@ -69305,6 +70069,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` on or before this value",
           "flag": "reference-date-lte"
@@ -69314,6 +70079,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` before this value",
           "flag": "reference-date-lt"
@@ -69346,6 +70112,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, maximum 1000)",
@@ -69492,6 +70260,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, maximum 1000)",
@@ -69646,6 +70416,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` on or after this value",
           "flag": "reference-date-gte"
@@ -69655,6 +70426,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` after this value",
           "flag": "reference-date-gt"
@@ -69664,6 +70436,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` on or before this value",
           "flag": "reference-date-lte"
@@ -69673,6 +70446,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`reference_date` before this value",
           "flag": "reference-date-lt"
@@ -69705,6 +70479,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, maximum 1000)",
@@ -69854,6 +70630,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, maximum 1000)",
@@ -70014,6 +70792,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, maximum 1000)",
@@ -70145,6 +70925,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`date` on or after this value",
           "flag": "date-gte"
@@ -70154,6 +70935,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`date` after this value",
           "flag": "date-gt"
@@ -70163,6 +70945,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`date` on or before this value",
           "flag": "date-lte"
@@ -70172,6 +70955,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`date` before this value",
           "flag": "date-lt"
@@ -70204,6 +70988,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, maximum 1000)",
@@ -70409,6 +71195,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`date` on or after this value",
           "flag": "date-gte"
@@ -70418,6 +71205,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`date` after this value",
           "flag": "date-gt"
@@ -70427,6 +71215,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`date` on or before this value",
           "flag": "date-lte"
@@ -70436,6 +71225,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`date` before this value",
           "flag": "date-lt"
@@ -70468,6 +71258,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -70582,6 +71374,8 @@
               "max_active_alerts"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
             "required": false,
             "description": "Alerts that may count (active, paused, scheduled) for an end user without its own value; null = no limit",
             "flag": "max-active-alerts"
@@ -70591,6 +71385,8 @@
               "max_script_alerts"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
             "required": false,
             "description": "Script and indicator alerts among them; null = no limit",
             "flag": "max-script-alerts"
@@ -70600,6 +71396,8 @@
               "max_fires_per_day"
             ],
             "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
             "required": false,
             "description": "Fires per UTC day of an end user's alerts before their deliveries pause; null = no cap",
             "flag": "max-fires-per-day"
@@ -70728,6 +71526,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 90,
           "default": 30,
           "example": 30,
           "description": "Days back",
@@ -70957,6 +71757,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -70989,6 +71791,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -71394,6 +72197,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
           "default": 3,
           "example": 3,
           "description": "Operand tree depth",
@@ -71404,6 +72209,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 50,
           "example": 50,
           "description": "Operands per node",
@@ -71414,6 +72221,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -71871,6 +72679,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -71891,6 +72701,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -72071,6 +72882,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -72091,6 +72904,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
           "flag": "as-of"
@@ -72329,6 +73143,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -72349,6 +73165,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -72524,6 +73341,7 @@
           "in": "query",
           "required": true,
           "type": "string",
+          "format": "date",
           "example": "2024-09-28",
           "description": "End of the fact's duration, or its instant",
           "alias": "e",
@@ -72534,6 +73352,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2023-10-01",
           "description": "Start of the duration (omitted = every duration ending on `period_end`, and instants). Omit it for a balance-sheet value: an instant has no start",
           "flag": "period-start"
@@ -72562,6 +73381,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -72683,6 +73504,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-10-01T00:00:00Z",
           "description": "`announced_at` on or after this value",
           "flag": "announced-at-gte"
@@ -72692,6 +73514,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-10-01T00:00:00Z",
           "description": "`announced_at` after this value",
           "flag": "announced-at-gt"
@@ -72701,6 +73524,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-10-01T00:00:00Z",
           "description": "`announced_at` on or before this value",
           "flag": "announced-at-lte"
@@ -72710,6 +73534,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-10-01T00:00:00Z",
           "description": "`announced_at` before this value",
           "flag": "announced-at-lt"
@@ -72719,6 +73544,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-11-01",
           "description": "`effective_from` on or after this day",
           "flag": "effective-from-gte"
@@ -72728,6 +73554,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2027-12-31",
           "description": "`effective_to` on or before this day",
           "flag": "effective-to-lte"
@@ -72760,6 +73587,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -73206,6 +74035,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-11-01T00:00:00Z",
           "description": "`published_at` on or after this value",
           "flag": "published-at-gte"
@@ -73215,6 +74045,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-11-01T00:00:00Z",
           "description": "`published_at` after this value",
           "flag": "published-at-gt"
@@ -73224,6 +74055,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-11-01T00:00:00Z",
           "description": "`published_at` on or before this value",
           "flag": "published-at-lte"
@@ -73233,6 +74065,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-11-01T00:00:00Z",
           "description": "`published_at` before this value",
           "flag": "published-at-lt"
@@ -73265,6 +74098,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -73522,6 +74357,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 500,
+          "maximum": 100000,
           "default": 20000,
           "example": 20000,
           "description": "Characters per page",
@@ -73864,6 +74701,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "Latest filing on or after this date",
           "flag": "filed-at-gte"
@@ -73873,6 +74711,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-09-30",
           "description": "Latest filing on or before this date",
           "flag": "filed-at-lte"
@@ -73903,6 +74742,7 @@
           "in": "query",
           "required": false,
           "type": "number",
+          "minimum": 0,
           "example": 1000000,
           "description": "Total amount sold at least this many USD",
           "flag": "total-sold-gte"
@@ -73943,6 +74783,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -74195,6 +75037,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or after this date (the filing date). Without a company and a person: the window's first day (default 6 days before the upper bound), the window spans at most 7 days",
           "flag": "filed-at-gte"
@@ -74204,6 +75047,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` after this date (the filing date)",
           "flag": "filed-at-gt"
@@ -74213,6 +75057,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or before this date (the filing date). Without a company and a person: the window's last day (default open, today)",
           "flag": "filed-at-lte"
@@ -74222,6 +75067,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` before this date (the filing date)",
           "flag": "filed-at-lt"
@@ -74253,6 +75099,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -74445,6 +75293,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or after this date (the filing date). Without a company and a person: the window's first day (default 6 days before the upper bound), the window spans at most 7 days",
           "flag": "filed-at-gte"
@@ -74454,6 +75303,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` after this date (the filing date)",
           "flag": "filed-at-gt"
@@ -74463,6 +75313,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or before this date (the filing date). Without a company and a person: the window's last day (default open, today)",
           "flag": "filed-at-lte"
@@ -74472,6 +75323,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` before this date (the filing date)",
           "flag": "filed-at-lt"
@@ -74503,6 +75355,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -74955,6 +75809,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -75116,6 +75972,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -75576,6 +76434,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
           "default": 5,
           "example": 5,
           "description": "Smallest number of trades behind a ranking value, so one lucky trade does not top the list (default 5). Only used with a ranking sort",
@@ -75641,6 +76501,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -75777,6 +76639,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2024-01-01",
           "description": "First day of the series (default the start of the index)",
           "alias": "f",
@@ -75787,6 +76650,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-12-31",
           "description": "Last day of the series (default the latest)",
           "alias": "t",
@@ -75932,6 +76796,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-06-30",
           "description": "Value the portfolio at this date (any date on or after the first disclosure); default the latest",
           "alias": "a",
@@ -76250,6 +77115,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`transaction_date` on or after this value",
           "flag": "transaction-date-gte"
@@ -76259,6 +77125,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`transaction_date` on or before this value",
           "flag": "transaction-date-lte"
@@ -76268,6 +77135,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or after this value",
           "flag": "filed-at-gte"
@@ -76277,6 +77145,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or before this value",
           "flag": "filed-at-lte"
@@ -76286,6 +77155,7 @@
           "in": "query",
           "required": false,
           "type": "number",
+          "minimum": 0,
           "example": 1000001,
           "description": "Filed range whose low end is at least this many USD",
           "flag": "amount-gte"
@@ -76318,6 +77188,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -76579,6 +77451,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -76828,6 +77702,8 @@
               "max_period_age_months"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
             "required": false,
             "flag": "max-period-age-months"
           },
@@ -76836,6 +77712,7 @@
               "as_of"
             ],
             "type": "string",
+            "format": "date",
             "required": false,
             "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
             "flag": "as-of"
@@ -77100,6 +77977,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -77553,6 +78432,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -77766,6 +78647,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or after this value",
           "flag": "filed-at-gte"
@@ -77775,6 +78657,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` after this value",
           "flag": "filed-at-gt"
@@ -77784,6 +78667,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` on or before this value",
           "flag": "filed-at-lte"
@@ -77793,6 +78677,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-01",
           "description": "`filed_at` before this value",
           "flag": "filed-at-lt"
@@ -77802,6 +78687,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -77967,6 +78854,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -78164,6 +79053,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-11-01T00:00:00Z",
           "description": "`published_at` on or after this value",
           "flag": "published-at-gte"
@@ -78173,6 +79063,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-11-01T00:00:00Z",
           "description": "`published_at` after this value",
           "flag": "published-at-gt"
@@ -78182,6 +79073,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-11-01T00:00:00Z",
           "description": "`published_at` on or before this value",
           "flag": "published-at-lte"
@@ -78191,6 +79083,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date-time",
           "example": "2026-11-01T00:00:00Z",
           "description": "`published_at` before this value",
           "flag": "published-at-lt"
@@ -78200,6 +79093,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "At most 8 hits are returned whatever the value (schema kept for compatibility).",
@@ -78522,6 +79417,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`conference_date` on or after this value",
           "flag": "conference-date-gte"
@@ -78531,6 +79427,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`conference_date` after this value",
           "flag": "conference-date-gt"
@@ -78540,6 +79437,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`conference_date` on or before this value",
           "flag": "conference-date-lte"
@@ -78549,6 +79447,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2026-01-01",
           "description": "`conference_date` before this value",
           "flag": "conference-date-lt"
@@ -78558,6 +79457,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "At most 8 hits are returned whatever the value (schema kept for compatibility).",
@@ -78808,6 +79709,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
           "example": 4,
           "description": "Fiscal quarter (1-4) of ONE fiscal year: send `fiscal_year.gte` and `fiscal_year.lte` with the same year, and `period` `quarterly`, `ytd` or `ttm`. Without a single year, or with `period=annual`, it is a 400 `invalid_parameter`.",
           "flag": "fiscal-quarter"
@@ -78840,6 +79743,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -78860,6 +79765,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -79115,6 +80021,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
           "example": 4,
           "description": "Fiscal quarter (1-4) of ONE fiscal year: send `fiscal_year.gte` and `fiscal_year.lte` with the same year, and `period` `quarterly`, `ytd` or `ttm`. Without a single year, or with `period=annual`, it is a 400 `invalid_parameter`.",
           "flag": "fiscal-quarter"
@@ -79147,6 +80055,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -79167,6 +80077,7 @@
           "in": "query",
           "required": false,
           "type": "string",
+          "format": "date",
           "example": "2025-01-31",
           "description": "Point in time: the newest rendering of each period filed on or before this day",
           "flag": "as-of"
@@ -79452,6 +80363,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -79646,6 +80559,8 @@
               "max_events_per_minute"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
             "required": false,
             "description": "Events per minute this webhook receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped; default 600",
             "flag": "max-events-per-minute"
@@ -79655,6 +80570,8 @@
               "digest_seconds"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 3600,
             "required": false,
             "description": "Digest window: new events are held until the oldest is this many seconds old, then go out together as ONE alert.fired.batch (≤ 500 events / 1 MB per request); retries are not held. Not with preset claude_routine; default null (off)",
             "flag": "digest-seconds"
@@ -79789,6 +80706,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -79985,6 +80904,8 @@
           "in": "query",
           "required": false,
           "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
           "default": 25,
           "example": 25,
           "description": "Rows per page (default 25, max 200)",
@@ -80253,6 +81174,8 @@
               "max_events_per_minute"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
             "required": false,
             "description": "Events per minute this webhook receives at most (a token bucket across all delivery machines); events over it stay queued and go out as the bucket refills, never dropped",
             "flag": "max-events-per-minute"
@@ -80262,6 +81185,8 @@
               "digest_seconds"
             ],
             "type": "integer",
+            "minimum": 1,
+            "maximum": 3600,
             "required": false,
             "description": "Digest window: new events are held until the oldest is this many seconds old, then go out together as ONE alert.fired.batch (≤ 500 events / 1 MB per request); retries are not held. Not with preset claude_routine; null turns it off",
             "flag": "digest-seconds"

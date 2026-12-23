@@ -1,25 +1,36 @@
 import { readFile } from 'node:fs/promises';
-import chalk from 'chalk';
+import { errStyle } from '../shared/style.js';
 import { Command } from 'commander';
-import { apiCall, buildUrl, type HttpMethod, type RequestOptions } from '../client/api-client.js';
+import { apiCall, buildUrl, isRead, type HttpMethod, type RequestOptions } from '../client/api-client.js';
 import { getBaseUrl } from '../config/config-manager.js';
-import { nextCursorOf, rowsOf, walkPages } from '../client/pagination.js';
-import { runJq } from '../output/jq.js';
+import { parseMaxPages, rowsOf, walkPages } from '../client/pagination.js';
+import { checkJq, runJq } from '../output/jq.js';
+import { WalkState } from '../output/walk-state.js';
 import { emit } from '../output/render.js';
-import { PartialResultError, UsageError, withErrorHandling } from '../shared/errors.js';
-import { confirmOrRefuse, readStdin } from '../shared/prompt.js';
+import { inPersonEffect, isApprovalDecision, operationAt } from '../shared/consent.js';
+import { issueError, PartialResultError, resumeSuffix, setCallerFlags, UsageError, withErrorHandling } from '../shared/errors.js';
+import { holdPartial, machineMode, writeFinal, type MachineMode } from '../shared/json-mode.js';
+import { confirmInPerson, readStdin } from '../shared/prompt.js';
 import { resumeOnInterrupt } from '../shared/signals.js';
 import { setJsonMode } from '../shared/spinner.js';
+import type { Manifest } from '../spec-manifest.js';
 
 const METHODS: readonly HttpMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
-/** `-F key=value`: `true` / `false` / `null` and numbers typed, `@file` read from a file, anything else a string. */
-async function typedValue(raw: string): Promise<unknown> {
+/** Digits a number would change: a CIK's leading zeros, an id beyond the exact integers, more than 15 decimal digits. */
+const losesDigits = (raw: string): boolean =>
+  /^-?0\d/.test(raw) || (/^-?\d+$/.test(raw) ? !Number.isSafeInteger(Number(raw)) : raw.replace(/\D/g, '').replace(/^0+|0+$/g, '').length > 15);
+
+/**
+ * `-F key=value`: `true` / `false` / `null` and numbers typed, `@file` read from a file, anything else a string. In a
+ * query everything is text, so it is sent as typed; in a JSON body a number that would lose digits stays a string.
+ */
+async function typedValue(raw: string, inBody: boolean): Promise<unknown> {
+  if (raw.startsWith('@')) return (await readFile(raw.slice(1), 'utf8')).replace(/\n$/, '');
+  if (!inBody) return raw;
   if (raw === 'true' || raw === 'false') return raw === 'true';
   if (raw === 'null') return null;
-  if (/^-?\d+(\.\d+)?$/.test(raw)) return Number(raw);
-  if (raw.startsWith('@')) return (await readFile(raw.slice(1), 'utf8')).replace(/\n$/, '');
-  return raw;
+  return /^-?\d+(\.\d+)?$/.test(raw) && !losesDigits(raw) ? Number(raw) : raw;
 }
 
 /** A scheme (`https:`) or a protocol-relative `//host`: an absolute URL, not a path. */
@@ -58,6 +69,9 @@ interface ApiOpts {
   header?: string[];
   input?: string;
   paginate?: boolean;
+  maxPages?: string;
+  json?: boolean;
+  jsonl?: boolean;
   jq?: string;
   dryRun?: boolean;
   yes?: boolean;
@@ -79,7 +93,7 @@ export async function apiRequestFrom(first: string, second: string | undefined, 
   const fields: Array<[string, unknown]> = [];
   for (const pair of opts.field ?? []) {
     const [key, value] = splitPair(pair, '=', '-F');
-    fields.push([key, await typedValue(value)]);
+    fields.push([key, await typedValue(value, method !== 'GET' && method !== 'DELETE')]);
   }
   for (const pair of opts.rawField ?? []) fields.push(splitPair(pair, '=', '-f'));
   const headers: Record<string, string> = {};
@@ -114,17 +128,25 @@ export async function apiRequestFrom(first: string, second: string | undefined, 
   };
 }
 
-function print(body: unknown, jq: string | undefined): void {
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function print(body: unknown, jq: string | undefined, mode: MachineMode | undefined): void {
   if (body === undefined) return;
+  if (mode === 'json') {
+    writeFinal(isRecord(body) ? body : { data: body });
+    return;
+  }
   emit(jq ? runJq(jq, body).join('\n') : typeof body === 'string' ? body : JSON.stringify(body, null, 2));
 }
 
 /**
  * `invd api`: any operation of the spec, raw. `--paginate` follows `next_cursor` / `Link rel="next"` and prints
  * every page (each through `--jq`), so `invd api /v1/filings?symbol=AAPL --paginate --jq '.data[].accession'`
- * streams accessions.
+ * streams accessions. `--json` / `--jsonl` are the machine channel of every data command. The manifest tells which
+ * operation a path is, for the price of a dry run and for what only a person may confirm.
  */
-export function registerApiCommand(program: Command): void {
+export function registerApiCommand(program: Command, manifest: () => Manifest): void {
   program
     .command('api')
     .description('Call any API path directly (the escape hatch for anything the command tree lacks)')
@@ -135,10 +157,13 @@ export function registerApiCommand(program: Command): void {
     .option('-H, --header <name:value>', 'An extra request header', collect, [])
     .option('--input <file>', 'The JSON request body from a file (- = stdin)')
     .option('--paginate', 'Follow next_cursor / Link rel="next" and print every page')
+    .option('--max-pages <n>', 'With --paginate: stop after this many pages (default 1000); what is left makes the result partial (exit 7)')
+    .option('--json', 'Print exactly one JSON object, a failure included (with --paginate: every row in one data list)')
+    .option('--jsonl', 'With --paginate: one JSON record per row and a last one that says complete, partial or error')
     .option('--jq <expr>', 'Filter each response with a jq expression (strings print raw)')
-    .option('--dry-run', 'Print the request; send nothing')
-    .option('--yes', 'Do not ask before a DELETE')
-    .option('--no-input', 'Never prompt')
+    .option('--dry-run', 'Print the request and, for a known path, its credit estimate; send nothing')
+    .option('--yes', 'Answers no question here: a DELETE, a secret rotation or a test delivery needs a person at a terminal')
+    .option('--no-input', 'Never prompt (a request that needs a person fails instead)')
     .option('--show-cost', 'Print the credits this command cost to stderr')
     .addHelpText('before', [
       'Examples:',
@@ -146,41 +171,73 @@ export function registerApiCommand(program: Command): void {
       "  $ invd api GET /v1/filings?symbol=AAPL --paginate --jq '.data[].accession'",
       '',
     ].join('\n'))
-    .addHelpText('after', '\nPaths: invd completion <shell> completes every /v1 path of the spec after `invd api`.\n')
+    .addHelpText('after', '\nA DELETE, a secret rotation and a test delivery ask a person at a terminal first; no flag answers for them.\nPaths: invd completion <shell> completes every /v1 path of the spec after `invd api`.\n')
     .action(withErrorHandling(async (first: string, second: string | undefined, _raw: Record<string, unknown>, command: Command) => {
       const opts = command.opts<Omit<ApiOpts, 'input'> & { input?: string | boolean }>();
       // commander keeps --input <file> and --no-input in one attribute: a string is the file, false the switch.
       const input = typeof opts.input === 'string' ? opts.input : undefined;
       const request = await apiRequestFrom(first, second, { ...opts, input });
-      if (opts.jq) setJsonMode(true);
+      const mode = machineMode();
+      if (opts.jq !== undefined && opts.jsonl) throw new UsageError('--jq prints its own lines; it cannot be combined with --jsonl');
+      if (opts.json && opts.jsonl) throw new UsageError('--json and --jsonl contradict each other');
+      if (opts.jsonl && !opts.paginate) throw new UsageError('--jsonl streams rows; add --paginate');
+      if (opts.maxPages !== undefined && !opts.paginate) throw new UsageError('--max-pages limits --paginate; add --paginate');
+      const maxPages = parseMaxPages(opts.maxPages);
+      const method = request.method ?? 'GET';
+      if (opts.paginate && !isRead(method, request.path)) throw new UsageError(`--paginate repeats the request; ${method} ${request.path} changes something`);
+      const url = buildUrl(request.path, request.query);
+      const sentPath = new URL(url).pathname;
+      if (method !== 'GET' && isApprovalDecision(sentPath)) {
+        throw issueError({
+          param: 'path', reason: 'conflict', detail: 'invd does not decide changes an assistant prepared',
+          remedy: 'Open the approval link in the Data API Dashboard and decide there.',
+        }, 'ask');
+      }
+      const operation = operationAt(manifest(), method, sentPath);
+      const effect = inPersonEffect(method, operation, request.body);
+      setCallerFlags(new Map());
+      if (opts.jq !== undefined) checkJq(opts.jq);
+      if (mode || opts.jq) setJsonMode(true);
       if (opts.dryRun) {
-        emit(`${request.method} ${buildUrl(request.path, request.query)}${request.body !== undefined ? `\nbody: ${JSON.stringify(request.body)}` : ''}\ndry run: no request was sent`);
+        if (mode) {
+          writeFinal({
+            ...(mode === 'jsonl' ? { type: 'complete', rows: 0, has_more: false, next_cursor: null } : {}),
+            dry_run: true,
+            request: `${method} ${url}`,
+            ...(request.body !== undefined ? { body: request.body } : {}),
+            ...(operation ? { operation: operation.operationId, tier: operation.tier, credits: operation.credits } : {}),
+            ...(effect ? { needs_person: effect } : {}),
+          });
+          return;
+        }
+        emit(`${method} ${url}${request.body !== undefined ? `\nbody: ${JSON.stringify(request.body)}` : ''}${operation ? `\n${operation.operationId} (plan: ${operation.tier}) · ${operation.credits} credit${operation.credits === 1 ? '' : 's'} base per response` : ''}\ndry run: no request was sent`);
         return;
       }
-      if (request.method === 'DELETE') {
-        await confirmOrRefuse(`${request.method} ${request.path} deletes this resource.`, { yes: opts.yes, input: opts.input !== false });
-      }
-      const first_ = await apiCall(request);
+      if (effect) await confirmInPerson(`${method} ${request.path}: ${effect}`, { yes: opts.yes, input: opts.input !== false });
+      const first_ = await apiCall({ ...request, anyText: true });
       if (!opts.paginate) {
-        print(first_.body, opts.jq);
-        if (first_.body === undefined) console.error(chalk.green(`${first_.status} (no body)`));
+        print(first_.body, opts.jq, mode);
+        if (first_.body === undefined) console.error(errStyle.green(`${first_.status} (no body)`));
+        if (first_.body === undefined && mode === 'json') writeFinal({ ok: true, status: first_.status });
         return;
       }
-      let written = 0;
-      let cursor: string | undefined;
-      const unregister = resumeOnInterrupt(() => ({ written, cursor }));
+      const state = new WalkState(mode, first_.body);
+      const release = holdPartial(() => state.partial());
+      const unregister = resumeOnInterrupt(() => ({ written: state.written, cursor: state.cursor }));
       try {
-        for await (const page of walkPages(request, first_)) {
-          print(page.body, opts.jq);
-          written += rowsOf(page.body).length || 1;
-          cursor = nextCursorOf(page.body);
+        for await (const page of walkPages(request, first_, { maxPages })) {
+          if (!mode) print(page.body, opts.jq, mode);
+          state.add(page.body, rowsOf(page.body), mode ? undefined : rowsOf(page.body).length || 1);
         }
       } catch (error) {
-        if (written > 0) throw new PartialResultError(error, written, cursor);
+        if (state.written > 0) throw new PartialResultError(error, state.written, state.cursor);
+        if (state.cursor) console.error(errStyle.yellow(`Stopped${resumeSuffix(state.cursor)}`));
         throw error;
       } finally {
         unregister();
       }
+      release();
+      state.complete();
     }));
 }
 
