@@ -9,14 +9,15 @@ Name the line(s) to check: the one the user gave, else revenue, net income and d
 year (`period=annual`), or a quarter (`period=quarterly fiscal_quarter=…` — the default stays annual otherwise).
 
 1. **How it is served today and how it was first filed**:
-   `get_financials company=AAPL basis=as_reported view=detailed fiscal_year=2023 period=annual` (Pro). Per value read:
+   `get_financials company=AAPL basis=as_reported view=detailed fiscal_year=2023 period=annual` (Pro). Add `metrics=<concept>,…` for the
+   lines to check. Per value read (a field that is not there is null):
    - `value`, and `value_as_reported` with `split_factor` (a stock split after the filing);
    - `original_value`, `original_label`, `original_filing_date`, `original_accession`: how it was first filed;
    - `source.accession` and `source.restated` on the period identify its statement source and restatement status.
    When a consolidated fact includes `original_*` fields, use them to compare with the first filed value.
    For a printed breakdown, take the row from `member_facts` using its `key` and `dimensions`. Use that row's own
-   `accession` and `html_tag_id` to cite its source cell where available. For a derived value, read the formula's
-   operands. As-reported summary also includes `member_facts`. Presentation shows the breakdown in filed order,
+   `accession` and `html_tag_id` to cite its source cell where available. For a derived value, `formula` says
+   how it was calculated. As-reported summary also includes `member_facts`. Presentation shows the breakdown in filed order,
    with stable row keys and source cells on valued nodes where available.
 2. **Find selectable renderings**: discover `listFinancialFilings` with `search_endpoints`, then
    `call_api operation_id=listFinancialFilings query={company: "AAPL", basis: "as_reported",

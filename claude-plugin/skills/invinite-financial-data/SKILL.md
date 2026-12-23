@@ -93,9 +93,11 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
   Stop paging once the question is answered.
 - An answer too large for one result is never cut silently: `state: "partial"` with `truncation` keeps whole rows (or
   whole blocks of a filing passage) and gives the exact next call in `truncation.retry` (the same page with a smaller
-  `limit`, the next block range, or `piece_from` for one long text or list); follow it instead of the cursor, which
-  is withheld then. Each continuation re-reads and re-bills the operation. A part of `get_company`
-  or `get_event` with more rows names its next page in `continuations`. `result_too_large` asks for a narrower request.
+  `limit`, the next block range, or `piece_from` for one long text, list or statement); follow it instead of the cursor,
+  which is withheld then. Each continuation re-reads and re-bills the operation, so stop once you have what you need, and
+  ask for less up front (`metrics` of `get_financials`, one `section`). A part of `get_company`, `get_fund`, `get_event`,
+  `get_insider` or `get_politician` with more rows names its own next call in `continuations`. `left_out` names members an
+  answer does not carry and where they are. `result_too_large` asks for a narrower request.
 - A `Coverage: pending` or `partial` line means the store is still filling: few or no rows are then not proof that
   something does not exist. Say the data is incomplete instead of "nothing found".
 - An error carries the API's own detail and remedy. A plan refusal names the plan the operation needs: tell the user,

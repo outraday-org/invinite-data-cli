@@ -19,9 +19,22 @@ number comes from, or how it changed since it was first filed. Companies only: a
   or derived number).
 - `display_sign` (`as_reported` only): `as_filed` (default) or `cash_flow_direction` (negates cash outflows and
   transforms any attached canonical cash-flow proof to match the displayed sign).
-- `view=summary` (default) shows statement values. `view=detailed` adds canonical `formula` (`expression`,
-  `operands`, `method`, `result`, `rounding`, `uncertainty`), `source_cell` coordinates and filing lineage (`fact_id`
-  for standardized). `view=presentation` follows the filing's statement tree.
+- `view=summary` (default) shows statement values. `view=detailed` adds a short `formula` (`method` and `expression` in
+  words, such as `fy - ytd9m`), `source_cell` coordinates and filing lineage (`fact_id` for standardized).
+  `view=presentation` follows the filing's statement tree. The whole proof with its operands: `explain_fact` with the
+  `fact_id`; as reported, `call_api operation_id=getAsReportedFinancialsDetailed` with `metrics=<concept>` and one period.
+- `metrics` keeps only the lines you need (metric ids; with `basis=as_reported` the filer's concepts), comma-separated.
+  Use it when the question is about a few numbers. All three statements for the default four years fit one call.
+- A longer answer (many periods, the detailed view of several years) comes in pages of whole lines, each line with all its
+  periods: `state` is `partial` and `truncation.retry` is the next call (`piece_from`, 1 credit). Follow it only for lines
+  you still need. A heading with `context: true` has its value on another page.
+- The structured answer states a common member once, in `defaults` (`unit`, `currency`, and per quality in `by_quality`
+  the `source_kind`, `proof_status` and `reason_codes`), and a line or cell only where it differs. Concise: `periods` once,
+  then `statements.<name>` as lines `{id, values}` with one value per period in that order; a list is always one entry
+  per period (`"default"` = the default applies), `quality` is stated where it is not `defaults.quality`, and `not_stated`
+  lists the periods whose filing has no value for the line. Detailed: period rows with `facts`; every cell has `value` and
+  `quality`. Each statement names its own `accession`: a later filing can restate one statement alone. `left_out` names
+  what is missing and where it is. Any other absent member is null.
 - Every numeric cell across all three views and both bases (including As-Reported summary and member rows) carries
   `quality` (`reported`, `calculated`, `estimated` or `null` for insufficient proof), `source_kind` (`xbrl`, `html`,
   `press_release`, `calculation` or `null`), `proof_status` (`complete`, `partial`, `unavailable`), `reason_codes`,
@@ -38,9 +51,9 @@ number comes from, or how it changed since it was first filed. Companies only: a
 - For a source cell, inspect the valued presentation node or detailed row in the JSON (`response_format=detailed`).
   Use that row's `accession` with `read_filing` and locate the original HTML element by `source_cell` (public
   `version_ref`, `table`, `row`, `column`, printed text and scale) or `html_tag_id` when present. A derived cell has
-  no direct source cell of its own; inspect its canonical `formula` (`expression` and `operands`) to trace reported
-  and estimated inputs.
-- Which lines add up to a total: in `view=detailed` and `view=presentation` (JSON, `response_format=detailed`) a line
+  no direct source cell of its own; trace its reported and estimated inputs in the proof's `operands`.
+- Which lines add up to a total: in `view=presentation`, and as reported also in `view=detailed` (JSON,
+  `response_format=detailed`), a line
   can carry `calculation`, a list of `{concept, weight}` (as reported: the filer's own calculation linkbase) or
   `{metric_id, weight}` (standardized: the catalog's children). As reported, `value = Σ weight × term value` is the
   filer's stated relation when the total and every term have reported, not derived, values; an inconsistent linkbase
@@ -57,10 +70,8 @@ number comes from, or how it changed since it was first filed. Companies only: a
   both the consolidated lines and the available member rows.
 - A row whose `source.is_preliminary` is true comes from a preliminary source (the earnings release before the 10-Q or
   10-K): say so when you quote it.
-- Only some metrics: the tool has no metric filter. Use `call_api` `operation_id=getStandardizedFinancials`
-  `query={company: "AAPL", period: "annual", metrics: "is_total_revenue,is_net_income"}` (as-reported:
-  `/v1/financials/as-reported` with XBRL concepts in `metrics`, and `display_sign: "cash_flow_direction"` to show cash
-  outflows negative).
+- Only some metrics: `get_financials company=AAPL metrics=is_total_revenue,is_net_income` (as reported: XBRL concepts,
+  and `display_sign=cash_flow_direction` to show cash outflows negative).
 
 State the unit and reporting currency each cell gives (`unit_kind`, `unit`, `currency`, `scale`). Foreign issuers
 (20-F, 40-F, qualified 6-K) keep their original reporting currency (for example EUR) on every monetary and per-share
