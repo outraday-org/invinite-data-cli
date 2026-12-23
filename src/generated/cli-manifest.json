@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-21",
-  "specSha256": "408924d882c6307fe4317fff7547360e3aab5a499ed2253acd4c31ccad4ddbbf",
+  "specSha256": "f2241299cf7b0dda6fd54e9cc36306d3528f968bc19c3aa716938ef8f8bf5653",
   "groups": [
     {
       "name": "alert-events",
@@ -68534,7 +68534,7 @@
           "required": false,
           "type": "string",
           "example": "AAPL",
-          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required.",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding), the CIK of any other SEC filer (a pre-IPO registrant without a listing) or the proposed ticker of an open IPO registration; a comma list of 1–50 reads several in one request (R2). A filer's offerings are its registrations and the calendar rows that name its CIK. A fund is not a company (GET /v1/funds): an ETF or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served. In a mixed list the served subjects answer. Omit it to list every offering.",
           "flag": "company"
         },
         {

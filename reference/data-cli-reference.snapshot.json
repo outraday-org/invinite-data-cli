@@ -9,10 +9,10 @@
     "engines": {
       "node": ">=20"
     },
-    "verifiedOn": "2026-12-22",
+    "verifiedOn": "2026-12-23",
     "sourceHashes": {
-      "api-contract.json": "9bb8656c275a13401baa853f8b3009a5e9cda731c4e91faf2824367741903d38",
-      "openapi.json": "408924d882c6307fe4317fff7547360e3aab5a499ed2253acd4c31ccad4ddbbf",
+      "api-contract.json": "e82c8497e6b2e084e2e4985ca61dfb1e5d178fec67ff9c7171168ab1d6839e4b",
+      "openapi.json": "f2241299cf7b0dda6fd54e9cc36306d3528f968bc19c3aa716938ef8f8bf5653",
       "package.json": "3483841a3dbc9c53cd98b0c1fcc396dcfae722b261f537adbd58d24474984f2b",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "428c5d2835584ff2b2873f59ad6a8f79c306e25f07fb83520f86e7d82a2d863f",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "7de6c14c0119ec76d5c02891b961d698c4464dead848a830f4cd793629f12702",
+      "src/generated/cli-manifest.json": "b013fba979e1ba1d0ebe333650bf6006fe115b4ddfbba5dd3dfc5143dbee8174",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "08bff0742feeada961809ffcb306703b2e950719aa0c725c8a4c4f18cfa298b9",
       "src/output/cagr.ts": "2d5c78f526c923b91edf12e2ebc614eaaddd11a7222148a47ecc7fd454d64bdd",
@@ -60,9 +60,9 @@
       "src/spec-manifest.ts": "8ee1c0997987400aceb9a688403d2970fc76de209315ee392a0bc43aafec364a",
       "src/update-notifier.ts": "e5af6fed959a31d1c49cc7264a1159caeacfe91d1b782781a9bfe68dead6318a"
     },
-    "specSha256": "408924d882c6307fe4317fff7547360e3aab5a499ed2253acd4c31ccad4ddbbf",
-    "revision": "11630bf2851ce595f6378ef8c17dd9739163e8fa",
-    "fingerprint": "dae633803657e70b28852cdecb3b27ad10e98aa50c49b99b7fbcb4bfa9d70bff"
+    "specSha256": "f2241299cf7b0dda6fd54e9cc36306d3528f968bc19c3aa716938ef8f8bf5653",
+    "revision": "5acfca723b2247979ad48bc453de817c60774798",
+    "fingerprint": "4ca5e2fd996208e6726eb5d6f28e153baa7397a8d56cef280b211eedda4a0b78"
   },
   "globalOptions": [
     {
@@ -12906,7 +12906,7 @@
         },
         {
           "flags": "--company <value>",
-          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required. (e.g. AAPL)",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding), the CIK of any other SEC filer (a pre-IPO registrant without a listing) or the proposed ticker of an open IPO registration; a comma list of 1–50 reads several in one request (R2). A filer's offerings are its registrations and the calendar rows that name its CIK. A fund is not a company (GET /v1/funds): an ETF or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served. In a mixed list the served subjects answer. Omit it to list every offering. (e.g. AAPL)",
           "required": false
         },
         {
