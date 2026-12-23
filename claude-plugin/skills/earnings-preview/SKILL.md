@@ -9,7 +9,7 @@ description: Use before a company reports — "when does NVDA report", "what sho
    `date_status`: an `estimated` or `unconfirmed` date is not confirmed, and a date-only event has no time of day.
    No upcoming call listed: say so, with the last call's date.
 2. **The last call's guidance and open questions**: `get_event company=NVDA include=["guidance","qa"]` (the latest
-   held call; Q&A needs Pro). Note each guidance item's period, value (a range, a point target served as
+   held call). Note each guidance item's period, value (a range, a point target served as
    `midpoint`, a one-sided bound or a statement), unit, basis and `statement_kind` (null = unclassified).
 3. **The trend**: `get_financials company=NVDA period=quarterly limit=4` for the last four quarters (and
    `get_metrics company=NVDA kind=growth period=quarterly` for growth rates).

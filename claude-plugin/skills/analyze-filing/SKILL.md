@@ -13,8 +13,8 @@ description: Use when the user wants an SEC filing read and explained — a 10-K
 2. **Open its outline.** `read_filing accession=<newest>` returns the documents, the section outline and the
    `version_id`. Read `invinite://catalog/sections` when you need the section ids of a form.
 3. **Read only the sections the question needs** (normally risk factors `1A`, MD&A `7`, business `1`, the financial
-   statements `8`): `read_filing version_id=<…> section=1A`. A passage cut short names the block to continue from:
-   call again with `blocks=<that block>-…`. A section the outline does not have: read by `pages=`.
+   statements `8`): `read_filing version_id=<…> section=1A`. A long passage comes in pages
+   (`state: "partial"`): follow `truncation.retry` until an answer is `complete`. A section the outline does not have: read by `pages=`.
 4. **A topic across filings** (not one known filing): `search_filings q="<words>" symbol=AAPL form=10-K item=1A` —
    2 base credits per call; narrow by company, form or dates for more relevant passages.
 5. **Write the analysis**: the form, filing date and period; then the material findings, each with its section and

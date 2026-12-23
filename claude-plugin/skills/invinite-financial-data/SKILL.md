@@ -6,7 +6,8 @@ description: The guide to the Invinite Data tools. Load it before answering any 
 # Invinite financial data
 
 You answer research questions with the Invinite Data MCP tools. They read one API, bill the user's Invinite Data
-account per operation, and every result ends with a `Next:` line naming the useful follow-up call. This file is the
+account per operation, and every answer ends with a `Next:` line naming the useful follow-up call (a failed call is JSON: follow its
+`error.action` and `error.remedy`). This file is the
 routing guide; read a file under `references/` when the question goes deep into its area.
 
 ## 1. Pin the subject first
@@ -65,7 +66,7 @@ reference date, source and unit; a null tenor on the yield curve is no quote, no
 - Companies report by **fiscal** period: a fiscal Q4 can end in the next calendar year, and fiscal years end in
   different months. Label every number with its fiscal period and period end date; say so when you compare companies
   with different year ends.
-- `period` is `annual` (the default, also when you pass `fiscal_quarter`), `quarterly`, `ytd` or `ttm`. For one
+- `period` is `annual` (the default; `fiscal_quarter` 1 to 3 is refused with it), `quarterly`, `ytd` or `ttm`. For one
   quarter pass `period=quarterly` with `fiscal_year` and `fiscal_quarter`.
 - `basis=standardized` (default) gives comparable metric ids (`is_total_revenue`); `basis=as_reported` gives the
   company's own XBRL concepts and labels. Read the resource `invinite://catalog/metrics` before choosing a metric id
@@ -80,7 +81,7 @@ reference date, source and unit; a null tenor on the yield curve is no quote, no
 For segments, the catalog has 12 categories. Business-only additions are operating income, D&A, assets, goodwill
 and capex; product/geography remain revenue-only. Assets and goodwill have annual/filed quarterly period-end
 values, no TTM/YTD; a fiscal-Q4 row is available only where the enriched filing holds one. `currency` comes from
-that row, not the catalog's nominal unit. `detailed=true` (Pro) adds roles, reconciliation and member-link proof.
+that row, not the catalog's nominal unit. `detailed=true` adds roles, reconciliation and member-link proof.
 `follow_links=true` optionally adds one-hop rename/merge history marked `via_link`; never follow a split or sum
 merge components implicitly. In follow mode only, `source_member` and `source_row_id` retain the original member
 and derived segmented-row identity (not a raw SEC fact); combine the ID with target dimensions. See [references/financials.md](references/financials.md) before comparing these rows.
@@ -89,7 +90,8 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
 
 - `response_format=concise` (default) is a table with units and period labels; `detailed` is the JSON with every id
   (standardized fact ids, accessions and other lineage where available). Use it to inspect source or row identifiers.
-- Lists page by cursor: while `has_more` is true, pass `next_cursor` as `cursor` with every other argument unchanged.
+- Lists page by cursor: while `has_more` is true, pass `next_cursor` as `cursor` with every other argument unchanged
+  (but without `piece_from`: that one belongs to the page it continued).
   Stop paging once the question is answered.
 - An answer too large for one result is never cut silently: `state: "partial"` with `truncation` keeps whole rows (or
   whole blocks of a filing passage) and gives the exact next call in `truncation.retry` (the same page with a smaller
@@ -100,6 +102,8 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
   answer does not carry and where they are. `result_too_large` asks for a narrower request.
 - A `Coverage: pending` or `partial` line means the store is still filling: few or no rows are then not proof that
   something does not exist. Say the data is incomplete instead of "nothing found".
+- An argument that the call would not use is refused, free of charge: `error.next` is the call without it. Read the remedy
+  before you send that: it says where the argument does belong (another `kind`, `scope` or `include`).
 - An error carries the API's own detail and remedy. A plan refusal names the plan the operation needs: tell the user,
   do not try other tools to get around it. Free, Lite, Standard and Pro can use the same ordinary data operations,
   including the financial screener and investor-document reads and search. Free gets 100 one-time credits and

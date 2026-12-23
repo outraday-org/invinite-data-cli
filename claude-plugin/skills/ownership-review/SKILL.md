@@ -8,7 +8,7 @@ description: Use when the user asks who owns a company or a fund, which institut
 1. **Resolve the symbol** with `search_instruments` (`symbol=` for a ticker, `q=` for a name). A fund has holders but
    no insider trades; for what a fund itself holds, use `get_fund include=["holdings"]`.
 2. **Institutions**: `get_holders symbol=AAPL source=13f` for the largest 13F managers (`period_end=` picks a
-   quarter), then `get_holders symbol=AAPL changes=true` (Pro) for the biggest adds and cuts quarter over quarter
+   quarter), then `get_holders symbol=AAPL changes=true` for the biggest adds and cuts quarter over quarter
    (`type=new,sold_out` for new and exited positions).
 3. **Funds holding it**: `get_holders symbol=AAPL source=nport`.
 4. **Insiders** (stocks only): `get_insider_trades company=AAPL from=<six months ago>` for historical trades
@@ -23,7 +23,7 @@ description: Use when the user asks who owns a company or a fund, which institut
    each part is billed separately. Coverage is the issuers in the insider data: say so on an empty answer.
    **One insider across issuers**: take the `owner_cik` of a trade row, then `get_insider_trades owner=<cik>` and
    `call_api operation_id=listInsiderPositions query={owner: "<cik>"}` for latest reported positions; use
-   `/v1/insider-holdings` for historical holding-only lines. Both company and owner filters together intersect.
+   `operation_id=listInsiderHoldings` for historical holding-only lines. Both company and owner filters together intersect.
 6. **One manager's portfolio**: find the CIK with `search_instruments scope=filers phase=manager q=<name>`, then
    `get_holders filer=<cik>` (and `changes=true`).
    **History**: `period_end_gte` / `period_end_lte` (quarter ends) return every quarter of the range: `get_holders

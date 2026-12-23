@@ -28,13 +28,14 @@ which filings discuss a topic.
    primary document, plus its `version_id` (2 operations).
 2. Then one of: `section=` (an item such as `1A` or `7`, a section id, or a title fragment such as "risk factors"),
    `pages=1-3`, or `blocks=b120-b160`. It returns the passage as text with a block id after each paragraph (3
-   operations with the lookup; pass `version_id=` instead of `accession` to skip it).
-3. A passage cut short ends with the block to continue from: call again with `blocks=<that block>-…`.
+   operations with the lookup; pass `version_id=` instead of `accession` to skip it, never both).
+3. A long passage comes in pages (`state: "partial"`): `truncation.retry` is the exact next call, up to the end of the
+   section, range or pages asked for. Do not read `complete` into a page that has one.
 
 - Read `invinite://catalog/sections` for the section ids of each form before asking for a section by id. A section
   the outline does not have answers with the outline's items: pick one or read by page.
-- `document=<file name>` picks another document of the filing than the primary one, such as the press-release exhibit
-  of an 8-K; the first call lists the documents with their file names.
+- `document=<file name>` (with `accession`) picks another document of the filing than the primary one, such as the
+  press-release exhibit of an 8-K; the first call lists the file names, and an unknown one is refused.
 - `facts=numeric` returns the filing's XBRL facts (`tag=us-gaap:Revenues` narrows them), `facts=text` its text blocks
   (the notes). `figure=<block id>` with `version_id` returns a figure's image and caption.
 - A filing whose documents are not in the store yet says so: give the user the EDGAR URL instead.
@@ -62,7 +63,7 @@ what the filing states from your reading of it, and say when a section is missin
 - IPOs from registration to listing: `call_api operation_id=listIpos` (`stage`, `is_spac`, `listing_date.gte`, `company`). An
   announcement over a year old without a registration or a listing reads `dormant`: leave it out of upcoming IPOs.
 - Pre-IPO registration financial statements (`getIpoFinancials`): discover with `search_endpoints query="ipo financials"`,
-  then `call_api operation_id=getIpoFinancials path_params={ipo_id: "<ipo_id>"}` (`statement`: `income`, `balance_sheet`, `cash_flow`; `basis`:
+  then `call_api operation_id=getIpoFinancials path_params={ipo_id: "<ipo_id>"}` (`statement`: `income`, `balance`, `cash_flow`; `basis`:
   `as_reported` default or offering-scoped `standardized`; `filing=<accession>` or `as_of=YYYY-MM-DD`, mutually
   exclusive; `reported_only=true`; `with_formula=true`; 1 credit). Covers admissible S-1, S-1/A, F-1 and F-1/A
   filings. Values are exact signed decimal strings in the statement's reporting currency (which need not be USD), with

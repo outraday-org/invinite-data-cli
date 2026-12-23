@@ -134,9 +134,19 @@ invd api /v1/filings -f symbol=0000320193
 invd api /v1/filings -F symbol=0000320193
 ```
 
+**11. A batch with refused items fails.** `alerts batch` and `alert-users batch` exited 0 whatever the results said. They now
+exit 7 when some items were refused and 1 when all were, and print one line per item with its error.
+
+```bash
+# before
+invd alerts batch --body-file alerts.json --json | jq '[.results[] | select(.ok | not)] | length'
+# after: the exit code says it; the refused items are still in the answer
+invd alerts batch --body-file alerts.json --json > answer.json || jq '.results[]? | select(.ok | not)' answer.json
+```
+
 New: `--jsonl` on every list, on `alert-events tail` and on `api --paginate`; `--json`, `--jsonl` and `--max-pages` on `invd api`;
 one-letter typos name the value meant; a wrong `--jq` is refused before the billed request. Fixed: a proxy's or sign-in page
-answered with 200 counted as data; output above 64 KB into a pipe was cut when a command failed; a cut `--all` table lost
+answered with 200 counted as data; `invd api --input <file> --no-input` dropped the body; output above 64 KB into a pipe was cut when a command failed; a cut `--all` table lost
 the rows it had already paid for; colour codes in a redirected stderr; a crash after `| head` closed the pipe.
 
 ## Changes in 20.0.1 (mixed-period screening)
@@ -1238,6 +1248,7 @@ Read stdout and the exit code; never parse stderr.
 |---|---|---|
 | success | the API's body (an empty answer: `{"ok":true,"status":204}`) | `{"type":"row","data":{…}}` per row, then `{"type":"complete","rows":120,"has_more":false,"next_cursor":null,…}` |
 | failure | `{"ok":false,"error":{…}}` | `{"type":"error","rows":0,"ok":false,"error":{…}}` |
+| a batch with refused items (exit 7; exit 1 when all were refused) | the API's `results`, `ok: false` and `error` | |
 | cut after some rows (exit 7, 130, 143) | the rows in `data`, `has_more`, the exact `next_cursor`, `ok: false` and `error` | the rows, then `{"type":"partial","rows":50,"next_cursor":"…","ok":false,"error":{…}}` |
 
 `error` has `code`, `detail`, `remedy`, `action` (`edit`, `discover`, `wait`, `authenticate`, `ask`, `stop`), `retryable` (the
@@ -1481,7 +1492,7 @@ The exit codes are the same in `invd` and the Web CLI `inv`:
 | 4 | auth required: no key, 401, `unauthorized` / `forbidden` |
 | 5 | integrity: a download's checksum or size does not match |
 | 6 | credits exhausted or plan required: 402, `plan_required`, `insufficient_credits`, `free_ip_credits_exhausted` |
-| 7 | partial: an `--all` cut short by a failure or by `--max-pages` (resume with the printed `--cursor`), a short download, or a reader that closed the pipe |
+| 7 | partial: an `--all` cut short by a failure or by `--max-pages` (resume with the printed `--cursor`), a batch in which only some items were refused, a short download, or a reader that closed the pipe |
 | 130 / 143 | interrupted (Ctrl-C / SIGTERM); an `--all` walk prints its resume cursor first |
 
 ## Changes in 8.0

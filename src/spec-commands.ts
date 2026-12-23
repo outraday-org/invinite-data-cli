@@ -9,6 +9,7 @@ import { getSetting } from './config/config-manager.js';
 import { exampleLines, peopleHelp, positionsHelp, screenHelp } from './examples.js';
 import { JOB_WAITS, waitForJob } from './job-wait.js';
 import { pick } from './formatters/flatten.js';
+import { batchRefusal, batchResults, batchShape } from './output/batch.js';
 import { runJq } from './output/jq.js';
 import { DEBT_SCHEDULES_LIST, debtScheduleReasonNote } from './output/debt-schedules.js';
 import { portfolioKindOf, portfolioNotes } from './output/portfolio.js';
@@ -1157,15 +1158,22 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   if (emptyNote) console.error(errStyle.yellow(emptyNote));
   const suppressEmptyTable = emptyTable && (hasIncompleteManagerQuarter(body, coverageScope) || emptyNote);
   const shown = withHiddenUrl(operation, body);
+  const batch = batchResults(operation.operationId, body);
+  const refusal = batch && batchRefusal(batch);
   if (machineOf(settings) === 'json') {
-    writeFinal(answerObject(shapeBody(shown, shape, settings)));
+    const answered = answerObject(shapeBody(shown, shape, settings));
+    if (refusal) throw withAnswer(refusal, answered);
+    writeFinal(answered);
   } else if (machineOf(settings) === 'jsonl') {
     const page = new WalkState('jsonl', first.body, { pinned: positions });
     page.add(shown, bodyRows(shapeBody(shown, shape, settings), shape));
     page.complete();
+  } else if (batch && !settings.jq && !settings.select && !settings.prune) {
+    emit(renderBody({ data: batch }, batchShape(shape), settings), { human });
   } else if (!suppressEmptyTable) {
     emit(renderBody(shown, shape, settings), { human });
   }
+  if (refusal) throw refusal;
   const cursor = operation.list ? nextCursorOf(first.body) : undefined;
   if (cursor && human) {
     const pin = positions ? positionsPin(first.body) : undefined;

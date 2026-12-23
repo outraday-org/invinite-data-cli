@@ -13,8 +13,7 @@ description: Use when the user asks about a company's earnings call that already
 
 ## 2. Read the parts
 
-One `get_event event_id=<…>` call with the parts the question needs (each is billed separately; Q&A, comparison,
-stats and KPIs need Pro):
+One `get_event event_id=<…>` call with the parts the question needs (each is billed separately):
 
 - `press_release` — the reported figures.
 - `guidance` — each item's metric, target period, value (a range, a point target served as `midpoint`, a one-sided
@@ -32,7 +31,7 @@ call comes in pages of whole turns (`state: "partial"`): follow `truncation.retr
 pinned); each page re-reads the transcript for 5 credits, so read on only while the question needs it.
 For a check against reported numbers: `get_financials company=AAPL period=quarterly limit=2`.
 
-Adjusted figures and operating KPIs come from the results release itself (Pro, 1 credit each):
+Adjusted figures and operating KPIs come from the results release itself (1 credit each):
 
 - `call_api operation_id=listNonGaapMetrics query={event: "<event_id>"}` — adjusted EPS, adjusted EBITDA, free cash flow and the
   other non-GAAP figures as printed, each with the GAAP figure it starts from and the adjustment lines. A row with

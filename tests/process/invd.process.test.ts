@@ -369,6 +369,32 @@ describe('through pipes', () => {
     expect(api.take()).toEqual([]);
   }, TIMEOUT);
 
+  it('a batch with refused items is no success: one line per item, exit 7, and exit 1 when every item was refused', async () => {
+    const done = { index: 0, op: 'pause', ok: true, result: 'paused', alert: { id: 'alt_1' }, error: null };
+    const refused = { index: 1, op: 'pause', ok: false, result: null, alert: null, error: { code: 'not_found', detail: 'No alert alt_2.', param: null, remedy: 'List them.' } };
+    const items = JSON.stringify({ items: [{ op: 'pause', id: 'alt_1' }, { op: 'pause', id: 'alt_2' }] });
+    const send = (results: unknown[], ...flags: string[]) => {
+      api.handler = (_request, response) => answer(response, 200, { results });
+      return run('alerts', 'batch', '--body', items, ...flags);
+    };
+    for (const [results, code] of [[[done], 0], [[done, refused], 7], [[refused], 1]] as const) {
+      const json = await send([...results], '--json');
+      expect(json.code).toBe(code);
+      expect(oneObject(json)).toMatchObject(code === 0
+        ? { results }
+        : { ok: false, results, error: { code: 'batch_items_refused', action: 'edit', retryable: false, exit_code: code } });
+      const piped = await send([...results]);
+      expect(piped.code).toBe(code);
+      expect(piped.stdout.trimEnd().split('\n')).toHaveLength(1 + results.length);
+      expect(piped.stdout.includes('No alert alt_2.')).toBe(code !== 0);
+    }
+    const jq = await send([done, refused], '--jq', '.results[].ok');
+    expect([jq.code, jq.stdout]).toEqual([7, 'true\nfalse\n']);
+    const users = [{ index: 0, ok: false, result: null, alert_user: null, error: refused.error }];
+    api.handler = (_request, response) => answer(response, 200, { results: users });
+    expect((await run('alert-users', 'batch', '--body', '{"items":[{"external_user_id":"u"}]}')).code).toBe(1);
+  }, TIMEOUT);
+
   it('a page that is not the API is never a success, and a gateway failure of a write is outcome_unknown', async () => {
     const html = (status: number) => (_request: unknown, response: import('node:http').ServerResponse) => { response.writeHead(status, { 'Content-Type': 'text/html' }).end('<html>Sign in</html>'); };
     api.handler = html(200);
@@ -556,6 +582,19 @@ describe('on a terminal', () => {
     expect(outcome.code).toBe(3);
     expect(outcome.stderr).toContain('✗ What happened.  (not_found)');
     expect(outcome.stderr).not.toMatch(ANSI);
+  }, TIMEOUT);
+
+  it('invd api keeps --input <file> and --no-input apart, in either order', async () => {
+    const sandbox = keyed();
+    const file = join(sandbox.cwd, 'body.json');
+    writeFileSync(file, '{"items":[{"op":"delete","id":"alt_1"}]}');
+    for (const flags of [['--input', file, '--no-input'], ['--no-input', '--input', file]]) {
+      const plan = await cli.run(['api', 'POST', '/v1/alerts:batch', ...flags, '--dry-run', '--json'], sandbox);
+      expect(oneObject(plan).body, flags.join(' ')).toEqual({ items: [{ op: 'delete', id: 'alt_1' }] });
+      const refused = await cli.terminal(['api', 'POST', '/v1/alerts:batch', ...flags], { tty: ['stdin', 'stdout', 'stderr'], sandbox });
+      expect([refused.code, refused.timedOut], flags.join(' ')).toEqual([2, false]);
+    }
+    expect(api.take()).toEqual([]);
   }, TIMEOUT);
 
   it('asks a person before a delete, --yes or not, on stderr; yes sends it once, no sends nothing', async () => {

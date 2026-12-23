@@ -168,7 +168,7 @@ retrying. The CLI applies its bounded retries during `--all` pagination.
 Exit codes: 0 ok, 1 refused or failed, 2 usage (incl. `invalid_parameter`, `unknown_parameter`, `cursor_mismatch`, or
 a needed answer under `--no-input`), 3 not found (`not_found`, `not_covered`), 4 auth required, 5 download integrity,
 6 credits exhausted or plan required (`plan_required`, `insufficient_credits`), 7 partial (an `--all` cut by a failure or by
-`--max-pages`: resume with `next_cursor`), 130 / 143 interrupted.
+`--max-pages`: resume with `next_cursor`; a batch in which some items were refused: read `results[].error`), 130 / 143 interrupted.
 
 A failure under `--json` is `{"ok":false,"error":{…}}` on stdout. Follow `error.action`, never the wording:
 

@@ -120,7 +120,7 @@ financials never feed Screen or Matrix — use `call_api operation_id=getIpoFina
 The catalog's fields of kind `debt` (debt maturing within 1, 3 and 5 years, as amounts and as shares of the total;
 TTM only) come from the newest debt maturity table a company filed. A missing value is never zero: that table does
 not prove the horizon, or no table was filed in the last 455 days. With `as_of` they use the tables filed before that
-date. Read the printed table with `/v1/financials/debt-schedules`.
+date. Read the printed table with `call_api operation_id=listDebtSchedules query={company: "AAPL"}`.
 
 ### 1. Screen with grouped `where` (`and` / `or`)
 
@@ -280,7 +280,7 @@ Use `field@basis` selectors in `metrics` alongside unpinned fields that inherit 
   ratios), `valuation`.
 - `kind=growth`: `growth_basis` `yoy` (default) or `qoq`. Growth is a fraction: 0.12 means 12 %.
 - `kind=cagr`: `horizon` 3, 5 or 10 years.
-- `kind=segments` (Standard): choose a catalog category with `segment_id` (comma list), a standardized statement
+- `kind=segments`: choose a catalog category with `segment_id` (comma list), a standardized statement
   metric with `metric`, or an XBRL `axis` such as `srt:StatementGeographicalAxis`. The filters intersect; no
   `segment_id` means all categories. Unknown catalog ids return 400. `detailed=true` adds lineage, roles,
   reconciliation and member-link evidence. `fiscal_quarter` (1-4) picks one quarter, only with
@@ -343,9 +343,7 @@ The 12 catalog ids are:
 | Business capex | `seg_capital_expenditure_business_segment` |
 
 Example: `get_metrics company=AMZN kind=segments period=annual
-segment_id=seg_operating_income_business_segment follow_links=true`. The matching REST parameters are
-`/v1/segments?company=AMZN&period=annual&segment_id=seg_operating_income_business_segment&follow_links=true`.
-`metric=is_operating_income` addresses the statement metric, not the `seg_*` category.
+segment_id=seg_operating_income_business_segment follow_links=true`. `metric=is_operating_income` addresses the statement metric, not the `seg_*` category.
 
 Non-revenue metrics exist only on the business axis. Read `currency` from each row (upper-case ISO monetary code,
 otherwise null); the catalog's unit is nominal. Assets and goodwill are period-end values, without TTM/YTD. Filed

@@ -4,7 +4,7 @@ import { errStyle } from './style.js';
 import { uniqueSuggestion } from './suggest.js';
 
 /**
- * Exit codes, shared with the Web CLI `inv` (backend `tasks/cli-api-alignment` C1; `invd --help` and the README list
+ * Exit codes, shared with the Web CLI `inv` (`invd --help` and the README list
  * them): 0 ok, 1 refused / failed, 2 usage (or an answer needed under `--no-input`), 3 not found, 4 not signed in / not
  * allowed, 5 integrity, 6 plan / credits, 7 partial (an unsaved download, an `--all` cut by a failure). 130 / 143 =
  * interrupted (SIGINT / SIGTERM, `src/shared/signals.ts`).

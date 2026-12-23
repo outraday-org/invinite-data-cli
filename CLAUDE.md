@@ -387,6 +387,8 @@ Every plain command — one REST call, printed as a table, a key/value list or J
   without an answer (timeout, broken connection) is never asked for again: it may have been billed. The walk ends at `--max-pages`
   (`DEFAULT_MAX_PAGES` 1,000, `PageLimitError`) and when a cursor repeats. A failure after written rows exits 7 with the resume
   cursor; Ctrl-C prints the same cursor (`resumeOnInterrupt`) and exits 130; both still deliver the rows read, in every format.
+- The two batch writes answer 200 with refused items inside (`src/output/batch.ts`): one line per item, exit 7 when some were
+  refused, 1 when all were; `--json` keeps `results` beside `ok: false` and `error`.
 - Flag values are checked against the spec before a request (`src/spec-values.ts`): the manifest carries `format` (`date`,
   `date-time`), `minimum`, `maximum`, `pattern` and `enum` of parameters and body fields. `--as-of` with `--filing` is refused
   with `action: ask`. Raw-only JSON bodies stay the server's to judge.

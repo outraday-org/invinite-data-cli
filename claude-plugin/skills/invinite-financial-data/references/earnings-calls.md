@@ -61,7 +61,7 @@ list entries); `slides` continue by `slides_pages` (a page range such as `11-40`
 - KPI time series: `call_api operation_id=listKpiSeries query={company: "DAL", kpi: "load_factor"}` — one value per
   KPI, period and segment from the release tables first, then the release text, then the call (`origin`), with
   `xbrl_check` against the 10-Q / 10-K. A series exists where the company's sector catalog names the KPI:
-  `invinite://catalog/kpis` (or `GET /v1/catalog/kpis?sector=airlines`).
+  `invinite://catalog/kpis` (or `lookup_catalog catalog=kpis query=airlines`).
 - `price_attribution` lines up minute returns with what was being said: present it as temporal coincidence, never as
   the cause of a move. Pre-market bars are sparse.
 - Investor documents (CFO commentary, shareholder letters, decks, annual reports) are company-published: quote them
@@ -72,8 +72,8 @@ list entries); `slides` continue by `slides_pages` (a page range such as `11-40`
 - Two versions of a transcript: `call_api operation_id=getTranscriptDiff path_params={event_id: "<event_id>"} query={from: <version>, to: <version>}`
   (5 credits).
 - The people on a company's calls: `get_company include=["people"]`; one person or all analysts:
-  `call_api operation_id=listPeople query={company: "NVDA", role: "analyst"}`. Call operators are left out of `/v1/people`
-  unless `include_operators: true` (or `role: "operator"`); `/v1/participants?event=` still lists them as a call's
+  `call_api operation_id=listPeople query={company: "NVDA", role: "analyst"}`. Call operators are left out of `listPeople`
+  unless `include_operators: true` (or `role: "operator"`); `operation_id=listParticipants` still lists them as a call's
   speakers.
 
 ## Guidance items

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { errStyle } from '../shared/style.js';
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 import { apiCall, buildUrl, isRead, type HttpMethod, type RequestOptions } from '../client/api-client.js';
 import { getBaseUrl } from '../config/config-manager.js';
 import { parseMaxPages, rowsOf, walkPages } from '../client/pagination.js';
@@ -76,6 +76,13 @@ interface ApiOpts {
   dryRun?: boolean;
   yes?: boolean;
   showCost?: boolean;
+}
+
+/** `--input <file>` under a name of its own: commander would keep it and `--no-input` in one value, the later one winning. */
+class BodyFileOption extends Option {
+  override attributeName(): string {
+    return 'bodyFile';
+  }
 }
 
 /** The request `invd api [METHOD] <path> [-F k=v] [-f k=v] [-H 'Name: value'] [--input file]` describes. */
@@ -155,7 +162,7 @@ export function registerApiCommand(program: Command, manifest: () => Manifest): 
     .option('-F, --field <key=value>', 'A parameter (query on GET / DELETE, JSON body field otherwise); typed: numbers, true / false, null, @file', collect, [])
     .option('-f, --raw-field <key=value>', 'Like -F, always a string', collect, [])
     .option('-H, --header <name:value>', 'An extra request header', collect, [])
-    .option('--input <file>', 'The JSON request body from a file (- = stdin)')
+    .addOption(new BodyFileOption('--input <file>', 'The JSON request body from a file (- = stdin)'))
     .option('--paginate', 'Follow next_cursor / Link rel="next" and print every page')
     .option('--max-pages <n>', 'With --paginate: stop after this many pages (default 1000); what is left makes the result partial (exit 7)')
     .option('--json', 'Print exactly one JSON object, a failure included (with --paginate: every row in one data list)')
@@ -173,10 +180,8 @@ export function registerApiCommand(program: Command, manifest: () => Manifest): 
     ].join('\n'))
     .addHelpText('after', '\nA DELETE, a secret rotation and a test delivery ask a person at a terminal first; no flag answers for them.\nPaths: invd completion <shell> completes every /v1 path of the spec after `invd api`.\n')
     .action(withErrorHandling(async (first: string, second: string | undefined, _raw: Record<string, unknown>, command: Command) => {
-      const opts = command.opts<Omit<ApiOpts, 'input'> & { input?: string | boolean }>();
-      // commander keeps --input <file> and --no-input in one attribute: a string is the file, false the switch.
-      const input = typeof opts.input === 'string' ? opts.input : undefined;
-      const request = await apiRequestFrom(first, second, { ...opts, input });
+      const opts = command.opts<Omit<ApiOpts, 'input'> & { input?: boolean; bodyFile?: string }>();
+      const request = await apiRequestFrom(first, second, { ...opts, input: opts.bodyFile });
       const mode = machineMode();
       if (opts.jq !== undefined && opts.jsonl) throw new UsageError('--jq prints its own lines; it cannot be combined with --jsonl');
       if (opts.json && opts.jsonl) throw new UsageError('--json and --jsonl contradict each other');

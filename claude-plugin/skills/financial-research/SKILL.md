@@ -47,7 +47,7 @@ Keep only the needs the question asks for. Each one becomes a read.
    publisher and link for news.
 5. For segments, use each row's `currency`; catalog units are nominal. Non-revenue additions (operating income,
    D&A, assets, goodwill, capex) exist only on the business axis. Assets/goodwill are period-end balances without
-   TTM/YTD; do not invent a missing fiscal-Q4 row. `detailed=true` (Pro) adds reconciling roles and proof of member
+   TTM/YTD; do not invent a missing fiscal-Q4 row. `detailed=true` adds reconciling roles and proof of member
    links. Never treat segment operating income as the consolidated total. `follow_links=true` optionally adds
    proved rename/merge history (`via_link=true`); retain separate merge components, never sum them implicitly.
    Splits are not followed, and evidence reaches only stored per-filing values. In follow mode, preserve

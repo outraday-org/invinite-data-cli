@@ -6,10 +6,10 @@ description: Use when the user wants to check a reported number — how revenue,
 # Restatement history of a number
 
 Name the line(s) to check: the one the user gave, else revenue, net income and diluted EPS. Name the period: a fiscal
-year (`period=annual`), or a quarter (`period=quarterly fiscal_quarter=…` — the default stays annual otherwise).
+year (`period=annual`), or a quarter (`period=quarterly fiscal_quarter=…`; `fiscal_quarter` alone is refused).
 
 1. **How it is served today and how it was first filed**:
-   `get_financials company=AAPL basis=as_reported view=detailed fiscal_year=2023 period=annual` (Pro). Add `metrics=<concept>,…` for the
+   `get_financials company=AAPL basis=as_reported view=detailed fiscal_year=2023 period=annual`. Add `metrics=<concept>,…` for the
    lines to check. Per value read (a field that is not there is null):
    - `value`, and `value_as_reported` with `split_factor` (a stock split after the filing);
    - `original_value`, `original_label`, `original_filing_date`, `original_accession`: how it was first filed;
@@ -21,7 +21,7 @@ year (`period=annual`), or a quarter (`period=quarterly fiscal_quarter=…` — 
    with stable row keys and source cells on valued nodes where available.
 2. **Find selectable renderings**: discover `listFinancialFilings` with `search_endpoints`, then
    `call_api operation_id=listFinancialFilings query={company: "AAPL", basis: "as_reported",
-   statement: "income-statement", period: "annual"}` (Lite, 1 credit per page). Follow every cursor with unchanged
+   statement: "income-statement", period: "annual"}` (1 credit per page). Follow every cursor with unchanged
    scope and retain partial/pending coverage. This lists stored renderings including superseded history, independently
    of table dates and selected filing. Read a returned accession unchanged with `get_financials filing=<accession>`.
    Its comparison periods and derived figures belong to that rendering; `reported_only` controls derived values.
@@ -31,10 +31,10 @@ year (`period=annual`), or a quarter (`period=quarterly fiscal_quarter=…` — 
    compare the same `key` across inventory renderings.
 3. **Every filing that stated it** (one XBRL concept and period, oldest first, `is_current` on the value in force):
    `call_api operation_id=listFinancialVintages query={company: "AAPL", concept:
-   "RevenueFromContractWithCustomerExcludingAssessedTax", period_end: "2023-09-30"}` (Pro; the concept exactly as filed,
+   "RevenueFromContractWithCustomerExcludingAssessedTax", period_end: "2023-09-30"}` (the concept exactly as filed,
    from step 1). Add `period_start` for one quarter rather than the year to date, `member` for one segment.
 4. **A standardized metric's lineage**: `explain_fact company=AAPL metric=is_total_revenue fiscal_year=2023` (formula
-   and source facts); `places=true` locates it in the filing document (Pro, 1 more credit).
+   and source facts); `places=true` locates it in the filing document (1 more credit).
 
 ## Present it
 
@@ -43,6 +43,5 @@ One table: line | first filed (value, label, date, accession) | today (value, ac
 - The reason, from the data: a **restatement** (a later filing states another value), a **reclassification** (the
   line moved or was regrouped), a **stock split** (`split_factor`), or a **label change** only.
 - Cite the accessions; say which values were derived by Invinite rather than filed.
-- If the account lacks Pro, say so: the detailed view, vintages and fact places need it.
 
 Without a connected Invinite Data MCP server, load the `invinite-data-cli` skill: it maps every tool named here to an `invd` command.

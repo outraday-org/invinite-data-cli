@@ -15,7 +15,7 @@ insiders bought, sold or hold.
   - `source=issuer_file`: ETFs whose own daily or monthly holdings file holds it.
   - `source=13dg`: holders of 5 % or more of a stock or a closed-end fund by their current Schedule 13D / 13G filings,
     largest `percent_of_class` first; one row per filing (a group of reporting persons is one row, its members are
-    never added), `as_of` = the event date, `details` = the filings on `/v1/beneficial-ownership`. An ETF or an ETN has
+    never added), `as_of` = the event date, `details` = the filings of `operation_id=listBeneficialOwnershipFilings`. An ETF or an ETN has
     no 13dg section (`not_covered`).
 - Without `source`: an overview, each source's top rows with its state, as-of date and total (`meta.sections`), no
   paging. The sources overlap (a manager's 13F contains its funds' N-PORT positions; an ETF's issuer file repeats its
@@ -66,7 +66,7 @@ insiders bought, sold or hold.
 - `company` (comma list allowed), or `owner` = an insider's own CIK (the `owner_cik` of a trade row) for that
   person's trades across every issuer; `owner` also takes the insider's name (case, spaces, `-`, `_` do not matter; an
   ambiguous name answers 409 with candidates). Without either, the newest trades across every covered company.
-  Standard, 1 credit.
+  1 credit.
 - `side=buy|sell`, `from` / `to` (filing date), `traded_from` / `traded_to` (`transaction_date`), `is_derivative`
   (`false` = shares only: use it for a buy / sell total; `true` = options and RSUs).
 - Rows carry the person, role, shares, price and filing time; where the SEC Form 3/4/5 dataset has reached them also
@@ -96,7 +96,7 @@ insiders bought, sold or hold.
 
 `call_api operation_id=listInsiderHoldings query={company: "AAPL"}` (or `owner: "<cik>"`): the holdings stated on Forms 3,
 4 and 5 without a transaction, direct or indirect, with derivative terms (options, RSUs); `as_of` is the reported
-date. These are historical lines, not a current portfolio. Standard, 1 credit.
+date. These are historical lines, not a current portfolio. 1 credit.
 
 ## Insider positions (latest reported state)
 
@@ -109,7 +109,7 @@ portfolio from raw holdings pages or sum repeated post-transaction closing balan
 The default is open resolved positions. `include_unresolved: true` includes separate issue records, not confirmed
 extra holdings; unresolved counts and exclusions remain visible by default. Check readiness, source coverage,
 missing history and last reported dates: partial or pending coverage is not an empty portfolio, and unknown
-quantities are not zero. Standard, 1 credit per operation; the list summary is included.
+quantities are not zero. 1 credit per operation; the list summary is included.
 
 Use the list's full-filter summary rather than summing pages. It aggregates eligible positions by owner within
 compatible issuer, underlying class and share basis. Present actual stock, non-target potential stock and
@@ -134,7 +134,7 @@ the amendment chain, newest first, linked by `supersedes_accession` (back) and `
 amendment names it), `registry` (the SEC's latest earlier filing of the same holder), `ambiguous:<n>` or `none`; a
 `stated` / `registry` predecessor may be a filing this API does not serve. A 13G is not a portfolio position: a
 manager's positions are the 13F holders; the current holders by percent are `get_holders source=13dg`. Structured
-filings since 2024-12-18, listed companies only. Standard, 1 credit.
+filings since 2024-12-18, listed companies only. 1 credit.
 
 Without `company` and `filer` the call lists every company's filings of a filed window of at most 7 days
 (`filed_at.gte` / `filed_at.lte`, default the last 7 days), newest first: what was filed this week across the market.
@@ -150,9 +150,9 @@ of the past three months. A notice is a proposed sale, not an executed one; a 14
 `replaces_accession` (how it is known: `replaces_note`) and the replaced notice names it in `replaced_by`.
 `executed_trades` lists the seller's Form 4 open-market sales of the issuer from the notice date to 90 days after
 (`executed_trades_match: issuer_owner_window`): a match by issuer, seller and date, not a link the filer states; each
-`id` reads the trade on `/v1/insider-trades/{id}`. Without `company` and `owner`: every issuer's notices of a filed
+`id` reads the trade with `get_insider_trades id=<id>`. Without `company` and `owner`: every issuer's notices of a filed
 window of at most 7 days, as for 13D / 13G. Electronic notices since 2023-04-13, listed issuers only; check
-`meta.coverage` as above. Standard, 1 credit.
+`meta.coverage` as above. 1 credit.
 
 ## Presenting ownership
 

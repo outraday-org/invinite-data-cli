@@ -39,7 +39,7 @@ export const isSettingKey = (key: string): key is SettingKey => Object.hasOwn(SE
 
 /**
  * `$INVD_CONFIG_DIR`, else `$XDG_CONFIG_HOME/invinite`, else `~/.config/invinite` (`%APPDATA%\invinite` on Windows):
- * the directory shared with the Web CLI `inv` (backend `tasks/cli-api-alignment` C4). It may hold `inv`'s
+ * the directory shared with the Web CLI `inv`. It may hold `inv`'s
  * `config.json`: `invd` reads, writes and deletes only `invd.toml` there and never removes the directory.
  */
 export function configDir(): string {
