@@ -343,7 +343,7 @@ invd events prosody evt_01JC8M2X --json
 # List an event's Q&A pairs (optional: --include, --limit, --cursor, --all)
 invd events qa evt_01JC8M2X --json
 
-# Get an event's slides (optional: --pages, --include)
+# Get an event's slides (optional: --pages, --include, --save)
 invd events slides evt_01JC8M2X --json
 
 # Get an event's call statistics

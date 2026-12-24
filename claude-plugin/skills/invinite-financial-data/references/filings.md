@@ -59,7 +59,7 @@ what the filing states from your reading of it, and say when a section is missin
 ## Filers, registrations, offerings
 
 - Any SEC filer by name, including 13F managers, fund trusts and pre-IPO issuers without a listing:
-  `search_instruments scope=filers q=<name>` (`phase=pre_ipo`, `manager`, …). Any filer's CIK (and an open
+  `search_instruments scope=filers q=<name>` (`phase=manager` = 13F filers only). Any filer's CIK (and an open
   registration's proposed ticker) works as `symbol=` in `list_filings` and `search_filings`.
 - A company's filer record (former names and tickers, successors): `get_company include=["filer"]`.
 - IPOs from registration to listing: `call_api operation_id=listIpos` (`stage`, `is_spac`, `listing_date.gte`, `company`). An

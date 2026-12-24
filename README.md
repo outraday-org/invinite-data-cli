@@ -26,6 +26,16 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 21.2.0
+
+CLI 21.2.0 and plugin 0.61.0 follow Data API 20.3.0. Nothing breaks.
+
+- `invd events slides <event_id> --save deck.pdf` downloads the slide deck; the JSON states its size (`deck.bytes`).
+- `invd filings get --expand documents --json` states the size of every document (`documents[].bytes`); `null` = unknown.
+- `invd search investor-documents --company` takes ONE company; the help promised a list by mistake.
+- The plugin's skills know what the MCP server learned up to 3.2.0: links to the transcript PDF, the slides and the recording of a
+  call, screener conditions combined with and / or, and that past share prices are not served.
+
 ## Changes in 21.1.0
 
 CLI 21.1.0 and plugin 0.60.0 follow Data API 20.2.0. Nothing breaks.

@@ -67,6 +67,8 @@ event itself (1 credit) is billed on every `get_event`. `response_format=detaile
   the cause of a move. Pre-market bars are sparse.
 - Investor documents (CFO commentary, shareholder letters, decks, annual reports) are company-published: quote them
   with title, year and page, as the company's statement, not as verified fact.
+- Files to open or download: `slides` (the deck) and `audio` (the recording) add a public link that needs no key, and so does the
+  transcript PDF of `transcript_turns`. With the plain `transcript`, or for the PDF alone, use `include=["transcript_versions"]` (1 credit plus 1 for the event).
 - A company's investor documents beyond one call (annual reports, investor-day decks):
   `call_api operation_id=listInvestorDocuments query={company: "NVDA", kind: "presentation"}`; kinds in
   `invinite://catalog/document-kinds`.
@@ -120,7 +122,7 @@ table already shows the useful value per item; quote it with its unit and period
 ## Where something was said: `search_transcripts`
 
 - Use `scope=transcripts` (the default) for spoken passages and slides, or `scope=documents` for investor documents.
-  For transcripts, give one `company`, a comma list of up to 50, or omit it for every company. Without a company or
+  For transcripts, give one `company`, a comma list of up to 50, or omit it for every company; `scope=documents` takes ONE company. Without a company or
   `event_id`, the default is the last 365 days. With a scope, dates are optional and every matching call is included.
 - One page holds at most 8 hits, ordered by relevance or newest first for `mode=literal` (case-sensitive exact text).
   Across every company or more than 10 companies without an event, keyword search ranks the newest matching passages. Narrow with `company`, `event_id`, `from` / `to` or

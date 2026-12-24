@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-21",
-  "specSha256": "24837dd4d4d3c6afe6c8ff42748728564873a69c45bce880b42c3fe2d86651fb",
+  "specSha256": "7aae8d9959de8d4cd492a0c637cb70a56968d377b8482d2bad358a655bf00f73",
   "groups": [
     {
       "name": "alert-events",
@@ -55595,8 +55595,8 @@
             "properties": {
               "event": "1",
               "deck": "6",
-              "slides": "11",
-              "timeline": "17"
+              "slides": "12",
+              "timeline": "18"
             }
           },
           "1": {
@@ -55616,41 +55616,44 @@
               "url": "7",
               "pages": "8",
               "origin": "9",
-              "source_url": "10"
+              "source_url": "10",
+              "bytes": "11"
             }
           },
           "7": {},
           "8": {},
           "9": {},
           "10": {},
-          "11": {
-            "items": "12"
-          },
+          "11": {},
           "12": {
+            "items": "13"
+          },
+          "13": {
             "properties": {
-              "page": "13",
-              "title": "14",
-              "image_url": "15",
-              "markdown": "16"
+              "page": "14",
+              "title": "15",
+              "image_url": "16",
+              "markdown": "17"
             }
           },
-          "13": {},
           "14": {},
           "15": {},
           "16": {},
-          "17": {
-            "items": "18"
-          },
+          "17": {},
           "18": {
+            "items": "19"
+          },
+          "19": {
             "properties": {
-              "at_ms": "19",
-              "image_url": "20"
+              "at_ms": "20",
+              "image_url": "21"
             }
           },
-          "19": {},
-          "20": {}
+          "20": {},
+          "21": {}
         }
-      }
+      },
+      "download": "deck"
     },
     {
       "operationId": "getEventStats",
@@ -57724,8 +57727,8 @@
               "items": "10",
               "edgar_index_url": "12",
               "documents": "13",
-              "parties": "21",
-              "relations": "23"
+              "parties": "22",
+              "relations": "24"
             }
           },
           "1": {},
@@ -57765,7 +57768,8 @@
               "type": "17",
               "description": "18",
               "current_version_id": "19",
-              "source_url": "20"
+              "source_url": "20",
+              "bytes": "21"
             }
           },
           "16": {},
@@ -57773,16 +57777,17 @@
           "18": {},
           "19": {},
           "20": {},
-          "21": {
-            "items": "22"
-          },
+          "21": {},
           "22": {
-            "additional": true
+            "items": "23"
           },
           "23": {
-            "items": "24"
+            "additional": true
           },
           "24": {
+            "items": "25"
+          },
+          "25": {
             "additional": true
           }
         }
@@ -78822,7 +78827,7 @@
           "required": false,
           "type": "string",
           "example": "AAPL",
-          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required.",
+          "description": "Ticker (`AAPL`) or CIK of ONE company (all digits, any padding); a comma list answers 400. Omit it to search every company. A fund is not a company: an ETF, closed-end fund or ETN answers 404 `not_covered`.",
           "alias": "c",
           "flag": "company"
         },

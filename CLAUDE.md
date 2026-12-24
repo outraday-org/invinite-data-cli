@@ -1,5 +1,9 @@
 # invinite-data-cli (`invd`)
 
+CLI **21.2.0 / plugin 0.61.0** adopt the Data API 20.3.0 contract (tag `data-sdk-v20.3.0` at `98b95a59`; skills pinned there, the
+texts of MCP server 3.2.0). Additive: `deck.bytes` (so `events slides` takes `--save`), `documents[].bytes`, `searchInvestorDocuments` `company` is one company. No
+existing command or flag changed, 179 operations.
+
 CLI **21.1.0 / plugin 0.60.0** adopt the Data API 20.2.0 contract (tag `data-sdk-v20.2.0` at `d61e3f7f`; skills pinned there, the
 texts of MCP server 3.1.0). Additive: two reasons of `IpoFinancials` coverage (`REASON_LABELS`), the right text of
 `search filings --item`. No command or flag changed, 179 operations.

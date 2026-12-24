@@ -7635,7 +7635,8 @@
           "type",
           "description",
           "current_version_id",
-          "source_url"
+          "source_url",
+          "bytes"
         ],
         "properties": {
           "filename": {
@@ -7661,6 +7662,11 @@
             "type": "string",
             "description": "Mirror reference; counts against the daily SEC mirror budget and is null past it.",
             "nullable": true
+          },
+          "bytes": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Size of the original file in bytes; null = unknown"
           }
         },
         "title": "FilingDocument"
@@ -8192,7 +8198,7 @@
             "type": "object",
             "nullable": true,
             "additionalProperties": true,
-            "description": "The text index over the scope; null when nothing was searched and nothing could be counted (excluded, a `form` filter naming only forms outside `forms_indexed`, indexing off)",
+            "description": "The text index over the scope; null when nothing was searched and nothing could be counted (excluded, a `form` filter naming only forms outside `forms_indexed`, indexing off) or when the coverage could not be counted in time (the hits are still served)",
             "properties": {
               "state": {
                 "type": "string",
@@ -16640,7 +16646,8 @@
               "url",
               "pages",
               "origin",
-              "source_url"
+              "source_url",
+              "bytes"
             ],
             "description": "The deck PDF; null for slides captured from the webcast player (page images only)",
             "properties": {
@@ -16661,6 +16668,11 @@
                 "type": "string",
                 "nullable": true,
                 "description": "The company's original URL"
+              },
+              "bytes": {
+                "type": "integer",
+                "nullable": true,
+                "description": "File size in bytes; null = unknown"
               }
             }
           },
@@ -73630,7 +73642,8 @@
                       "type": "10-K",
                       "description": "10-K",
                       "current_version_id": "8be0b759-1a9d-5f89-8308-bd86185f5e1f",
-                      "source_url": "https://storage.example.com/REDACTED"
+                      "source_url": "https://storage.example.com/REDACTED",
+                      "bytes": 1532047
                     }
                   ],
                   "parties": [
@@ -87052,7 +87065,8 @@
                     "url": "https://media.example.invalid/deck.pdf",
                     "pages": 23,
                     "origin": "ir_page",
-                    "source_url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26Q4.pptx"
+                    "source_url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26Q4.pptx",
+                    "bytes": 2481152
                   },
                   "slides": [
                     {
@@ -91002,7 +91016,7 @@
             "in": "query",
             "name": "company",
             "required": false,
-            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required.",
+            "description": "Ticker (`AAPL`) or CIK of ONE company (all digits, any padding); a comma list answers 400. Omit it to search every company. A fund is not a company: an ETF, closed-end fund or ETN answers 404 `not_covered`.",
             "example": "AAPL"
           },
           {
