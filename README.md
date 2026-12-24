@@ -978,7 +978,7 @@ invd documents sections <version_id>
 invd documents get <version_id> --blocks b12-b40 --footnotes
 invd documents get <version_id> --pages 1-3
 invd documents figure <version_id> --block-id b57
-invd search filings "resignation of director" --symbol AAPL --form 8-K --item 5.02
+invd search filings "chief financial officer" --symbol AAPL --form 8-K --item 5.02
 invd search filings "Apple Operations" --symbol AAPL --exhibit-type EX-21.1   # only the subsidiaries exhibit
 ```
 
