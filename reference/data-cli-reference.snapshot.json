@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "21.1.0",
+    "version": "21.2.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -11,9 +11,9 @@
     },
     "verifiedOn": "2026-12-24",
     "sourceHashes": {
-      "api-contract.json": "b3161473c4fb6940434ad54f060ee3525d25cdfa1487613d2d55584d15236ed3",
-      "openapi.json": "24837dd4d4d3c6afe6c8ff42748728564873a69c45bce880b42c3fe2d86651fb",
-      "package.json": "1fb068441ca36f098c4a0a02df804d3634083188eb889237c45dbc68895bf280",
+      "api-contract.json": "52dc7a54f43eec5486795ee6fd489f5de104c90d02dea08bee747de7fa2c4ed4",
+      "openapi.json": "7aae8d9959de8d4cd492a0c637cb70a56968d377b8482d2bad358a655bf00f73",
+      "package.json": "4cf8a3a861f1ffb49a03524069dc5df38b8a5e8380747304c120b5570c84f929",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "0e28aa4353a4f001f9907aa9a864c54274d21c90d6a86bcc5eb244b6bc503871",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "428c5d2835584ff2b2873f59ad6a8f79c306e25f07fb83520f86e7d82a2d863f",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "3830d08b09309c4c2917d77f3e81f99f97ca4877a7ffef52845bf072090ff0fd",
+      "src/generated/cli-manifest.json": "7f858c1b4ba844cf9f0ccce2bfc2e6587b5fa455ad6160dd0e3d704a8cd4b355",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "779012d1f6346f5e8df790222f79eafea1fe648bc9374005ec3f395856c5b367",
       "src/output/batch.ts": "a63daaeff9312348b2760fd8c71859bcc8f47ccb5086496294194f8ade4d980e",
@@ -66,9 +66,9 @@
       "src/spec-values.ts": "619c4a15ffa1b9806435f37ed03a892b568c4d59a476facfe9a3e5c0547d66a8",
       "src/update-notifier.ts": "61415aaa3fcb13ed2eb04e3582ee55b3dd7e84503d180399d37f349ee0025985"
     },
-    "specSha256": "24837dd4d4d3c6afe6c8ff42748728564873a69c45bce880b42c3fe2d86651fb",
-    "revision": "9dd96cacd8d62b850540e60ccbfd26381318406f",
-    "fingerprint": "ce92a63bccb7789e658bc8f07665695dfd9ee76f71f3b5f5afaf3270624e3d48"
+    "specSha256": "7aae8d9959de8d4cd492a0c637cb70a56968d377b8482d2bad358a655bf00f73",
+    "revision": "88bcdc16d7d57d21cea462c704b02f88c637e5f6",
+    "fingerprint": "7991b64bb43c6eb9fedffc39dc486f79544e2dda0f267bc1e6085f022225eede"
   },
   "globalOptions": [
     {
@@ -8146,6 +8146,16 @@
         {
           "flags": "--include <value>",
           "description": "Optional members: timeline, markdown (comma-separated: timeline, markdown; e.g. timeline)",
+          "required": false
+        },
+        {
+          "flags": "--save <file>",
+          "description": "Save the file this response points to (size and SHA-256 verified)",
+          "required": false
+        },
+        {
+          "flags": "--force",
+          "description": "With --save: replace an existing file",
           "required": false
         },
         {
@@ -18775,7 +18785,7 @@
       "options": [
         {
           "flags": "-c, --company <value>",
-          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. One of the scope filters of this list is required. (e.g. AAPL)",
+          "description": "Ticker (`AAPL`) or CIK of ONE company (all digits, any padding); a comma list answers 400. Omit it to search every company. A fund is not a company: an ETF, closed-end fund or ETN answers 404 `not_covered`. (e.g. AAPL)",
           "required": false
         },
         {

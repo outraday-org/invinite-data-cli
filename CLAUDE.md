@@ -1,6 +1,6 @@
 # invinite-data-cli (`invd`)
 
-CLI **21.2.0 / plugin 0.61.0** adopt the Data API 20.3.0 contract (tag `data-sdk-v20.3.0` at `98b95a59`; skills pinned there, the
+CLI **21.2.0 / plugin 0.61.0** adopt the Data API 20.3.0 contract (tag `data-sdk-v20.3.0` at `0e837469`; skills pinned at `98b95a59`, the
 texts of MCP server 3.2.0). Additive: `deck.bytes` (so `events slides` takes `--save`), `documents[].bytes`, `searchInvestorDocuments` `company` is one company. No
 existing command or flag changed, 179 operations.
 
