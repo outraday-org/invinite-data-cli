@@ -28,7 +28,8 @@ One `get_event event_id=<…>` call with the parts the question needs (each is b
 Take the exact wording only where a claim needs it: `search_transcripts event_id=<…> q="<words>"` (`mode=literal` for
 an exact figure or term; 2 credits) before the full transcript (`include=["transcript_turns"]`, 5 credits). A long
 call comes in pages of whole turns (`state: "partial"`): follow `truncation.retry` (`piece_from`, the version
-pinned); each page re-reads the transcript for 5 credits, so read on only while the question needs it.
+pinned). The transcript is billed once: its further pages are free for 60 minutes after the first one (`get_event`
+itself stays 1 credit per call). Read on only while the question needs it.
 For a check against reported numbers: `get_financials company=AAPL period=quarterly limit=2`.
 
 Adjusted figures and operating KPIs come from the results release itself (1 credit each):

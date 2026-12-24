@@ -44,10 +44,11 @@ how the tone changed, or where something was said.
 Read from the cheapest to the most detailed: press release, guidance, Q&A and comparison usually answer; take the
 transcript only when a claim needs the exact wording. A long transcript is answered in pages of whole paragraphs
 (`transcript`) or turns (`transcript_turns`), `state: "partial"` with `truncation.retry` = the same `get_event` with
-`piece_from` and `transcript_version` (pinned, so a newer version cannot shift positions). Every page re-reads
-the transcript (5 credits); `response_format=detailed` needs fewer pages, and `search_transcripts event_id=<…>`
-(2 credits) finds one passage for less. `press_release`, `prosody` and `price_attribution` page the same way (whole paragraphs or
-list entries); `slides` continue by `slides_pages` (a page range such as `11-40`).
+`piece_from` and `transcript_version` (pinned, so a newer version cannot shift positions). The
+transcript is billed once: after its first page (5 credits) the further pages of the same version are free for 60 minutes; the
+event itself (1 credit) is billed on every `get_event`. `response_format=detailed` needs fewer pages, and
+`search_transcripts event_id=<…>` (2 credits) finds one passage for less. `press_release`, `prosody` and
+`price_attribution` page the same way (whole paragraphs or list entries) and are billed on every page; `slides` continue by `slides_pages` (a page range such as `11-40`).
 
 ## Reading the parts
 

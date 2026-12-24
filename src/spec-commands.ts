@@ -741,6 +741,8 @@ export const REASON_LABELS: Readonly<Record<string, string>> = {
   registration_form_not_supported: 'structured statements are not covered for this registration form',
   registration_publication_failed: 'the structured statements could not be published',
   registration_scope_unresolved: 'the filings covered by this offering have not been established',
+  awaiting_source: 'the filed original is not stored yet',
+  statements_not_verified: 'the filing was read, but its statements did not pass the checks',
   // A company export's `coverage.reason` (`invd bulk export-status`, Data API 12.2).
   before_postgres_window: 'the earlier part of the range is only in the raw SEC bulk files (invd bulk files --kind raw)',
   capped_window: 'a period date range read releases filed up to one year after its end',

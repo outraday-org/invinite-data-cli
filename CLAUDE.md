@@ -1,6 +1,10 @@
 # invinite-data-cli (`invd`)
 
-CLI **21.0.0 / plugin 0.59.0** (source update, not yet published; backend `tasks/4-api-cli-alignment/` task 7) adopt the API
+CLI **21.1.0 / plugin 0.60.0** adopt the Data API 20.2.0 contract (tag `data-sdk-v20.2.0` at `d61e3f7f`; skills pinned there, the
+texts of MCP server 3.1.0). Additive: two reasons of `IpoFinancials` coverage (`REASON_LABELS`), the right text of
+`search filings --item`. No command or flag changed, 179 operations.
+
+CLI **21.0.0 / plugin 0.59.0** (published 2026-12-24, tag `v21.0.0`; backend `tasks/X-4-api-cli-alignment/` task 7) adopt the API
 reference of commit `d4f043e916a3528de7a18b4b6c73d2228379199a` (typed problems: `action`, `errors[]` with reason / expected /
 suggestion; the skills pinned there use `prepare_change` / `apply_change` and `call_api operation_id=`). Breaking: the output
 channel, `--yes`, `--json --all`, page and time limits; the README's "Changes in 21.0.0" has every change with before / after

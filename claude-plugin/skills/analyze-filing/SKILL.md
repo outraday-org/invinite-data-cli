@@ -22,7 +22,12 @@ description: Use when the user wants an SEC filing read and explained — a 10-K
 
 ## Risk factors and what changed
 
-- Read `section=1A` of the newest and of the prior year's filing.
+- Compare by headings first: `read_filing accession=<…> section=1A view=headings` on the newest and on the prior
+  year's filing lists every risk with its block range and text length. New and missing captions, and the same caption
+  with another length, are the candidates.
+- Then read only those ranges, several per call and from both filings: `read_filing version_id=<…>
+  blocks=b250-b259,b505-b511`. An equal length does not prove equal text, and the captions are recognized by their
+  form: say that the comparison is by heading, not word by word.
 - Group the risks by theme, one sentence each, and flag which are **new**, **removed** or **materially reworded**
   against the prior year. Cite the block ids of both versions.
 

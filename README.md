@@ -26,6 +26,17 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 21.1.0
+
+CLI 21.1.0 and plugin 0.60.0 follow Data API 20.2.0. Nothing breaks.
+
+- `invd ipos financials` says why a pending offering has no statements yet: the filed original is not stored
+  (`awaiting_source`), or its statements did not pass the checks (`statements_not_verified`).
+- `invd search filings --item` takes 8-K item numbers such as `2.02`; the help said section ids by mistake. For a section of a
+  10-K, search with `--form 10-K` and read the section with `invd documents sections`.
+- The plugin's skills know what the MCP server learned in 3.1.0: market values for several companies, screener fields found
+  by words, the headings of a filing section, and whole transcripts billed once.
+
 ## Changes in 21.0.0 (one output contract for scripts)
 
 CLI 21.0.0 and plugin 0.59.0 make every command predictable for scripts and agents. Command names, the flags of the API's
@@ -967,7 +978,7 @@ invd documents sections <version_id>
 invd documents get <version_id> --blocks b12-b40 --footnotes
 invd documents get <version_id> --pages 1-3
 invd documents figure <version_id> --block-id b57
-invd search filings "supply chain risk" --symbol AAPL --form 10-K --item 1A
+invd search filings "resignation of director" --symbol AAPL --form 8-K --item 5.02
 invd search filings "Apple Operations" --symbol AAPL --exhibit-type EX-21.1   # only the subsidiaries exhibit
 ```
 

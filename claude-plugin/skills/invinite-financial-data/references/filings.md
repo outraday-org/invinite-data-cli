@@ -29,6 +29,8 @@ which filings discuss a topic.
 2. Then one of: `section=` (an item such as `1A` or `7`, a section id, or a title fragment such as "risk factors"),
    `pages=1-3`, or `blocks=b120-b160`. It returns the passage as text with a block id after each paragraph (3
    operations with the lookup; pass `version_id=` instead of `accession` to skip it, never both).
+   `blocks` takes several ranges (`b120-b160,b210-b215`); `view=headings` lists only the headings of the passage with
+   their block ranges and text lengths (1 credit per 200 blocks): the cheap way to compare two filings.
 3. A long passage comes in pages (`state: "partial"`): `truncation.retry` is the exact next call, up to the end of the
    section, range or pages asked for. Do not read `complete` into a page that has one.
 

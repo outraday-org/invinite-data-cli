@@ -96,8 +96,9 @@ it selects the latest rendering of each period known by that New York day, poten
 
 ## Screen listed companies and compare the results
 
-Start with the FREE field catalog: `call_api operation_id=listScreenFields query={limit: 200}`. Follow
-`next_cursor` to find each key's allowed operators, supported bases and unit. Free, Lite, Standard and Pro can use both Screen and Matrix; legacy pay-as-you-go is unchanged.
+Find the fields by name first: `lookup_catalog catalog=screen-fields query="revenue growth, net margin, P/E"` (several at
+once, no credit); an `id` read names one key's operators, supported bases and unit. Never page through the whole list.
+A screener key can differ from the metric id: the price multiples are `closing_*`, growth ends in `:yoy` or `:qoq`. Free, Lite, Standard and Pro can use both Screen and Matrix; legacy pay-as-you-go is unchanged.
 They read prepared latest values for `ttm`, `annual` or `quarterly`. `basis` sets the request default (`ttm` when omitted); any filter leaf, column (`{field, basis}`) or sort (`{field, basis, direction}`) in `screen_companies` may pin a different period, and Matrix `metrics` accepts `field@basis` pins (never `"default"`, never `@` inside `screen_companies`, and never a period pin on typed identity fields). Inherited projections return bare field keys; pinned projections return `field@basis` (even when equal to `basis`), and `value_flags` uses the same keys. Requests with any pin add `default_basis` and `period_ends` (one ISO date per used basis, or `null` when unavailable) while keeping `basis` and `period_end` as the reference pair only — never use that reference date to fill another basis's cell. Mixed requests reject duplicate effective `(field, basis)` projections (including repeated identity keys). Each catalog entry names its `label`, `kind`
 (the group), `default_basis` and `value_type` (`number`, `text`, `boolean` or `date`). Beside the financial keys the
 catalog holds current values on the `ttm` basis, without `as_of` history: the `closing_*` valuation multiples, enterprise

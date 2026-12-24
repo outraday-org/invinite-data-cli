@@ -96,7 +96,8 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
 - An answer too large for one result is never cut silently: `state: "partial"` with `truncation` keeps whole rows (or
   whole blocks of a filing passage) and gives the exact next call in `truncation.retry` (the same page with a smaller
   `limit`, the next block range, or `piece_from` for one long text, list or statement); follow it instead of the cursor,
-  which is withheld then. Each continuation re-reads and re-bills the operation, so stop once you have what you need, and
+  which is withheld then. Each continuation re-reads and re-bills the operation (a transcript is billed once: its further
+  pages are free for 60 minutes), so stop once you have what you need, and
   ask for less up front (`metrics` of `get_financials`, one `section`). A part of `get_company`, `get_fund`, `get_event`,
   `get_insider` or `get_politician` with more rows names its own next call in `continuations`. `left_out` names members an
   answer does not carry and where they are. `result_too_large` asks for a narrower request.
