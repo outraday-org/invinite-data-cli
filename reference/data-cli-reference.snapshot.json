@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "21.0.0",
+    "version": "21.1.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -9,11 +9,11 @@
     "engines": {
       "node": ">=20"
     },
-    "verifiedOn": "2026-12-23",
+    "verifiedOn": "2026-12-24",
     "sourceHashes": {
-      "api-contract.json": "4d17681e9e3e67bd2c7fc5cd4501406ca2630b209bbe233b030c8968ac300acb",
-      "openapi.json": "a4bfd2bec12a5d7b626e75a425c669d65818aa4b49aea627e35210bac8dd341d",
-      "package.json": "b3b5e77cd6187f8a0453f50eb5012d857ffd6d860b22f74a6c3386499dc1283d",
+      "api-contract.json": "b3161473c4fb6940434ad54f060ee3525d25cdfa1487613d2d55584d15236ed3",
+      "openapi.json": "24837dd4d4d3c6afe6c8ff42748728564873a69c45bce880b42c3fe2d86651fb",
+      "package.json": "1fb068441ca36f098c4a0a02df804d3634083188eb889237c45dbc68895bf280",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "0e28aa4353a4f001f9907aa9a864c54274d21c90d6a86bcc5eb244b6bc503871",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "428c5d2835584ff2b2873f59ad6a8f79c306e25f07fb83520f86e7d82a2d863f",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "0415d7da3b5965eef70b53a54c7dd7bebc7b7b093cccc9255d93b9dfa1658b24",
+      "src/generated/cli-manifest.json": "3830d08b09309c4c2917d77f3e81f99f97ca4877a7ffef52845bf072090ff0fd",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "779012d1f6346f5e8df790222f79eafea1fe648bc9374005ec3f395856c5b367",
       "src/output/batch.ts": "a63daaeff9312348b2760fd8c71859bcc8f47ccb5086496294194f8ade4d980e",
@@ -60,15 +60,15 @@
       "src/shared/style.ts": "aaf0998fb14936d5614debac151b1432c08dfdf9473516ede16e4ef7701d6da1",
       "src/shared/suggest.ts": "245ba7378209ae47551ef0c9efde067f1b6678797d829b323c36d923994a7afb",
       "src/spec-body.ts": "e2ebdfaaedc9482fdb9df785defd814628d49039a003247cfb6783f439ed8329",
-      "src/spec-commands.ts": "f48269291f6f588a763ac95fa73382b88d82843571aa4a81e565b8cf72636f8e",
+      "src/spec-commands.ts": "20565b1de27e587a5db37d395da5b967f7063d65bfbe750e20c9d2da3d36843d",
       "src/spec-flags.ts": "bfa1bb403cfd0e4d7da9ea28db37d158c074681ddf4b9f295fae5c545295200d",
       "src/spec-manifest.ts": "2fddef63fc0a47a54c0f501e93ac76cd3c68e7b660628a9971ce9d478e0a0715",
       "src/spec-values.ts": "619c4a15ffa1b9806435f37ed03a892b568c4d59a476facfe9a3e5c0547d66a8",
       "src/update-notifier.ts": "61415aaa3fcb13ed2eb04e3582ee55b3dd7e84503d180399d37f349ee0025985"
     },
-    "specSha256": "a4bfd2bec12a5d7b626e75a425c669d65818aa4b49aea627e35210bac8dd341d",
-    "revision": "0462958a4ed04a8a6663d1ee4b19c3b1b349eef8",
-    "fingerprint": "46dc4f93a3d3cad5ee417c0f6b20d3d51e1e2facbb2d3768d44831a761fd6e9b"
+    "specSha256": "24837dd4d4d3c6afe6c8ff42748728564873a69c45bce880b42c3fe2d86651fb",
+    "revision": "9dd96cacd8d62b850540e60ccbfd26381318406f",
+    "fingerprint": "ce92a63bccb7789e658bc8f07665695dfd9ee76f71f3b5f5afaf3270624e3d48"
   },
   "globalOptions": [
     {
@@ -18646,7 +18646,7 @@
         },
         {
           "flags": "--item <value>",
-          "description": "Section ids, comma list (e.g. 1A)",
+          "description": "8-K item numbers, comma list (`2.02`, `5.02`; see GET /v1/catalog/form-8k-items) (e.g. 2.02)",
           "required": false
         },
         {
