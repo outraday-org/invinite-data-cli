@@ -1,6 +1,6 @@
 # invinite-data-cli (`invd`)
 
-CLI **21.6.0 / plugin 0.65.0** adopt the Data API 20.8.0 contract (backend `tasks/1-market-fields-one-source/` task 6): texts only, no command or
+CLI **21.6.0 / plugin 0.65.0** adopt the Data API 20.8.0 contract (backend `tasks/X-1-market-fields-one-source/` task 6): texts only, no command or
 flag changed, 180 operations. Eleven technical Screen keys (`market_rsi_14d`, `market_beta_252d`, `market_all_time_high`, …) are ordinary numeric catalog keys, so
 older CLI versions take them too; the vendored `invinite-financial-data` skill names the groups and the unit `number`.
 
