@@ -51,7 +51,7 @@ version; use whatever tools it lists, or the CLI. `call_api` takes an `operation
 | Holders above 5 % (Schedule 13D activist / 13G passive), the amendment chain, the market's filings of one week | `call_api operation_id=listBeneficialOwnershipFilings` | `invd ownership beneficial`, `--filer <cik>`, `--type`, `--no-current`; without a company or `--filer`: the last 7 days |
 | Planned insider sales (Form 144) and the Form 4 sales matching them (`executed_trades`) | `call_api operation_id=listInsiderSaleNotices` | `invd ownership sale-notices`, `--owner <cik>`; without a company or `--owner`: the last 7 days |
 | Earnings-call calendar and history | `list_events` | `invd events list` |
-| One event: transcript, Q&A, stats, comparison, press release, slides … | `get_event` | `invd events get\|transcript\|transcript-text\|qa\|stats\|comparison\|press-release\|slides\|price-attribution` |
+| One event: outline, transcript, Q&A, stats, comparison, press release, slides … | `get_event` | `invd events get\|outline\|transcript\|transcript-text\|qa\|stats\|comparison\|press-release\|slides\|price-attribution` |
 | Search transcripts and investor documents | `search_transcripts` | `invd search transcripts`, `invd search investor-documents` |
 | News items, text, announcements, news search | `get_news` | `invd news list` (omit company for the seven-day market window), `invd news get\|text\|announcements`, `invd search news` |
 | Account and usage | `get_account` | `invd me show\|usage` |
@@ -245,7 +245,8 @@ reach these operations another way (curl, an SDK, a script), and never approve a
 - **Filings**: `invd filings get <accession> --expand documents` gives each document's `version_id`;
   `invd documents sections <version_id>` lists its sections and blocks; `invd documents get <version_id> --blocks b12-b40`
   reads them.
-- **Calls**: `invd events transcript <event_id> --layer cleaned` (turns with `start_ms`; `-v <version>` for an older
+- **Calls**: `invd events outline <event_id>` (topics and question titles with times, 1 credit; AI-generated wording, never
+  quote a title as the speaker's words), `invd events transcript <event_id> --layer cleaned` (turns with `start_ms`; `-v <version>` for an older
   version), `invd events transcript-text <event_id> --split sections` (prepared remarks and Q&A apart),
   `invd events comparison <event_id> --prior <event_id>`, `invd guidance NVDA`,
   `invd guidance kpis NVDA --event <event_id>`.
@@ -331,10 +332,12 @@ invd holders TQQQ --json
 
 ### Reading an earnings call
 
-Resolve the call, then read from the cheapest source to the most detailed:
+Resolve the call, then read from the cheapest source to the most detailed. The outline comes first: it says what the call
+covers and where. A call without one answers `not_found`; go on with the next line then.
 
 ```bash
 invd events NVDA --status ended --sort -scheduled_at --limit 1 --json event_id,fiscal_year,fiscal_quarter,has_transcript
+invd events outline <event_id> --json
 invd events press-release <event_id> --json
 invd guidance NVDA --event <event_id> --json
 invd events qa <event_id> --json

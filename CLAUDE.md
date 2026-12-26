@@ -1,6 +1,11 @@
 # invinite-data-cli (`invd`)
 
-CLI **21.3.0 / plugin 0.62.0** (CANDIDATE, not published; backend `tasks/live-filing-speed/` task 6) adopt the Data API 20.4.0 contract:
+CLI **21.4.0 / plugin 0.63.0** adopt the Data API 20.6.0 contract (backend `tasks/1-call-outline/` task 4): one new command,
+`invd events outline` (`getEventOutline`), 180 operations; the column `question_title` of `events qa` comes from the contract. The human view is
+`src/output/outline.ts` through `ShapeInfo.outline`: two tables on a terminal, one line per entry in a pipe, the note that titles are no quotes on
+stderr. `--json` / `--jq` / `--fields` stay the contract object. `dividends list` gains the last column `currency` from the contract (Data API 20.5.0).
+
+CLI **21.3.0 / plugin 0.62.0** (never published: its changes ship in 21.4.0 / 0.63.0; backend `tasks/live-filing-speed/` task 6) adopt the Data API 20.4.0 contract:
 one generated flag, `--financials-stage` on `alerts create|update`, no CLI code; 179 operations. Open until the API commit exists: the
 skills import (`alert-setup`, `invinite-financial-data`), the version bump and the two reference snapshots.
 

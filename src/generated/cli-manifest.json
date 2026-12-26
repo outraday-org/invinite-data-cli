@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-21",
-  "specSha256": "ab44c3bdc44bd3ca8b0f4601c4a562db2381d6644fe29f64955aaccd4376a103",
+  "specSha256": "572a56e6b268ef12f2194e1668da0fd002b41a701be4fb4120a34b87edc627a8",
   "groups": [
     {
       "name": "alert-events",
@@ -53287,7 +53287,8 @@
       "columns": [
         "ex_dividend_date",
         "cash_amount",
-        "pay_date"
+        "pay_date",
+        "currency"
       ],
       "fields": [
         "symbol",
@@ -53296,6 +53297,7 @@
         "ex_dividend_date",
         "declaration_date",
         "cash_amount",
+        "currency",
         "dividend_type",
         "frequency",
         "pay_date",
@@ -53312,10 +53314,11 @@
               "ex_dividend_date": "16",
               "declaration_date": "17",
               "cash_amount": "18",
-              "dividend_type": "19",
-              "frequency": "20",
-              "pay_date": "21",
-              "record_date": "22"
+              "currency": "19",
+              "dividend_type": "20",
+              "frequency": "21",
+              "pay_date": "22",
+              "record_date": "23"
             }
           },
           "1": {},
@@ -53375,7 +53378,8 @@
           "19": {},
           "20": {},
           "21": {},
-          "22": {}
+          "22": {},
+          "23": {}
         }
       }
     },
@@ -55137,6 +55141,145 @@
       }
     },
     {
+      "operationId": "getEventOutline",
+      "group": "events",
+      "action": "outline",
+      "method": "get",
+      "path": "/v1/events/{event_id}/outline",
+      "auth": true,
+      "summary": "Get a call's outline",
+      "credits": 1,
+      "tier": "lite",
+      "freeTrial": true,
+      "params": [
+        {
+          "name": "event_id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "evt_01JC8M2X",
+          "description": "Event id",
+          "flag": "event-id"
+        }
+      ],
+      "positional": {
+        "name": "event_id",
+        "required": true
+      },
+      "list": false,
+      "view": "json",
+      "fields": [
+        "event",
+        "transcript_version",
+        "qa_start_ms",
+        "topics",
+        "questions"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "event": "1",
+              "transcript_version": "7",
+              "qa_start_ms": "8",
+              "topics": "9",
+              "questions": "22"
+            }
+          },
+          "1": {
+            "variants": [
+              "2"
+            ]
+          },
+          "2": {
+            "properties": {
+              "event_id": "3",
+              "cik": "4",
+              "symbol": "5",
+              "conference_date": "6"
+            }
+          },
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {
+            "items": "10"
+          },
+          "10": {
+            "variants": [
+              "11"
+            ]
+          },
+          "11": {
+            "properties": {
+              "seq": "12",
+              "title": "13",
+              "start_ms": "14",
+              "turn_index": "15",
+              "turn_position": "16",
+              "speaker": "17"
+            }
+          },
+          "12": {},
+          "13": {},
+          "14": {},
+          "15": {},
+          "16": {},
+          "17": {
+            "properties": {
+              "speaker_label": "18",
+              "person_id": "19",
+              "name": "20",
+              "title": "21"
+            }
+          },
+          "18": {},
+          "19": {},
+          "20": {},
+          "21": {},
+          "22": {
+            "items": "23"
+          },
+          "23": {
+            "variants": [
+              "24"
+            ]
+          },
+          "24": {
+            "properties": {
+              "seq": "25",
+              "title": "26",
+              "start_ms": "27",
+              "turn_index": "28",
+              "is_follow_up": "29",
+              "analyst": "30"
+            }
+          },
+          "25": {},
+          "26": {},
+          "27": {},
+          "28": {},
+          "29": {},
+          "30": {
+            "properties": {
+              "speaker_label": "31",
+              "person_id": "32",
+              "name": "33",
+              "firm": "34"
+            }
+          },
+          "31": {},
+          "32": {},
+          "33": {},
+          "34": {}
+        }
+      }
+    },
+    {
       "operationId": "getPressRelease",
       "group": "events",
       "action": "press-release",
@@ -55541,12 +55684,14 @@
       "view": "table",
       "columns": [
         "seq",
+        "question_title",
         "question",
         "is_follow_up"
       ],
       "fields": [
         "seq",
         "analyst",
+        "question_title",
         "question",
         "question_start_ms",
         "question_end_ms",
@@ -55564,15 +55709,16 @@
             "properties": {
               "seq": "1",
               "analyst": "2",
-              "question": "7",
-              "question_start_ms": "8",
-              "question_end_ms": "9",
-              "answers": "10",
-              "answer": "16",
-              "answer_start_ms": "17",
-              "answer_end_ms": "18",
-              "is_follow_up": "19",
-              "scores": "20"
+              "question_title": "7",
+              "question": "8",
+              "question_start_ms": "9",
+              "question_end_ms": "10",
+              "answers": "11",
+              "answer": "17",
+              "answer_start_ms": "18",
+              "answer_end_ms": "19",
+              "is_follow_up": "20",
+              "scores": "21"
             }
           },
           "1": {},
@@ -55591,18 +55737,18 @@
           "7": {},
           "8": {},
           "9": {},
-          "10": {
-            "items": "11"
-          },
+          "10": {},
           "11": {
+            "items": "12"
+          },
+          "12": {
             "properties": {
-              "speaker_label": "12",
-              "person_id": "13",
-              "name": "14",
-              "title": "15"
+              "speaker_label": "13",
+              "person_id": "14",
+              "name": "15",
+              "title": "16"
             }
           },
-          "12": {},
           "13": {},
           "14": {},
           "15": {},
@@ -55610,39 +55756,40 @@
           "17": {},
           "18": {},
           "19": {},
-          "20": {
+          "20": {},
+          "21": {
             "properties": {
-              "analyst_casting_order": "21",
-              "question_tone": "22",
-              "difficulty": "23",
-              "evasiveness": "24",
-              "non_answer": "25",
-              "evidence": "26",
-              "scored_by": "32"
+              "analyst_casting_order": "22",
+              "question_tone": "23",
+              "difficulty": "24",
+              "evasiveness": "25",
+              "non_answer": "26",
+              "evidence": "27",
+              "scored_by": "33"
             }
           },
-          "21": {},
           "22": {},
           "23": {},
           "24": {},
           "25": {},
-          "26": {
+          "26": {},
+          "27": {
             "properties": {
-              "difficulty": "27",
-              "evasiveness": "29",
-              "non_answer": "31"
+              "difficulty": "28",
+              "evasiveness": "30",
+              "non_answer": "32"
             }
           },
-          "27": {
-            "items": "28"
+          "28": {
+            "items": "29"
           },
-          "28": {},
-          "29": {
-            "items": "30"
+          "29": {},
+          "30": {
+            "items": "31"
           },
-          "30": {},
           "31": {},
-          "32": {}
+          "32": {},
+          "33": {}
         }
       }
     },

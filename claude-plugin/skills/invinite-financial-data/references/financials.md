@@ -68,8 +68,10 @@ number comes from, or how it changed since it was first filed. Companies only: a
 - Point in time: `as_of=YYYY-MM-DD` returns the newest rendering filed on or before that day (what an investor could
   have known). `filing=<accession>` returns exactly that filing's rendering. The selected version determines
   both the consolidated lines and the available member rows.
-- A row whose `source.is_preliminary` is true comes from a preliminary source (the earnings release before the 10-Q or
-  10-K): say so when you quote it.
+- A row whose `source.is_preliminary` is true is preliminary: say so when you quote it, and say which of the two it is.
+  `source_kind` `press_release`: the earnings release (8-K), before the 10-Q or 10-K. `source_kind` `xbrl` with the reason
+  `preliminary_calculation_pending`: the filed 10-Q or 10-K itself, whose full calculation still runs for a few minutes;
+  its ratios, growth and TTM values are not updated yet. Never call that one an earnings release.
 - Only some metrics: `get_financials company=AAPL metrics=is_total_revenue,is_net_income` (as reported: XBRL concepts,
   and `display_sign=cash_flow_direction` to show cash outflows negative).
 

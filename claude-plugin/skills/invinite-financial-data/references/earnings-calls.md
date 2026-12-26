@@ -27,6 +27,7 @@ how the tone changed, or where something was said.
 
 | Part | What it is | Credits |
 |---|---|---|
+| `outline` | the topics of the prepared remarks and a short title per question, with times | 1 |
 | `press_release` | the results release | 1 |
 | `guidance` | guidance items extracted from the call | 1 |
 | `participants` | executives and analysts on the call | 1 |
@@ -41,7 +42,7 @@ how the tone changed, or where something was said.
 | `documents` | investor documents of the call | 1 |
 | `prosody`, `price_attribution`, `transcript_versions` | voice features, minute price moves next to what was said, published versions | 1 |
 
-Read from the cheapest to the most detailed: press release, guidance, Q&A and comparison usually answer; take the
+Read from the cheapest to the most detailed: the outline says what the call covers and where; press release, guidance, Q&A and comparison usually answer; take the
 transcript only when a claim needs the exact wording. A long transcript is answered in pages of whole paragraphs
 (`transcript`) or turns (`transcript_turns`), `state: "partial"` with `truncation.retry` = the same `get_event` with
 `piece_from` and `transcript_version` (pinned, so a newer version cannot shift positions). The
@@ -54,6 +55,10 @@ event itself (1 credit) is billed on every `get_event`. `response_format=detaile
 
 - Every `*_ms` field is milliseconds from the call's start: cite it as `[m:ss]` with the speaker. `qa_start_ms` is
   where the Q&A begins.
+- Outline titles, and the `question_title` of a Q&A pair, are AI-generated in Invinite's own wording: never quote one as the
+  speaker's words. Find the wording with `search_transcripts event_id=<…>`. A turn that only thanks is no question, so
+  `seq` can skip numbers; a `title` of null has not been written yet. Earnings calls and investor days from 2026-12-26 on
+  have an outline, few earlier ones do. `turn_index` (`response_format="detailed"`) is the position in `transcript_turns`, also on a call without times.
 - Guidance: read [Guidance items](#guidance-items) below before quoting or comparing one.
 - Reported non-GAAP figures: `call_api operation_id=listNonGaapMetrics query={company: "NVDA", metric: "eps_adjusted_diluted"}`
   — each figure as printed in the results release with the GAAP figure it starts from, the adjustment lines and

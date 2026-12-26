@@ -75,7 +75,7 @@ documents fact-places), `list_filings` (filings list), `read_filing` (filings ge
 `search_filings` (search filings), `get_holders` (holders, holders changes, filers holdings / holding-changes, filings
 holdings), `get_insider_trades` (insider-trades), `get_insider` (insider-trades insiders / portfolio / performance), `get_politician_trades`
 and `get_politician` (politicians), `screen_companies` (screen), `get_dividend_summary` (dividends summary), `list_events`
-(events list), `get_event` (events get, transcript, transcript-text, qa, stats, comparison, press-release, slides …),
+(events list), `get_event` (events get, outline, transcript, transcript-text, qa, stats, comparison, press-release, slides …),
 `search_transcripts` (search transcripts, search investor-documents), `get_news` (news, search news), `get_account`
 (me), `resolve_alert_subjects` (alerts resolve-subjects), `lookup_catalog` (catalog), and `search_endpoints` + `call_api` for every
 other read (any command; `invd api` for a path without one). `prepare_change` / `apply_change` change alerts after the user
@@ -98,7 +98,8 @@ Run independent commands in parallel rather than one after another.
 - **Filing deep-dive**: `invd filings AAPL --form 10-K --limit 1` (accession) → `invd filings get <accession> --expand documents`
   (the `version_id`) → `invd documents sections <version_id>` → `invd documents get <version_id> --blocks <blocks>`;
   `invd search filings "<keywords>" --symbol AAPL` for cited passages on a topic.
-- **Earnings call review**: events list (first, for the `event_id`) → then in parallel `invd events press-release`,
+- **Earnings call review**: events list (first, for the `event_id`) → `invd events outline` (what the call covers and where; its
+  titles are not quotes; `not_found` = none yet, go on) → then, as the question needs, in parallel `invd events press-release`,
   `invd guidance list --event <event_id>`, `invd guidance kpis --event <event_id>`, `invd events qa`,
   `invd events comparison` (+ optionally `invd events price-attribution`: minute price moves next to what was said —
   temporal coincidence, not cause).

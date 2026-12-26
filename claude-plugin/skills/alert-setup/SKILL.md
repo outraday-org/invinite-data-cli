@@ -43,6 +43,18 @@ Pick the alert `type` from the request:
   `news_keyword` need Standard, `halt` and `macro` Lite, some earnings-call events Pro. A refusal names the plan: tell the user.
 - `prepare_change` runs every check of a new alert and writes nothing, so its answer is what you may promise.
 
+### When a new 10-Q / 10-K fires
+
+`earnings_results` and `fundamental_metric` take an optional `financials_stage`:
+
+- `key_numbers` (default): as soon as every value the alert reads is stored from the report. A rule on a ratio or growth rate
+  waits for the full calculation by itself. After a 10-K, `earnings_results` waits when the fourth quarter is not stored yet.
+- `complete`: once everything is calculated. Choose it when the user, or what the alert starts, then reads ratios, growth or TTM.
+
+One message per report either way; never promise a time. The results 8-K is separate: `report_kinds: ["preliminary", "final"]`
+gives one message for it and one for the 10-Q / 10-K, and `financials_stage` needs `final` in the list. `report_kind` in the event
+is `final` for both stages.
+
 ### Filing-event details
 
 - Insider trades, beneficial ownership and proposed-sale notices need STANDARD; holder changes need PRO; IPO

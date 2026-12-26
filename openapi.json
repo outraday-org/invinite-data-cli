@@ -2580,6 +2580,7 @@
           "ex_dividend_date",
           "declaration_date",
           "cash_amount",
+          "currency",
           "dividend_type",
           "frequency",
           "pay_date",
@@ -2634,6 +2635,12 @@
           "cash_amount": {
             "type": "number",
             "description": "Cash amount per share"
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO 4217 currency the payment was declared in, which can differ from the listing's trading currency; null when it is not known, never assumed to be USD",
+            "example": "USD"
           },
           "dividend_type": {
             "type": "string",
@@ -2737,7 +2744,7 @@
           },
           "currency": {
             "type": "string",
-            "description": "Currency of the per-share amounts",
+            "description": "Currency of the listing, in which every per-share amount is stated. An amount is null when a payment declared in another currency could not be converted into it",
             "example": "USD"
           },
           "as_of": {
@@ -16321,6 +16328,219 @@
         },
         "title": "EventComparison"
       },
+      "EventOutline": {
+        "type": "object",
+        "description": "The outline of a call: topics of the prepared remarks and the questions",
+        "required": [
+          "event",
+          "transcript_version",
+          "qa_start_ms",
+          "topics",
+          "questions"
+        ],
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/EventRef"
+          },
+          "transcript_version": {
+            "type": "integer",
+            "description": "Transcript version the outline belongs to (`version` of getTranscript)"
+          },
+          "qa_start_ms": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Start (ms) of the first Q&A turn; null = no Q&A found or an untimed transcript"
+          },
+          "topics": {
+            "type": "array",
+            "description": "Topics of the prepared remarks in call order",
+            "items": {
+              "$ref": "#/components/schemas/OutlineTopic"
+            }
+          },
+          "questions": {
+            "type": "array",
+            "description": "Questions in call order",
+            "items": {
+              "$ref": "#/components/schemas/OutlineQuestion"
+            }
+          }
+        },
+        "title": "EventOutline"
+      },
+      "EventRef": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "cik",
+          "symbol",
+          "conference_date"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Event identifier"
+          },
+          "cik": {
+            "type": "string",
+            "description": "10-digit CIK"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Ticker symbol"
+          },
+          "conference_date": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Scheduled start (ISO 8601 UTC)"
+          }
+        },
+        "title": "EventRef"
+      },
+      "OutlineTopic": {
+        "type": "object",
+        "description": "A topic of the prepared remarks",
+        "required": [
+          "seq",
+          "title",
+          "start_ms",
+          "turn_index",
+          "turn_position",
+          "speaker"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "description": "Position among the topics (1-based, in call order)"
+          },
+          "title": {
+            "type": "string",
+            "description": "Short AI-generated title in our own wording, not a quote"
+          },
+          "start_ms": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Where the topic starts (ms into the call); null = untimed"
+          },
+          "turn_index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Zero-based position of its speaker turn in the `turns` of getTranscript for the same version"
+          },
+          "turn_position": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": true,
+            "description": "Share of the turn's words that come before the topic (0 = at the start of the turn); null = the exact place is unknown"
+          },
+          "speaker": {
+            "type": "object",
+            "description": "Who speaks when the topic starts",
+            "required": [
+              "speaker_label",
+              "person_id",
+              "name",
+              "title"
+            ],
+            "properties": {
+              "speaker_label": {
+                "type": "string",
+                "description": "Speaker label"
+              },
+              "person_id": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true,
+                "description": "Cross-call person identifier; null = unresolved"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true,
+                "description": "Speaker name"
+              },
+              "title": {
+                "type": "string",
+                "nullable": true,
+                "description": "Executive title"
+              }
+            }
+          }
+        },
+        "title": "OutlineTopic"
+      },
+      "OutlineQuestion": {
+        "type": "object",
+        "description": "A question of the Q&A session",
+        "required": [
+          "seq",
+          "title",
+          "start_ms",
+          "turn_index",
+          "is_follow_up",
+          "analyst"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "description": "`seq` of the same pair in listQa; can have gaps"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "description": "Short AI-generated wording of the question, not a quote; null = no title yet"
+          },
+          "start_ms": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Question start (ms into the call); null = untimed"
+          },
+          "turn_index": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true,
+            "description": "Zero-based position of the turn the question starts in, in the `turns` of getTranscript for the same version (also on a call without times); null = the turn is not certain"
+          },
+          "is_follow_up": {
+            "type": "boolean",
+            "description": "A follow-up of the previous question"
+          },
+          "analyst": {
+            "type": "object",
+            "description": "Who asks",
+            "required": [
+              "speaker_label",
+              "person_id",
+              "name",
+              "firm"
+            ],
+            "properties": {
+              "speaker_label": {
+                "type": "string",
+                "description": "Speaker label"
+              },
+              "person_id": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true,
+                "description": "Cross-call person identifier; null = unresolved"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true,
+                "description": "Speaker name"
+              },
+              "firm": {
+                "type": "string",
+                "nullable": true,
+                "description": "Analyst firm"
+              }
+            }
+          }
+        },
+        "title": "OutlineQuestion"
+      },
       "PressRelease": {
         "type": "object",
         "required": [
@@ -16460,6 +16680,11 @@
                 "description": "Analyst firm"
               }
             }
+          },
+          "question_title": {
+            "type": "string",
+            "nullable": true,
+            "description": "Short AI-generated wording of the question, not a quote; null when the turn asks nothing or has no title yet"
           },
           "question": {
             "type": "string",
@@ -17373,36 +17598,6 @@
           }
         },
         "title": "Transcript"
-      },
-      "EventRef": {
-        "type": "object",
-        "required": [
-          "event_id",
-          "cik",
-          "symbol",
-          "conference_date"
-        ],
-        "properties": {
-          "event_id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Event identifier"
-          },
-          "cik": {
-            "type": "string",
-            "description": "10-digit CIK"
-          },
-          "symbol": {
-            "type": "string",
-            "description": "Ticker symbol"
-          },
-          "conference_date": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Scheduled start (ISO 8601 UTC)"
-          }
-        },
-        "title": "EventRef"
       },
       "TranscriptTurn": {
         "type": "object",
@@ -56118,7 +56313,7 @@
         "tags": [
           "Corporate actions"
         ],
-        "description": "List cash dividends for one or more instruments.\n\nUse `symbol` for stocks, ETFs, closed-end funds or ETNs. Dividends appear newest ex-dividend date first, with record and payment dates when available.\n\nDividend history covers selected funds. If none of the requested symbols has dividend history, the call can return `404 not_covered`. Check `datasets` on `GET /v1/instruments/{symbol}` for coverage.",
+        "description": "List cash dividends for one or more instruments.\n\nUse `symbol` for stocks, ETFs, closed-end funds or ETNs. Dividends appear newest ex-dividend date first, with record and payment dates when available.\n\n`currency` is the one each payment was declared in. It can differ from the currency the shares trade in, and null means it is not known, so convert before you add payments or compute a yield.\n\nDividend history covers selected funds. If none of the requested symbols has dividend history, the call can return `404 not_covered`. Check `datasets` on `GET /v1/instruments/{symbol}` for coverage.",
         "parameters": [
           {
             "schema": {
@@ -56329,6 +56524,7 @@
                       "ex_dividend_date": "2026-09-23",
                       "declaration_date": "2026-01-16",
                       "cash_amount": 0.156012,
+                      "currency": "USD",
                       "dividend_type": "CD",
                       "frequency": 4,
                       "pay_date": "2026-09-29",
@@ -56397,7 +56593,8 @@
           "columns": [
             "ex_dividend_date",
             "cash_amount",
-            "pay_date"
+            "pay_date",
+            "currency"
           ]
         },
         "x-example-params": []
@@ -86903,41 +87100,54 @@
                     {
                       "seq": 1,
                       "analyst": {
-                        "speaker_label": "spk05",
-                        "person_id": "90b1ae97-2207-48d3-8fb4-e70f165bb4b3",
-                        "name": "Carl Kierstad",
-                        "firm": "UBS"
+                        "speaker_label": "spk04",
+                        "person_id": "97d8017c-09de-4cb8-89bb-11afa918da65",
+                        "name": "Michael Ng",
+                        "firm": "Goldman Sachs"
                       },
-                      "question": "Okay, great. Thank you, Satya. Maybe I'll start away from the numbers and ask if you could spend a minute and elaborate on your opening comments about model choice and the protection of corporate IP. Maybe I could ask this in two parts. Fir…",
-                      "question_start_ms": 2330338,
-                      "question_end_ms": 2367612,
+                      "question_title": "Why was the standard iPhone 18 left out of September lineup?",
+                      "question": "Hey, good afternoon. Thank you for the questions. I have two. On the iPhone 18, the standard model was left out of the September lineup. I was just wondering if you could share some of the reasons why, whether there were some supply constra…",
+                      "question_start_ms": 1364302,
+                      "question_end_ms": 1388167,
                       "answers": [
                         {
-                          "speaker_label": "spk06",
-                          "person_id": "9b135e05-d7c2-4d23-9c89-728501ad8e58",
-                          "name": "Satya Nadella",
-                          "title": null
+                          "speaker_label": "spk00",
+                          "person_id": "f4176e76-8327-4297-9a74-9d5b43638686",
+                          "name": "John Ternus",
+                          "title": "CEO, Apple"
                         }
                       ],
-                      "answer": "Thank you, Carl. So the way we are coming at this is, at the end of the day, the goal is to have the firm be in control of their own destiny in terms of what I describe as building their human capital and their token capital, right? So at t…",
-                      "answer_start_ms": 2369608,
-                      "answer_end_ms": 2578699,
+                      "answer": "Yeah, thanks, Michael. Look, we were thrilled to introduce the iPhone 2 and 18 Pro earlier this year in September. And you know, we have iPhone 17, iPhone Air and 17E continuing to kind of round out this incredibly strong lineup for the hol…",
+                      "answer_start_ms": 1389418,
+                      "answer_end_ms": 1411308,
                       "is_follow_up": false,
-                      "scores": null
+                      "scores": {
+                        "analyst_casting_order": 1,
+                        "question_tone": null,
+                        "difficulty": 0.35,
+                        "evasiveness": 0.8,
+                        "non_answer": true,
+                        "evidence": {
+                          "difficulty": [],
+                          "evasiveness": [
+                            "we don't make any comments about future roadmap"
+                          ],
+                          "non_answer": "no_guidance_policy"
+                        },
+                        "scored_by": "gpt-6-luna@rubric-v1"
+                      }
                     }
                   ],
                   "has_more": false,
                   "next_cursor": null,
                   "meta": {
                     "coverage": {
-                      "state": "complete",
-                      "through": null,
-                      "retry_after_s": null
+                      "state": "complete"
                     },
                     "source": {
-                      "dataset_release": "2026q3",
+                      "dataset_release": null,
                       "version_id": null,
-                      "accession": "0000320193-26-000026",
+                      "accession": null,
                       "fetched_at": null
                     }
                   }
@@ -86987,6 +87197,7 @@
           },
           "columns": [
             "seq",
+            "question_title",
             "question",
             "is_follow_up"
           ]
@@ -87726,6 +87937,162 @@
           "flags": {
             "prior": "p"
           }
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/events/{event_id}/outline": {
+      "get": {
+        "operationId": "getEventOutline",
+        "summary": "Get a call's outline",
+        "tags": [
+          "Call analytics"
+        ],
+        "description": "Get the call outline: the topics of the prepared remarks and a short title for each question.\n\nThe titles are AI-generated in our own wording. They are not quotes, so read the passage itself before attributing words to a speaker. Each entry says who speaks and where it starts; `turn_index` is the zero-based position in the `turns` of `getTranscript` for the same `version`.\n\nA turn that only thanks the speakers is left out of `questions`, so `seq` can have gaps. `start_ms` is null on a call without times. An empty list means that none is available.\n\nCalls held from 2026-12-26 on get an outline; few earlier ones have one. An outline covers the current transcript version of an earnings call or investor day. The answer is `404 not_found` without a transcript, while the outline is not ready, or when the call has nothing to outline; the error detail says which.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "description": "Event id",
+            "example": "evt_01JC8M2X"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The resource",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOutline"
+                },
+                "example": {
+                  "event": {
+                    "event_id": "2463cda2-9968-411d-886c-e638d71f34b3",
+                    "cik": "0000320193",
+                    "symbol": "AAPL",
+                    "conference_date": "2026-11-02T22:00:00.000Z"
+                  },
+                  "transcript_version": 5,
+                  "qa_start_ms": 1358397,
+                  "topics": [
+                    {
+                      "seq": 1,
+                      "title": "Apple services and AI across devices",
+                      "start_ms": 591,
+                      "turn_index": 0,
+                      "turn_position": 0,
+                      "speaker": {
+                        "speaker_label": "spk00",
+                        "person_id": "f4176e76-8327-4297-9a74-9d5b43638686",
+                        "name": "John Ternus",
+                        "title": "CEO, Apple"
+                      }
+                    }
+                  ],
+                  "questions": [
+                    {
+                      "seq": 1,
+                      "title": "Why was the standard iPhone 18 left out of September lineup?",
+                      "start_ms": 1364302,
+                      "turn_index": 5,
+                      "is_follow_up": false,
+                      "analyst": {
+                        "speaker_label": "spk04",
+                        "person_id": "97d8017c-09de-4cb8-89bb-11afa918da65",
+                        "name": "Michael Ng",
+                        "firm": "Goldman Sachs"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "display",
+        "x-cache-control": "private, max-age=3600",
+        "x-cli": {
+          "group": "events",
+          "action": "outline",
+          "positional": "event_id",
+          "flags": {}
         },
         "x-example-params": []
       }

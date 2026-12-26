@@ -44,7 +44,7 @@ routing guide; read a file under `references/` when the question goes deep into 
 | Form 4 insider trades of a company, or of one insider by CIK or name | `get_insider_trades` |
 | One insider: relationships, valued portfolio, changes, performance | `get_insider` |
 | Congress trades (STOCK Act), one member with estimated portfolio | `get_politician_trades`, `get_politician` |
-| Earnings-call calendar; one call's transcript, Q&A, guidance | `list_events`, `get_event` |
+| Earnings-call calendar; one call's outline, transcript, Q&A, guidance | `list_events`, `get_event` |
 | What was said on calls / in investor documents | `search_transcripts` |
 | Company news, newsroom announcements | `get_news` |
 | Credits left, plan | `get_account` (free) |

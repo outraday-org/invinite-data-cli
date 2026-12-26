@@ -13,7 +13,11 @@ description: Use when the user asks about a company's earnings call that already
 
 ## 2. Read the parts
 
-One `get_event event_id=<…>` call with the parts the question needs (each is billed separately):
+Start with `include=["outline"]` (1 credit): the topics of the prepared remarks and a short title per question, with times.
+It shows which parts and passages the question needs. Its titles are Invinite's own AI-generated wording: never quote one as
+the speaker's words. No outline (calls before 2026-12-26 mostly have none): go on with the parts below.
+
+Then one `get_event event_id=<…>` call with the parts the question needs (each is billed separately):
 
 - `press_release` — the reported figures.
 - `guidance` — each item's metric, target period, value (a range, a point target served as `midpoint`, a one-sided

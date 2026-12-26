@@ -23,7 +23,7 @@ Write down the independent data needs before calling anything:
   kind=segments segment_id=seg_operating_income_business_segment period=annual` selects operating income.
 - **Filings**: the latest 10-K / 10-Q sections that matter (risk factors, MD&A) with `list_filings` + `read_filing`;
   a topic across filings with `search_filings` (2 base credits; narrow to the relevant companies, forms or dates).
-- **Earnings calls**: the latest call's results, guidance and Q&A (`get_event company=… include=[…]`).
+- **Earnings calls**: the latest call's outline, results, guidance and Q&A (`get_event company=… include=[…]`).
 - **Ownership**: holders and insider trades (`get_holders`, `get_insider_trades`).
 - **Context**: dividends and splits (`get_company include=[…]`), news and announcements (`get_news`), US macro series
   (`call_api operation_id=listMacroSeries` first).

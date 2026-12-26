@@ -331,6 +331,9 @@ invd events list AAPL --json
 # Get an event's live audio URL
 invd events live-audio evt_01JC8M2X --json
 
+# Get a call's outline
+invd events outline evt_01JC8M2X --json
+
 # Get an event's press release
 invd events press-release evt_01JC8M2X --json
 

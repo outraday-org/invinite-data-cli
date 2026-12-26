@@ -26,9 +26,20 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 21.4.0
+
+CLI 21.4.0 and plugin 0.63.0 follow Data API 20.6.0. Nothing breaks.
+
+- `invd events outline <event_id>` prints what a call covers: the topics of the prepared remarks and a short title for each
+  question, with times. In a pipe it prints one tab-separated line per entry (`kind`, `time`, `seq`, `title`, `speaker`,
+  `is_follow_up`). `--json` is the API's object, with the place of each topic in the transcript turns.
+- The titles are AI-generated in our own wording, not quotes. A call without an outline answers `not_found` (exit code 3).
+- `invd events qa` shows the title of each question in the column `question_title`.
+- `invd dividends list` shows the currency each payment was declared in (`currency`, `null` = not known).
+
 ## Changes in 21.3.0
 
-CLI 21.3.0 and plugin 0.62.0 follow Data API 20.4.0. Nothing breaks.
+CLI 21.3.0 was not published; these changes ship in 21.4.0. They follow Data API 20.4.0. Nothing breaks.
 
 - `invd alerts create` and `invd alerts update` take `--financials-stage`: `key_numbers` or `complete`. It picks when an
   `earnings_results` or `fundamental_metric` alert fires on a new 10-Q / 10-K: as soon as every value it reads is stored from the report (the default, also for alerts
@@ -1029,6 +1040,7 @@ invd events list AAPL --type all --sort -scheduled_at --limit 10
 invd events get AAPL 2026Q4                         # + the 8-K (results_filing) and 10-K (periodic_report) accessions; --json: both objects
 invd events transcript AAPL 2026Q3                  # turns with speaker and start_ms
 invd events transcript-text AAPL 2026Q3 --split sections
+invd events outline AAPL 2026Q3                     # topics and question titles with times (1 credit): read it first
 invd events qa AAPL 2026Q3
 invd events comparison AAPL 2026Q3                  # vs the previous call: tone, hedging, new and dropped topics
 invd events stats AAPL 2026Q3
