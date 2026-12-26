@@ -3555,7 +3555,7 @@
           },
           "is_preliminary": {
             "type": "boolean",
-            "description": "true when the period's values come from a preliminary release rendering: the figures of an earnings release (8-K) published before the quarterly or annual report states them; the report's rendering replaces it (false)"
+            "description": "true while the period's values are preliminary, for one of two reasons: they are the figures of an earnings release (8-K) published before the quarterly or annual report states them (`source_kind` `press_release`), or the key numbers of a new 10-Q / 10-K whose full calculation still runs (`source_kind` `xbrl`, reason code `preliminary_calculation_pending`, for a few minutes). The finished report's rendering replaces both (false)"
           }
         },
         "title": "FilingSource"
@@ -23611,6 +23611,14 @@
               ],
               "additionalProperties": false
             }
+          },
+          "financials_stage": {
+            "description": "When a new 10-Q / 10-K fires: `key_numbers` (default) = as soon as every value this alert reads is stored from the report, before its full calculation; `complete` = once everything is calculated, ratios and growth included. A report or value without this early step fires with the full calculation in both cases, never twice. Results 8-Ks are not affected.",
+            "type": "string",
+            "enum": [
+              "key_numbers",
+              "complete"
+            ]
           }
         },
         "required": [
@@ -23858,7 +23866,7 @@
       },
       "EarningsResultsAlertCondition": {
         "title": "EarningsResultsAlertCondition",
-        "description": "Name exactly one company with cik or symbol. Only one growth rule per metric.",
+        "description": "Name exactly one company with cik or symbol. Only one growth rule per metric. financials_stage needs report_kinds with final.",
         "type": "object",
         "properties": {
           "cik": {
@@ -23872,7 +23880,7 @@
             "pattern": "^[A-Za-z][A-Za-z0-9.\\-/]{0,11}$"
           },
           "report_kinds": {
-            "description": "Results reports to fire on.",
+            "description": "Results reports to fire on: `preliminary` = the results 8-K, `final` = the 10-Q / 10-K (its moment: `financials_stage`).",
             "minItems": 1,
             "type": "array",
             "items": {
@@ -23882,6 +23890,14 @@
                 "final"
               ]
             }
+          },
+          "financials_stage": {
+            "description": "When a new 10-Q / 10-K fires: `key_numbers` (default) = as soon as every value this alert reads is stored from the report, before its full calculation; `complete` = once everything is calculated, ratios and growth included. A report or value without this early step fires with the full calculation in both cases, never twice. Results 8-Ks are not affected.",
+            "type": "string",
+            "enum": [
+              "key_numbers",
+              "complete"
+            ]
           },
           "yoy_rules": {
             "description": "Year-over-year growth gates (signed percent).",
@@ -31289,6 +31305,14 @@
               ],
               "additionalProperties": false
             }
+          },
+          "financials_stage": {
+            "description": "When a new 10-Q / 10-K fires: `key_numbers` (default) = as soon as every value this alert reads is stored from the report, before its full calculation; `complete` = once everything is calculated, ratios and growth included. A report or value without this early step fires with the full calculation in both cases, never twice. Results 8-Ks are not affected.",
+            "type": "string",
+            "enum": [
+              "key_numbers",
+              "complete"
+            ]
           }
         },
         "required": [
@@ -31470,7 +31494,7 @@
       },
       "EarningsResultsAlertConditionInput": {
         "title": "EarningsResultsAlertConditionInput",
-        "description": "Name exactly one company with cik or symbol. Only one growth rule per metric.",
+        "description": "Name exactly one company with cik or symbol. Only one growth rule per metric. financials_stage needs report_kinds with final.",
         "type": "object",
         "properties": {
           "cik": {
@@ -31484,7 +31508,7 @@
             "pattern": "^[A-Za-z][A-Za-z0-9.\\-/]{0,11}$"
           },
           "report_kinds": {
-            "description": "Results reports to fire on.",
+            "description": "Results reports to fire on: `preliminary` = the results 8-K, `final` = the 10-Q / 10-K (its moment: `financials_stage`).",
             "minItems": 1,
             "type": "array",
             "items": {
@@ -31494,6 +31518,14 @@
                 "final"
               ]
             }
+          },
+          "financials_stage": {
+            "description": "When a new 10-Q / 10-K fires: `key_numbers` (default) = as soon as every value this alert reads is stored from the report, before its full calculation; `complete` = once everything is calculated, ratios and growth included. A report or value without this early step fires with the full calculation in both cases, never twice. Results 8-Ks are not affected.",
+            "type": "string",
+            "enum": [
+              "key_numbers",
+              "complete"
+            ]
           },
           "yoy_rules": {
             "description": "Year-over-year growth gates (signed percent).",
@@ -40760,7 +40792,7 @@
             "type": "string"
           },
           "report_kind": {
-            "description": "Preliminary or final report.",
+            "description": "`preliminary` = the results 8-K; `final` = the 10-Q / 10-K, also when it fired on its key numbers (`financials_stage`).",
             "type": "string"
           },
           "revenue": {

@@ -6,6 +6,7 @@ import { UsageError } from '../shared/errors.js';
 import { writeLine } from '../shared/json-mode.js';
 import { cagrTable } from './cagr.js';
 import { debtScheduleTable } from './debt-schedules.js';
+import { OUTLINE_PLAIN_COLUMNS, outlineBlocks, outlinePlainRows } from './outline.js';
 import { CHANGE_COLUMNS, POSITION_COLUMNS, portfolioChangeRows, portfolioRows } from './portfolio.js';
 import { screenMatrixTable } from './screen-matrix.js';
 import { guidanceTable } from './guidance.js';
@@ -46,6 +47,8 @@ export interface ShapeInfo {
   guidance?: { metrics?: GuidanceMetrics };
   /** listDebtSchedules: the human table shows one line per printed maturity bucket. */
   debtSchedules?: boolean;
+  /** getEventOutline: the human view is a call's topics and its questions as two blocks (`src/output/outline.ts`). */
+  outline?: boolean;
   /** The valued portfolio / its change records: the human table has weight bars (`src/output/portfolio.ts`). */
   portfolio?: 'positions' | 'changes';
   /** Mixed-period Screen / Matrix human table metadata: ordered selectors and requested bases. */
@@ -77,6 +80,9 @@ export function shapeBody(body: unknown, shape: ShapeInfo, settings: OutputSetti
   return selectFields(body, fields);
 }
 
+/** One line of text: a tab or a line break would break a table row in two. */
+const oneLine = (text: string): string => text.replace(/[\t\n]/g, ' ');
+
 function cell(value: unknown, column?: string): string {
   if (value === null || value === undefined) return '—';
   if (typeof value === 'number') {
@@ -86,15 +92,15 @@ function cell(value: unknown, column?: string): string {
     return String(value);
   }
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  if (Array.isArray(value)) return value.map(item => (isRecord(item) ? JSON.stringify(item) : String(item))).join(', ');
+  if (Array.isArray(value)) return value.map(item => (isRecord(item) ? JSON.stringify(item) : oneLine(String(item)))).join(', ');
   if (isRecord(value)) return JSON.stringify(value);
-  return String(value);
+  return oneLine(String(value));
 }
 
 const plainCell = (value: unknown): string => {
   if (value === null || value === undefined) return '';
   if (typeof value === 'object') return JSON.stringify(value);
-  return String(value).replace(/[\t\n]/g, ' ');
+  return oneLine(String(value));
 };
 
 export function tableText(rows: Record<string, unknown>[], columns?: readonly string[]): string {
@@ -149,6 +155,12 @@ export function humanText(body: unknown, shape: ShapeInfo, settings: OutputSetti
       ? { rows: portfolioRows(body), columns: [...POSITION_COLUMNS] }
       : { rows: portfolioChangeRows(bodyRows(body, shape)), columns: [...CHANGE_COLUMNS] };
     return plain ? plainText(table.rows, table.columns) : tableText(table.rows, table.columns);
+  }
+  if (shape.outline && (plain || settings.format === 'table') && !fields && !settings.order && !settings.jq) {
+    if (plain) return plainText(outlinePlainRows(body), OUTLINE_PLAIN_COLUMNS);
+    return outlineBlocks(body)
+      .map(block => `${chalk.bold(block.heading)}\n${block.rows.length > 0 ? tableText(block.rows, block.columns) : 'None.'}`)
+      .join('\n\n');
   }
   if (shape.list) {
     if (shape.cagrCalculations && settings.format === 'table' && !fields && !settings.order && !settings.jq) {

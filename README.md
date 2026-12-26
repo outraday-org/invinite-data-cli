@@ -26,6 +26,16 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 21.3.0
+
+CLI 21.3.0 and plugin 0.62.0 follow Data API 20.4.0. Nothing breaks.
+
+- `invd alerts create` and `invd alerts update` take `--financials-stage`: `key_numbers` or `complete`. It picks when an
+  `earnings_results` or `fundamental_metric` alert fires on a new 10-Q / 10-K: as soon as every value it reads is stored from the report (the default, also for alerts
+  without the setting), or once everything is calculated, ratios and growth included. One message per report either way.
+- `source.is_preliminary` on a statement row can now also mean a filed 10-Q / 10-K whose full calculation still runs. Its
+  values say `source_kind` `xbrl`; those of an earnings release (8-K) say `press_release`.
+
 ## Changes in 21.2.0
 
 CLI 21.2.0 and plugin 0.61.0 follow Data API 20.3.0. Nothing breaks.

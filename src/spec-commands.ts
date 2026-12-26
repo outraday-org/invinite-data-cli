@@ -12,6 +12,7 @@ import { pick } from './formatters/flatten.js';
 import { batchRefusal, batchResults, batchShape } from './output/batch.js';
 import { runJq } from './output/jq.js';
 import { DEBT_SCHEDULES_LIST, debtScheduleReasonNote } from './output/debt-schedules.js';
+import { EVENT_OUTLINE, OUTLINE_NOTE } from './output/outline.js';
 import { portfolioKindOf, portfolioNotes } from './output/portfolio.js';
 import { isPositionsOperation, positionsColumns, positionsEmptyTableNote, positionsNotes, POSITIONS_LIST } from './output/insider-positions.js';
 import { addOutputOptions, resolveOutput, type OutputFlags } from './output/options.js';
@@ -1102,6 +1103,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     ...(operation.operationId === 'listGuidance' ? { guidance: { metrics: operation.guidanceMetrics } } : {}),
     ...(operation.operationId === 'listCagr' && plan.request.query?.expand === 'calculations' ? { cagrCalculations: true } : {}),
     ...(operation.operationId === DEBT_SCHEDULES_LIST ? { debtSchedules: true } : {}),
+    ...(operation.operationId === EVENT_OUTLINE ? { outline: true } : {}),
     ...(portfolioKindOf(operation.operationId) ? { portfolio: portfolioKindOf(operation.operationId)! } : {}),
     ...(plan.screenMatrix ? { screenMatrix: plan.screenMatrix } : {}),
   };
@@ -1136,6 +1138,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   if (positions) {
     for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(errStyle.cyan(note));
   }
+  if (human && operation.operationId === EVENT_OUTLINE) console.error(errStyle.cyan(OUTLINE_NOTE));
   if (human && portfolioKindOf(operation.operationId) === 'positions') {
     for (const note of portfolioNotes(first.body)) console.error(errStyle.cyan(note));
   }

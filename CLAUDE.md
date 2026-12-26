@@ -1,5 +1,9 @@
 # invinite-data-cli (`invd`)
 
+CLI **21.3.0 / plugin 0.62.0** (CANDIDATE, not published; backend `tasks/live-filing-speed/` task 6) adopt the Data API 20.4.0 contract:
+one generated flag, `--financials-stage` on `alerts create|update`, no CLI code; 179 operations. Open until the API commit exists: the
+skills import (`alert-setup`, `invinite-financial-data`), the version bump and the two reference snapshots.
+
 CLI **21.2.0 / plugin 0.61.0** adopt the Data API 20.3.0 contract (tag `data-sdk-v20.3.0` at `0e837469`; skills pinned at `98b95a59`, the
 texts of MCP server 3.2.0). Additive: `deck.bytes` (so `events slides` takes `--save`), `documents[].bytes`, `searchInvestorDocuments` `company` is one company. No
 existing command or flag changed, 179 operations.

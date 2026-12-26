@@ -21,6 +21,14 @@ describe('render', () => {
     expect(renderBody({ a: 1 }, { list: false, view: 'json' }, { format: 'table' })).toBe('{\n  "a": 1\n}');
   });
 
+  it('a tab or a line break in a value never breaks a table row; JSON keeps it', () => {
+    chalk.level = 0;
+    const row = { ticker: 'A', name: 'one\ntwo\tthree' };
+    expect(renderBody({ data: [row] }, list, { format: 'table' }).split('\n').slice(2)).toEqual(['A       one two three']);
+    expect(renderBody({ data: [row] }, list, { format: 'plain' })).toBe('ticker\tname\nA\tone two three');
+    expect(JSON.parse(renderBody({ data: [row] }, list, { format: 'json' })).data).toEqual([row]);
+  });
+
   it('field selection keeps the envelope, dotted paths included; CSV quotes and flattens', () => {
     expect(selectFields(body.data[0], ['ticker', 'company.cik'])).toEqual({ ticker: 'AAPL', 'company.cik': '0000320193' });
     expect(shapeBody(body, list, { format: 'json', select: ['ticker'] })).toEqual({ ...body, data: [{ ticker: 'AAPL' }] });
