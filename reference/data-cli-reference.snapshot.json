@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "21.5.0",
+    "version": "21.6.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -11,9 +11,9 @@
     },
     "verifiedOn": "2026-12-26",
     "sourceHashes": {
-      "api-contract.json": "ab2db781cb1ebd24ff62f67802184e613c8f953f21aaac9df8558a061adca7df",
-      "openapi.json": "64754b94fa5255db77d8791b9cd5c00cf3c80acec5362fda9cfa6ae4f7eede9b",
-      "package.json": "121e28f2669d4f86cec6ca05ea0f142a3de6f22f40be8d62f73a66fa4a862d39",
+      "api-contract.json": "35818268d999ab7eb6482c8826109e650727ad3dc6fbbf4fed5773578f12e914",
+      "openapi.json": "ab3cc06f820c9dbf487a97205a2f209ecf1a67ff8f003acac34fbb0c83fbeeee",
+      "package.json": "5f397dcbc15a9f13a6a56bbb82d3cc50b1dff655cf082c986e93c2a09fb1438c",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "0e28aa4353a4f001f9907aa9a864c54274d21c90d6a86bcc5eb244b6bc503871",
@@ -34,7 +34,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "428c5d2835584ff2b2873f59ad6a8f79c306e25f07fb83520f86e7d82a2d863f",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "48dd6cb40b70dda189194bb995a9f335479c0fee680b7ef2f05b3e6ddde13fa5",
+      "src/generated/cli-manifest.json": "1028789a22df68828e9223016165dfeba35207384fb2dad2fb462f20afca7194",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "779012d1f6346f5e8df790222f79eafea1fe648bc9374005ec3f395856c5b367",
       "src/output/batch.ts": "a63daaeff9312348b2760fd8c71859bcc8f47ccb5086496294194f8ade4d980e",
@@ -62,15 +62,15 @@
       "src/shared/style.ts": "aaf0998fb14936d5614debac151b1432c08dfdf9473516ede16e4ef7701d6da1",
       "src/shared/suggest.ts": "245ba7378209ae47551ef0c9efde067f1b6678797d829b323c36d923994a7afb",
       "src/spec-body.ts": "e2ebdfaaedc9482fdb9df785defd814628d49039a003247cfb6783f439ed8329",
-      "src/spec-commands.ts": "a8348c583f904c186443754418640ccd5a969af916735f6ba46679186e85f598",
+      "src/spec-commands.ts": "d50b7d9a131c563e10c99a48e7f5e85b1aa3561a53d8c0ef3c56b93af83b2eb8",
       "src/spec-flags.ts": "bfa1bb403cfd0e4d7da9ea28db37d158c074681ddf4b9f295fae5c545295200d",
       "src/spec-manifest.ts": "2fddef63fc0a47a54c0f501e93ac76cd3c68e7b660628a9971ce9d478e0a0715",
       "src/spec-values.ts": "619c4a15ffa1b9806435f37ed03a892b568c4d59a476facfe9a3e5c0547d66a8",
       "src/update-notifier.ts": "61415aaa3fcb13ed2eb04e3582ee55b3dd7e84503d180399d37f349ee0025985"
     },
-    "specSha256": "64754b94fa5255db77d8791b9cd5c00cf3c80acec5362fda9cfa6ae4f7eede9b",
-    "revision": "637c4d943c1680318cdf28dcd09b8e308925fc99",
-    "fingerprint": "9d497290008f9252fdc61f6d42b7f5c951be97e1db9f2acaea7d9e6b354aedcd"
+    "specSha256": "ab3cc06f820c9dbf487a97205a2f209ecf1a67ff8f003acac34fbb0c83fbeeee",
+    "revision": "bdee5c081f76dff4aa7fdac7b25a9d9d4f937748",
+    "fingerprint": "1f1c6e9fb87689ce2f6807e5dec79eacec499c7b90813503cb743fa9e3f7c694"
   },
   "globalOptions": [
     {
@@ -18016,7 +18016,7 @@
         },
         {
           "flags": "--filter <filter>",
-          "description": "Repeat a screen filter as field:operator[:value] (body filters). Numeric keys take numbers; typed fields take text (in, not_in: comma-separated), true|false or YYYY-MM-DD (see `invd catalog screen-fields` for each field's operators); typed fields — text: sector, industry, exchange, sic, country_code, state, city, category, fiscal_year_end; boolean: is_spac; date: list_date, short_interest_as_of. Examples: country_code:in:US,CA  is_spac:eq:false  list_date:gte:2020-01-01  sic:between:3570,3579  closing_price_to_earnings_ratio:lte:15",
+          "description": "Repeat a screen filter as field:operator[:value] (body filters). Numeric keys take numbers; typed fields take text (in, not_in: comma-separated), true|false or YYYY-MM-DD (see `invd catalog screen-fields` for each field's operators); typed fields — text: sector, industry, exchange, sic, country_code, state, city, category, fiscal_year_end; boolean: is_spac; date: list_date, short_interest_as_of. Examples: country_code:in:US,CA  is_spac:eq:false  list_date:gte:2020-01-01  sic:between:3570,3579  closing_price_to_earnings_ratio:lte:15  market_rsi_14d:lt:30",
           "required": false
         },
         {
