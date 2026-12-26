@@ -246,8 +246,8 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   `invd documents sections <version_id>` lists its sections and blocks; `invd documents get <version_id> --blocks b12-b40`
   reads them.
 - **Calls**: `invd events outline <event_id>` (topics and question titles with times, 1 credit; AI-generated wording, never
-  quote a title as the speaker's words), `invd events transcript <event_id> --layer cleaned` (turns with `start_ms`; `-v <version>` for an older
-  version), `invd events transcript-text <event_id> --split sections` (prepared remarks and Q&A apart),
+  quote a title as the speaker's words), `invd events transcript <event_id> --layer cleaned` (turns with `start_ms`, long ones with
+  `paragraph_offsets`: generated breaks, the words are the speaker's; `-v <version>` for an older version), `invd events transcript-text <event_id> --split sections` (prepared remarks and Q&A apart),
   `invd events comparison <event_id> --prior <event_id>`, `invd guidance NVDA`,
   `invd guidance kpis NVDA --event <event_id>`.
 - **Files**: `--save <file>` stores what a response points to (transcript PDF, audio, news PDF, investor document),

@@ -33,7 +33,8 @@ Take the exact wording only where a claim needs it: `search_transcripts event_id
 an exact figure or term; 2 credits) before the full transcript (`include=["transcript_turns"]`, 5 credits). A long
 call comes in pages of whole turns (`state: "partial"`): follow `truncation.retry` (`piece_from`, the version
 pinned). The transcript is billed once: its further pages are free for 60 minutes after the first one (`get_event`
-itself stays 1 credit per call). Read on only while the question needs it.
+itself stays 1 credit per call). Read on only while the question needs it. The paragraphs inside a long turn are generated
+structure; the words are the speaker's.
 For a check against reported numbers: `get_financials company=AAPL period=quarterly limit=2`.
 
 Adjusted figures and operating KPIs come from the results release itself (1 credit each):

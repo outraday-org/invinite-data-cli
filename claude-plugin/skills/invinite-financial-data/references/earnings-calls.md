@@ -37,14 +37,14 @@ how the tone changed, or where something was said.
 | `stats` | talk time, Q&A length | 1 |
 | `kpis` | KPI mentions with their source sentence | 1 |
 | `transcript` | the plain text | 5 |
-| `transcript_turns` | speaker turns with `start_ms` | 5 |
+| `transcript_turns` | speaker turns with `start_ms`; long turns in paragraphs | 5 |
 | `slides`, `audio` | slide deck and recording links, within daily budgets (429 past them, not charged) | 5 each |
 | `documents` | investor documents of the call | 1 |
 | `prosody`, `price_attribution`, `transcript_versions` | voice features, minute price moves next to what was said, published versions | 1 |
 
 Read from the cheapest to the most detailed: the outline says what the call covers and where; press release, guidance, Q&A and comparison usually answer; take the
 transcript only when a claim needs the exact wording. A long transcript is answered in pages of whole paragraphs
-(`transcript`) or turns (`transcript_turns`), `state: "partial"` with `truncation.retry` = the same `get_event` with
+(`transcript`) or turns (`transcript_turns`; a very long turn is cut after a sentence), `state: "partial"` with `truncation.retry` = the same `get_event` with
 `piece_from` and `transcript_version` (pinned, so a newer version cannot shift positions). The
 transcript is billed once: after its first page (5 credits) the further pages of the same version are free for 60 minutes; the
 event itself (1 credit) is billed on every `get_event`. `response_format=detailed` needs fewer pages, and
@@ -59,6 +59,8 @@ event itself (1 credit) is billed on every `get_event`. `response_format=detaile
   speaker's words. Find the wording with `search_transcripts event_id=<…>`. A turn that only thanks is no question, so
   `seq` can skip numbers; a `title` of null has not been written yet. Earnings calls and investor days from 2026-12-26 on
   have an outline, few earlier ones do. `turn_index` (`response_format="detailed"`) is the position in `transcript_turns`, also on a call without times.
+- The paragraphs of a long turn in `transcript_turns` (`paragraph_offsets`, code points into that page's `text`) are generated structure
+  at subject changes. The words are the speaker's: quote them, never the paragraphing. No offsets = one paragraph.
 - Guidance: read [Guidance items](#guidance-items) below before quoting or comparing one.
 - Reported non-GAAP figures: `call_api operation_id=listNonGaapMetrics query={company: "NVDA", metric: "eps_adjusted_diluted"}`
   — each figure as printed in the results release with the GAAP figure it starts from, the adjustment lines and

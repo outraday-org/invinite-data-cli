@@ -17657,6 +17657,18 @@
             "type": "string",
             "description": "Text of the turn"
           },
+          "paragraph_offsets": {
+            "type": "array",
+            "description": "Zero-based Unicode code-point offsets into `text` where a new paragraph starts, ascending, without 0. Generated structure; absent = one paragraph.",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": [
+              812,
+              1964
+            ]
+          },
           "words": {
             "type": "array",
             "description": "With `include=words`",
@@ -88420,7 +88432,7 @@
         "tags": [
           "Transcripts"
         ],
-        "description": "Get a call transcript as a sequence of speaker turns.\n\nRead the current version or choose `version`. The raw layer supports `include=words`; the cleaned layer omits word timings, turn end times and speaker confidence. A missing transcript, version or cleaned layer returns `404 not_found`.\n\nThe call-relative `qa_start_ms` can begin when a host opens submitted questions, not when the host invites them. It is null on a live version, an untimed opening turn or a call with no detected Q&A. `pdf` counts against the daily document budget and is null past it or when no PDF exists.\n\nThe base charge is 5 credits; with `include=words`, 1,001–2,000 turns cost 6. Matching conditional requests cost zero. A word-inclusive transcript over 2,000 turns or 8 MiB uncompressed returns `503 unavailable` with no partial turns or charge. Try another version or transcript-text.",
+        "description": "Get a call transcript as a sequence of speaker turns.\n\nRead the current version or choose `version`. The raw layer supports `include=words`; the cleaned layer omits word timings, turn end times and speaker confidence. In both, `paragraph_offsets` splits a long turn into paragraphs; it is generated structure, and `text` stays unchanged. A missing transcript, version or cleaned layer returns `404 not_found`.\n\nThe call-relative `qa_start_ms` can begin when a host opens submitted questions, not when the host invites them. It is null on a live version, an untimed opening turn or a call with no detected Q&A. `pdf` counts against the daily document budget and is null past it or when no PDF exists.\n\nThe base charge is 5 credits; with `include=words`, 1,001–2,000 turns cost 6. Matching conditional requests cost zero. A word-inclusive transcript over 2,000 turns or 8 MiB uncompressed returns `503 unavailable` with no partial turns or charge. Try another version or transcript-text.",
         "parameters": [
           {
             "schema": {

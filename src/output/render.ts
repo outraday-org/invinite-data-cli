@@ -9,6 +9,7 @@ import { debtScheduleTable } from './debt-schedules.js';
 import { OUTLINE_PLAIN_COLUMNS, outlineBlocks, outlinePlainRows } from './outline.js';
 import { CHANGE_COLUMNS, POSITION_COLUMNS, portfolioChangeRows, portfolioRows } from './portfolio.js';
 import { screenMatrixTable } from './screen-matrix.js';
+import { transcriptText } from './transcript.js';
 import { guidanceTable } from './guidance.js';
 import { runJq } from './jq.js';
 import type { FieldSelection, GuidanceMetrics } from '../spec-manifest.js';
@@ -49,6 +50,8 @@ export interface ShapeInfo {
   debtSchedules?: boolean;
   /** getEventOutline: the human view is a call's topics and its questions as two blocks (`src/output/outline.ts`). */
   outline?: boolean;
+  /** getTranscript: on a terminal the turns as text (`src/output/transcript.ts`); a pipe keeps the JSON. */
+  transcript?: boolean;
   /** The valued portfolio / its change records: the human table has weight bars (`src/output/portfolio.ts`). */
   portfolio?: 'positions' | 'changes';
   /** Mixed-period Screen / Matrix human table metadata: ordered selectors and requested bases. */
@@ -156,6 +159,7 @@ export function humanText(body: unknown, shape: ShapeInfo, settings: OutputSetti
       : { rows: portfolioChangeRows(bodyRows(body, shape)), columns: [...CHANGE_COLUMNS] };
     return plain ? plainText(table.rows, table.columns) : tableText(table.rows, table.columns);
   }
+  if (shape.transcript && settings.format === 'table' && !fields && !settings.order && !settings.jq) return transcriptText(body);
   if (shape.outline && (plain || settings.format === 'table') && !fields && !settings.order && !settings.jq) {
     if (plain) return plainText(outlinePlainRows(body), OUTLINE_PLAIN_COLUMNS);
     return outlineBlocks(body)

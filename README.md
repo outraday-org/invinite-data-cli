@@ -26,6 +26,15 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 21.5.0
+
+CLI 21.5.0 and plugin 0.64.0 follow Data API 20.7.0. Nothing breaks.
+
+- `invd events transcript` prints a text to read on a terminal: each turn under its time and speaker, a long turn in paragraphs.
+  In a pipe it prints the same JSON as before, and so do `--json`, `--jq` and `--fields`.
+- The JSON says where the paragraphs of a long turn start (`turns[].paragraph_offsets`, counted in Unicode characters of `text`). The
+  paragraphs are generated; the words are the speaker's and unchanged. A turn without the field is one paragraph.
+
 ## Changes in 21.4.0
 
 CLI 21.4.0 and plugin 0.63.0 follow Data API 20.6.0. Nothing breaks.
@@ -1038,7 +1047,7 @@ invd events AAPL                                    # calendar and history (earn
 invd events AAPL --status upcoming
 invd events list AAPL --type all --sort -scheduled_at --limit 10
 invd events get AAPL 2026Q4                         # + the 8-K (results_filing) and 10-K (periodic_report) accessions; --json: both objects
-invd events transcript AAPL 2026Q3                  # turns with speaker and start_ms
+invd events transcript AAPL 2026Q3                  # by turn with time and speaker, long turns in paragraphs; piped or --json: JSON
 invd events transcript-text AAPL 2026Q3 --split sections
 invd events outline AAPL 2026Q3                     # topics and question titles with times (1 credit): read it first
 invd events qa AAPL 2026Q3

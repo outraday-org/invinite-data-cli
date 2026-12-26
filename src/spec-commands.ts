@@ -29,6 +29,7 @@ import {
   type OutputSettings,
   type ShapeInfo,
 } from './output/render.js';
+import { TRANSCRIPT } from './output/transcript.js';
 import { inPersonEffect } from './shared/consent.js';
 import {
   EXIT,
@@ -1104,6 +1105,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     ...(operation.operationId === 'listCagr' && plan.request.query?.expand === 'calculations' ? { cagrCalculations: true } : {}),
     ...(operation.operationId === DEBT_SCHEDULES_LIST ? { debtSchedules: true } : {}),
     ...(operation.operationId === EVENT_OUTLINE ? { outline: true } : {}),
+    ...(operation.operationId === TRANSCRIPT ? { transcript: true } : {}),
     ...(portfolioKindOf(operation.operationId) ? { portfolio: portfolioKindOf(operation.operationId)! } : {}),
     ...(plan.screenMatrix ? { screenMatrix: plan.screenMatrix } : {}),
   };

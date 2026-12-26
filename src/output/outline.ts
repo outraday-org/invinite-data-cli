@@ -16,7 +16,7 @@ const entriesOf = (body: unknown, key: string): Row[] => {
 const text = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
 
 /** Milliseconds into the call as `m:ss`, the form a citation uses; null on a call without times. */
-function clock(ms: unknown): string | null {
+export function clock(ms: unknown): string | null {
   if (typeof ms !== 'number' || !Number.isFinite(ms)) return null;
   const seconds = Math.floor(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

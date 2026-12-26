@@ -44,6 +44,7 @@ the `invd` CLI (version 21.0 or later) and return it in a clean, structured form
 - Earnings calls: find the call with `invd events <TICKER> --sort -scheduled_at --limit 4 --json`, then pass its
   `event_id` to every per-event command — or give the company and fiscal period in its place
   (`invd events transcript NVDA 2026Q3`). Keep `start_ms` values so the caller can cite `[m:ss]` timestamps.
+  `paragraph_offsets` of a long turn are generated breaks (Unicode character positions in `text`), not part of what was said.
 - Segments: select a catalog category with `--segment-id`, not `--metric`. The twelve categories include
   business-only operating income, D&A, assets, goodwill and capex; assets/goodwill are period-end, never TTM/YTD.
   `invd segments list AMZN -p annual --segment-id seg_operating_income_business_segment --json` carries currency
