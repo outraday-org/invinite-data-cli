@@ -62,6 +62,10 @@ describe('compact Screener filters', () => {
     expect(parseScreenFilter('closing_price_to_earnings_ratio:lte:15')).toEqual({
       field: 'closing_price_to_earnings_ratio', op: 'lte', value: 15,
     });
+    expect(parseScreenFilter('market_rsi_14d:lt:30')).toEqual({ field: 'market_rsi_14d', op: 'lt', value: 30 });
+    expect(parseScreenFilter('market_sma_200d_distance_pct:between:-10,0')).toEqual({
+      field: 'market_sma_200d_distance_pct', op: 'between', value: [-10, 0],
+    });
     expect(() => parseScreenFilter('closing_price_to_earnings_ratio:lte:cheap')).toThrow(/finite number/);
     expect(parse('some_future_key:gte:1')).toEqual({ field: 'some_future_key', op: 'gte', value: 1 });
   });

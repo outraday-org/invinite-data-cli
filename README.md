@@ -26,6 +26,18 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 21.6.0
+
+CLI 21.6.0 and plugin 0.65.0 follow Data API 20.8.0. Nothing breaks, and no command or flag changed.
+
+- `invd screen` and `invd metrics matrix` take eleven technical fields at the latest close: the distance to the 50-day and 200-day average
+  (`market_sma_50d_distance_pct`, `market_sma_200d_distance_pct`, `market_ema_50d_distance_pct`), the 50-day against the 200-day average
+  (`market_sma_50d_vs_200d_pct`, above 0 = golden cross state), `market_rsi_14d`, `market_atr_14d_pct`, `market_beta_60d`, `market_beta_252d`,
+  `market_relative_volume_20d`, `market_all_time_high` and `market_pct_below_all_time_high`.
+- They have no history: `--as-of` is refused by name. A stock without enough stored price history has no value; about a third of all
+  stocks have no all-time high. `invd catalog screen-fields --json` says for each field when it is null (`coverage_note`).
+- Their new unit `number` (RSI, beta, relative volume) is a plain figure, not a percentage.
+
 ## Changes in 21.5.0
 
 CLI 21.5.0 and plugin 0.64.0 follow Data API 20.7.0. Nothing breaks.
@@ -438,6 +450,7 @@ any other operator locally (exit 2).
 invd screen --filter country_code:in:US,CA --filter is_spac:eq:false          # text list, boolean
 invd screen --filter list_date:gte:2020-01-01 --filter sic:between:3570,3579   # ISO date, SIC range (whole numbers)
 invd screen --filter closing_price_to_earnings_ratio:lte:15 --basis ttm         # numeric catalog key
+invd screen --filter market_rsi_14d:lt:30 --columns market_rsi_14d,market_sma_200d_distance_pct --sort market_rsi_14d   # technical fields at the latest close
 ```
 
 Booleans are `true` / `false`, dates `YYYY-MM-DD`, `between` takes two ordered inclusive bounds, `not_null` / `is_null`

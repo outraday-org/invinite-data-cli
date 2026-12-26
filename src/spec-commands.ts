@@ -189,7 +189,7 @@ function bodyOptions(field: ManifestBodyField): Option[] {
     const help = `${description}. Numeric keys take numbers; typed fields take text (in, not_in: comma-separated), true|false or YYYY-MM-DD`
       + ' (see `invd catalog screen-fields` for each field\'s operators)'
       + (typed.length ? `; typed fields — ${typed.join('; ')}` : '')
-      + '. Examples: country_code:in:US,CA  is_spac:eq:false  list_date:gte:2020-01-01  sic:between:3570,3579  closing_price_to_earnings_ratio:lte:15';
+      + '. Examples: country_code:in:US,CA  is_spac:eq:false  list_date:gte:2020-01-01  sic:between:3570,3579  closing_price_to_earnings_ratio:lte:15  market_rsi_14d:lt:30';
     return [new Option(`--${field.flag} <filter>`, help).argParser((value: string, prior: string[] = []) => [...prior, value])];
   }
   if (field.type === 'boolean') {

@@ -12,7 +12,7 @@ Preserve followed source-row identity together with target dimensions; do not me
 `invd screen` (the example below sends the spec's JSON body) also takes repeated compact filters and per-metric period pins (`@annual`, `@quarterly`, `@ttm` on period-bearing metrics only; never on identity fields or `cik`):
 `invd screen --filter is_total_revenue@annual:gt:10000000000 --filter growth_total_revenue:yoy@quarterly:gt:20 --filter ratio_net_margin_pct:gt:15 --columns is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue --sort -is_total_revenue@annual --basis ttm`.
 Plain filters and typed fields: `--filter sector:in:Technology --filter country_code:in:US,CA --filter is_spac:eq:false --filter list_date:gte:2020-01-01 --filter sic:between:3570,3579`;
-numeric catalog keys stay numeric (`closing_price_to_earnings_ratio:lte:15`, percentage metrics use percentage points so `20` means 20%).
+numeric catalog keys stay numeric (`closing_price_to_earnings_ratio:lte:15`, `market_rsi_14d:lt:30`, percentage metrics use percentage points so `20` means 20%).
 `invd metrics matrix AAPL MSFT --metrics is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue --basis ttm` compares mixed periods directly by ticker or CIK.
 `invd catalog screen-fields` lists each field's label, operators, bases, unit and value type.
 

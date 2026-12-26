@@ -277,7 +277,7 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   `not_in` take a comma list, `between` two inclusive bounds, `is_null` / `not_null` no value. Typed fields (from the API
   contract, listed with their operators by `invd catalog screen-fields`) take text (`country_code:in:US,CA`), `true|false`
   (`is_spac:eq:false`), `YYYY-MM-DD` (`list_date:gte:2020-01-01`) or a SIC range of whole numbers
-  (`sic:between:3570,3579`); any other key is a numeric catalog key (`closing_price_to_earnings_ratio:lte:15`). A malformed filter exits 2 before any request.
+  (`sic:between:3570,3579`); any other key is a numeric catalog key (`closing_price_to_earnings_ratio:lte:15`, `market_rsi_14d:lt:30`). A malformed filter exits 2 before any request.
   For grouped AND/OR logic (`where`) or a value holding `:` or `,`, pass JSON with `--body <json>`, `--body-file <path>`, or stdin (`--body-file -`).
   Never combine `--filter` (or `"filters"`) with `"where"` — `invd` refuses both forms locally with exit 2 before sending a request.
   Shared flags such as `--basis`, `--columns`, and `--sort` merge into the JSON body; `--json` returns one page (with `next_cursor`), `--cursor <token>` resumes with the same body, `--all` resends the same body across every page (one object with `--json`), and `--dry-run` previews without sending a request. Growth is in percentage points there (10 = 10 %), a fraction

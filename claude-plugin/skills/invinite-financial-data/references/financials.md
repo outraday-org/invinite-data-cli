@@ -104,9 +104,14 @@ A screener key can differ from the metric id: the price multiples are `closing_*
 They read prepared latest values for `ttm`, `annual` or `quarterly`. `basis` sets the request default (`ttm` when omitted); any filter leaf, column (`{field, basis}`) or sort (`{field, basis, direction}`) in `screen_companies` may pin a different period, and Matrix `metrics` accepts `field@basis` pins (never `"default"`, never `@` inside `screen_companies`, and never a period pin on typed identity fields). Inherited projections return bare field keys; pinned projections return `field@basis` (even when equal to `basis`), and `value_flags` uses the same keys. Requests with any pin add `default_basis` and `period_ends` (one ISO date per used basis, or `null` when unavailable) while keeping `basis` and `period_end` as the reference pair only — never use that reference date to fill another basis's cell. Mixed requests reject duplicate effective `(field, basis)` projections (including repeated identity keys). Each catalog entry names its `label`, `kind`
 (the group), `default_basis` and `value_type` (`number`, `text`, `boolean` or `date`). Beside the financial keys the
 catalog holds current values on the `ttm` basis, without `as_of` history: the `closing_*` valuation multiples, enterprise
-value and yields at the latest close, dividends, and, once published, price performance (`market_*`: returns, 52-week
-range, dollar volume) and listing facts (`profile_*`: shares, float, short interest, average volume, employees). A
-company without any eligible requested financial basis inside `max_period_age_months` (default 18) has no row; an
+value and yields at the latest close, dividends, price performance (`market_*`: returns, 52-week range, dollar volume),
+technical figures (also `market_*`: distance to the 50-day and 200-day average, 50-day against 200-day average (above 0 =
+golden cross state), RSI, average true range, beta against SPY, relative volume, all-time high) and listing facts
+(`profile_*`: shares, float, short interest, average volume, employees). The unit `number` (RSI, beta, relative volume) is a
+plain figure: never add %, x or a currency. The technical figures have fixed settings (RSI 14 days, for example) and are
+missing where the stored history is too short; the all-time high counts from September 2003 and is missing for about a
+third of all stocks, whose stored bars do not reach their start. Never fill in a missing one; the field's `coverage_note`
+says when it is null. A company without any eligible requested financial basis inside `max_period_age_months` (default 18) has no row; an
 unavailable period does not erase a match on another basis, remains absent from `values` (distinct from zero) and sorts
 last. Show each row's actual period ends and
 currency alongside the catalog units, and keep missing values distinct from zero. Growth of 10% is `10` in Screen and
