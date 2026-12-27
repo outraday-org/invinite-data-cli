@@ -404,8 +404,9 @@ Every plain command — one REST call, printed as a table, a key/value list or J
   (`src/output/options.ts`: `--json [fields]`, `--output`, `--jq`, `--plain`, `--fields`, `--dry-run`, `--yes`, `--no-input`,
   `--show-cost`, and on lists `--jsonl [fields]`, `--all`, `--max-pages`), so an operation's own `--version` never meets the root's.
 - `--all` confirmation and `--dry-run` use base quotes from `x-credits`; `--show-cost` sums reported debits from
-  `X-Credits-Charged`, not estimates. Only specs that supply `x-free-trial` opt into the Free reach label in `--help`:
-  the absent per-operation marker then means excluded, independently of the tier or any delivery hold.
+  `X-Credits-Charged`, not estimates. `x-free-trial: true` marks ordinary reads and searches available on all plans,
+  including Free evaluation and existing prepaid accounts. Only that explicit marker grants trial access. Show shared
+  access in help and dry runs, keep `tier` and `free_trial` separate in JSON, and never infer licensing from either.
 - `--all` walks `next_cursor` / `Link rel="next"` (`src/client/pagination.ts`). A retryable 429 / 503 honors
   `Retry-After`; if the delay exceeds `PAGE_RETRY`'s budget the walk stops instead of retrying early. Neither a
   402 credit refusal nor the older `free_ip_credits_exhausted` 429, nor a problem with `retryable: false`, is retried. A page
