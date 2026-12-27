@@ -108,7 +108,7 @@ const manifestOperationSchema = z.object({
   summary: z.string(),
   /** The spec's `x-credits`: the base cost of one response (`--dry-run`, the `--all` confirmation). */
   credits: z.number().nonnegative(),
-  /** The spec's `x-tier` (free, lite, standard, pro, enterprise), printed raw in `--help`: no switch over the values. */
+  /** The spec's `x-tier` (free, lite, standard, pro, enterprise), retained as-is for machine output. */
   tier: z.string(),
   /** Explicit Free trial reach; missing only when the pinned spec predates `x-free-trial`. */
   freeTrial: z.boolean().optional(),
@@ -168,6 +168,12 @@ export type ManifestParam = z.infer<typeof manifestParamSchema>;
 export type ManifestBodyVariant = z.infer<typeof bodyVariantSchema>;
 export type ManifestBodyField = z.infer<typeof bodyFieldSchema>;
 export type ManifestOperation = z.infer<typeof manifestOperationSchema>;
+
+/** A subscription floor is not an upgrade requirement for an ordinary read. */
+export const accessLabel = (operation: Pick<ManifestOperation, 'tier' | 'freeTrial'>) =>
+  operation.freeTrial
+    ? 'plan: all plans, Free trial and existing prepaid accounts'
+    : `plan: ${operation.tier}${operation.freeTrial === false ? ' · Free trial: excluded' : ''}`;
 export type Manifest = z.infer<typeof manifestSchema>;
 
 /** A param's spec example as its flag takes it: an array comma-joined, anything else as its text. */

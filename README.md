@@ -370,7 +370,7 @@ statement selector. `invd catalog screen-fields` adds the six debt maturity fiel
 ## Changes in 18.3.0 (dividend summary and sourced screen fields)
 
 `invd dividends summary AAPL` prints one listing's trailing dividends per share, yields, confirmed dividend years and
-ex-dates (Lite, 1 credit). A null value is unproven and a zero is verified; a listing without a prepared summary
+ex-dates (1 credit). A null value is unproven and a zero is verified; a listing without a prepared summary
 answers `not_covered` (exit 3). `invd catalog screen-fields` adds the valuation and dividend fields with their time
 basis, scale and coverage note; they filter on `--basis ttm`. A `screen list` or `metrics matrix` cursor expires
 when the screened rows change (`cursor_mismatch`): start again without the cursor.
@@ -394,8 +394,7 @@ CLI 18.1.0 and plugin 0.45.0 add historical reads: `--as-of` and `--filing` on t
 
 ## Changes in 18.0.0 (pricing and 13F comparisons)
 
-CLI 18.0.0 uses the public contract from Data API release 263. Free, Lite, Standard and Pro share ordinary data
-access, with different credit allowances and rate limits. Free gets 100 credits once and has no access to Alerts,
+CLI 18.0.0 uses the public contract from Data API release 263. All subscriptions, the Free trial and existing prepaid accounts share ordinary reads and searches, with different credit allowances and rate limits. Free gets 100 credits once and has no access to Alerts,
 Webhooks or WebSocket. Bulk remains Enterprise-only. Plan eligibility does not override delivery holds.
 The four full-text searches have a base cost of 2 credits per request and share a 60/minute limit per account.
 
@@ -403,30 +402,11 @@ For 13F changes, opt in with `--comparison previous_available` to compare agains
 without the flag the default comparison is unchanged. Continue with the same filters and cursor. If the API requires
 restarting, discard the partial walk and start without the cursor.
 
-## Changes in 17.0.1 (Data API 17.1: One-credit full-text search)
+## Historical pricing (17.x)
 
-CLI 17.0.1 and plugin 0.43.0 adopt the Data API 17.1 contract. No command, flag or plan tier changed.
-Filings, transcripts, investor documents and news search each cost 1 credit per request. Pay-as-you-go credits
-cost $5 per 1,000. The four searches share a separate limit of 60 requests per account per minute (429
-`rate_limited`). If the API cannot verify search admission it returns retryable 503 `unavailable`. Neither refusal
-charges credits; wait for `Retry-After` before retrying. The CLI's `--all` pagination handles these retries within
-its existing retry budget. Ordinary plan rate limits and Free per-IP limits still apply.
-
-## Changes in 17.0.0 (Data API 17.0: Free trial, pay as you go = Lite)
-
-CLI 17.0.0 and plugin 0.42.0 adopt Data API 17.0.0, tag `data-sdk-v17.0.0` at
-`771ccd5c0f33c7975228a66957a1ae52dfbca093`, spec SHA-256
-`daa8416310fa74310d366d9d98f3e26a8952ea4538f6dac4645e9013d88e4c41`. No command or flag changed; what an account
-reaches did:
-
-- **Free is a trial of every operation** except live audio (`invd events live-audio`), webhooks (`invd webhooks`), the
-  WebSocket stream and the Enterprise commands (`filings datasets`, `bulk`), within its 500 monthly credits. The plan
-  `--help` names is still the lowest PAID plan that includes the command (what you need beyond the trial).
-- **Pay as you go reaches Lite's commands** (internal use, like Lite); Standard and Pro commands need a plan.
-- Free keys share two limits per network (client IP address): a request bucket across all Free keys (`free_ip_rate_limited`,
-  429, exit 1) and 500 credits per IP address per month, shared by every Free account behind that address
-  (`free_ip_credits_exhausted`, 429, exit 6). Both say what the limit is and print an `invd me show` hint; `--all` does not wait out the month.
-- A refused plan's hint names the plan the API names (`This operation needs the Pro plan: invd me show`).
+The 17.x pricing and trial rules have been superseded. See [Delivery limits](#delivery-limits) and the current
+access rules above that table. A search refusal (`rate_limited` or retryable `unavailable`) charges no credits;
+wait for `Retry-After` before retrying. The CLI's `--all` pagination respects its retry budget.
 
 ## Plugin 0.22.0: skills from the Data API
 
@@ -461,14 +441,14 @@ latest close that is final after 6 sessions); JSON output passes them through.
 
 CLI 15.2.0 and plugin 0.38.0 adopt Data API 15.2.0 (154 operations, additive). Three commands are new:
 
-- `invd screen` (Pro, 5 credits a page): screens operating companies by their latest prepared values. Repeat
+- `invd screen` (5 credits a page): screens operating companies by their latest prepared values. Repeat
   `--filter field:operator[:value]` (1 to 20); the operator follows the complete field, suffix included
   (`growth_total_revenue:yoy:gt:10`, `cagr_total_revenue:5y:between:0,20`). `in` / `not_in` take a comma list,
   `between` two inclusive bounds, `is_null` / `not_null` no value; text fields take text
   (`sic:in:0100,3571`; typed fields since 19.5.0, see below). A malformed filter exits 2 before any request. `--basis`, `--columns`, `--sort`,
   `--include-delisted` and `--max-period-age-months` complete the body; `--body` / `--body-file` take the whole JSON
   body (needed for a value holding `:` or `,`). `--all` resends the same body with each `next_cursor` in the query.
-- `invd metrics matrix <company…> --metrics a,b` (Pro, 1 credit a page): the same latest values for named companies.
+- `invd metrics matrix <company…> --metrics a,b` (1 credit a page): the same latest values for named companies.
 - `invd catalog screen-fields` (every plan): every screen field with its operators, bases and unit.
 
 Screen and Matrix report growth in percentage points (10 = 10 %); `invd metrics growth` keeps fractions (0.10).
@@ -641,11 +621,11 @@ CLI 12.2.0 and plugin 0.26.0 adopt Data API 12.2 (additive, no command removed o
 
 CLI 12.1.0 and plugin 0.25.0 adopt Data API 12.1 (additive, no command removed or renamed):
 
-- `invd guidance non-gaap <company>` (Pro): the adjusted (non-GAAP) figures a company's results releases print, such as
+- `invd guidance non-gaap <company>`: the adjusted (non-GAAP) figures a company's results releases print, such as
   adjusted EPS, adjusted EBITDA or free cash flow, each with the GAAP figure it starts from (`gaap`), the adjustment
   lines and `reconciled` (`false` = the lines do not add up; the figure is shown as printed). `--event` / `-e` reads one
   release instead of a company, `--metric` / `-m eps_adjusted_diluted`, `--period-kind`, `--period-end-gte` ….
-- `invd guidance kpi-series <company>` (Pro): operating KPIs as series, one value per KPI, period and segment
+- `invd guidance kpi-series <company>`: operating KPIs as series, one value per KPI, period and segment
   (`--kpi` / `-k load_factor`, `--segment consolidated` for the company-wide values), from the release tables first,
   then the release text, then the call (`origin`), with `xbrl_check` against the 10-Q / 10-K.
 - `invd catalog kpis` (every plan): the KPI keys of each sector catalog (`--sector airlines`).
@@ -671,11 +651,11 @@ CLI 12.0.0 and plugin 0.24.0 adopt Data API 12.0 (BREAKING):
 
 CLI 11.5.0 and plugin 0.23.0 adopt Data API 11.5 (additive, no command removed or renamed):
 
-- `invd ownership beneficial <company>` (Standard): Schedule 13D (activist) and 13G (passive) filings of holders above
+- `invd ownership beneficial <company>`: Schedule 13D (activist) and 13G (passive) filings of holders above
   5 % of a class, one row per filing with its reporting persons. `--filer` / `-f <cik>` reads one reporting person
   across companies, `--type activist|passive`, and `--no-current` lists the
   whole amendment chain instead of the latest filing per holder and class.
-- `invd ownership sale-notices <company>` (Standard): Form 144 notices of a planned insider sale (a proposed sale, not
+- `invd ownership sale-notices <company>`: Form 144 notices of a planned insider sale (a proposed sale, not
   an executed one; the executed trade is a Form 4 in `invd insider-trades`). `--owner` / `-o <cik>` reads one seller;
   a replaced notice names its amendment in `replaced_by`.
 - The vendored `ownership-review` skill and the `invinite-financial-data` ownership guide cover both.
@@ -684,10 +664,10 @@ CLI 11.5.0 and plugin 0.23.0 adopt Data API 11.5 (additive, no command removed o
 
 CLI 11.4.0 and plugin 0.21.0 adopt Data API 11.2 (additive, no command removed or renamed):
 
-- `invd insider-trades holdings` (Standard): Form 3/4/5 holdings of a company, or of one insider with `--owner` / `-o`.
+- `invd insider-trades holdings`: Form 3/4/5 holdings of a company, or of one insider with `--owner` / `-o`.
 - `invd insider-trades list --owner <cik>`: the company is now optional; one of the company / `--owner` is required
   (the API answers 400 without either). Use the `owner_cik` of a trade row to follow one insider across issuers.
-- `invd metrics vintages <company> -c <concept> -e <period_end>` (Pro): every value filed for one fact, by filing.
+- `invd metrics vintages <company> -c <concept> -e <period_end>`: every value filed for one fact, by filing.
 - `invd catalog exchanges` and `invd catalog sectors` (every plan): the exchanges and sectors with their counts.
 - `invd financials --metrics <list>`: keep only the listed metric ids (standardized) or XBRL concepts (as-reported)
   inside `facts`, on all six statement operations.
@@ -696,7 +676,7 @@ CLI 11.4.0 and plugin 0.21.0 adopt Data API 11.2 (additive, no command removed o
 
 ## US macro data
 
-CLI 11.3.0 and plugin 0.20.0 adopt the Data API's Macro group. The catalog is available on every plan. Histories and snapshots need Lite (the Free trial and pay as you go read them too). Each successful read costs one credit.
+CLI 11.3.0 and plugin 0.20.0 adopt the Data API's Macro group. The catalog, histories and snapshots are available on all plans, including the Free trial and existing prepaid accounts. Each successful read costs one credit.
 
 ```sh
 invd macro --help
@@ -831,7 +811,9 @@ invd events press-release MSFT 2026Q1
 `invd <group> --help` lists a group's actions; `invd <group> <action> --help` lists every flag with the API's own
 description, the credit cost and plan, and the fields of each row.
 
-Free, Lite, Standard and Pro share ordinary operation access, subject to credit and rate limits. Alerts and
+All subscriptions, the Free trial (100 credits once) and existing prepaid accounts share ordinary reads and searches.
+Credit limits, rate limits, usage rights and delivery holds still apply. In JSON dry runs, `tier` is the API
+subscription floor, not an upgrade requirement for an operation marked `free_trial: true`. Alerts and
 webhooks need a paid plan (Lite and up), the WebSocket needs Pro or Enterprise, and Bulk is Enterprise-only.
 
 ### Delivery limits
@@ -995,8 +977,8 @@ The twelve categories are:
 | Capital expenditure | `seg_capital_expenditure_business_segment` |
 
 The five new metrics exist only on the business-segment axis. Assets and goodwill are period-end values, without
-TTM/YTD or invented fourth quarters. Segment operating income need not sum to company income. Standard
-`segments list` serves each row's own currency; Pro `segments list-detailed` adds reconciling-member roles,
+TTM/YTD or invented fourth quarters. Segment operating income need not sum to company income.
+`segments list` serves each row's own currency; `segments list-detailed` adds reconciling-member roles,
 reconciliation status and member-link evidence. Use JSON when inspecting those fields.
 
 ```bash

@@ -101,7 +101,8 @@ An auth failure exits 4: reconnect the MCP connector, or tell the user to run `i
   resolves the event through `GET /v1/events` (one extra credit; the resolution is noted on stderr).
 - Flags are the API parameters with dashes (`fiscal_year` → `--fiscal-year`, `filed_at[gte]` → `--filed-at-gte`).
   `invd <group> <action> --help` lists them with the API's descriptions, the credit cost and plan, and the row fields.
-- Free, Lite, Standard and Pro share ordinary data access; Free receives 100 credits once. Alerts and webhooks need a
+- All subscriptions, the Free trial (100 credits once) and existing prepaid accounts share ordinary reads and
+  searches. Credits, rate limits and licensing still apply. Alerts and webhooks need a
   paid plan (Lite and up), the WebSocket Pro or Enterprise, and Bulk is Enterprise-only.
 - Delivery has daily limits per account: alert matches (Lite 1,000, Standard 10,000, Pro and Enterprise 50,000 per UTC
   day; delivery attempts three times that), audio, slides and documents, SEC mirror files and Bulk downloads; live
@@ -234,7 +235,7 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   `invd metrics ratios AAPL -p annual --as-of 2025-01-31 --json`.
 - **Segments**: `invd segments list AMZN -p annual --segment-id seg_operating_income_business_segment --json`
   selects one of twelve catalog categories; `--metric` selects its statement metric instead. Without `--segment-id`,
-  all categories remain eligible. Standard `list` carries currency; Pro `list-detailed` adds roles, reconciliation
+  all categories remain eligible. `list` carries currency; `list-detailed` adds roles, reconciliation
   and link evidence. `--follow-links` opts into proved rename/merge history; splits are not followed and merger
   components stay separate. New metrics are business-only; assets/goodwill are period-end, never TTM/YTD.
   Following-only `source_row_id` is a derived segment-row ID, not a raw fact citation; combine it with target

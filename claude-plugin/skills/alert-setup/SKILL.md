@@ -55,10 +55,13 @@ One message per report either way; never promise a time. The results 8-K is sepa
 gives one message for it and one for the 10-Q / 10-K, and `financials_stage` needs `final` in the list. `report_kind` in the event
 is `final` for both stages.
 
+The event of both types carries `reason.details.url`, the filing the numbers come from. It can be absent: then find the filing
+with `list_filings`, never guess a link.
+
 ### Filing-event details
 
 - Insider trades, beneficial ownership and proposed-sale notices need STANDARD; holder changes need PRO; IPO
-  stages need LITE. Pay-as-you-go follows LITE's gates. All types cap combined `ciks` and
+  stages need LITE. Existing prepaid accounts follow LITE's gates. All types cap combined `ciks` and
   `symbols` at 100; holder changes require at least one issuer subject. Never put manager CIKs in that subject list:
   use `managers` instead. An ETF series is matched by its own ticker, not its trust's CIK.
 - Insider side follows acquired A = buy and disposed D = sell. All row filters must match the same transaction.

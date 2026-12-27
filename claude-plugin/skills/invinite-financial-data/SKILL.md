@@ -106,10 +106,9 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
 - An argument that the call would not use is refused, free of charge: `error.next` is the call without it. Read the remedy
   before you send that: it says where the argument does belong (another `kind`, `scope` or `include`).
 - An error carries the API's own detail and remedy. A plan refusal names the plan the operation needs: tell the user,
-  do not try other tools to get around it. Free, Lite, Standard and Pro can use the same ordinary data operations,
+  do not try other tools to get around it. Every plan, including the Free trial, and existing prepaid accounts can use the same ordinary reads and searches within their limits,
   including the financial screener and investor-document reads and search. Free gets 100 one-time credits and
-  cannot manage or run alerts or webhooks, use WebSockets, or access Enterprise Bulk. Legacy pay-as-you-go access
-  is unchanged. Audio, slide, download, alert and streaming delivery are bounded by daily per-account budgets.
+  cannot manage or run alerts or webhooks, use WebSockets, or access Enterprise Bulk. Access does not grant display or redistribution rights. Audio, slide, download, alert and streaming delivery are bounded by daily per-account budgets.
 
 ## 5. Keep the cost down
 
