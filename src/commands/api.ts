@@ -13,7 +13,7 @@ import { holdPartial, machineMode, writeFinal, type MachineMode } from '../share
 import { confirmInPerson, readStdin } from '../shared/prompt.js';
 import { resumeOnInterrupt } from '../shared/signals.js';
 import { setJsonMode } from '../shared/spinner.js';
-import type { Manifest } from '../spec-manifest.js';
+import { accessLabel, type Manifest } from '../spec-manifest.js';
 
 const METHODS: readonly HttpMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
@@ -210,12 +210,12 @@ export function registerApiCommand(program: Command, manifest: () => Manifest): 
             dry_run: true,
             request: `${method} ${url}`,
             ...(request.body !== undefined ? { body: request.body } : {}),
-            ...(operation ? { operation: operation.operationId, tier: operation.tier, credits: operation.credits } : {}),
+            ...(operation ? { operation: operation.operationId, tier: operation.tier, free_trial: operation.freeTrial, credits: operation.credits } : {}),
             ...(effect ? { needs_person: effect } : {}),
           });
           return;
         }
-        emit(`${method} ${url}${request.body !== undefined ? `\nbody: ${JSON.stringify(request.body)}` : ''}${operation ? `\n${operation.operationId} (plan: ${operation.tier}) · ${operation.credits} credit${operation.credits === 1 ? '' : 's'} base per response` : ''}\ndry run: no request was sent`);
+        emit(`${method} ${url}${request.body !== undefined ? `\nbody: ${JSON.stringify(request.body)}` : ''}${operation ? `\n${operation.operationId} (${accessLabel(operation)}) · ${operation.credits} credit${operation.credits === 1 ? '' : 's'} base per response` : ''}\ndry run: no request was sent`);
         return;
       }
       if (effect) await confirmInPerson(`${method} ${request.path}: ${effect}`, { yes: opts.yes, input: opts.input !== false });

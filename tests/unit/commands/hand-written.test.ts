@@ -71,9 +71,15 @@ describe('invd api', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('preserves the API tier and exposes trial eligibility for a prepaid-accessible search', async () => {
+    await createProgram().parseAsync(['node', 'invd', 'api', '/v1/search/news', '--dry-run', '--json']);
+    expect(JSON.parse(out.join('\n'))).toMatchObject({ operation: 'searchNews', credits: 2, free_trial: true });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('--dry-run sends nothing and names the operation and its cost; no flag confirms a DELETE', async () => {
     await createProgram().parseAsync(['node', 'invd', 'api', '/v1/companies/AAPL', '--dry-run']);
-    expect(out.join('\n')).toContain('GET https://api.example.com/v1/companies/AAPL\ngetCompany (plan: ');
+    expect(out.join('\n')).toContain('GET https://api.example.com/v1/companies/AAPL\ngetCompany (plan: all plans, Free trial and existing prepaid accounts)');
     await expect(createProgram().parseAsync(['node', 'invd', 'api', 'DELETE', '/v1/webhooks/whk_1'])).rejects.toThrow('exit 2');
     await expect(createProgram().parseAsync(['node', 'invd', 'api', 'DELETE', '/v1/webhooks/whk_1', '--yes'])).rejects.toThrow('exit 2');
     expect(fetch).not.toHaveBeenCalled();

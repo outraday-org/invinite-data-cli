@@ -487,11 +487,6 @@ function bodyVariants(spec: Spec, schema: JsonSchema, aliases: Record<string, st
 /** The pure transform; `specText` is hashed so a stale manifest is visible on its face. */
 export function buildManifest(rawSpec: unknown, specText: string): Manifest {
   const spec = specSchema.parse(rawSpec);
-  // The legacy spec had no marker. Once the producer supplies it, absence on a route means excluded.
-  const hasFreeTrialMetadata = Object.entries(spec.paths).some(([path, item]) =>
-    path.startsWith('/v1/') && Object.entries(item).some(([method, rawOperation]) =>
-      isMethod(method) && isRecord(rawOperation) && rawOperation['x-free-trial'] === true),
-  );
   const tagDescriptions = new Map((spec.tags ?? []).map(tag => [tag.name, tag.description ?? '']));
   const operations: ManifestOperation[] = [];
   const groupTags = new Map<string, Set<string>>();
@@ -538,7 +533,7 @@ export function buildManifest(rawSpec: unknown, specText: string): Manifest {
         summary: operation.summary ?? '',
         credits: operation['x-credits'],
         tier: operation['x-tier'],
-        ...(hasFreeTrialMetadata ? { freeTrial: operation['x-free-trial'] === true } : {}),
+        freeTrial: operation['x-free-trial'] === true,
         params,
         list,
         view: cli.columns ? (list ? 'table' : 'keyValue') : 'json',
@@ -608,11 +603,7 @@ export function buildManifest(rawSpec: unknown, specText: string): Manifest {
 
   const groups = [...groupTags].map(([name, tags]) => {
     const explicit = GROUP_DESCRIPTIONS[name];
-    if (explicit !== undefined) {
-      // Preserve the published pre-parity help while its older manifest is pinned.
-      const description = name === 'segments' && !hasFreeTrialMetadata ? explicit.replace(/\.$/u, ' (PRO).') : explicit;
-      return { name, description };
-    }
+    if (explicit !== undefined) return { name, description: explicit };
     const [tag, ...more] = tags;
     if (tag === undefined || more.length > 0) {
       throw new Error(`group "${name}": spans ${tags.size} tags and has no GROUP_DESCRIPTIONS entry`);

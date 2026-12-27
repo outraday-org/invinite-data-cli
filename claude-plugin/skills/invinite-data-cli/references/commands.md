@@ -4,7 +4,7 @@ One example per command, generated from the CLI's command manifest. `invd <group
 with the API's descriptions, the credit cost and the plan; values like `evt_01JC8M2X` are the spec's examples, replace
 them with real ids. The `invinite-data-cli` skill gives the grammar, output flags and exit codes.
 
-Segment reads use `invd segments list` (Standard) or `invd segments list-detailed` (Pro), with a company and
+Segment reads use `invd segments list` or `invd segments list-detailed`, with a company and
 `--period`. `--segment-id` selects a catalog segment category; `--metric` selects the statement metric.
 `--follow-links` is optional and defaults off; use `--json` for roles, reconciliation and complete link evidence.
 Preserve followed source-row identity together with target dimensions; do not merge components by target label alone.

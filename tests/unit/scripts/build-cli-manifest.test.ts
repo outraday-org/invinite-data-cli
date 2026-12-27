@@ -327,9 +327,9 @@ describe('tiers (Data API 9.0: free, lite, standard, pro, enterprise)', () => {
     const manifest = build(spec);
     expect(op(manifest, 'listThings')?.freeTrial).toBe(true);
     expect(op(manifest, 'getThing')?.freeTrial).toBe(false);
-    expect(help(spec, 'things', 'list')).toContain('plan: lite · Free trial: eligible');
+    expect(help(spec, 'things', 'list')).toContain('plan: all plans, Free trial and existing prepaid accounts');
     expect(help(spec, 'things', 'get')).toContain('plan: enterprise · Free trial: excluded');
-    expect(help(tiered(), 'things', 'list')).not.toContain('Free trial:');
+    expect(help(tiered(), 'things', 'list')).toContain('Free trial: excluded');
   });
 
   it('the help line prints the tier raw: lite, enterprise', () => {

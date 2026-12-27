@@ -57,6 +57,7 @@ import {
 import { attributeName, GLOBAL_PARAM_FLAGS } from './spec-flags.js';
 import { checkValue, isCalendarDay, listChoices, valueError } from './spec-values.js';
 import {
+  accessLabel,
   commandName,
   exampleValue,
   type GuidanceMetrics,
@@ -247,9 +248,6 @@ export function parseFiscalPeriod(text: string): { fiscalYear: string; fiscalQua
 const helpExamples = (lines: readonly string[]) => `Examples:\n${lines.map(line => `  $ ${line}`).join('\n')}\n`;
 
 const creditLabel = (credits: number) => `${credits} credit${credits === 1 ? '' : 's'}`;
-
-const accessLabel = (operation: ManifestOperation) =>
-  `plan: ${operation.tier}${operation.freeTrial === undefined ? '' : ` · Free trial: ${operation.freeTrial ? 'eligible' : 'excluded'}`}`;
 
 export function helpFooter(operations: readonly ManifestOperation[]): string {
   const [first] = operations;
@@ -558,7 +556,7 @@ function printPlan(operation: ManifestOperation, plan: Plan, settings: OutputSet
       request: describeRequest(plan.request),
       operation: operation.operationId,
       tier: operation.tier,
-      ...(operation.freeTrial === undefined ? {} : { free_trial: operation.freeTrial }),
+      free_trial: operation.freeTrial,
       credits: operation.credits,
       ...(plan.request.body !== undefined ? { body: plan.request.body } : {}),
     },

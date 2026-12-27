@@ -22,8 +22,8 @@ how the tone changed, or where something was said.
   `event_id`. No `list_events` call is needed first. The event itself is on every plan, the Free trial included (1 credit).
 - The event names its filings: `results_filing` (the earnings 8-K / 6-K) and `periodic_report` (the 10-Q / 10-K,
   null until filed). Read one with `read_filing accession=<…>`.
-- `include` adds parts; each is a separate billed operation. Free, Lite, Standard and Pro can read the parts below
-  within the daily media budgets for audio and slides. Use only the parts needed; legacy pay-as-you-go entitlements differ.
+- `include` adds parts; each is a separate billed operation. Every plan, including the Free trial, and existing prepaid accounts can read the parts below
+  within the daily media budgets for audio and slides. Use only the parts needed.
 
 | Part | What it is | Credits |
 |---|---|---|

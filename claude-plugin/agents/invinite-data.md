@@ -48,7 +48,7 @@ the `invd` CLI (version 21.0 or later) and return it in a clean, structured form
 - Segments: select a catalog category with `--segment-id`, not `--metric`. The twelve categories include
   business-only operating income, D&A, assets, goodwill and capex; assets/goodwill are period-end, never TTM/YTD.
   `invd segments list AMZN -p annual --segment-id seg_operating_income_business_segment --json` carries currency
-  on Standard; `list-detailed` needs Pro for roles, reconciliation and link evidence. `--follow-links` adds proved
+  on every plan; `list-detailed` adds roles, reconciliation and link evidence. `--follow-links` adds proved
   rename/merge history, never splits. Keep each followed `source_row_id` plus target dimensions distinct; that ID
   names a derived segment row, not a raw SEC fact. Evidence proves its listed overlaps, not every historical value.
 - Keep each news item's `attribution` (publisher, `source_url`, `published_at`, form + accession of a filing) so the
