@@ -1,6 +1,6 @@
 # invinite-data-cli (`invd`)
 
-CLI **21.7.0 / plugin 0.66.0** adopt the raw XBRL facts and notes Data API contract (backend `tasks/2-raw-xbrl-facts-and-notes/` task 10):
+CLI **21.7.0 / plugin 0.66.0** adopt the raw XBRL facts and notes Data API contract (backend `tasks/X-2-raw-xbrl-facts-and-notes/` task 10):
 six new generated commands — the `xbrl` group (`xbrl concepts`, `xbrl facts`, `xbrl notes`, `xbrl note`, `xbrl note-diff`) and
 `catalog note-topics` — plus six new filter flags (`--axis`, `--member`, `--period-end-gte`, `--period-end-lte`, `--dimensions`,
 `--is-custom` / `--no-is-custom`) on `filings facts` and `filings notes`; 186 operations. `listXbrlConcepts`, `listXbrlFacts`, and
