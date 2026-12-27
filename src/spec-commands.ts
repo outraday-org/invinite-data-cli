@@ -556,7 +556,7 @@ function printPlan(operation: ManifestOperation, plan: Plan, settings: OutputSet
       request: describeRequest(plan.request),
       operation: operation.operationId,
       tier: operation.tier,
-      ...(operation.freeTrial === undefined ? {} : { free_trial: operation.freeTrial }),
+      free_trial: operation.freeTrial,
       credits: operation.credits,
       ...(plan.request.body !== undefined ? { body: plan.request.body } : {}),
     },

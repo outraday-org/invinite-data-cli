@@ -110,8 +110,8 @@ const manifestOperationSchema = z.object({
   credits: z.number().nonnegative(),
   /** The spec's `x-tier` (free, lite, standard, pro, enterprise), retained as-is for machine output. */
   tier: z.string(),
-  /** Explicit Free trial reach; missing only when the pinned spec predates `x-free-trial`. */
-  freeTrial: z.boolean().optional(),
+  /** A missing `x-free-trial` marker never grants trial access. */
+  freeTrial: z.boolean().default(false),
   params: z.array(manifestParamSchema),
   /** The parameter the first positional fills: a company list (`AAPL MSFT` → `company=AAPL,MSFT`), a member id, `q`. */
   positional: z.object({
@@ -173,7 +173,7 @@ export type ManifestOperation = z.infer<typeof manifestOperationSchema>;
 export const accessLabel = (operation: Pick<ManifestOperation, 'tier' | 'freeTrial'>) =>
   operation.freeTrial
     ? 'plan: all plans, Free trial and existing prepaid accounts'
-    : `plan: ${operation.tier}${operation.freeTrial === false ? ' · Free trial: excluded' : ''}`;
+    : `plan: ${operation.tier} · Free trial: excluded`;
 export type Manifest = z.infer<typeof manifestSchema>;
 
 /** A param's spec example as its flag takes it: an array comma-joined, anything else as its text. */
