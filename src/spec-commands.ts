@@ -1106,6 +1106,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     ...(operation.operationId === TRANSCRIPT ? { transcript: true } : {}),
     ...(portfolioKindOf(operation.operationId) ? { portfolio: portfolioKindOf(operation.operationId)! } : {}),
     ...(plan.screenMatrix ? { screenMatrix: plan.screenMatrix } : {}),
+    ...(operation.operationId === 'getNoteDiff' ? { noteDiff: true } : {}),
   };
   const first = await apiCall(plan.request);
   const coverageScope = coverageScopeOf(operation, plan.request);

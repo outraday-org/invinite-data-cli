@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Invinite API",
-    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md); a paid Data plan is required. `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits. Each account logs up to 1000 (LITE), 10000 (STANDARD) or 50000 (PRO) matches per UTC day, or its Enterprise contract value; later matches are neither logged nor delivered (one `account.fire_cap_reached` per day). Delivery attempts per day are 3 times that. At most 60 fires per alert per rolling hour (beyond: counted in the next fire's `suppressed_since_last`). An end user's `max_fires_per_day` caps that user: beyond it `delivery_skipped: alert_user_fire_cap`.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nMarket data: Prices, price-performance, technical (moving averages, RSI, average true range, beta, relative volume, all-time high) and valuation figures are Invinite's own computations from its stored daily prices and volumes; listing facts (shares outstanding, free float, short interest, average volume) and short-interest dates come from the market-data vendor, standardised by Invinite. The company screen serves them under the display right, with attribution.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Politician trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Politicians, Ownership, Filings, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
+    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md); a paid Data plan is required. `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits. Each account logs up to 1000 (LITE), 10000 (STANDARD) or 50000 (PRO) matches per UTC day, or its Enterprise contract value; later matches are neither logged nor delivered (one `account.fire_cap_reached` per day). Delivery attempts per day are 3 times that. At most 60 fires per alert per rolling hour (beyond: counted in the next fire's `suppressed_since_last`). An end user's `max_fires_per_day` caps that user: beyond it `delivery_skipped: alert_user_fire_cap`.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nMarket data: Prices, price-performance, technical (moving averages, RSI, average true range, beta, relative volume, all-time high) and valuation figures are Invinite's own computations from its stored daily prices and volumes; listing facts (shares outstanding, free float, short interest, average volume) and short-interest dates come from the market-data vendor, standardised by Invinite. The company screen serves them under the display right, with attribution.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Politician trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Politicians, Ownership, Filings, XBRL, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
     "version": "2026-12-21"
   },
   "components": {
@@ -606,6 +606,14 @@
         "type": "object",
         "description": "Documented provenance a customer needs (R11); never an internal path or resolver id",
         "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "xbrl",
+              "sec_dataset"
+            ],
+            "description": "Origin of the served rows: `xbrl` (direct XBRL extract) or `sec_dataset` (SEC Financial Statement and Notes dataset)"
+          },
           "dataset_release": {
             "type": "string",
             "description": "The SEC dataset release the rows come from",
@@ -4969,6 +4977,16 @@
             "type": "string",
             "description": "XBRL member",
             "example": "us-gaap:ProductMember"
+          },
+          "axis_concept": {
+            "type": "string",
+            "description": "Qualified XBRL axis concept (`prefix:Name`) when known; null for SEC dataset rows",
+            "nullable": true
+          },
+          "member_concept": {
+            "type": "string",
+            "description": "Qualified XBRL member concept (`prefix:Name`) when known; null for SEC dataset rows",
+            "nullable": true
           }
         },
         "title": "Dimension"
@@ -7936,8 +7954,23 @@
         "properties": {
           "tag": {
             "type": "string",
-            "description": "XBRL concept",
-            "example": "us-gaap:Revenues"
+            "description": "Bare XBRL concept name without taxonomy prefix (see `concept` for the qualified `prefix:Name` when known)",
+            "example": "NetIncomeLoss"
+          },
+          "concept": {
+            "type": "string",
+            "description": "Qualified XBRL concept (`prefix:Name`); null while the SEC dataset does not name a custom taxonomy prefix",
+            "example": "us-gaap:NetIncomeLoss",
+            "nullable": true
+          },
+          "is_custom": {
+            "type": "boolean",
+            "description": "true when the concept is defined by the filer's own extension taxonomy"
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable XBRL concept label when available",
+            "nullable": true
           },
           "value": {
             "type": "number",
@@ -7953,6 +7986,10 @@
             "type": "integer",
             "description": "XBRL decimals",
             "nullable": true
+          },
+          "is_exact": {
+            "type": "boolean",
+            "description": "true when the filed XBRL decimals attribute is INF (exact, unrounded; `decimals` is null)"
           },
           "period_start": {
             "type": "string",
@@ -8002,11 +8039,37 @@
         "properties": {
           "tag": {
             "type": "string",
-            "description": "XBRL text-block concept"
+            "description": "Bare XBRL text-block concept name without taxonomy prefix (see `concept` for the qualified `prefix:Name` when known)",
+            "example": "RevenueRecognitionPolicyTextBlock"
+          },
+          "concept": {
+            "type": "string",
+            "description": "Qualified XBRL concept (`prefix:Name`); null while the SEC dataset does not name a custom taxonomy prefix",
+            "example": "us-gaap:RevenueRecognitionPolicyTextBlock",
+            "nullable": true
+          },
+          "is_custom": {
+            "type": "boolean",
+            "description": "true when the concept is defined by the filer's own extension taxonomy"
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable XBRL concept label when available",
+            "nullable": true
           },
           "text": {
             "type": "string",
             "description": "The data set's plain text (markup removed by the SEC; some typography of the original can be missing)"
+          },
+          "language": {
+            "type": "string",
+            "description": "BCP 47 language tag when stated (e.g. `en-US`)",
+            "nullable": true
+          },
+          "level": {
+            "type": "integer",
+            "description": "Disclosure detail level (1 = note, 2 = policy, 3 = table, 4 = detail); null for SEC dataset rows",
+            "nullable": true
           },
           "period_end": {
             "type": "string",
@@ -39016,7 +39079,7 @@
           },
           "url": {
             "nullable": true,
-            "description": "Filing URL.",
+            "description": "Link to the filing. Stage `detected`: its index page on SEC, because no copy is stored yet. Stage `processed`: our stored copy, else its page on SEC.",
             "type": "string"
           },
           "stage": {
@@ -39253,7 +39316,7 @@
           },
           "url": {
             "nullable": true,
-            "description": "Filing URL.",
+            "description": "Link to the filing: our stored copy, else its page on SEC.",
             "type": "string"
           },
           "snippet": {
@@ -40798,7 +40861,8 @@
                   "actual": 1100000,
                   "prior_actual": 900000
                 }
-              ]
+              ],
+              "url": "https://storage.invinite.com/filing_htmls/320193_0000320193-26-000123_10-K.html"
             }
           },
           "source": {
@@ -40863,6 +40927,11 @@
               ],
               "additionalProperties": false
             }
+          },
+          "url": {
+            "nullable": true,
+            "description": "Link to the filing the numbers come from (the results 8-K, or the 10-Q / 10-K): our stored copy, else the page on SEC. Absent when the source names no filing.",
+            "type": "string"
           }
         },
         "required": [
@@ -40966,7 +41035,8 @@
               "net_income": 100000,
               "net_income_yoy_pct": 5,
               "eps": 1.1,
-              "eps_yoy_pct": 10
+              "eps_yoy_pct": 10,
+              "url": "https://storage.invinite.com/filing_htmls/320193_0000320193-26-000123_10-K.html"
             }
           },
           "source": {
@@ -41031,6 +41101,11 @@
             "nullable": true,
             "description": "EPS year-over-year percent change.",
             "type": "number"
+          },
+          "url": {
+            "nullable": true,
+            "description": "Link to the filing the numbers come from (the results 8-K, or the 10-Q / 10-K): our stored copy, else the page on SEC. Absent when the source names no filing.",
+            "type": "string"
           }
         },
         "required": [
@@ -48205,6 +48280,547 @@
           }
         }
       },
+      "XbrlConcept": {
+        "type": "object",
+        "title": "XbrlConcept",
+        "description": "Public metadata for one XBRL concept reported by a company",
+        "additionalProperties": false,
+        "required": [
+          "concept",
+          "is_custom",
+          "kind",
+          "label",
+          "fact_count",
+          "filing_count",
+          "units",
+          "axes",
+          "first_period_end",
+          "last_period_end",
+          "last_filed"
+        ],
+        "properties": {
+          "concept": {
+            "type": "string",
+            "description": "Qualified XBRL concept (`prefix:Name`)",
+            "example": "us-gaap:Revenues"
+          },
+          "is_custom": {
+            "type": "boolean",
+            "description": "true when defined by the filer's own extension taxonomy"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "numeric",
+              "text"
+            ],
+            "description": "Whether facts of this concept are numeric or text"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "description": "Human-readable XBRL label when available"
+          },
+          "fact_count": {
+            "type": "integer",
+            "description": "Total surviving facts reported for this concept"
+          },
+          "filing_count": {
+            "type": "integer",
+            "description": "Distinct filings reporting this concept"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Units of measure observed for this concept"
+          },
+          "axes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Dimension axes observed for this concept"
+          },
+          "first_period_end": {
+            "type": "string",
+            "format": "date",
+            "description": "Earliest period end or instant date reported"
+          },
+          "last_period_end": {
+            "type": "string",
+            "format": "date",
+            "description": "Latest period end or instant date reported"
+          },
+          "last_filed": {
+            "type": "string",
+            "format": "date",
+            "description": "Filing date of the most recent filing reporting this concept"
+          }
+        }
+      },
+      "XbrlFact": {
+        "type": "object",
+        "title": "XbrlFact",
+        "description": "One as-filed numeric or text XBRL fact from a company's SEC filings",
+        "additionalProperties": false,
+        "required": [
+          "concept",
+          "label",
+          "is_custom",
+          "value",
+          "value_text",
+          "text",
+          "language",
+          "unit",
+          "decimals",
+          "is_exact",
+          "period_start",
+          "period_end",
+          "instant",
+          "duration",
+          "dimensions",
+          "accession",
+          "form",
+          "filing_date"
+        ],
+        "properties": {
+          "concept": {
+            "type": "string",
+            "description": "Qualified XBRL concept (`prefix:Name`)",
+            "example": "us-gaap:CryptoAssetFairValue"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "description": "Human-readable XBRL concept label when available"
+          },
+          "is_custom": {
+            "type": "boolean",
+            "description": "true when defined by the filer's own extension taxonomy"
+          },
+          "value": {
+            "type": "number",
+            "nullable": true,
+            "description": "Numeric value as a JSON number; null for nil or text facts (use `value_text` for exact precision above 2^53)"
+          },
+          "value_text": {
+            "type": "string",
+            "nullable": true,
+            "description": "Exact decimal string as filed before numeric conversion; null for nil or text facts"
+          },
+          "text": {
+            "type": "string",
+            "nullable": true,
+            "description": "Text value for text facts; null for numeric or nil facts"
+          },
+          "language": {
+            "type": "string",
+            "nullable": true,
+            "description": "BCP 47 language tag when stated (e.g. `en-US`)"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "description": "Unit of measure for numeric facts; null for text facts"
+          },
+          "decimals": {
+            "type": "integer",
+            "nullable": true,
+            "description": "XBRL decimals attribute; null for INF, nil or text facts"
+          },
+          "is_exact": {
+            "type": "boolean",
+            "description": "true when the filed XBRL decimals attribute is INF (exact, unrounded)"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Start date of a duration fact; null for instants"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "End date of a duration fact; null for instants"
+          },
+          "instant": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Date of an instant fact; null for durations"
+          },
+          "duration": {
+            "type": "string",
+            "enum": [
+              "instant",
+              "quarter",
+              "half_year",
+              "nine_months",
+              "year",
+              "other"
+            ],
+            "description": "Duration bucket (`instant`, `quarter`, `half_year`, `nine_months`, `year`, `other`)"
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Dimension"
+            },
+            "description": "Axis / member pairs; empty = consolidated"
+          },
+          "accession": {
+            "type": "string",
+            "description": "SEC filing accession number",
+            "example": "0001050446-26-000020"
+          },
+          "form": {
+            "type": "string",
+            "description": "SEC form type",
+            "example": "10-K"
+          },
+          "filing_date": {
+            "type": "string",
+            "format": "date",
+            "description": "SEC filing date",
+            "example": "2026-02-19"
+          }
+        }
+      },
+      "XbrlNote": {
+        "type": "object",
+        "title": "XbrlNote",
+        "description": "Metadata summary for one XBRL footnote or text-block disclosure",
+        "additionalProperties": false,
+        "required": [
+          "note_id",
+          "language",
+          "topics",
+          "level",
+          "title",
+          "concept",
+          "is_custom",
+          "period_end",
+          "accession",
+          "form",
+          "filing_date",
+          "characters"
+        ],
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "description": "Composite note identifier (`{accession}_{block_id}`)",
+            "example": "0001050446-26-000020_3f2a9c01d4e7"
+          },
+          "language": {
+            "type": "string",
+            "nullable": true,
+            "description": "BCP 47 language tag when stated (e.g. `en-US`)"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Curated topic slugs matching this disclosure"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "note",
+              "policy",
+              "table",
+              "detail",
+              "cover",
+              "statement"
+            ],
+            "nullable": true,
+            "description": "Disclosure detail level (`note`, `policy`, `table`, `detail`, `cover`, `statement`) or null"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "description": "Disclosure title from the filing presentation when available"
+          },
+          "concept": {
+            "type": "string",
+            "description": "Qualified XBRL text-block concept (`prefix:Name`)",
+            "example": "us-gaap:DebtDisclosureTextBlock"
+          },
+          "is_custom": {
+            "type": "boolean",
+            "description": "true when defined by the filer's own extension taxonomy"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Period end or instant date of the disclosure"
+          },
+          "accession": {
+            "type": "string",
+            "description": "SEC filing accession number",
+            "example": "0001050446-26-000020"
+          },
+          "form": {
+            "type": "string",
+            "description": "SEC form type",
+            "example": "10-K"
+          },
+          "filing_date": {
+            "type": "string",
+            "format": "date",
+            "description": "SEC filing date",
+            "example": "2026-02-19"
+          },
+          "characters": {
+            "type": "integer",
+            "description": "Unicode character length of the rendered Markdown text"
+          }
+        }
+      },
+      "XbrlNoteDetail": {
+        "type": "object",
+        "title": "XbrlNoteDetail",
+        "description": "Full Markdown text and metadata for one XBRL footnote disclosure",
+        "additionalProperties": false,
+        "required": [
+          "note_id",
+          "language",
+          "topics",
+          "level",
+          "title",
+          "concept",
+          "is_custom",
+          "period_end",
+          "accession",
+          "form",
+          "filing_date",
+          "characters",
+          "text",
+          "source_url"
+        ],
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "description": "Composite note identifier (`{accession}_{block_id}`)",
+            "example": "0001050446-26-000020_3f2a9c01d4e7"
+          },
+          "language": {
+            "type": "string",
+            "nullable": true,
+            "description": "BCP 47 language tag when stated (e.g. `en-US`)"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Curated topic slugs matching this disclosure"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "note",
+              "policy",
+              "table",
+              "detail",
+              "cover",
+              "statement"
+            ],
+            "nullable": true,
+            "description": "Disclosure detail level (`note`, `policy`, `table`, `detail`, `cover`, `statement`) or null"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "description": "Disclosure title from the filing presentation when available"
+          },
+          "concept": {
+            "type": "string",
+            "description": "Qualified XBRL text-block concept (`prefix:Name`)",
+            "example": "us-gaap:DebtDisclosureTextBlock"
+          },
+          "is_custom": {
+            "type": "boolean",
+            "description": "true when defined by the filer's own extension taxonomy"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Period end or instant date of the disclosure"
+          },
+          "accession": {
+            "type": "string",
+            "description": "SEC filing accession number",
+            "example": "0001050446-26-000020"
+          },
+          "form": {
+            "type": "string",
+            "description": "SEC form type",
+            "example": "10-K"
+          },
+          "filing_date": {
+            "type": "string",
+            "format": "date",
+            "description": "SEC filing date",
+            "example": "2026-02-19"
+          },
+          "characters": {
+            "type": "integer",
+            "description": "Unicode character length of the rendered Markdown text"
+          },
+          "text": {
+            "type": "string",
+            "description": "Rendered Markdown text of the footnote, including Markdown tables"
+          },
+          "source_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Verified public URL of the primary filing document"
+          }
+        }
+      },
+      "XbrlNoteDiff": {
+        "type": "object",
+        "title": "XbrlNoteDiff",
+        "description": "Paragraph and table-row comparison between one XBRL note and its counterpart",
+        "additionalProperties": false,
+        "required": [
+          "note",
+          "against",
+          "summary",
+          "changes"
+        ],
+        "properties": {
+          "note": {
+            "$ref": "#/components/schemas/XbrlNote"
+          },
+          "against": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/XbrlNote"
+                  }
+                ],
+                "description": "The counterpart note compared against; null when no prior-period counterpart exists"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/XbrlNoteDiffSummary"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/XbrlNoteDiffChange"
+            },
+            "description": "Ordered list of added, removed and changed paragraphs or table rows"
+          }
+        }
+      },
+      "XbrlNoteDiffSummary": {
+        "type": "object",
+        "title": "XbrlNoteDiffSummary",
+        "description": "Aggregate paragraph and table-row change counts for a note comparison",
+        "additionalProperties": false,
+        "required": [
+          "added",
+          "removed",
+          "changed",
+          "unchanged"
+        ],
+        "properties": {
+          "added": {
+            "type": "integer",
+            "description": "Number of added paragraphs or table rows"
+          },
+          "removed": {
+            "type": "integer",
+            "description": "Number of removed paragraphs or table rows"
+          },
+          "changed": {
+            "type": "integer",
+            "description": "Number of changed paragraphs or table rows"
+          },
+          "unchanged": {
+            "type": "integer",
+            "description": "Number of unchanged paragraphs or table rows"
+          }
+        }
+      },
+      "XbrlNoteDiffChange": {
+        "type": "object",
+        "title": "XbrlNoteDiffChange",
+        "description": "One paragraph or table-row change between two XBRL notes",
+        "additionalProperties": false,
+        "required": [
+          "op",
+          "numbers_only",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "added",
+              "removed",
+              "changed"
+            ],
+            "description": "Kind of change"
+          },
+          "numbers_only": {
+            "type": "boolean",
+            "description": "true when only numeric figures changed between `before` and `after`"
+          },
+          "before": {
+            "type": "string",
+            "nullable": true,
+            "description": "Text before the change (null for `added`)"
+          },
+          "after": {
+            "type": "string",
+            "nullable": true,
+            "description": "Text after the change (null for `removed`)"
+          }
+        }
+      },
+      "NoteTopicEntry": {
+        "type": "object",
+        "title": "NoteTopicEntry",
+        "description": "One curated XBRL note topic in the topic catalog",
+        "additionalProperties": false,
+        "required": [
+          "topic",
+          "label",
+          "caveat"
+        ],
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "Topic slug accepted by `GET /v1/notes?topic=`",
+            "example": "debt"
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable topic label",
+            "example": "Debt & Borrowings"
+          },
+          "caveat": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional caveat explaining when disclosures may appear under another topic or outside footnotes"
+          }
+        }
+      },
       "WebSocketSubscribeMacro": {
         "type": "object",
         "properties": {
@@ -52126,6 +52742,7 @@
                               "politicians",
                               "ownership",
                               "filings",
+                              "xbrl",
                               "bulk_data",
                               "events",
                               "call_analytics",
@@ -71287,7 +71904,7 @@
         "tags": [
           "Financials"
         ],
-        "description": "List financial values by business or geographic segment.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal. fiscal_quarter picks one quarter of a single fiscal year (quarterly, ytd or ttm).\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
+        "description": "List financial values by business or geographic segment.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal. fiscal_quarter picks one quarter of a single fiscal year (quarterly, ytd or ttm).\n\nSegment operating income need not sum to consolidated income. Detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
         "parameters": [
           {
             "schema": {
@@ -71709,7 +72326,7 @@
         "tags": [
           "Financials"
         ],
-        "description": "List segment values with their source filing and XBRL tag.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal. fiscal_quarter picks one quarter of a single fiscal year (quarterly, ytd or ttm).\n\nSegment operating income need not sum to consolidated income. PRO detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
+        "description": "List segment values with their source filing and XBRL tag.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal. fiscal_quarter picks one quarter of a single fiscal year (quarterly, ytd or ttm).\n\nSegment operating income need not sum to consolidated income. Detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
         "parameters": [
           {
             "schema": {
@@ -73959,7 +74576,7 @@
         "tags": [
           "Filings"
         ],
-        "description": "List the numeric XBRL facts reported in one SEC filing.\n\nPass the accession and optionally narrow by `tag`. Repeated tags for the same fact are collapsed. The SEC Financial Statement and Notes dataset is published monthly. Until a release covers the filing date, coverage is `pending` and `meta.coverage.through` gives the latest covered date.\n\n`date_precision=day` means the dataset's offsets recover the filed dates. If the offsets cannot resolve whole days, the dates retain the dataset's month-end rounding and `date_precision` is `month`.",
+        "description": "List the numeric XBRL facts reported in one SEC filing.\n\nPass the accession and optionally narrow by `tag` (bare or prefixed, e.g. `us-gaap:NetIncomeLoss`), `axis`, `member`, `dimensions`, `is_custom`, or `period_end.gte`/`.lte`. Repeated tags for the same fact are collapsed.\n\nServed from our own filing XBRL extract when available (`source: xbrl`, exact dates, dimensions and custom tags), with the SEC Financial Statement and Notes dataset as fallback for unextracted filings (`source: sec_dataset`). When neither covers the filing yet, coverage is `pending` and `meta.coverage.through` gives the latest covered date.\n\n`date_precision=day` means exact filed dates are available. On dataset fallback rows whose offsets cannot resolve whole days, the dates retain month-end rounding and `date_precision` is `month`.",
         "parameters": [
           {
             "schema": {
@@ -73968,8 +74585,75 @@
             "in": "query",
             "name": "tag",
             "required": false,
-            "description": "Concepts, comma list",
-            "example": "us-gaap:Revenues"
+            "description": "XBRL concepts, comma list (bare `NetIncomeLoss` or qualified `us-gaap:NetIncomeLoss`)",
+            "example": "us-gaap:NetIncomeLoss"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "axis",
+            "required": false,
+            "description": "XBRL dimension axis, comma list (bare name or prefix:Name; optional Axis suffix normalized on FSN rows)",
+            "example": "srt:ProductOrServiceAxis"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "member",
+            "required": false,
+            "description": "XBRL dimension member, comma list (bare name or prefix:Name; matched on the same pair as axis when both are given)",
+            "example": "us-gaap:ProductMember"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "period_end.gte",
+            "required": false,
+            "description": "Period end (or instant) on or after this date (YYYY-MM-DD, inclusive)",
+            "example": "2025-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "period_end.lte",
+            "required": false,
+            "description": "Period end (or instant) on or before this date (YYYY-MM-DD, inclusive)",
+            "example": "2026-12-31"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "none",
+                "any"
+              ],
+              "default": "any"
+            },
+            "in": "query",
+            "name": "dimensions",
+            "required": false,
+            "description": "Dimension filter: `none` = consolidated facts without dimensions only (unknown or truncated dimensions excluded), `any` = all facts (default)",
+            "example": "none"
+          },
+          {
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "is_custom",
+            "required": false,
+            "description": "Filter by filer extension tags (`true` = custom concepts only, `false` = standard taxonomy concepts only)",
+            "example": false
           },
           {
             "schema": {
@@ -74176,8 +74860,75 @@
             "in": "query",
             "name": "tag",
             "required": false,
-            "description": "Concepts, comma list",
+            "description": "XBRL concepts, comma list (bare `NetIncomeLoss` or qualified `us-gaap:NetIncomeLoss`)",
             "example": "us-gaap:RevenueRecognitionPolicyTextBlock"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "axis",
+            "required": false,
+            "description": "XBRL dimension axis, comma list (bare name or prefix:Name; optional Axis suffix normalized on FSN rows)",
+            "example": "srt:ProductOrServiceAxis"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "member",
+            "required": false,
+            "description": "XBRL dimension member, comma list (bare name or prefix:Name; matched on the same pair as axis when both are given)",
+            "example": "us-gaap:ProductMember"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "period_end.gte",
+            "required": false,
+            "description": "Period end (or instant) on or after this date (YYYY-MM-DD, inclusive)",
+            "example": "2025-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "period_end.lte",
+            "required": false,
+            "description": "Period end (or instant) on or before this date (YYYY-MM-DD, inclusive)",
+            "example": "2026-12-31"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "none",
+                "any"
+              ],
+              "default": "any"
+            },
+            "in": "query",
+            "name": "dimensions",
+            "required": false,
+            "description": "Dimension filter: `none` = consolidated facts without dimensions only (unknown or truncated dimensions excluded), `any` = all facts (default)",
+            "example": "none"
+          },
+          {
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "is_custom",
+            "required": false,
+            "description": "Filter by filer extension tags (`true` = custom concepts only, `false` = standard taxonomy concepts only)",
+            "example": false
           },
           {
             "schema": {
@@ -75456,6 +76207,1431 @@
             "shares",
             "value_usd",
             "weight_pct"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/xbrl/concepts": {
+      "get": {
+        "operationId": "listXbrlConcepts",
+        "summary": "List XBRL concepts of a company",
+        "tags": [
+          "XBRL"
+        ],
+        "description": "List every XBRL concept a company has reported across its periodic filings, with counts, units and axes.\n\nFilter by name or label (`q`), extension status (`is_custom`), value kind (`numeric` or `text`), or dimension `axis`. Standard and company-specific custom concepts are both returned with qualified `prefix:Name` identifiers.\n\nA company whose pack is not built yet answers an empty page with `meta.coverage.state: pending`. A page whose newest filing is not yet included answers `meta.coverage.state: partial` with `meta.missing_accessions`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "company",
+            "required": true,
+            "description": "Ticker (`AAPL`) or CIK of ONE company (all digits, any padding). Required.",
+            "example": "AAPL"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Filter concepts by exact name, prefix or label words",
+            "example": "Revenue"
+          },
+          {
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "is_custom",
+            "required": false,
+            "description": "Filter to filer extension concepts (`true`) or standard taxonomy concepts (`false`)",
+            "example": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "numeric",
+                "text"
+              ]
+            },
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "description": "Filter by value kind (`numeric` or `text`)",
+            "example": "numeric"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "in": "query",
+            "name": "axis",
+            "required": false,
+            "description": "Filter to concepts reported with this dimension axis",
+            "example": "ProductOrServiceAxis"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Rows per page (default 100, max 200)",
+            "example": 100
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "example": "eyJ2IjoyfQ"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of XBRL concepts",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "A page of XbrlConcept rows (the list envelope, R3)",
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "has_more",
+                    "next_cursor",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "description": "The rows of this page",
+                      "items": {
+                        "$ref": "#/components/schemas/XbrlConcept"
+                      }
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "true when a next page exists"
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "description": "Opaque cursor of the next page; null on the last page",
+                      "nullable": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Page metadata",
+                      "properties": {
+                        "coverage": {
+                          "$ref": "#/components/schemas/MetaCoverage"
+                        },
+                        "missing_accessions": {
+                          "type": "array",
+                          "description": "Accessions of recent filings not yet included in the company pack",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "redistribute",
+        "x-cache-control": "private, max-age=300",
+        "x-cli": {
+          "group": "xbrl",
+          "action": "concepts",
+          "positional": "company",
+          "flags": {
+            "q": "q",
+            "is_custom": "c",
+            "kind": "k",
+            "axis": "a",
+            "limit": "l"
+          },
+          "columns": [
+            "concept",
+            "kind",
+            "is_custom",
+            "fact_count",
+            "last_period_end"
+          ]
+        },
+        "x-example-params": [
+          "kind"
+        ]
+      }
+    },
+    "/v1/xbrl/facts": {
+      "get": {
+        "operationId": "listXbrlFacts",
+        "summary": "List as-filed XBRL facts over time",
+        "tags": [
+          "XBRL"
+        ],
+        "description": "List as-filed numeric and text XBRL facts of one company across filings, with segments and custom tags.\n\nValues are as filed, in the filer's currency and not adjusted for splits; use `/v1/financials/*` for comparable figures. Use `as_of` for a point-in-time backtest and `select` (`latest`, `first`, `all`) to control per-period selection.\n\nPass up to 10 comma-separated concepts in `concept`, or omit `concept` with `filing` or `filing_date.gte` to traverse every fact of those filings (implicit `select=all`). Consolidated totals (`dimensions=none`) are returned by default unless `axis`, `member` or `dimensions=any` is given.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "company",
+            "required": true,
+            "description": "Ticker (`AAPL`) or CIK of ONE company (all digits, any padding). Required.",
+            "example": "AAPL"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "concept",
+            "required": false,
+            "description": "Comma list of up to 10 bare or qualified XBRL concepts (required unless `filing` or `filing_date.gte` is set)",
+            "example": "us-gaap:Revenues"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "axis",
+            "required": false,
+            "description": "Comma list of dimension axes to match (implies `dimensions=any` unless `dimensions` is set)",
+            "example": "ProductOrServiceAxis"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "member",
+            "required": false,
+            "description": "Comma list of dimension members to match (implies `dimensions=any` unless `dimensions` is set)",
+            "example": "IPhoneMember"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "none",
+                "any"
+              ]
+            },
+            "in": "query",
+            "name": "dimensions",
+            "required": false,
+            "description": "`none` = consolidated facts without dimensions (default unless `axis`/`member` is set); `any` = include dimensional facts",
+            "example": "none"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "instant",
+                "quarter",
+                "half_year",
+                "nine_months",
+                "year",
+                "other"
+              ]
+            },
+            "in": "query",
+            "name": "duration",
+            "required": false,
+            "description": "Filter by period duration bucket",
+            "example": "year"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "period_end.gte",
+            "required": false,
+            "description": "Include facts whose period end or instant date is on or after this date",
+            "example": "2020-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "period_end.lte",
+            "required": false,
+            "description": "Include facts whose period end or instant date is on or before this date",
+            "example": "2025-12-31"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "query",
+            "name": "unit",
+            "required": false,
+            "description": "Filter numeric facts by unit of measure (e.g. `USD`, `shares`)",
+            "example": "USD"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "latest",
+                "first",
+                "all"
+              ]
+            },
+            "in": "query",
+            "name": "select",
+            "required": false,
+            "description": "Per-period selection: `latest` (default), `first` or `all` (implicit `all` with `filing` or `filing_date.gte`)",
+            "example": "latest"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point-in-time cutoff date: consider only filings filed on or before this date",
+            "example": "2025-06-30"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{10}-\\d{2}-\\d{6}$"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "One filing accession to read all (or selected) facts from (implies `select=all`)",
+            "example": "0000320193-25-000079"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "filing_date.gte",
+            "required": false,
+            "description": "Incremental traversal of filings filed on or after this New York date (implies `select=all`)",
+            "example": "2025-01-01"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Rows per page (default 100, max 200)",
+            "example": 100
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "example": "eyJ2IjoyfQ"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of XBRL facts",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "A page of XbrlFact rows (the list envelope, R3)",
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "has_more",
+                    "next_cursor",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "description": "The rows of this page",
+                      "items": {
+                        "$ref": "#/components/schemas/XbrlFact"
+                      }
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "true when a next page exists"
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "description": "Opaque cursor of the next page; null on the last page",
+                      "nullable": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Page metadata",
+                      "properties": {
+                        "basis": {
+                          "type": "string",
+                          "enum": [
+                            "as_filed"
+                          ],
+                          "description": "Values are as filed, in the filer's currency and not adjusted for splits"
+                        },
+                        "select": {
+                          "type": "string",
+                          "enum": [
+                            "latest",
+                            "first",
+                            "all"
+                          ],
+                          "description": "Effective per-period selection mode"
+                        },
+                        "coverage": {
+                          "$ref": "#/components/schemas/MetaCoverage"
+                        },
+                        "missing_accessions": {
+                          "type": "array",
+                          "description": "Accessions of recent filings not yet included in the company pack",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "unknown_concepts": {
+                          "type": "array",
+                          "description": "Requested concepts not found for this company when other requested concepts matched",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "redistribute",
+        "x-cache-control": "private, max-age=300",
+        "x-cli": {
+          "group": "xbrl",
+          "action": "facts",
+          "positional": "company",
+          "flags": {
+            "concept": "c",
+            "axis": "a",
+            "member": "m",
+            "duration": "d",
+            "select": "s",
+            "as_of": "t",
+            "limit": "l"
+          },
+          "columns": [
+            "concept",
+            "period_end",
+            "instant",
+            "value_text",
+            "unit",
+            "form",
+            "filing_date"
+          ]
+        },
+        "x-example-params": [
+          "concept",
+          "duration"
+        ]
+      }
+    },
+    "/v1/notes": {
+      "get": {
+        "operationId": "listNotes",
+        "summary": "List XBRL footnote disclosures of a company",
+        "tags": [
+          "XBRL"
+        ],
+        "description": "List footnote and text-block disclosures from a company's SEC filings, filtered by topic, level or period.\n\nFilter by curated `topic` (see `/v1/catalog/note-topics`), disclosure `level`, XBRL `concept`, `form`, `period_end`, `q`, `as_of`, or incrementally by `filing` / `filing_date.gte`.\n\nEach row carries a `note_id` for reading full Markdown text (`GET /v1/notes/{note_id}`) or comparing against a prior period (`GET /v1/notes/{note_id}/diff`). When a topic filter returns no rows, `meta.coverage.reason` carries the topic's caveat when defined.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "company",
+            "required": true,
+            "description": "Ticker (`AAPL`) or CIK of ONE company (all digits, any padding). Required.",
+            "example": "AAPL"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "query",
+            "name": "topic",
+            "required": false,
+            "description": "Filter by curated note topic slug (see `GET /v1/catalog/note-topics`)",
+            "example": "debt"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "note",
+                "policy",
+                "table",
+                "detail",
+                "cover",
+                "statement"
+              ]
+            },
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "description": "Filter by disclosure detail level",
+            "example": "note"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "in": "query",
+            "name": "concept",
+            "required": false,
+            "description": "Filter by bare or qualified XBRL text-block concept",
+            "example": "us-gaap:DebtDisclosureTextBlock"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{10}-\\d{2}-\\d{6}$"
+            },
+            "in": "query",
+            "name": "filing",
+            "required": false,
+            "description": "Filter to notes from one filing accession",
+            "example": "0000320193-25-000079"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "filing_date.gte",
+            "required": false,
+            "description": "Incremental traversal of notes filed on or after this New York date",
+            "example": "2025-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 32
+            },
+            "in": "query",
+            "name": "form",
+            "required": false,
+            "description": "Filter by SEC form type (e.g. `10-K`, `10-Q`)",
+            "example": "10-K"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "period_end.gte",
+            "required": false,
+            "description": "Include notes whose period end or instant date is on or after this date",
+            "example": "2020-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "period_end.lte",
+            "required": false,
+            "description": "Include notes whose period end or instant date is on or before this date",
+            "example": "2025-12-31"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Filter notes by title or concept text",
+            "example": "long-term debt"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "description": "Point-in-time cutoff date: consider only filings filed on or before this date",
+            "example": "2025-06-30"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Rows per page (default 100, max 200)",
+            "example": 100
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "example": "eyJ2IjoyfQ"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of XBRL notes",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "A page of XbrlNote rows (the list envelope, R3)",
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "has_more",
+                    "next_cursor",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "description": "The rows of this page",
+                      "items": {
+                        "$ref": "#/components/schemas/XbrlNote"
+                      }
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "true when a next page exists"
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "description": "Opaque cursor of the next page; null on the last page",
+                      "nullable": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Page metadata",
+                      "properties": {
+                        "coverage": {
+                          "$ref": "#/components/schemas/MetaCoverage"
+                        },
+                        "missing_accessions": {
+                          "type": "array",
+                          "description": "Accessions of recent filings whose notes are not yet included in the pack",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "redistribute",
+        "x-cache-control": "private, max-age=300",
+        "x-cli": {
+          "group": "xbrl",
+          "action": "notes",
+          "positional": "company",
+          "flags": {
+            "topic": "t",
+            "level": "v",
+            "form": "f",
+            "q": "q",
+            "limit": "l"
+          },
+          "columns": [
+            "note_id",
+            "filing_date",
+            "form",
+            "title",
+            "level",
+            "characters"
+          ]
+        },
+        "x-example-params": [
+          "topic",
+          "form"
+        ]
+      }
+    },
+    "/v1/notes/{note_id}": {
+      "get": {
+        "operationId": "getNote",
+        "summary": "Get one XBRL note in Markdown",
+        "tags": [
+          "XBRL"
+        ],
+        "description": "Get the full Markdown text and verified public filing source URL for one XBRL note disclosure.\n\nPass a `note_id` from `GET /v1/notes` (`{accession}_{block_id}`). Tables inside the footnote are preserved as Markdown tables, and `characters` gives the rendered Markdown length.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{10}-\\d{2}-\\d{6}_[0-9a-f]{12}$"
+            },
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "description": "Composite note identifier (`{dashed_accession}_{12_hex_block_id}`)",
+            "example": "0001050446-26-000020_3f2a9c01d4e7"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One XBRL note with Markdown text",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XbrlNoteDetail"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "redistribute",
+        "x-cache-control": "private, max-age=300",
+        "x-cli": {
+          "group": "xbrl",
+          "action": "note",
+          "positional": "note_id",
+          "flags": {},
+          "columns": [
+            "note_id",
+            "filing_date",
+            "form",
+            "title",
+            "characters"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/notes/{note_id}/diff": {
+      "get": {
+        "operationId": "getNoteDiff",
+        "summary": "Compare an XBRL note against a prior period",
+        "tags": [
+          "XBRL"
+        ],
+        "description": "Compare one XBRL note disclosure against its prior-period counterpart or an explicit same-company note.\n\nOmit `against` to select the default prior-period counterpart automatically (for a 10-Q, the same quarter of the prior year is preferred). When no counterpart exists, `against` is null and `changes` is empty.\n\nEach entry in `changes` reports an added, removed or changed paragraph or table row, with `numbers_only` marking edits where only numeric figures changed.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{10}-\\d{2}-\\d{6}_[0-9a-f]{12}$"
+            },
+            "in": "query",
+            "name": "against",
+            "required": false,
+            "description": "Optional counterpart `note_id` of the same company; omit for automatic prior-period selection",
+            "example": "0001050446-25-000018_9b1e4c02a1f3"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{10}-\\d{2}-\\d{6}_[0-9a-f]{12}$"
+            },
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "description": "Composite note identifier (`{dashed_accession}_{12_hex_block_id}`)",
+            "example": "0001050446-26-000020_3f2a9c01d4e7"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paragraph and table-row comparison between two XBRL notes",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XbrlNoteDiff"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "redistribute",
+        "x-cache-control": "private, max-age=300",
+        "x-cli": {
+          "group": "xbrl",
+          "action": "note-diff",
+          "positional": "note_id",
+          "flags": {
+            "against": "a"
+          },
+          "columns": [
+            "op",
+            "numbers_only",
+            "before",
+            "after"
+          ]
+        },
+        "x-example-params": []
+      }
+    },
+    "/v1/catalog/note-topics": {
+      "get": {
+        "operationId": "listNoteTopicCatalog",
+        "summary": "List XBRL note topics",
+        "tags": [
+          "XBRL"
+        ],
+        "description": "List the curated XBRL note topics accepted when filtering company footnote disclosures.\n\nEach row carries the topic slug, a human-readable label, and a nullable `caveat` explaining when a company may report the subject under another topic or outside tagged footnotes.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Rows per page (default 25, max 200)",
+            "example": 25
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "example": "eyJ2IjoyfQ"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of note topics",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "A page of NoteTopicEntry rows (the list envelope, R3)",
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "has_more",
+                    "next_cursor",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "description": "The rows of this page",
+                      "items": {
+                        "$ref": "#/components/schemas/NoteTopicEntry"
+                      }
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "true when a next page exists"
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "description": "Opaque cursor of the next page; null on the last page",
+                      "nullable": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Page metadata",
+                      "properties": {
+                        "coverage": {
+                          "$ref": "#/components/schemas/MetaCoverage"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "redistribute",
+        "x-cache-control": "public, max-age=3600",
+        "x-cli": {
+          "group": "catalog",
+          "action": "note-topics",
+          "flags": {
+            "limit": "l"
+          },
+          "columns": [
+            "topic",
+            "label",
+            "caveat"
           ]
         },
         "x-example-params": []
@@ -100663,6 +102839,10 @@
     {
       "name": "Filings",
       "description": "Search SEC filings and read their facts, notes, holdings, review chains, document versions, sections, figures, fact locations and dataset releases."
+    },
+    {
+      "name": "XBRL",
+      "description": "As-filed company XBRL concepts, facts over time, footnote disclosures and period-over-period note diffs."
     },
     {
       "name": "Bulk data",

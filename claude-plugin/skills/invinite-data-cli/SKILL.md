@@ -39,7 +39,9 @@ version; use whatever tools it lists, or the CLI. `call_api` takes an `operation
 | Latest metrics of named companies side by side | `call_api operation_id=listMetricsMatrix` | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
 | Where a number comes from | `explain_fact` | `invd metrics explain`, `invd documents fact-places` |
 | Every value filed for one XBRL fact (restatements, by filing) | `call_api operation_id=listFinancialVintages` | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
-| SEC filings of a stock or a fund | `list_filings` | `invd filings list` |
+| As-filed company XBRL concepts and facts over time (custom tags, dimensions, point-in-time) | `get_xbrl_facts` | `invd xbrl concepts AAPL -k numeric`, `invd xbrl facts AAPL -c us-gaap:Revenues -d year` |
+| As-filed XBRL footnote disclosures by topic, full note Markdown and period-over-period note diffs | `get_notes` | `invd xbrl notes AAPL -t debt -f 10-K`, `invd xbrl note <note_id>`, `invd xbrl note-diff <note_id>`, `invd catalog note-topics` |
+| SEC filings of a stock or a fund; per-filing numeric and text XBRL facts | `list_filings` | `invd filings list`, `invd filings facts <accession>`, `invd filings notes <accession>` |
 | Read a filing or document version | `read_filing` | `invd filings get`, `invd documents get\|sections\|figure` |
 | Full-text search of filings (2 base credits) | `search_filings` | `invd search filings` |
 | Who holds a stock or a fund (13F, N-PORT, issuer files, 13D / 13G holders above 5 %), 13F changes, a manager's portfolio | `get_holders` | `invd holders list\|changes`, `--source 13dg`, `invd filers holdings\|holding-changes`, `invd filings holdings` |
@@ -272,7 +274,7 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   `invd me alert-user-defaults-update --max-active-alerts 10` sets the account defaults.
 - **Catalogs**: `invd catalog metrics`, `invd catalog sections --form 10-K`, `invd catalog event-types`,
   `invd catalog forms`, `invd catalog document-kinds`, `invd catalog exchanges`, `invd catalog sectors`,
-  `invd catalog screen-fields`.
+  `invd catalog note-topics`, `invd catalog screen-fields`.
 - **Screen filters**: `invd screen` repeats `--filter field:operator[:value]` (1 to 20) for flat AND filters. The operator follows the
   complete field, suffix included (`growth_total_revenue:yoy:gt:10`, `cagr_total_revenue:5y:between:0,20`); `in` /
   `not_in` take a comma list, `between` two inclusive bounds, `is_null` / `not_null` no value. Typed fields (from the API

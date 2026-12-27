@@ -36,8 +36,12 @@ description: Use when the user wants an SEC filing read and explained — a 10-K
 - Separate what the filing states from your interpretation.
 - Cite every finding with form, filing date, accession number, document `version_id` and block id (and the page when
   shown).
-- Numbers from the financial statements: prefer `get_financials` (or `read_filing accession=<…> facts=numeric`) over
-  reading tables as text, and say which you used.
+- Numbers from the financial statements: prefer `get_financials` (or `get_xbrl_facts` for custom tags, raw
+  dimensions or a single filing's raw XBRL facts) over reading tables as text, and say which you used.
+- Accounting footnotes (debt, leases, taxes, crypto assets, accounting policies, going concern): use `get_notes` by
+  `topic` (catalog: `invinite://catalog/note-topics`) to list notes, read one `note_id` (page long notes with
+  `piece_from`), and compare against the prior period with `diff=true`. Keep `read_filing` for non-note sections such
+  as Item 1A (risk factors) and Item 7 (MD&A).
 - Flag a missing section, an unavailable period or a document not yet in the store (give the EDGAR link) instead of
   inferring its content.
 

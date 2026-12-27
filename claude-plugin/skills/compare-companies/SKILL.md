@@ -52,5 +52,8 @@ Rules:
   listed in detailed evidence but never followed. Stored per-filing vintage coverage limits how far proof reaches.
 - In follow mode, key rows by `source_row_id` plus target dimensions. `source_member` retains the original member;
   the ID is a derived segmented row, not a raw SEC fact. Both identity fields are absent when following is off.
+- For company-specific disclosures or custom tags not in standardized metrics (such as digital-asset holdings, debt
+  covenants or accounting policy differences), use `get_xbrl_facts` and `get_notes` per company, and note when filers
+  use different custom concepts or definitions.
 
 Without a connected Invinite Data MCP server, load the `invinite-data-cli` skill: it maps every tool named here to an `invd` command.

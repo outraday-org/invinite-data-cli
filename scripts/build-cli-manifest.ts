@@ -55,7 +55,7 @@ export const GROUP_DESCRIPTIONS: Readonly<Record<string, string>> = {
   'alert-users': 'Create and update your alert end users, inspect their limits and usage, or pause and resume their alerts',
   alerts: 'Alert rules: create, change, pause, batch and test them, and read one alert\'s events',
   bulk: 'SEC data sets as files (Enterprise): raw SEC release files, parsed period files and company export jobs; downloads go to disk with --out / --save',
-  catalog: 'Static catalogs (metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, KPIs) and the screen fields',
+  catalog: 'Static catalogs (metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, KPIs, note topics) and the screen fields',
   companies: 'Operating companies: list, profile and fiscal periods (a fund is `invd funds`)',
   webhooks: 'Webhook endpoints alert events are delivered to: secrets, test deliveries and the delivery log',
   documents: 'Read an immutable SEC filing document, its sections and figures, or locate facts in the document',
@@ -79,6 +79,7 @@ export const GROUP_DESCRIPTIONS: Readonly<Record<string, string>> = {
   search: 'Full-text search over SEC filings, transcripts, investor documents and news',
   segments: 'Segment revenue, expenses, operating income, assets and capex. Detailed results include lineage.',
   splits: 'Stock splits of any instrument (a stock, an ETF, a closed-end fund, an ETN)',
+  xbrl: 'As-filed company XBRL concepts, facts over time, footnote disclosures and period-over-period note diffs',
 };
 
 /**
@@ -95,7 +96,15 @@ const VARIADIC: Readonly<Record<string, 'comma' | 'space'>> = { company: 'comma'
  * fact (Data API 11.2 `metrics vintages`) and of the debt maturity schedules (`financials debt-schedules`, one company
  * per call). Their positional is a single word.
  */
-const SINGLE_SUBJECT: ReadonlySet<string> = new Set(['listHolders', 'listHolderChanges', 'listFinancialVintages', 'listDebtSchedules']);
+const SINGLE_SUBJECT: ReadonlySet<string> = new Set([
+  'listHolders',
+  'listHolderChanges',
+  'listFinancialVintages',
+  'listDebtSchedules',
+  'listXbrlConcepts',
+  'listXbrlFacts',
+  'listNotes',
+]);
 
 /**
  * Lists whose row is a union of row KINDS (insider positions; Data API 19.0 holders: a 13f / nport / issuer_file position

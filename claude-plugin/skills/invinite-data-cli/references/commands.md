@@ -190,7 +190,7 @@ invd bulk files -d f13 -k parsed --json
 
 ### catalog
 
-Static catalogs (metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, KPIs) and the screen fields
+Static catalogs (metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, KPIs, note topics) and the screen fields
 
 ```bash
 # List alert types (optional: --fields, --limit, --cursor, --all)
@@ -234,6 +234,9 @@ invd catalog metrics --json
 
 # List news kinds and topics (optional: --group, --fields, --limit, --cursor, --all)
 invd catalog news-kinds --json
+
+# List XBRL note topics (optional: --fields, --limit, --cursor, --all)
+invd catalog note-topics --json
 
 # List supported screen fields (optional: --fields, --limit, --cursor, --all)
 invd catalog screen-fields --json
@@ -391,7 +394,7 @@ List and inspect SEC filings, read their facts, notes and holdings, follow revie
 # List SEC dataset releases (optional: --fields, --limit, --cursor, --all)
 invd filings datasets --json
 
-# List a filing's numeric facts (optional: --tag, --fields, --limit, --cursor, --all)
+# List a filing's numeric facts (optional: --tag, --axis, --member, --period-end-gte, --period-end-lte, --dimensions, --is-custom, --fields, --limit, --cursor, --all)
 invd filings facts 0000320193-26-000026 --json
 
 # List Financials filings (optional: --statement, --sort, --fields, --limit, --cursor, --all)
@@ -406,7 +409,7 @@ invd filings holdings 0002012383-26-003238 --json
 # List filings (optional: --form, --items, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --sort, --fields, --limit, --cursor, --all)
 invd filings list AAPL --json
 
-# List a filing's text facts (optional: --tag, --fields, --limit, --cursor, --all)
+# List a filing's text facts (optional: --tag, --axis, --member, --period-end-gte, --period-end-lte, --dimensions, --is-custom, --fields, --limit, --cursor, --all)
 invd filings notes 0000320193-26-000026 --json
 
 # Get a filing's review chain (optional: --max-depth, --max-nodes, --direction, --kind)
@@ -836,6 +839,27 @@ invd webhooks test whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --json
 
 # Update a webhook (optional: --url, --kind, --description, --body-template, --preset, --max-events-per-minute, --digest-seconds, --status, --body, --body-file)
 invd webhooks update whk_01JD2Q4X7Y8Z9A0B1C2D3E4F5G --body '{"status":"active"}' --json
+```
+
+### xbrl
+
+As-filed company XBRL concepts, facts over time, footnote disclosures and period-over-period note diffs
+
+```bash
+# List XBRL concepts of a company (optional: --q, --is-custom, --kind, --axis, --fields, --limit, --cursor, --all)
+invd xbrl concepts AAPL -k numeric --json
+
+# List as-filed XBRL facts over time (optional: --concept, --axis, --member, --dimensions, --duration, --period-end-gte, --period-end-lte, --unit, --select, --as-of, --filing, --filing-date-gte, --fields, --limit, --cursor, --all)
+invd xbrl facts AAPL -c us-gaap:Revenues -d year --json
+
+# Get one XBRL note in Markdown (optional: --fields)
+invd xbrl note 0001050446-26-000020_3f2a9c01d4e7 --json
+
+# Compare an XBRL note against a prior period (optional: --against, --fields)
+invd xbrl note-diff 0001050446-26-000020_3f2a9c01d4e7 --json
+
+# List XBRL footnote disclosures of a company (optional: --topic, --level, --concept, --filing, --filing-date-gte, --form, --period-end-gte, --period-end-lte, --q, --as-of, --fields, --limit, --cursor, --all)
+invd xbrl notes AAPL -t debt -f 10-K --json
 ```
 
 <!-- invd:commands:end -->

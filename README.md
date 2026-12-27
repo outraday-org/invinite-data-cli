@@ -26,6 +26,19 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 21.7.0
+
+CLI 21.7.0 and plugin 0.66.0 follow the raw XBRL facts and notes API additions (186 operations). Nothing breaks.
+
+- New `xbrl` group (ONE company per call on `concepts`, `facts`, and `notes`):
+  - `invd xbrl concepts AAPL -k numeric` lists a company's reported XBRL concepts (standard and custom extension tags, units, axes, and date bounds).
+  - `invd xbrl facts AAPL -c us-gaap:Revenues -d year` reads as-filed XBRL facts over time with optional `--axis`, `--member`, `--dimensions`, `--as-of`, `--filing`, `--filing-date-gte`, and `--select`.
+  - `invd xbrl notes AAPL -t debt -f 10-K` lists a company's XBRL footnote disclosures by topic, level, form, or search text.
+  - `invd xbrl note <note_id>` reads one footnote in Markdown with its `source_url`.
+  - `invd xbrl note-diff <note_id>` compares a footnote against its prior-period counterpart (or `--against <note_id>`); human tables print each change row (`op`, `numbers_only`, `before`, `after`), while `--json` keeps the full contract object.
+- `invd catalog note-topics` lists the reviewed XBRL note topics and caveats.
+- `invd filings facts` and `invd filings notes` gain `--axis`, `--member`, `--period-end-gte`, `--period-end-lte`, `--dimensions`, and `--is-custom` / `--no-is-custom`.
+
 ## Changes in 21.6.0
 
 CLI 21.6.0 and plugin 0.65.0 follow Data API 20.8.0. Nothing breaks, and no command or flag changed.

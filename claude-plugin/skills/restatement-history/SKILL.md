@@ -35,6 +35,10 @@ year (`period=annual`), or a quarter (`period=quarterly fiscal_quarter=…`; `fi
    from step 1). Add `period_start` for one quarter rather than the year to date, `member` for one segment.
 4. **A standardized metric's lineage**: `explain_fact company=AAPL metric=is_total_revenue fiscal_year=2023` (formula
    and source facts); `places=true` locates it in the filing document (1 more credit).
+5. **Raw XBRL history and footnote changes**: for a custom tag, dimensional breakdown or footnote figure outside the
+   main statements, use `get_xbrl_facts` with `select=all` (or `as_of=<date>`) to see every filing's stated value; to
+   check whether an accounting policy or disclosure wording changed between filings, use `get_notes` with `note_id` and
+   `diff=true`.
 
 ## Present it
 

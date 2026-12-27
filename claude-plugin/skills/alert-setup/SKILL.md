@@ -55,8 +55,9 @@ One message per report either way; never promise a time. The results 8-K is sepa
 gives one message for it and one for the 10-Q / 10-K, and `financials_stage` needs `final` in the list. `report_kind` in the event
 is `final` for both stages.
 
-The event of both types carries `reason.details.url`, the filing the numbers come from. It can be absent: then find the filing
-with `list_filings`, never guess a link.
+The event of both types carries `reason.details.url`, the filing the numbers come from: our stored copy, else its page on SEC. It
+can be absent: then find the filing with `list_filings`, never guess a link. A `filing` alert links SEC at stage `detected` (no copy
+exists yet) and our copy, else SEC, at `processed`.
 
 ### Filing-event details
 

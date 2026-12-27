@@ -56,6 +56,8 @@ export interface ShapeInfo {
   portfolio?: 'positions' | 'changes';
   /** Mixed-period Screen / Matrix human table metadata: ordered selectors and requested bases. */
   screenMatrix?: ScreenMatrixShape;
+  /** getNoteDiff: the human table prints each change entry from `changes[]` (`op`, `numbers_only`, `before`, `after`). */
+  noteDiff?: boolean;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -165,6 +167,11 @@ export function humanText(body: unknown, shape: ShapeInfo, settings: OutputSetti
     return outlineBlocks(body)
       .map(block => `${chalk.bold(block.heading)}\n${block.rows.length > 0 ? tableText(block.rows, block.columns) : 'None.'}`)
       .join('\n\n');
+  }
+  if (shape.noteDiff && (plain || settings.format === 'table') && !fields && !settings.order && !settings.jq) {
+    const changes = isRecord(body) && Array.isArray(body.changes) ? body.changes : [];
+    const rows = tableRows(changes, columns);
+    return plain ? plainText(rows, columns) : tableText(rows, columns);
   }
   if (shape.list) {
     if (shape.cagrCalculations && settings.format === 'table' && !fields && !settings.order && !settings.jq) {

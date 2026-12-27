@@ -36,6 +36,8 @@ routing guide; read a file under `references/` when the question goes deep into 
 | Statements (income, balance sheet, cash flow), several companies in one snapshot | `get_financials` |
 | Ratios, growth, CAGR, segments | `get_metrics` (`kind=segments`, `segment_id` for catalog categories; `metric` for statement metric ids) |
 | Where one number comes from | `explain_fact` |
+| Raw as-filed XBRL concepts, custom tags, dimensions or point-in-time raw facts | `get_xbrl_facts` (`query` to find concepts, then `concepts`, `filing` or `filed_since`) |
+| Accounting footnote disclosures by topic, full note text or period-over-period note diffs | `get_notes` (topics in `invinite://catalog/note-topics` or `lookup_catalog catalog=note-topics`) |
 | A company's, fund's or any filer's SEC filings, or every filer's newest ones / one filing's text | `list_filings` (no `symbol` = every filer, last 7 days), then `read_filing` |
 | Which filings mention a topic | `search_filings` (2 base credits; narrow for relevant passages) |
 | Profile, fiscal calendar, dividends, splits, people | `get_company` (`include=`) |
@@ -77,6 +79,11 @@ reference date, source and unit; a null tenor on the yield curve is no quote, no
   and `html_tag_id` when the cell is available.
 - Point in time: `as_of=YYYY-MM-DD` returns what was known that day; `filing=<accession>` exactly one filing's
   rendering. Member rows follow the selected filing version.
+- **Border between tools**: use `get_financials` for standard financial statements and comparable metrics; use
+  `get_xbrl_facts` for figures our standardized metrics do not cover, custom filer tags, or multi-period dimensional
+  breakdowns; use `get_notes` for accounting footnotes and period-over-period note diffs (never assume an empty topic
+  result means no disclosure — read the topic caveat); use `read_filing` / `search_filings` for non-note filing prose
+  such as risk factors (Item 1A) or MD&A (Item 7).
 
 For segments, the catalog has 12 categories. Business-only additions are operating income, D&A, assets, goodwill
 and capex; product/geography remain revenue-only. Assets and goodwill have annual/filed quarterly period-end

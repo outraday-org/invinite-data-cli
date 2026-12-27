@@ -38,8 +38,11 @@ which filings discuss a topic.
   the outline does not have answers with the outline's items: pick one or read by page.
 - `document=<file name>` (with `accession`) picks another document of the filing than the primary one, such as the
   press-release exhibit of an 8-K; the first call lists the file names, and an unknown one is refused.
-- `facts=numeric` returns the filing's XBRL facts (`tag=us-gaap:Revenues` narrows them), `facts=text` its text blocks
-  (the notes). `figure=<block id>` with `version_id` returns a figure's image and caption.
+- `facts=numeric` returns the filing's XBRL facts, `facts=text` its text blocks (the notes). Both accept `tag` (bare
+  `NetIncomeLoss` or prefixed `us-gaap:NetIncomeLoss`, comma list), `axis`, `member`, `period_end_gte`, `period_end_lte`,
+  `dimensions=none` (consolidated totals only), and `is_custom` (`true` = filer extension tags only, `false` = standard
+  only). Rows carry `tag` (bare name), `concept` (qualified `prefix:Name`, or null for FSN custom tags), `is_custom`,
+  `label`, and `is_exact` (on numeric facts). `figure=<block id>` with `version_id` returns a figure's image and caption.
 - A filing whose documents are not in the store yet says so: give the user the EDGAR URL instead.
 
 Cite every finding with the form, filing date, accession number, the document `version_id` and the block id (and the

@@ -70,13 +70,22 @@ describe('the hand-written roster', () => {
     expect(leaves(createProgram()).filter(leaf => leaf.startsWith('financials'))).toEqual(['financials', 'financials debt-schedules']);
   });
 
+  it('generates the xbrl group and catalog note-topics from x-cli', () => {
+    const xbrl = loadManifest().operations.filter(operation => operation.group === 'xbrl');
+    expect(xbrl.map(operation => operation.action).sort()).toEqual([
+      'concepts', 'facts', 'note', 'note-diff', 'notes',
+    ]);
+    const catalog = loadManifest().operations.filter(operation => operation.group === 'catalog');
+    expect(catalog.map(operation => operation.action)).toContain('note-topics');
+  });
+
   it('the tree is the v2 groups plus the hand-written roster, no command twice', () => {
     const top = createProgram().commands.map(command => command.name()).sort();
     expect(top).toEqual([
       'agent-setup', 'alert-events', 'alert-templates', 'alert-users', 'alerts', 'api', 'auth', 'bulk', 'catalog', 'companies',
       'completion', 'config', 'dividends', 'documents', 'events', 'filers', 'filings', 'financials',
       'funds', 'guidance', 'holders', 'insider-trades', 'instruments', 'investor-documents', 'ipos', 'macro', 'market', 'me',
-      'metrics', 'news', 'offerings', 'ownership', 'people', 'plugin', 'politicians', 'screen', 'script-versions', 'scripts', 'search', 'segments', 'splits', 'webhooks',
+      'metrics', 'news', 'offerings', 'ownership', 'people', 'plugin', 'politicians', 'screen', 'script-versions', 'scripts', 'search', 'segments', 'splits', 'webhooks', 'xbrl',
     ]);
     const tree = leaves(createProgram());
     expect(new Set(tree).size).toBe(tree.length);
