@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-21",
-  "specSha256": "46349ee60070fa04637410a0fedd9496253bac9a255f9a352612fc2bf90f6c0d",
+  "specSha256": "9e9abd4ee0ee94cd26dee6026ce5c9420c40f6cd2f26d76227ab0b5d97ed4e3e",
   "groups": [
     {
       "name": "alert-events",
@@ -20,7 +20,7 @@
     },
     {
       "name": "bulk",
-      "description": "SEC data sets as files (Enterprise): raw SEC release files, parsed period files and company export jobs; downloads go to disk with --out / --save"
+      "description": "Bulk exports and SEC data sets as files (all plans): Screener metrics exports with incremental --update, raw SEC release files, parsed period files and company export jobs; downloads go to disk with --out / --save"
     },
     {
       "name": "catalog",
@@ -10066,6 +10066,29 @@
             ],
             "type": "string",
             "enum": [
+              "filing",
+              "filing_keyword",
+              "news",
+              "news_keyword",
+              "earnings_call",
+              "earnings_call_keyword",
+              "dividend",
+              "halt",
+              "fundamental_metric",
+              "earnings_results",
+              "event_countdown",
+              "price",
+              "price_move",
+              "volume_spike",
+              "price_reminder",
+              "indicator",
+              "script",
+              "macro",
+              "insider_trade",
+              "holder_change",
+              "ipo_stage",
+              "beneficial_ownership",
+              "insider_sale_notice",
               "politician_trade"
             ],
             "required": true,
@@ -10131,7 +10154,7 @@
             ],
             "type": "boolean",
             "required": false,
-            "description": "Include amendments (default true).",
+            "description": "Also amendments (`/A`).",
             "flag": "include-amendments"
           },
           {
@@ -10355,6 +10378,11 @@
             "type": "string",
             "enum": [
               "full",
+              "risk_factors",
+              "mdna",
+              "legal_proceedings",
+              "headline",
+              "headline_and_description",
               "prepared",
               "qna"
             ],
@@ -10380,6 +10408,22 @@
             ],
             "type": "array",
             "enum": [
+              "earnings_results",
+              "results_date",
+              "call_announcement",
+              "event_announcement",
+              "guidance",
+              "m_and_a",
+              "material_agreement",
+              "management_change",
+              "dividend",
+              "capital_markets",
+              "legal_spam",
+              "promo",
+              "other",
+              "declared",
+              "ex_date",
+              "payment",
               "new",
               "increased",
               "decreased",
@@ -10387,6 +10431,7 @@
             ],
             "items": "string",
             "required": false,
+            "description": "News kinds.",
             "flag": "kinds"
           },
           {
@@ -10576,8 +10621,8 @@
               "symbol"
             ],
             "type": "string",
-            "required": true,
-            "description": "Instrument: a US stock or ETF ticker, crypto slug or ticker, or commodity XAUUSD / XAGUSD.",
+            "required": false,
+            "description": "The company by ticker.",
             "flag": "symbol"
           },
           {
@@ -10688,7 +10733,7 @@
             "minimum": 0,
             "maximum": 1439,
             "required": false,
-            "description": "Local minute of the day the reminder fires.",
+            "description": "Local minute of the day the reminder fires (event_countdown: default 540 = 09:00).",
             "flag": "time-of-day-minutes"
           },
           {
@@ -10765,7 +10810,7 @@
               "cross_back"
             ],
             "required": false,
-            "description": "When a crossed level arms again.",
+            "description": "When a crossed level arms again: auto = at the level, cross_back = after the price moved back by rearm_distance_pct. price and price_move default to cross_back.",
             "flag": "rearm"
           },
           {
@@ -10777,7 +10822,7 @@
             "minimum": 0,
             "maximum": 100,
             "required": false,
-            "description": "Hysteresis in percent.",
+            "description": "Hysteresis in percent of the level (default 0.1).",
             "flag": "rearm-distance-pct"
           },
           {
@@ -10863,13 +10908,13 @@
               "15m",
               "30m",
               "1h",
-              "4h",
               "1d",
               "1w",
-              "1mo"
+              "1mo",
+              "4h"
             ],
-            "required": true,
-            "description": "The bar interval evaluated at its close (the plan's shortest: LITE 1h, STANDARD 5m, PRO 1m).",
+            "required": false,
+            "description": "The bar interval evaluated at its close.",
             "flag": "interval"
           },
           {
@@ -10945,12 +10990,15 @@
             "type": "string",
             "enum": [
               "once",
+              "hourly",
+              "daily",
+              "weekly",
               "once_per_bar",
               "once_per_bar_close",
               "every_time"
             ],
-            "required": false,
-            "description": "When signals deliver; once, once per bar or close, or every evaluation. Pre-close evaluates once per session.",
+            "required": true,
+            "description": "When the reminder fires: once at at, on the hour, daily or weekly.",
             "flag": "frequency"
           },
           {
@@ -11216,6 +11264,8 @@
             ],
             "type": "array",
             "enum": [
+              "buy",
+              "sell",
               "purchase",
               "sale",
               "sale_partial",
@@ -11308,7 +11358,6 @@
             ],
             "items": "string",
             "required": false,
-            "description": "Whose trade: the member, the spouse, joint, a dependent child or unknown.",
             "flag": "owners"
           },
           {
@@ -38824,6 +38873,29 @@
             ],
             "type": "string",
             "enum": [
+              "filing",
+              "filing_keyword",
+              "news",
+              "news_keyword",
+              "earnings_call",
+              "earnings_call_keyword",
+              "dividend",
+              "halt",
+              "fundamental_metric",
+              "earnings_results",
+              "event_countdown",
+              "price",
+              "price_move",
+              "volume_spike",
+              "price_reminder",
+              "indicator",
+              "script",
+              "macro",
+              "insider_trade",
+              "holder_change",
+              "ipo_stage",
+              "beneficial_ownership",
+              "insider_sale_notice",
               "politician_trade"
             ],
             "required": true,
@@ -38888,7 +38960,7 @@
             ],
             "type": "boolean",
             "required": false,
-            "description": "Include amendments (default true).",
+            "description": "Also amendments (`/A`).",
             "flag": "include-amendments"
           },
           {
@@ -39122,6 +39194,11 @@
             "type": "string",
             "enum": [
               "full",
+              "risk_factors",
+              "mdna",
+              "legal_proceedings",
+              "headline",
+              "headline_and_description",
               "prepared",
               "qna"
             ],
@@ -39147,6 +39224,22 @@
             ],
             "type": "array",
             "enum": [
+              "earnings_results",
+              "results_date",
+              "call_announcement",
+              "event_announcement",
+              "guidance",
+              "m_and_a",
+              "material_agreement",
+              "management_change",
+              "dividend",
+              "capital_markets",
+              "legal_spam",
+              "promo",
+              "other",
+              "declared",
+              "ex_date",
+              "payment",
               "new",
               "increased",
               "decreased",
@@ -39154,6 +39247,7 @@
             ],
             "items": "string",
             "required": false,
+            "description": "News kinds.",
             "flag": "kinds"
           },
           {
@@ -39343,8 +39437,8 @@
               "symbol"
             ],
             "type": "string",
-            "required": true,
-            "description": "Instrument: a US stock or ETF ticker, crypto slug or ticker, or commodity XAUUSD / XAGUSD.",
+            "required": false,
+            "description": "The company by ticker.",
             "flag": "symbol"
           },
           {
@@ -39455,7 +39549,7 @@
             "minimum": 0,
             "maximum": 1439,
             "required": false,
-            "description": "Local minute of the day the reminder fires.",
+            "description": "Local minute of the day the reminder fires (event_countdown: default 540 = 09:00).",
             "flag": "time-of-day-minutes"
           },
           {
@@ -39532,7 +39626,7 @@
               "cross_back"
             ],
             "required": false,
-            "description": "When a crossed level arms again.",
+            "description": "When a crossed level arms again: auto = at the level, cross_back = after the price moved back by rearm_distance_pct. price and price_move default to cross_back.",
             "flag": "rearm"
           },
           {
@@ -39544,7 +39638,7 @@
             "minimum": 0,
             "maximum": 100,
             "required": false,
-            "description": "Hysteresis in percent.",
+            "description": "Hysteresis in percent of the level (default 0.1).",
             "flag": "rearm-distance-pct"
           },
           {
@@ -39630,13 +39724,13 @@
               "15m",
               "30m",
               "1h",
-              "4h",
               "1d",
               "1w",
-              "1mo"
+              "1mo",
+              "4h"
             ],
-            "required": true,
-            "description": "The bar interval evaluated at its close (the plan's shortest: LITE 1h, STANDARD 5m, PRO 1m).",
+            "required": false,
+            "description": "The bar interval evaluated at its close.",
             "flag": "interval"
           },
           {
@@ -39712,12 +39806,15 @@
             "type": "string",
             "enum": [
               "once",
+              "hourly",
+              "daily",
+              "weekly",
               "once_per_bar",
               "once_per_bar_close",
               "every_time"
             ],
-            "required": false,
-            "description": "When signals deliver; once, once per bar or close, or every evaluation. Pre-close evaluates once per session.",
+            "required": true,
+            "description": "When the reminder fires: once at at, on the hour, daily or weekly.",
             "flag": "frequency"
           },
           {
@@ -39983,6 +40080,8 @@
             ],
             "type": "array",
             "enum": [
+              "buy",
+              "sell",
               "purchase",
               "sale",
               "sale_partial",
@@ -40075,7 +40174,6 @@
             ],
             "items": "string",
             "required": false,
-            "description": "Whose trade: the member, the spouse, joint, a dependent child or unknown.",
             "flag": "owners"
           },
           {
@@ -50198,8 +50296,8 @@
       "auth": true,
       "summary": "Get a bulk file download URL",
       "credits": 0,
-      "tier": "enterprise",
-      "freeTrial": false,
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "file_id",
@@ -50266,8 +50364,8 @@
       "auth": true,
       "summary": "Create a company export",
       "credits": 0,
-      "tier": "enterprise",
-      "freeTrial": false,
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "Idempotency-Key",
@@ -50283,14 +50381,13 @@
         "required": true,
         "contentType": "application/json",
         "example": {
-          "dataset": "f13",
-          "format": "csv_gz",
-          "company": [
-            "AAPL"
+          "dataset": "metrics",
+          "columns": [
+            "is_total_revenue",
+            "ratio_net_margin_pct"
           ],
-          "date_field": "period_of_report",
-          "from": "2026-01-01",
-          "to": "2026-06-30"
+          "basis": "ttm",
+          "format": "csv"
         },
         "fields": [
           {
@@ -50302,10 +50399,11 @@
               "f13",
               "f345",
               "formd",
-              "nport"
+              "nport",
+              "metrics"
             ],
             "required": true,
-            "description": "Parsed data set: `f13` 13F holdings, `f345` Forms 3/4/5, `formd` Form D, `nport` Form N-PORT",
+            "description": "Parsed SEC data set: `f13` 13F holdings, `f345` Forms 3/4/5, `formd` Form D, `nport` Form N-PORT",
             "alias": "d",
             "flag": "dataset"
           },
@@ -50316,10 +50414,11 @@
             "type": "string",
             "enum": [
               "csv_gz",
-              "parquet"
+              "parquet",
+              "csv"
             ],
             "required": false,
-            "description": "File format",
+            "description": "File format (default `csv_gz`)",
             "flag": "format"
           },
           {
@@ -50377,6 +50476,409 @@
             "required": true,
             "description": "Last day of the range, inclusive (YYYY-MM-DD)",
             "flag": "to"
+          },
+          {
+            "path": [
+              "max_credits"
+            ],
+            "type": "integer",
+            "minimum": 1,
+            "required": false,
+            "description": "Optional credit ceiling for a new debit: if the finished export costs more, the response returns the ready job with `download: null` and charges nothing",
+            "flag": "max-credits"
+          },
+          {
+            "path": [
+              "columns"
+            ],
+            "type": "array",
+            "items": "string",
+            "required": true,
+            "description": "1–500 Screener field tokens (`key`, or `key@annual` / `key@quarterly` / `key@ttm`), or `[\"*\"]` alone for every published field supported in the selected mode",
+            "flag": "columns"
+          },
+          {
+            "path": [
+              "basis"
+            ],
+            "type": "string",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "required": false,
+            "description": "Default period basis for unpinned columns (default `ttm`)",
+            "flag": "basis"
+          },
+          {
+            "path": [
+              "as_of"
+            ],
+            "type": "string",
+            "required": false,
+            "description": "Point-in-time New York filing day (YYYY-MM-DD): one row per company from the newest usable snapshot filed by that day; cannot be combined with `from` / `to`",
+            "flag": "as-of"
+          },
+          {
+            "path": [
+              "include_delisted"
+            ],
+            "type": "boolean",
+            "required": false,
+            "description": "Include delisted companies (default `false`)",
+            "flag": "include-delisted"
+          },
+          {
+            "path": [
+              "update_of"
+            ],
+            "type": "string",
+            "required": true,
+            "description": "The `export_id` of the last latest-metrics export (full or update) you applied to your file; the server reuses its columns, basis, companies, and `include_delisted`. Must be yours, finished, and at most 60 days old (else 400 `update_base_unusable`).",
+            "flag": "update-of"
+          }
+        ],
+        "variants": [
+          {
+            "type": "sec",
+            "discriminator": "dataset",
+            "values": [
+              "f13",
+              "f345",
+              "formd",
+              "nport"
+            ],
+            "description": "An SEC company export: one parsed SEC data set filtered by companies and / or filers over a date range (at least one company or filer, at most 3,660 days, `from` not after `to`)",
+            "notes": [],
+            "fields": [
+              {
+                "path": [
+                  "dataset"
+                ],
+                "type": "string",
+                "enum": [
+                  "f13",
+                  "f345",
+                  "formd",
+                  "nport"
+                ],
+                "required": true,
+                "description": "Parsed SEC data set: `f13` 13F holdings, `f345` Forms 3/4/5, `formd` Form D, `nport` Form N-PORT",
+                "alias": "d",
+                "flag": "dataset"
+              },
+              {
+                "path": [
+                  "format"
+                ],
+                "type": "string",
+                "enum": [
+                  "csv_gz",
+                  "parquet"
+                ],
+                "required": false,
+                "description": "File format (default `csv_gz`)",
+                "flag": "format"
+              },
+              {
+                "path": [
+                  "company"
+                ],
+                "type": "array",
+                "items": "string",
+                "required": false,
+                "description": "Issuers (0–50): tickers or CIKs. f13 / nport: holdings of these issuers; f345: their insiders' filings; formd: their offerings",
+                "alias": "c",
+                "flag": "company"
+              },
+              {
+                "path": [
+                  "filer"
+                ],
+                "type": "array",
+                "items": "string",
+                "required": false,
+                "description": "Filers (0–50), CIKs only. f13: the 13F manager; f345: any reporting owner; nport: the fund registrant; not available for formd",
+                "alias": "f",
+                "flag": "filer"
+              },
+              {
+                "path": [
+                  "date_field"
+                ],
+                "type": "string",
+                "enum": [
+                  "filed_date",
+                  "period_of_report",
+                  "transaction_date",
+                  "first_sale_date",
+                  "report_date"
+                ],
+                "required": false,
+                "description": "The date `from` / `to` apply to (default `filed_date`): f13 `filed_date` / `period_of_report`, f345 `filed_date` / `transaction_date`, formd `filed_date` / `first_sale_date`, nport `filed_date` / `report_date`",
+                "flag": "date-field"
+              },
+              {
+                "path": [
+                  "from"
+                ],
+                "type": "string",
+                "required": true,
+                "description": "First day of the range, inclusive (YYYY-MM-DD)",
+                "flag": "from"
+              },
+              {
+                "path": [
+                  "to"
+                ],
+                "type": "string",
+                "required": true,
+                "description": "Last day of the range, inclusive (YYYY-MM-DD)",
+                "flag": "to"
+              },
+              {
+                "path": [
+                  "max_credits"
+                ],
+                "type": "integer",
+                "minimum": 1,
+                "required": false,
+                "description": "Optional credit ceiling for a new debit: if the finished export costs more, the response returns the ready job with `download: null` and charges nothing",
+                "flag": "max-credits"
+              }
+            ],
+            "required": [
+              [
+                "dataset"
+              ],
+              [
+                "from"
+              ],
+              [
+                "to"
+              ]
+            ],
+            "example": {
+              "dataset": "f13",
+              "format": "csv_gz",
+              "company": [
+                "AAPL"
+              ],
+              "date_field": "period_of_report",
+              "from": "2026-01-01",
+              "to": "2026-06-30",
+              "max_credits": 100
+            }
+          },
+          {
+            "type": "metrics",
+            "discriminator": "dataset",
+            "values": [
+              "metrics"
+            ],
+            "description": "A full Screener metrics export for the whole universe (or up to 50 companies): today's values, a historical `as_of` date, or a `from`/`to` filing-day range. The file opens with free identity columns (`cik`, `ticker`, `name`, `exchange`, `sector`, `industry`, `currency`, `is_delisted`, `has_preliminary`, `period_end_*`, `value_flags`, plus `accession`/`filed_at`/`identity_as_of` in history) followed by the requested columns in request order.",
+            "notes": [],
+            "fields": [
+              {
+                "path": [
+                  "dataset"
+                ],
+                "type": "string",
+                "enum": [
+                  "metrics"
+                ],
+                "required": true,
+                "description": "Screener metrics data set (`metrics`)",
+                "alias": "d",
+                "flag": "dataset"
+              },
+              {
+                "path": [
+                  "columns"
+                ],
+                "type": "array",
+                "items": "string",
+                "required": true,
+                "description": "1–500 Screener field tokens (`key`, or `key@annual` / `key@quarterly` / `key@ttm`), or `[\"*\"]` alone for every published field supported in the selected mode",
+                "flag": "columns"
+              },
+              {
+                "path": [
+                  "basis"
+                ],
+                "type": "string",
+                "enum": [
+                  "ttm",
+                  "annual",
+                  "quarterly"
+                ],
+                "required": false,
+                "description": "Default period basis for unpinned columns (default `ttm`)",
+                "flag": "basis"
+              },
+              {
+                "path": [
+                  "as_of"
+                ],
+                "type": "string",
+                "required": false,
+                "description": "Point-in-time New York filing day (YYYY-MM-DD): one row per company from the newest usable snapshot filed by that day; cannot be combined with `from` / `to`",
+                "flag": "as-of"
+              },
+              {
+                "path": [
+                  "from"
+                ],
+                "type": "string",
+                "required": false,
+                "description": "First New York filing day of a historical range, inclusive (YYYY-MM-DD); requires `to` and cannot be combined with `as_of`",
+                "flag": "from"
+              },
+              {
+                "path": [
+                  "to"
+                ],
+                "type": "string",
+                "required": false,
+                "description": "Last New York filing day of a historical range, inclusive (YYYY-MM-DD); requires `from`",
+                "flag": "to"
+              },
+              {
+                "path": [
+                  "company"
+                ],
+                "type": "array",
+                "items": "string",
+                "required": false,
+                "description": "Optional issuer filter (1–50 tickers or CIKs); omit for the whole universe",
+                "alias": "c",
+                "flag": "company"
+              },
+              {
+                "path": [
+                  "include_delisted"
+                ],
+                "type": "boolean",
+                "required": false,
+                "description": "Include delisted companies (default `false`)",
+                "flag": "include-delisted"
+              },
+              {
+                "path": [
+                  "format"
+                ],
+                "type": "string",
+                "enum": [
+                  "csv",
+                  "csv_gz",
+                  "parquet"
+                ],
+                "required": false,
+                "description": "File format (default `csv`)",
+                "flag": "format"
+              },
+              {
+                "path": [
+                  "max_credits"
+                ],
+                "type": "integer",
+                "minimum": 1,
+                "required": false,
+                "description": "Optional credit ceiling for a new debit: if the finished export costs more, the response returns the ready job with `download: null` and charges nothing",
+                "flag": "max-credits"
+              }
+            ],
+            "required": [
+              [
+                "dataset"
+              ],
+              [
+                "columns"
+              ]
+            ],
+            "example": {
+              "dataset": "metrics",
+              "columns": [
+                "is_total_revenue",
+                "ratio_net_margin_pct"
+              ],
+              "basis": "ttm",
+              "format": "csv",
+              "max_credits": 200
+            }
+          },
+          {
+            "type": "metrics-update-of",
+            "discriminator": "dataset",
+            "values": [
+              "metrics"
+            ],
+            "selectorField": "update_of",
+            "description": "An incremental update export of today's Screener metrics relative to a previous latest `metrics` export (`update_of`). The file starts with a `change` column (`upsert` = replace/append whole row by `cik`; `remove` = delete row by `cik`) and reuses the base export's columns, basis, companies, and `include_delisted`.",
+            "notes": [],
+            "fields": [
+              {
+                "path": [
+                  "dataset"
+                ],
+                "type": "string",
+                "enum": [
+                  "metrics"
+                ],
+                "required": true,
+                "description": "Screener metrics data set (`metrics`)",
+                "alias": "d",
+                "flag": "dataset"
+              },
+              {
+                "path": [
+                  "update_of"
+                ],
+                "type": "string",
+                "required": true,
+                "description": "The `export_id` of the last latest-metrics export (full or update) you applied to your file; the server reuses its columns, basis, companies, and `include_delisted`. Must be yours, finished, and at most 60 days old (else 400 `update_base_unusable`).",
+                "flag": "update-of"
+              },
+              {
+                "path": [
+                  "format"
+                ],
+                "type": "string",
+                "enum": [
+                  "csv",
+                  "csv_gz",
+                  "parquet"
+                ],
+                "required": false,
+                "description": "File format (default `csv`)",
+                "flag": "format"
+              },
+              {
+                "path": [
+                  "max_credits"
+                ],
+                "type": "integer",
+                "minimum": 1,
+                "required": false,
+                "description": "Optional credit ceiling for a new debit: if the finished export costs more, the response returns the ready job with `download: null` and charges nothing",
+                "flag": "max-credits"
+              }
+            ],
+            "required": [
+              [
+                "dataset"
+              ],
+              [
+                "update_of"
+              ]
+            ],
+            "example": {
+              "dataset": "metrics",
+              "update_of": "bx_01JDXR2A4B6C8D0E2F4G6H8J0K",
+              "format": "csv",
+              "max_credits": 50
+            }
           }
         ]
       },
@@ -50401,6 +50903,17 @@
         "date_field",
         "from",
         "to",
+        "as_of",
+        "columns",
+        "basis",
+        "resolved_columns",
+        "request",
+        "kind",
+        "snapshot_at",
+        "update_of",
+        "update_key",
+        "changed_rows",
+        "removed_rows",
         "created_at",
         "started_at",
         "finished_at",
@@ -50409,96 +50922,289 @@
         "bytes",
         "sha256",
         "row_count",
+        "value_count",
+        "credits",
         "schema_version",
         "error_code",
-        "coverage"
+        "coverage",
+        "download"
       ],
       "fieldSelection": {
         "root": "0",
         "nodes": {
           "0": {
             "properties": {
-              "export_id": "1",
-              "status": "2",
-              "dataset": "3",
-              "format": "4",
-              "company_ciks": "5",
-              "filer_ciks": "7",
-              "date_field": "9",
-              "from": "10",
-              "to": "11",
-              "created_at": "12",
-              "started_at": "13",
-              "finished_at": "14",
-              "expires_at": "15",
-              "filename": "16",
-              "bytes": "17",
-              "sha256": "18",
-              "row_count": "19",
-              "schema_version": "20",
-              "error_code": "21",
-              "coverage": "22"
+              "export_id": "3",
+              "status": "4",
+              "dataset": "5",
+              "format": "6",
+              "company_ciks": "7",
+              "filer_ciks": "9",
+              "date_field": "11",
+              "from": "12",
+              "to": "13",
+              "as_of": "14",
+              "columns": "15",
+              "basis": "17",
+              "resolved_columns": "18",
+              "request": "25",
+              "kind": "41",
+              "snapshot_at": "42",
+              "update_of": "43",
+              "update_key": "44",
+              "changed_rows": "46",
+              "removed_rows": "47",
+              "created_at": "48",
+              "started_at": "49",
+              "finished_at": "50",
+              "expires_at": "51",
+              "filename": "52",
+              "bytes": "53",
+              "sha256": "54",
+              "row_count": "55",
+              "value_count": "56",
+              "credits": "57",
+              "schema_version": "58",
+              "error_code": "59",
+              "coverage": "60",
+              "download": "77"
+            },
+            "variants": [
+              "1",
+              "76"
+            ]
+          },
+          "1": {
+            "variants": [
+              "2"
+            ]
+          },
+          "2": {
+            "properties": {
+              "export_id": "3",
+              "status": "4",
+              "dataset": "5",
+              "format": "6",
+              "company_ciks": "7",
+              "filer_ciks": "9",
+              "date_field": "11",
+              "from": "12",
+              "to": "13",
+              "as_of": "14",
+              "columns": "15",
+              "basis": "17",
+              "resolved_columns": "18",
+              "request": "25",
+              "kind": "41",
+              "snapshot_at": "42",
+              "update_of": "43",
+              "update_key": "44",
+              "changed_rows": "46",
+              "removed_rows": "47",
+              "created_at": "48",
+              "started_at": "49",
+              "finished_at": "50",
+              "expires_at": "51",
+              "filename": "52",
+              "bytes": "53",
+              "sha256": "54",
+              "row_count": "55",
+              "value_count": "56",
+              "credits": "57",
+              "schema_version": "58",
+              "error_code": "59",
+              "coverage": "60"
             }
           },
-          "1": {},
-          "2": {},
           "3": {},
           "4": {},
-          "5": {
-            "items": "6"
-          },
+          "5": {},
           "6": {},
           "7": {
             "items": "8"
           },
           "8": {},
-          "9": {},
+          "9": {
+            "items": "10"
+          },
           "10": {},
           "11": {},
           "12": {},
           "13": {},
           "14": {},
-          "15": {},
+          "15": {
+            "items": "16"
+          },
           "16": {},
           "17": {},
-          "18": {},
-          "19": {},
-          "20": {},
-          "21": {},
-          "22": {
+          "18": {
+            "items": "19"
+          },
+          "19": {
             "variants": [
-              "23",
-              "32"
+              "20"
             ]
           },
-          "23": {
-            "variants": [
-              "24"
-            ]
-          },
-          "24": {
-            "variants": [
-              "25"
-            ]
-          },
-          "25": {
+          "20": {
             "properties": {
-              "from": "26",
-              "through": "27",
-              "releases": "28",
-              "reason": "30",
-              "scope": "31"
+              "name": "21",
+              "key": "22",
+              "basis": "23",
+              "unit": "24"
             }
           },
-          "26": {},
-          "27": {},
-          "28": {
-            "items": "29"
+          "21": {},
+          "22": {},
+          "23": {},
+          "24": {},
+          "25": {
+            "variants": [
+              "26",
+              "40"
+            ]
           },
-          "29": {},
+          "26": {
+            "variants": [
+              "27"
+            ]
+          },
+          "27": {
+            "variants": [
+              "28"
+            ]
+          },
+          "28": {
+            "properties": {
+              "columns": "29",
+              "basis": "31",
+              "company": "32",
+              "as_of": "34",
+              "from": "35",
+              "to": "36",
+              "include_delisted": "37",
+              "update_of": "38",
+              "changed_since": "39"
+            }
+          },
+          "29": {
+            "items": "30"
+          },
           "30": {},
           "31": {},
-          "32": {}
+          "32": {
+            "items": "33"
+          },
+          "33": {},
+          "34": {},
+          "35": {},
+          "36": {},
+          "37": {},
+          "38": {},
+          "39": {},
+          "40": {},
+          "41": {},
+          "42": {},
+          "43": {},
+          "44": {
+            "items": "45"
+          },
+          "45": {},
+          "46": {},
+          "47": {},
+          "48": {},
+          "49": {},
+          "50": {},
+          "51": {},
+          "52": {},
+          "53": {},
+          "54": {},
+          "55": {},
+          "56": {},
+          "57": {},
+          "58": {},
+          "59": {},
+          "60": {
+            "variants": [
+              "61",
+              "75"
+            ]
+          },
+          "61": {
+            "variants": [
+              "62"
+            ]
+          },
+          "62": {
+            "variants": [
+              "63"
+            ]
+          },
+          "63": {
+            "properties": {
+              "from": "64",
+              "through": "65",
+              "releases": "66",
+              "reason": "68",
+              "scope": "69",
+              "companies": "70",
+              "complete": "71",
+              "pending": "72",
+              "gaps": "73",
+              "uncovered": "74"
+            }
+          },
+          "64": {},
+          "65": {},
+          "66": {
+            "items": "67"
+          },
+          "67": {},
+          "68": {},
+          "69": {},
+          "70": {},
+          "71": {},
+          "72": {},
+          "73": {},
+          "74": {},
+          "75": {},
+          "76": {
+            "properties": {
+              "download": "77"
+            }
+          },
+          "77": {
+            "variants": [
+              "78",
+              "87"
+            ]
+          },
+          "78": {
+            "variants": [
+              "79"
+            ]
+          },
+          "79": {
+            "variants": [
+              "80"
+            ]
+          },
+          "80": {
+            "properties": {
+              "url": "81",
+              "expires_at": "82",
+              "filename": "83",
+              "bytes": "84",
+              "sha256": "85",
+              "content_type": "86"
+            }
+          },
+          "81": {},
+          "82": {},
+          "83": {},
+          "84": {},
+          "85": {},
+          "86": {},
+          "87": {}
         }
       }
     },
@@ -50511,9 +51217,19 @@
       "auth": true,
       "summary": "Get a company export download URL",
       "credits": 0,
-      "tier": "enterprise",
-      "freeTrial": false,
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
+        {
+          "name": "max_credits",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "example": 100,
+          "description": "Maximum new credit debit accepted for this download; if the export costs more, answers 409 `conflict` with `credits_required` and `export_id` without charging or signing",
+          "flag": "max-credits"
+        },
         {
           "name": "export_id",
           "in": "path",
@@ -50579,8 +51295,8 @@
       "auth": true,
       "summary": "Get a company export",
       "credits": 0,
-      "tier": "enterprise",
-      "freeTrial": false,
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "export_id",
@@ -50617,6 +51333,17 @@
         "date_field",
         "from",
         "to",
+        "as_of",
+        "columns",
+        "basis",
+        "resolved_columns",
+        "request",
+        "kind",
+        "snapshot_at",
+        "update_of",
+        "update_key",
+        "changed_rows",
+        "removed_rows",
         "created_at",
         "started_at",
         "finished_at",
@@ -50625,6 +51352,8 @@
         "bytes",
         "sha256",
         "row_count",
+        "value_count",
+        "credits",
         "schema_version",
         "error_code",
         "coverage"
@@ -50643,17 +51372,30 @@
               "date_field": "9",
               "from": "10",
               "to": "11",
-              "created_at": "12",
-              "started_at": "13",
-              "finished_at": "14",
-              "expires_at": "15",
-              "filename": "16",
-              "bytes": "17",
-              "sha256": "18",
-              "row_count": "19",
-              "schema_version": "20",
-              "error_code": "21",
-              "coverage": "22"
+              "as_of": "12",
+              "columns": "13",
+              "basis": "15",
+              "resolved_columns": "16",
+              "request": "23",
+              "kind": "39",
+              "snapshot_at": "40",
+              "update_of": "41",
+              "update_key": "42",
+              "changed_rows": "44",
+              "removed_rows": "45",
+              "created_at": "46",
+              "started_at": "47",
+              "finished_at": "48",
+              "expires_at": "49",
+              "filename": "50",
+              "bytes": "51",
+              "sha256": "52",
+              "row_count": "53",
+              "value_count": "54",
+              "credits": "55",
+              "schema_version": "56",
+              "error_code": "57",
+              "coverage": "58"
             }
           },
           "1": {},
@@ -50672,24 +51414,35 @@
           "10": {},
           "11": {},
           "12": {},
-          "13": {},
+          "13": {
+            "items": "14"
+          },
           "14": {},
           "15": {},
-          "16": {},
-          "17": {},
-          "18": {},
+          "16": {
+            "items": "17"
+          },
+          "17": {
+            "variants": [
+              "18"
+            ]
+          },
+          "18": {
+            "properties": {
+              "name": "19",
+              "key": "20",
+              "basis": "21",
+              "unit": "22"
+            }
+          },
           "19": {},
           "20": {},
           "21": {},
-          "22": {
-            "variants": [
-              "23",
-              "32"
-            ]
-          },
+          "22": {},
           "23": {
             "variants": [
-              "24"
+              "24",
+              "38"
             ]
           },
           "24": {
@@ -50698,23 +51451,104 @@
             ]
           },
           "25": {
+            "variants": [
+              "26"
+            ]
+          },
+          "26": {
             "properties": {
-              "from": "26",
-              "through": "27",
-              "releases": "28",
-              "reason": "30",
-              "scope": "31"
+              "columns": "27",
+              "basis": "29",
+              "company": "30",
+              "as_of": "32",
+              "from": "33",
+              "to": "34",
+              "include_delisted": "35",
+              "update_of": "36",
+              "changed_since": "37"
             }
           },
-          "26": {},
-          "27": {},
-          "28": {
-            "items": "29"
+          "27": {
+            "items": "28"
           },
+          "28": {},
           "29": {},
-          "30": {},
+          "30": {
+            "items": "31"
+          },
           "31": {},
-          "32": {}
+          "32": {},
+          "33": {},
+          "34": {},
+          "35": {},
+          "36": {},
+          "37": {},
+          "38": {},
+          "39": {},
+          "40": {},
+          "41": {},
+          "42": {
+            "items": "43"
+          },
+          "43": {},
+          "44": {},
+          "45": {},
+          "46": {},
+          "47": {},
+          "48": {},
+          "49": {},
+          "50": {},
+          "51": {},
+          "52": {},
+          "53": {},
+          "54": {},
+          "55": {},
+          "56": {},
+          "57": {},
+          "58": {
+            "variants": [
+              "59",
+              "73"
+            ]
+          },
+          "59": {
+            "variants": [
+              "60"
+            ]
+          },
+          "60": {
+            "variants": [
+              "61"
+            ]
+          },
+          "61": {
+            "properties": {
+              "from": "62",
+              "through": "63",
+              "releases": "64",
+              "reason": "66",
+              "scope": "67",
+              "companies": "68",
+              "complete": "69",
+              "pending": "70",
+              "gaps": "71",
+              "uncovered": "72"
+            }
+          },
+          "62": {},
+          "63": {},
+          "64": {
+            "items": "65"
+          },
+          "65": {},
+          "66": {},
+          "67": {},
+          "68": {},
+          "69": {},
+          "70": {},
+          "71": {},
+          "72": {},
+          "73": {}
         }
       }
     },
@@ -50727,8 +51561,8 @@
       "auth": true,
       "summary": "List company exports",
       "credits": 0,
-      "tier": "enterprise",
-      "freeTrial": false,
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -50783,6 +51617,17 @@
         "date_field",
         "from",
         "to",
+        "as_of",
+        "columns",
+        "basis",
+        "resolved_columns",
+        "request",
+        "kind",
+        "snapshot_at",
+        "update_of",
+        "update_key",
+        "changed_rows",
+        "removed_rows",
         "created_at",
         "started_at",
         "finished_at",
@@ -50791,6 +51636,8 @@
         "bytes",
         "sha256",
         "row_count",
+        "value_count",
+        "credits",
         "schema_version",
         "error_code",
         "coverage"
@@ -50809,17 +51656,30 @@
               "date_field": "9",
               "from": "10",
               "to": "11",
-              "created_at": "12",
-              "started_at": "13",
-              "finished_at": "14",
-              "expires_at": "15",
-              "filename": "16",
-              "bytes": "17",
-              "sha256": "18",
-              "row_count": "19",
-              "schema_version": "20",
-              "error_code": "21",
-              "coverage": "22"
+              "as_of": "12",
+              "columns": "13",
+              "basis": "15",
+              "resolved_columns": "16",
+              "request": "23",
+              "kind": "39",
+              "snapshot_at": "40",
+              "update_of": "41",
+              "update_key": "42",
+              "changed_rows": "44",
+              "removed_rows": "45",
+              "created_at": "46",
+              "started_at": "47",
+              "finished_at": "48",
+              "expires_at": "49",
+              "filename": "50",
+              "bytes": "51",
+              "sha256": "52",
+              "row_count": "53",
+              "value_count": "54",
+              "credits": "55",
+              "schema_version": "56",
+              "error_code": "57",
+              "coverage": "58"
             }
           },
           "1": {},
@@ -50838,24 +51698,35 @@
           "10": {},
           "11": {},
           "12": {},
-          "13": {},
+          "13": {
+            "items": "14"
+          },
           "14": {},
           "15": {},
-          "16": {},
-          "17": {},
-          "18": {},
+          "16": {
+            "items": "17"
+          },
+          "17": {
+            "variants": [
+              "18"
+            ]
+          },
+          "18": {
+            "properties": {
+              "name": "19",
+              "key": "20",
+              "basis": "21",
+              "unit": "22"
+            }
+          },
           "19": {},
           "20": {},
           "21": {},
-          "22": {
-            "variants": [
-              "23",
-              "32"
-            ]
-          },
+          "22": {},
           "23": {
             "variants": [
-              "24"
+              "24",
+              "38"
             ]
           },
           "24": {
@@ -50864,23 +51735,104 @@
             ]
           },
           "25": {
+            "variants": [
+              "26"
+            ]
+          },
+          "26": {
             "properties": {
-              "from": "26",
-              "through": "27",
-              "releases": "28",
-              "reason": "30",
-              "scope": "31"
+              "columns": "27",
+              "basis": "29",
+              "company": "30",
+              "as_of": "32",
+              "from": "33",
+              "to": "34",
+              "include_delisted": "35",
+              "update_of": "36",
+              "changed_since": "37"
             }
           },
-          "26": {},
-          "27": {},
-          "28": {
-            "items": "29"
+          "27": {
+            "items": "28"
           },
+          "28": {},
           "29": {},
-          "30": {},
+          "30": {
+            "items": "31"
+          },
           "31": {},
-          "32": {}
+          "32": {},
+          "33": {},
+          "34": {},
+          "35": {},
+          "36": {},
+          "37": {},
+          "38": {},
+          "39": {},
+          "40": {},
+          "41": {},
+          "42": {
+            "items": "43"
+          },
+          "43": {},
+          "44": {},
+          "45": {},
+          "46": {},
+          "47": {},
+          "48": {},
+          "49": {},
+          "50": {},
+          "51": {},
+          "52": {},
+          "53": {},
+          "54": {},
+          "55": {},
+          "56": {},
+          "57": {},
+          "58": {
+            "variants": [
+              "59",
+              "73"
+            ]
+          },
+          "59": {
+            "variants": [
+              "60"
+            ]
+          },
+          "60": {
+            "variants": [
+              "61"
+            ]
+          },
+          "61": {
+            "properties": {
+              "from": "62",
+              "through": "63",
+              "releases": "64",
+              "reason": "66",
+              "scope": "67",
+              "companies": "68",
+              "complete": "69",
+              "pending": "70",
+              "gaps": "71",
+              "uncovered": "72"
+            }
+          },
+          "62": {},
+          "63": {},
+          "64": {
+            "items": "65"
+          },
+          "65": {},
+          "66": {},
+          "67": {},
+          "68": {},
+          "69": {},
+          "70": {},
+          "71": {},
+          "72": {},
+          "73": {}
         }
       }
     },
@@ -50893,8 +51845,8 @@
       "auth": true,
       "summary": "List SEC bulk files",
       "credits": 0,
-      "tier": "enterprise",
-      "freeTrial": false,
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -51038,7 +51990,8 @@
         "sha256",
         "row_count",
         "schema_version",
-        "superseded_by"
+        "superseded_by",
+        "credits"
       ],
       "fieldSelection": {
         "root": "0",
@@ -51059,7 +52012,8 @@
               "sha256": "12",
               "row_count": "13",
               "schema_version": "14",
-              "superseded_by": "15"
+              "superseded_by": "15",
+              "credits": "16"
             }
           },
           "1": {},
@@ -51076,7 +52030,8 @@
           "12": {},
           "13": {},
           "14": {},
-          "15": {}
+          "15": {},
+          "16": {}
         }
       }
     },
@@ -57640,8 +58595,8 @@
       "auth": true,
       "summary": "List SEC dataset releases",
       "credits": 1,
-      "tier": "enterprise",
-      "freeTrial": false,
+      "tier": "lite",
+      "freeTrial": true,
       "params": [
         {
           "name": "fields",
@@ -78203,7 +79158,7 @@
             ],
             "type": "screen-columns",
             "required": false,
-            "description": "Fields to return (0–30 items): bare strings inherit the default basis (returned under field in values and value_flags), typed identity fields return as row properties, and {field, basis} objects pin a metric to an explicit period (returned under field@basis). Mixed-period requests reject duplicate effective (field, basis) projections.",
+            "description": "Fields to return (0–30 items when filtered; 1–30 items when both filters and where are omitted): bare strings inherit the default basis (returned under field in values and value_flags), typed identity fields return as row properties, and {field, basis} objects pin a metric to an explicit period (returned under field@basis). Mixed-period requests reject duplicate effective (field, basis) projections.",
             "flag": "columns"
           },
           {
@@ -78242,6 +79197,19 @@
             "required": false,
             "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
             "flag": "as-of"
+          },
+          {
+            "path": [
+              "consistency"
+            ],
+            "type": "string",
+            "enum": [
+              "strict",
+              "relaxed"
+            ],
+            "required": false,
+            "description": "Cursor consistency mode for current reads. strict (default) fails with 400 cursor_mismatch when rows change between pages; relaxed continues past the last numeric CIK across rewrites (requires omitted sort or \"cik\" / \"-cik\", current reads only) and is not a point-in-time snapshot.",
+            "flag": "consistency"
           }
         ]
       },

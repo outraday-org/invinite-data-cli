@@ -35,7 +35,8 @@ version; use whatever tools it lists, or the CLI. `call_api` takes an `operation
 | Selectable stored statement renderings | `call_api operation_id=listFinancialFilings` | `invd filings financials AAPL --basis as_reported --period annual --all` |
 | Debt maturity schedules a company printed in its 10-K / 10-Q filings | `call_api operation_id=listDebtSchedules` | `invd financials debt-schedules AAPL -p annual` |
 | Ratios, growth, CAGR, segments | `get_metrics` | `invd metrics ratios\|growth\|cagr`, `invd segments list\|list-detailed` |
-| Screen companies by latest metrics (5 base credits per page); the screen fields (every plan) | `screen_companies`; `call_api operation_id=listScreenFields` | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd catalog screen-fields --all` |
+| Screen companies by latest metrics (5 base credits per page); the screen fields (every plan) | `screen_companies`; `call_api operation_id=listScreenFields` | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd screen --columns is_total_revenue,ratio_gross_margin_pct --all --yes`, `invd catalog screen-fields --all` |
+| Bulk Screener metrics export (CSV / CSV.GZ / Parquet, all plans, 1 credit / 1,000 values min 5) and incremental `--update` | `export_dataset` | `invd bulk export --dataset metrics --columns "*" --out .`, `invd bulk export --update metrics.csv` |
 | Latest metrics of named companies side by side | `call_api operation_id=listMetricsMatrix` | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
 | Where a number comes from | `explain_fact` | `invd metrics explain`, `invd documents fact-places` |
 | Every value filed for one XBRL fact (restatements, by filing) | `call_api operation_id=listFinancialVintages` | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
@@ -103,9 +104,9 @@ An auth failure exits 4: reconnect the MCP connector, or tell the user to run `i
   resolves the event through `GET /v1/events` (one extra credit; the resolution is noted on stderr).
 - Flags are the API parameters with dashes (`fiscal_year` → `--fiscal-year`, `filed_at[gte]` → `--filed-at-gte`).
   `invd <group> <action> --help` lists them with the API's descriptions, the credit cost and plan, and the row fields.
-- All subscriptions, the Free trial (100 credits once) and existing prepaid accounts share ordinary reads and
-  searches. Credits, rate limits and licensing still apply. Alerts and webhooks need a
-  paid plan (Lite and up), the WebSocket Pro or Enterprise, and Bulk is Enterprise-only.
+- All subscriptions, the Free trial (100 credits once) and existing prepaid accounts share ordinary reads,
+  searches, and bulk data (exports and ready-made SEC files). Credits, rate limits and licensing still apply. Alerts
+  and webhooks need a paid plan (Lite and up), and the WebSocket Pro or Enterprise.
 - Delivery has daily limits per account: alert matches (Lite 1,000, Standard 10,000, Pro and Enterprise 50,000 per UTC
   day; delivery attempts three times that), audio, slides and documents, SEC mirror files and Bulk downloads; live
   audio allows 4 concurrent sessions. A 429 `rate_limited` here charges nothing: report the `Retry-After` wait (often
@@ -255,12 +256,13 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   `invd guidance kpis NVDA --event <event_id>`.
 - **Files**: `--save <file>` stores what a response points to (transcript PDF, audio, news PDF, investor document),
   size and SHA-256 verified. Never pass it unless the user asked for a file.
-- **Bulk data** (Enterprise, no MCP equivalent: the downloads are unreachable from MCP by design): `invd bulk files
-  --dataset f13 --kind parsed`, `invd bulk download <file_id> --out <dir>`, `invd bulk export --dataset f13 --company
-  AAPL --from 2026-01-01 --to 2026-06-30 --wait --out <dir>` (polls until ready, then saves). The download URL is a
-  15-minute credential: it prints as `<hidden: …>`; never use `--print-url` (or `invd api` on a download path, which
-  prints the raw answer) to put it in an answer. Each download and
-  each new export counts against a daily limit, so download only what the user asked for.
+- **Bulk data** (all plans; `metrics` exports map to MCP `export_dataset`; ready-made SEC bulk files are CLI/REST/SDK only):
+  `invd bulk export --dataset metrics --columns "*" --out .`, `invd bulk export --update metrics.csv`, `invd bulk files --dataset f13 --kind parsed`, `invd bulk download <file_id> --out <dir>`, `invd bulk export --dataset f13 --company AAPL --from 2026-01-01 --to 2026-06-30 --out <dir>` (`--out` / `--save` imply `--wait`, polling starts at 2 s).
+  Exports cost 1 credit per 1,000 values (min 5; 0 for an empty update) and ready-made SEC files cost 1 credit per MB.
+  The signed download URL is a **1-hour** credential and prints as `<hidden: …>`; never use `--print-url` (or `invd api` on a download path) to put it in an answer. Export files are kept for **24 hours** (re-issuing a link for a paid file is free).
+  **Refresh a saved metrics file with `invd bulk export --update <file>`, never by ordering a new full export.**
+  Update contract: (1) send `update_of` = last applied `export_id` (server reuses columns, basis, companies, `include_delisted`); (2) returns only changed rows (`kind: update`, `invinite-metrics-changes-…`, possibly zero rows); (3) whole rows for each changed company; (4) leading `change` column (`upsert` replace/append by `cik`, `remove` delete by `cik`); (5) keep the new `export_id` as next `update_of` (idempotent even after skipped days); (6) 1 credit / 1,000 `upsert` values (min 5), 0 for no upserts or `remove` rows; (7) latest values only, within 60 days on your own finished metrics export (price-based fields change daily — keep them in a small separate full export).
+  Each download and each new export counts against a daily limit (Free trial: 5 exports/day), so download only what the user asked for.
 - **Alerts**: `invd alert-events tail` follows new events live as JSON lines (no MCP equivalent);
   `invd alerts batch --body-file alerts.json` upserts many alerts by `client_reference_id`; a delete and a test need the user
   at a terminal ("What only the user runs"). The `alert-setup` skill walks through choosing a type, a webhook, testing and changing an alert.
@@ -283,6 +285,7 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   (`sic:between:3570,3579`); any other key is a numeric catalog key (`closing_price_to_earnings_ratio:lte:15`, `market_rsi_14d:lt:30`). A malformed filter exits 2 before any request.
   For grouped AND/OR logic (`where`) or a value holding `:` or `,`, pass JSON with `--body <json>`, `--body-file <path>`, or stdin (`--body-file -`).
   Never combine `--filter` (or `"filters"`) with `"where"` — `invd` refuses both forms locally with exit 2 before sending a request.
+  To walk the whole universe without predicates, omit both `--filter` and `"where"` and pass `--columns` (1 to 30 fields): an unsorted latest `--all` walk defaults to CIK order, `--consistency relaxed`, and `--limit 200`, confirms before cumulative spend exceeds 50 credits unless `--yes`, and prints page count and actual credits to stderr.
   Shared flags such as `--basis`, `--columns`, and `--sort` merge into the JSON body; `--json` returns one page (with `next_cursor`), `--cursor <token>` resumes with the same body, `--all` resends the same body across every page (one object with `--json`), and `--dry-run` previews without sending a request. Growth is in percentage points there (10 = 10 %), a fraction
   (0.10) on `invd metrics growth`.
 

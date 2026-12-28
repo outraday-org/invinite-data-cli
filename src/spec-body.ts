@@ -95,12 +95,26 @@ async function rawBody(opts: Record<string, unknown>): Promise<unknown> {
   }
 }
 
+function variantDiscriminator(variants: readonly ManifestBodyVariant[] | undefined): string {
+  return variants?.[0]?.discriminator ?? 'type';
+}
+
 function selectedVariant(operation: ManifestOperation, body: Record<string, unknown>): ManifestBodyVariant | undefined {
   const variants = operation.body?.variants;
-  if (!variants || body.type === undefined) return undefined;
-  const variant = variants.find(candidate => candidate.type === body.type);
-  if (!variant) throw new UsageError(`--type must be one of ${variants.map(candidate => candidate.type).join(', ')}`);
-  return variant;
+  if (!variants) return undefined;
+  const discKey = variantDiscriminator(variants);
+  if (body[discKey] === undefined) return undefined;
+  const discVal = String(body[discKey]);
+  const matches = variants.filter(candidate =>
+    candidate.values ? candidate.values.includes(discVal) : candidate.type === discVal);
+  if (matches.length === 0) {
+    const allowed = [...new Set(variants.flatMap(candidate => candidate.values ?? [candidate.type]))];
+    throw new UsageError(`--${discKey} must be one of ${allowed.join(', ')}`);
+  }
+  if (matches.length === 1) return matches[0];
+  return matches.find(candidate => candidate.selectorField && body[candidate.selectorField] !== undefined)
+    ?? matches.find(candidate => !candidate.selectorField)
+    ?? matches[0];
 }
 
 function missingPath(value: unknown, path: readonly string[]): boolean {
@@ -119,20 +133,30 @@ function checkVariant(operation: ManifestOperation, body: Record<string, unknown
   const variant = selectedVariant(operation, body);
   if (!variant) {
     if (operation.operationId === 'createAlert') throw new UsageError('Pass --type <type>; see --help for the available alert types');
+    if (operation.operationId === 'createBulkExport') throw new UsageError('Pass --dataset <dataset> (metrics, f13, f345, formd, nport); see --help for details');
     return;
   }
+  const discKey = variant.discriminator ?? 'type';
   for (const field of fields) {
     if (!variant.fields.some(candidate => candidate.flag === field.flag)) {
       throw new UsageError(`--${field.flag} is not a ${variant.type} field (${variant.type} takes: ${variant.fields.map(candidate => `--${candidate.flag}`).join(', ')})`);
     }
   }
   // Mixed raw input remains intact, but must not sneak a foreign field into a typed request.
-  for (const parent of ['condition', 'trigger']) {
-    const value = body[parent];
-    if (!isRecord(value)) continue;
-    for (const name of Object.keys(value)) {
-      if (!variant.fields.some(field => field.path[0] === parent && field.path[1] === name)) {
-        throw new UsageError(`${parent}.${name} is not a ${variant.type} field`);
+  if (discKey === 'type') {
+    for (const parent of ['condition', 'trigger']) {
+      const value = body[parent];
+      if (!isRecord(value)) continue;
+      for (const name of Object.keys(value)) {
+        if (!variant.fields.some(field => field.path[0] === parent && field.path[1] === name)) {
+          throw new UsageError(`${parent}.${name} is not a ${variant.type} field`);
+        }
+      }
+    }
+  } else {
+    for (const key of Object.keys(body)) {
+      if (!variant.fields.some(field => field.path[0] === key)) {
+        throw new UsageError(`${key} is not a ${variant.type} field (${variant.type} takes: ${variant.fields.map(candidate => `--${candidate.flag}`).join(', ')})`);
       }
     }
   }
@@ -167,15 +191,28 @@ export async function requestBody(
   }
   if (body !== undefined && !isRecord(body)) throw new UsageError('--body must be a JSON object to combine with field flags');
   const merged: Record<string, unknown> = isRecord(body) ? body : {};
-  if (operation.body?.variants && opts.type !== undefined) merged.type = opts.type;
+  const discKey = variantDiscriminator(operation.body?.variants);
+  const discAttr = attributeName(discKey.replace(/_/g, '-'));
+  if (operation.body?.variants && opts[discAttr] !== undefined) merged[discKey] = opts[discAttr];
+  if (operation.body?.variants) {
+    for (const variant of operation.body.variants) {
+      if (variant.selectorField) {
+        const attr = attributeName(variant.selectorField.replace(/_/g, '-'));
+        if (opts[attr] !== undefined) merged[variant.selectorField] = opts[attr];
+      }
+    }
+  }
   const conditionEdit = merged.condition !== undefined || fields.some(field => field.path[0] === 'condition');
   if (operation.operationId === 'updateAlert' && conditionEdit && merged.type === undefined) {
     if (opts.dryRun) throw new UsageError('Condition flags need GET /v1/alerts/{id} to infer the type; --dry-run stays offline. Pass --type <type> for a resolved preview.');
     merged.type = await inferType();
   }
+  const matchedVariant = operation.body?.variants ? (() => {
+    try { return selectedVariant(operation, merged); } catch { return undefined; }
+  })() : undefined;
   for (const field of fields) {
-    const variantField = operation.body?.variants?.find(variant => variant.type === merged.type)?.fields.find(candidate => candidate.flag === field.flag);
-    const effective = field.path[0] === 'type' && operation.body?.variants ? { ...field, enum: undefined } : variantField ?? field;
+    const variantField = matchedVariant?.fields.find(candidate => candidate.flag === field.flag);
+    const effective = field.path[0] === discKey && operation.body?.variants ? { ...field, enum: undefined } : variantField ?? field;
     setPath(merged, field.path, fieldValue(effective, opts[attributeName(field.flag)], screenIdentity));
   }
   if (operation.body?.variants) checkVariant(operation, merged, fields);

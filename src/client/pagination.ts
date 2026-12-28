@@ -116,9 +116,9 @@ async function fetchPage(request: RequestOptions, onWait: (seconds: number, retr
 export async function* walkPages(
   request: RequestOptions,
   first: ApiResponse,
-  options: { pin?: PositionsPin; maxPages?: number } = {},
+  options: { pin?: PositionsPin; maxPages?: number; beforeNextPage?: (info: { page: number; pagesFetched: number }) => Promise<void> | void } = {},
 ): AsyncGenerator<ApiResponse> {
-  const { pin, maxPages = DEFAULT_MAX_PAGES } = options;
+  const { pin, maxPages = DEFAULT_MAX_PAGES, beforeNextPage } = options;
   // A cursor asked for twice would bill the same page for ever.
   const keyOf = ({ path, query }: RequestOptions) => JSON.stringify([
     path,
@@ -148,6 +148,7 @@ export async function* walkPages(
     const key = keyOf(next);
     if (asked.has(key)) throw new Error('The API answered the same cursor twice; stopped so that no page is billed again');
     asked.add(key);
+    await beforeNextPage?.({ page: page + 1, pagesFetched: page });
     page += 1;
     const spinner = createSpinner(`Fetching page ${page}...`);
     try {

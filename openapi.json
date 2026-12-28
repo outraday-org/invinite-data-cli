@@ -8452,7 +8452,8 @@
           "sha256",
           "row_count",
           "schema_version",
-          "superseded_by"
+          "superseded_by",
+          "credits"
         ],
         "properties": {
           "file_id": {
@@ -8556,6 +8557,11 @@
             "type": "string",
             "description": "The newer file of the same release, kind and format; null while this file is current (a superseded file stays downloadable)",
             "nullable": true
+          },
+          "credits": {
+            "type": "integer",
+            "description": "List price in credits for downloading this file (1 credit per started 1,000,000 bytes, minimum 1)",
+            "example": 49
           }
         }
       },
@@ -8580,9 +8586,9 @@
           },
           "expires_at": {
             "type": "string",
-            "description": "When the URL stops working (15 minutes after the request, never after an export's own expiry)",
+            "description": "When the URL stops working (1 hour after the request, never after an export's own expiry)",
             "format": "date-time",
-            "example": "2026-11-26T16:15:00Z"
+            "example": "2026-12-27T17:00:00Z"
           },
           "filename": {
             "type": "string",
@@ -8609,7 +8615,7 @@
       "BulkExport": {
         "type": "object",
         "title": "BulkExport",
-        "description": "One company export of the account: `queued` → `running` → `ready` or `failed`; `expired` once its file was deleted",
+        "description": "One bulk export of the account: `queued` → `running` → `ready` or `failed`; `expired` once its file was deleted after 24 hours. Update exports (`kind: update`) carry a leading `change` column (`upsert` / `remove`) keyed by `cik`.",
         "required": [
           "export_id",
           "status",
@@ -8620,6 +8626,17 @@
           "date_field",
           "from",
           "to",
+          "as_of",
+          "columns",
+          "basis",
+          "resolved_columns",
+          "request",
+          "kind",
+          "snapshot_at",
+          "update_of",
+          "update_key",
+          "changed_rows",
+          "removed_rows",
           "created_at",
           "started_at",
           "finished_at",
@@ -8628,6 +8645,8 @@
           "bytes",
           "sha256",
           "row_count",
+          "value_count",
+          "credits",
           "schema_version",
           "error_code",
           "coverage"
@@ -8652,27 +8671,29 @@
           },
           "dataset": {
             "type": "string",
-            "description": "Parsed data set",
+            "description": "Bulk export data set",
             "enum": [
+              "metrics",
               "f13",
               "f345",
               "formd",
               "nport"
             ],
-            "example": "f13"
+            "example": "metrics"
           },
           "format": {
             "type": "string",
             "description": "File format",
             "enum": [
+              "csv",
               "csv_gz",
               "parquet"
             ],
-            "example": "csv_gz"
+            "example": "csv"
           },
           "company_ciks": {
             "type": "array",
-            "description": "The issuers filtered on, as 10-digit CIKs (tickers resolved at submission)",
+            "description": "The issuers filtered on, as 10-digit CIKs (tickers resolved at submission; empty for whole-universe metrics)",
             "items": {
               "type": "string"
             },
@@ -8690,7 +8711,7 @@
           },
           "date_field": {
             "type": "string",
-            "description": "The date the range applies to",
+            "description": "The SEC date field the range applies to; null for `metrics` exports",
             "enum": [
               "filed_date",
               "period_of_report",
@@ -8698,51 +8719,153 @@
               "first_sale_date",
               "report_date"
             ],
-            "example": "filed_date"
+            "example": "filed_date",
+            "nullable": true
           },
           "from": {
             "type": "string",
-            "description": "First day of the requested range",
+            "description": "First day of the requested range; null for latest `metrics` and `as_of` exports",
             "format": "date",
-            "example": "2026-01-01"
+            "example": "2026-01-01",
+            "nullable": true
           },
           "to": {
             "type": "string",
-            "description": "Last day of the requested range",
+            "description": "Last day of the requested range; null for latest `metrics` and `as_of` exports",
             "format": "date",
-            "example": "2026-06-30"
+            "example": "2026-06-30",
+            "nullable": true
+          },
+          "as_of": {
+            "type": "string",
+            "description": "Historical point-in-time New York filing day for `metrics` exports; null otherwise",
+            "format": "date",
+            "example": "2026-03-31",
+            "nullable": true
+          },
+          "columns": {
+            "type": "array",
+            "description": "Requested Screener metric column tokens for `metrics` exports; null for SEC exports",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "is_total_revenue",
+              "ratio_net_margin_pct"
+            ],
+            "nullable": true
+          },
+          "basis": {
+            "type": "string",
+            "description": "Default period basis for `metrics` exports; null for SEC exports",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "example": "ttm",
+            "nullable": true
+          },
+          "resolved_columns": {
+            "type": "array",
+            "description": "Resolved metric columns in file order once known for a `metrics` export (wildcards frozen); null until known or for SEC exports",
+            "items": {
+              "$ref": "#/components/schemas/BulkMetricsResolvedColumn"
+            },
+            "nullable": true
+          },
+          "request": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BulkMetricsRequestSummary"
+                  }
+                ],
+                "description": "Normalized public selection a `metrics` export was built with (repeated on updates); null for SEC exports"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "description": "For latest `metrics` exports: `full` (complete universe or company set) or `update` (incremental changes with a leading `change` column); null for historical `metrics` and SEC exports",
+            "enum": [
+              "full",
+              "update"
+            ],
+            "example": "full",
+            "nullable": true
+          },
+          "snapshot_at": {
+            "type": "string",
+            "description": "Snapshot instant of a latest `metrics` export (full or update) used as the base instant for subsequent updates; null before ready or for historical/SEC exports",
+            "format": "date-time",
+            "example": "2026-12-27T15:58:02Z",
+            "nullable": true
+          },
+          "update_of": {
+            "type": "string",
+            "description": "Base `export_id` this update export compares against; null on full, historical, and SEC exports",
+            "example": "bx_01JDXR2A4B6C8D0E2F4G6H8J0K",
+            "nullable": true
+          },
+          "update_key": {
+            "type": "array",
+            "description": "Primary key column(s) used to apply incremental updates (`[\"cik\"]` for latest `metrics` exports); null for historical and SEC exports",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "cik"
+            ],
+            "nullable": true
+          },
+          "changed_rows": {
+            "type": "integer",
+            "description": "Number of `upsert` rows in a ready update export (billed); null on full, historical, and SEC exports",
+            "example": 42,
+            "nullable": true
+          },
+          "removed_rows": {
+            "type": "integer",
+            "description": "Number of `remove` rows in a ready update export (free; delete matching `cik` from your file); null on full, historical, and SEC exports",
+            "example": 3,
+            "nullable": true
           },
           "created_at": {
             "type": "string",
             "description": "When the export was submitted",
             "format": "date-time",
-            "example": "2026-11-26T15:58:02Z"
+            "example": "2026-12-27T15:58:02Z"
           },
           "started_at": {
             "type": "string",
             "description": "When the export started running",
             "format": "date-time",
-            "example": "2026-11-26T15:58:10Z",
+            "example": "2026-12-27T15:58:10Z",
             "nullable": true
           },
           "finished_at": {
             "type": "string",
             "description": "When the export finished (ready or failed)",
             "format": "date-time",
-            "example": "2026-11-26T16:01:44Z",
+            "example": "2026-12-27T15:58:14Z",
             "nullable": true
           },
           "expires_at": {
             "type": "string",
-            "description": "When the export's file is deleted (7 days after it finished)",
+            "description": "When the export's file is deleted (24 hours after it finished)",
             "format": "date-time",
-            "example": "2026-12-03T16:01:44Z",
+            "example": "2026-12-28T15:58:14Z",
             "nullable": true
           },
           "filename": {
             "type": "string",
-            "description": "File name of a ready export",
-            "example": "sec-f13-export-2026-01-01-2026-06-30.csv.gz",
+            "description": "File name of a ready export (`invinite-metrics-changes-…` for update exports)",
+            "example": "invinite-metrics-2026-12-27.csv",
             "nullable": true
           },
           "bytes": {
@@ -8759,19 +8882,31 @@
           },
           "row_count": {
             "type": "integer",
-            "description": "Rows in a ready export",
-            "example": 20517,
+            "description": "Data rows in a ready export (counts `upsert` rows on update exports; physical rows also include `removed_rows`)",
+            "example": 5500,
+            "nullable": true
+          },
+          "value_count": {
+            "type": "integer",
+            "description": "Chargeable values in a ready export (`row_count` x requested columns; 0 for an update with no `upsert` rows)",
+            "example": 11000,
+            "nullable": true
+          },
+          "credits": {
+            "type": "integer",
+            "description": "List price in credits once `status` is `ready` (1 credit per 1,000 values, min 5; 0 for an empty update); null before ready. Reports list price, not proof of payment.",
+            "example": 11,
             "nullable": true
           },
           "schema_version": {
             "type": "string",
             "description": "Column schema version (the data set's parsed bulk files use the same one)",
-            "example": "f13.v1",
+            "example": "1",
             "nullable": true
           },
           "error_code": {
             "type": "string",
-            "description": "Why a failed export failed (`scratch_full`, `internal`)",
+            "description": "Why a failed export failed (`scratch_full`, `too_large`, `internal`)",
             "nullable": true
           },
           "coverage": {
@@ -8788,6 +8923,125 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "BulkMetricsResolvedColumn": {
+        "type": "object",
+        "title": "BulkMetricsResolvedColumn",
+        "description": "One resolved metric column of a `metrics` export, in file order (wildcards frozen at build time)",
+        "required": [
+          "name",
+          "key",
+          "basis",
+          "unit"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Column header name in the exported file",
+            "example": "is_total_revenue"
+          },
+          "key": {
+            "type": "string",
+            "description": "Canonical Screener metric key",
+            "example": "is_total_revenue"
+          },
+          "basis": {
+            "type": "string",
+            "description": "Resolved period basis (`ttm`, `annual`, or `quarterly`)",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "example": "ttm"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit of the metric values",
+            "example": "usd"
+          }
+        }
+      },
+      "BulkMetricsRequestSummary": {
+        "type": "object",
+        "title": "BulkMetricsRequestSummary",
+        "description": "Normalized public selection a `metrics` export was built with (repeated on updates so a client can verify its file's columns and basis)",
+        "required": [
+          "columns",
+          "basis",
+          "company",
+          "as_of",
+          "from",
+          "to",
+          "include_delisted",
+          "update_of",
+          "changed_since"
+        ],
+        "properties": {
+          "columns": {
+            "type": "array",
+            "description": "Original requested column tokens",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "is_total_revenue",
+              "ratio_net_margin_pct"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "description": "Default period basis",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "example": "ttm"
+          },
+          "company": {
+            "type": "array",
+            "description": "Filtered 10-digit issuer CIKs, or null for the whole universe",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "description": "Point-in-time New York filing day, or null",
+            "nullable": true
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "First New York filing day of a range, or null",
+            "nullable": true
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Last New York filing day of a range, or null",
+            "nullable": true
+          },
+          "include_delisted": {
+            "type": "boolean",
+            "description": "Whether delisted companies are included",
+            "example": false
+          },
+          "update_of": {
+            "type": "string",
+            "description": "Base `export_id` for an update export, else null",
+            "nullable": true
+          },
+          "changed_since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Snapshot instant of the named base export for an update export, else null",
+            "nullable": true
           }
         }
       },
@@ -8830,7 +9084,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "Why the range was cut: `before_postgres_window` (the earlier data is only in the raw bulk files), `capped_window` (a period date range read releases filed up to one year after `to`); null when complete",
+            "description": "Why coverage was cut or partial (`before_postgres_window`, `capped_window`, `history_incomplete`); null when complete",
             "example": "before_postgres_window",
             "nullable": true
           },
@@ -8839,7 +9093,321 @@
             "description": "nport only: `listed_funds_full_unlisted_funds_holders_only` (listed funds with every holding, unlisted funds as holders only; the nport bulk files hold every fund); null for the other data sets",
             "example": "listed_funds_full_unlisted_funds_holders_only",
             "nullable": true
+          },
+          "companies": {
+            "type": "integer",
+            "description": "Historical `metrics` exports: total in-scope companies evaluated",
+            "nullable": true
+          },
+          "complete": {
+            "type": "integer",
+            "description": "Historical `metrics` exports: companies with complete historical coverage",
+            "nullable": true
+          },
+          "pending": {
+            "type": "integer",
+            "description": "Historical `metrics` exports: companies with pending filings",
+            "nullable": true
+          },
+          "gaps": {
+            "type": "integer",
+            "description": "Historical `metrics` exports: companies with historical gaps",
+            "nullable": true
+          },
+          "uncovered": {
+            "type": "integer",
+            "description": "Historical `metrics` exports: companies with no historical coverage",
+            "nullable": true
           }
+        }
+      },
+      "BulkExportCreated": {
+        "title": "BulkExportCreated",
+        "description": "Answer of `createBulkExport`: the `BulkExport` plus a short-lived `download` ticket when ready and within `max_credits`, else `download: null`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BulkExport"
+          },
+          {
+            "type": "object",
+            "required": [
+              "download"
+            ],
+            "properties": {
+              "download": {
+                "anyOf": [
+                  {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/BulkDownload"
+                      }
+                    ],
+                    "description": "Short-lived download URL (1 hour) when the export finished within the 15 s wait and `max_credits`; null while queued/running, over `max_credits`, failed, or expired"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "BulkSecExportRequest": {
+        "type": "object",
+        "title": "BulkSecExportRequest",
+        "additionalProperties": false,
+        "description": "An SEC company export: one parsed SEC data set filtered by companies and / or filers over a date range (at least one company or filer, at most 3,660 days, `from` not after `to`)",
+        "required": [
+          "dataset",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "description": "Parsed SEC data set: `f13` 13F holdings, `f345` Forms 3/4/5, `formd` Form D, `nport` Form N-PORT",
+            "enum": [
+              "f13",
+              "f345",
+              "formd",
+              "nport"
+            ],
+            "example": "f13"
+          },
+          "format": {
+            "type": "string",
+            "description": "File format (default `csv_gz`)",
+            "enum": [
+              "csv_gz",
+              "parquet"
+            ],
+            "example": "csv_gz"
+          },
+          "company": {
+            "type": "array",
+            "description": "Issuers (0–50): tickers or CIKs. f13 / nport: holdings of these issuers; f345: their insiders' filings; formd: their offerings",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "example": [
+              "AAPL"
+            ]
+          },
+          "filer": {
+            "type": "array",
+            "description": "Filers (0–50), CIKs only. f13: the 13F manager; f345: any reporting owner; nport: the fund registrant; not available for formd",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,10}$"
+            },
+            "example": [
+              "0001067983"
+            ]
+          },
+          "date_field": {
+            "type": "string",
+            "description": "The date `from` / `to` apply to (default `filed_date`): f13 `filed_date` / `period_of_report`, f345 `filed_date` / `transaction_date`, formd `filed_date` / `first_sale_date`, nport `filed_date` / `report_date`",
+            "enum": [
+              "filed_date",
+              "period_of_report",
+              "transaction_date",
+              "first_sale_date",
+              "report_date"
+            ],
+            "example": "period_of_report"
+          },
+          "from": {
+            "type": "string",
+            "description": "First day of the range, inclusive (YYYY-MM-DD)",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "example": "2026-01-01"
+          },
+          "to": {
+            "type": "string",
+            "description": "Last day of the range, inclusive (YYYY-MM-DD)",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "example": "2026-06-30"
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional credit ceiling for a new debit: if the finished export costs more, the response returns the ready job with `download: null` and charges nothing",
+            "example": 100
+          }
+        },
+        "example": {
+          "dataset": "f13",
+          "format": "csv_gz",
+          "company": [
+            "AAPL"
+          ],
+          "date_field": "period_of_report",
+          "from": "2026-01-01",
+          "to": "2026-06-30",
+          "max_credits": 100
+        }
+      },
+      "BulkMetricsFullExportRequest": {
+        "type": "object",
+        "title": "BulkMetricsFullExportRequest",
+        "additionalProperties": false,
+        "description": "A full Screener metrics export for the whole universe (or up to 50 companies): today's values, a historical `as_of` date, or a `from`/`to` filing-day range. The file opens with free identity columns (`cik`, `ticker`, `name`, `exchange`, `sector`, `industry`, `currency`, `is_delisted`, `has_preliminary`, `period_end_*`, `value_flags`, plus `accession`/`filed_at`/`identity_as_of` in history) followed by the requested columns in request order.",
+        "required": [
+          "dataset",
+          "columns"
+        ],
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "description": "Screener metrics data set (`metrics`)",
+            "enum": [
+              "metrics"
+            ],
+            "example": "metrics"
+          },
+          "columns": {
+            "type": "array",
+            "description": "1–500 Screener field tokens (`key`, or `key@annual` / `key@quarterly` / `key@ttm`), or `[\"*\"]` alone for every published field supported in the selected mode",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "example": [
+              "is_total_revenue",
+              "ratio_net_margin_pct",
+              "is_total_revenue@annual"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "description": "Default period basis for unpinned columns (default `ttm`)",
+            "enum": [
+              "ttm",
+              "annual",
+              "quarterly"
+            ],
+            "example": "ttm"
+          },
+          "as_of": {
+            "type": "string",
+            "description": "Point-in-time New York filing day (YYYY-MM-DD): one row per company from the newest usable snapshot filed by that day; cannot be combined with `from` / `to`",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "example": "2026-03-31"
+          },
+          "from": {
+            "type": "string",
+            "description": "First New York filing day of a historical range, inclusive (YYYY-MM-DD); requires `to` and cannot be combined with `as_of`",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "example": "2026-01-01"
+          },
+          "to": {
+            "type": "string",
+            "description": "Last New York filing day of a historical range, inclusive (YYYY-MM-DD); requires `from`",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "example": "2026-03-31"
+          },
+          "company": {
+            "type": "array",
+            "description": "Optional issuer filter (1–50 tickers or CIKs); omit for the whole universe",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "example": [
+              "AAPL",
+              "MSFT"
+            ]
+          },
+          "include_delisted": {
+            "type": "boolean",
+            "description": "Include delisted companies (default `false`)",
+            "example": false
+          },
+          "format": {
+            "type": "string",
+            "description": "File format (default `csv`)",
+            "enum": [
+              "csv",
+              "csv_gz",
+              "parquet"
+            ],
+            "example": "csv"
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional credit ceiling for a new debit: if the finished export costs more, the response returns the ready job with `download: null` and charges nothing",
+            "example": 200
+          }
+        },
+        "example": {
+          "dataset": "metrics",
+          "columns": [
+            "is_total_revenue",
+            "ratio_net_margin_pct"
+          ],
+          "basis": "ttm",
+          "format": "csv",
+          "max_credits": 200
+        }
+      },
+      "BulkMetricsUpdateExportRequest": {
+        "type": "object",
+        "title": "BulkMetricsUpdateExportRequest",
+        "additionalProperties": false,
+        "description": "An incremental update export of today's Screener metrics relative to a previous latest `metrics` export (`update_of`). The file starts with a `change` column (`upsert` = replace/append whole row by `cik`; `remove` = delete row by `cik`) and reuses the base export's columns, basis, companies, and `include_delisted`.",
+        "required": [
+          "dataset",
+          "update_of"
+        ],
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "description": "Screener metrics data set (`metrics`)",
+            "enum": [
+              "metrics"
+            ],
+            "example": "metrics"
+          },
+          "update_of": {
+            "type": "string",
+            "description": "The `export_id` of the last latest-metrics export (full or update) you applied to your file; the server reuses its columns, basis, companies, and `include_delisted`. Must be yours, finished, and at most 60 days old (else 400 `update_base_unusable`).",
+            "pattern": "^bx_[0-9A-HJKMNP-TV-Z]{26}$",
+            "example": "bx_01JDXR2A4B6C8D0E2F4G6H8J0K"
+          },
+          "format": {
+            "type": "string",
+            "description": "File format (default `csv`)",
+            "enum": [
+              "csv",
+              "csv_gz",
+              "parquet"
+            ],
+            "example": "csv"
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional credit ceiling for a new debit: if the finished export costs more, the response returns the ready job with `download: null` and charges nothing",
+            "example": 50
+          }
+        },
+        "example": {
+          "dataset": "metrics",
+          "update_of": "bx_01JDXR2A4B6C8D0E2F4G6H8J0K",
+          "format": "csv",
+          "max_credits": 50
         }
       },
       "DocumentVersion": {
@@ -18260,7 +18828,8 @@
               "restart_required",
               "free_ip_rate_limited",
               "free_ip_credits_exhausted",
-              "ambiguous_name"
+              "ambiguous_name",
+              "update_base_unusable"
             ],
             "example": "invalid_parameter"
           },
@@ -18311,7 +18880,8 @@
                     "restart_required",
                     "free_ip_rate_limited",
                     "free_ip_credits_exhausted",
-                    "ambiguous_name"
+                    "ambiguous_name",
+                    "update_base_unusable"
                   ]
                 },
                 "detail": {
@@ -18490,6 +19060,21 @@
             "type": "integer",
             "description": "The `Retry-After` delay in milliseconds, on a `wait` that carries a usable one",
             "example": 2000
+          },
+          "reason": {
+            "type": "string",
+            "description": "Machine-readable reason for a refusal such as `update_base_unusable` or `export_expired`",
+            "example": "too_old"
+          },
+          "credits_required": {
+            "type": "integer",
+            "description": "Credits required for a measured bulk export or download on 402 `insufficient_credits` or 409 `conflict` (`max_credits` exceeded)",
+            "example": 165
+          },
+          "export_id": {
+            "type": "string",
+            "description": "The created export's id when a 402 or 409 refusal happens after export creation",
+            "example": "bx_01JDXR2A4B6C8D0E2F4G6H8J0K"
           },
           "request_id": {
             "type": "string",
@@ -73006,14 +73591,14 @@
         "tags": [
           "Screen"
         ],
-        "description": "List operating companies that match prepared annual, trailing-twelve-month or single-quarter financial filters.\n\nSend 1–20 filters or a where group; any filter, column or sort may pin annual, quarterly or ttm. Values use the units from GET /v1/catalog/screen-fields: 10% growth is 10 here. Annual growth supports YoY only. Pinned values and value_flags return as field@basis beside default_basis and period_ends. Submit the same body with the next cursor in the query. A data refresh expires the cursor.\n\nSet as_of in the request body to screen archived snapshots under today’s calculation rules and split basis; period age is measured per requested basis from that date. Market, profile, valuation and dividend fields are current TTM values without history. Debt maturity fields (TTM only) use the newest maturity table filed before that date.\n\nTyped company fields filter in their own type and return as row properties. Companies with at least one eligible requested period survive; unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster; identity_as_of names the archived identity.",
+        "description": "List operating companies with prepared filters or across the full universe; for bulk files see POST /v1/bulk/exports and the own-screener guide.\n\nSend 1–20 filters, a where group, or omit both with 1–30 columns to read all companies; any filter, column or sort may pin annual, quarterly or ttm. Values use GET /v1/catalog/screen-fields units (10% growth is 10; annual growth is YoY only). Pinned values and value_flags return as field@basis beside default_basis and period_ends.\n\nSubmit the same body with the next cursor in the query. Default consistency strict expires the cursor on row refreshes; consistency relaxed with omitted, cik or -cik sort continues past the last numeric CIK across rewrites (not a snapshot) and reports meta.consistency and meta.revision_changed.\n\nSet as_of to screen archived snapshots under current rules and split basis (strict only); market, profile, valuation and dividend fields are current TTM only, while debt maturity uses the latest prior table. Typed company fields return as row properties; unresolved archive gaps are omitted.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "oneOf": [
+                "anyOf": [
                   {
                     "required": [
                       "filters"
@@ -73023,8 +73608,19 @@
                     "required": [
                       "where"
                     ]
+                  },
+                  {
+                    "required": [
+                      "columns"
+                    ]
                   }
                 ],
+                "not": {
+                  "required": [
+                    "filters",
+                    "where"
+                  ]
+                },
                 "properties": {
                   "basis": {
                     "type": "string",
@@ -73197,7 +73793,7 @@
                       ]
                     },
                     "maxItems": 30,
-                    "description": "Fields to return (0–30 items): bare strings inherit the default basis (returned under field in values and value_flags), typed identity fields return as row properties, and {field, basis} objects pin a metric to an explicit period (returned under field@basis). Mixed-period requests reject duplicate effective (field, basis) projections."
+                    "description": "Fields to return (0–30 items when filtered; 1–30 items when both filters and where are omitted): bare strings inherit the default basis (returned under field in values and value_flags), typed identity fields return as row properties, and {field, basis} objects pin a metric to an explicit period (returned under field@basis). Mixed-period requests reject duplicate effective (field, basis) projections."
                   },
                   "sort": {
                     "oneOf": [
@@ -73225,6 +73821,15 @@
                     "type": "string",
                     "format": "date",
                     "description": "Use the latest archived company snapshot filed through the end of this New York calendar day."
+                  },
+                  "consistency": {
+                    "type": "string",
+                    "enum": [
+                      "strict",
+                      "relaxed"
+                    ],
+                    "default": "strict",
+                    "description": "Cursor consistency mode for current reads. strict (default) fails with 400 cursor_mismatch when rows change between pages; relaxed continues past the last numeric CIK across rewrites (requires omitted sort or \"cik\" / \"-cik\", current reads only) and is not a point-in-time snapshot."
                   }
                 },
                 "additionalProperties": false,
@@ -73391,6 +73996,17 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "consistency": {
+                          "type": "string",
+                          "enum": [
+                            "relaxed"
+                          ],
+                          "description": "Returned only for relaxed current reads. Cursor pagination continues past the last numeric CIK across row rewrites rather than holding a single snapshot."
+                        },
+                        "revision_changed": {
+                          "type": "boolean",
+                          "description": "Returned only for relaxed current reads. false on the first page; on later pages true when underlying rows changed since the preceding page."
                         },
                         "universe": {
                           "type": "object",
@@ -75924,8 +76540,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "enterprise",
+        "x-tier": "lite",
         "x-credits": 1,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "public, max-age=86400",
         "x-cli": {
@@ -78847,7 +79464,8 @@
                       "sha256": "5416eaf8709d67e755dbfe09dc07153b1ab9ddbab24203ddd72c44acd95607ee",
                       "row_count": 3830274,
                       "schema_version": "1",
-                      "superseded_by": null
+                      "superseded_by": null,
+                      "credits": 118
                     }
                   ],
                   "has_more": false,
@@ -78889,8 +79507,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "enterprise",
+        "x-tier": "lite",
         "x-credits": 0,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, max-age=300",
         "x-cli": {
@@ -78925,7 +79544,7 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "Get a short-lived download URL for one file of the SEC bulk catalog.\n\nEnterprise only. An account gets 500 download URLs and 200 GB of file size per UTC day; past either, `429 rate_limited` with `Retry-After`. If the budget cannot be checked, `503 unavailable`. Neither returns a URL or is charged.\n\nThe URL expires after 15 minutes. Its declared size does not meter retries, byte ranges or repeated downloads.",
+        "description": "Get a short-lived download URL for one file of the SEC bulk catalog.\n\nCosts 1 credit per started 1,000,000 bytes (minimum 1 credit); a new link for a paid file is free while the file exists. An account gets 500 download URLs and 200 GB of declared file size per UTC day; past either, `429 rate_limited` with `Retry-After`.\n\nThe URL expires after 1 hour. Its declared size does not meter retries, byte ranges, or repeated downloads.",
         "parameters": [
           {
             "schema": {
@@ -79029,8 +79648,10 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "enterprise",
+        "x-tier": "lite",
         "x-credits": 0,
+        "x-free-trial": true,
+        "x-measured-credits": true,
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
@@ -79055,106 +79676,38 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "Create an export of SEC data for the companies and filers you name.\n\nEnterprise only, 50 new exports per UTC day; a replay does not count. Past it, `429 rate_limited` with `Retry-After`; `503 unavailable` if the budget cannot be checked.\n\nExisting export metadata remains readable when the bulk catalog is enabled.",
+        "description": "Create a bulk export of Screener metrics or SEC filing data for download.\n\nFor filtered screens use POST /v1/screen or the own-screener guide (https://data.invinite.com/docs/guides/own-screener). Metrics exports cover today, as_of, or from/to; SEC exports cover f13, f345, formd, and nport. Exports cost 1 credit per 1,000 values (min 5; 0 for an empty update) and wait up to 15 s before returning 202. Links last 1 hour, files 24 hours; a new link for a paid file is free.\n\nKeep a file current with update_of: send your last applied export_id and the server reuses its columns, basis, companies, and include_delisted. You get only changed whole rows (kind update, invinite-metrics-changes- file) keyed by cik with a change column: upsert replaces or appends by cik, remove deletes by cik. Keep the new export_id as your next update_of.\n\nUpdate pricing is 1 credit per 1,000 values of upsert rows (min 5); zero upserts and remove rows cost 0 credits. Updates work only for today's values within 60 days on your own finished metrics export (else 400 update_base_unusable); price-based fields change daily so keep them in a small full export.",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
                 "title": "CreateBulkExportRequest",
-                "description": "A company export: one parsed data set filtered by companies and / or filers over a date range (at least one company or filer, at most 3,660 days, `from` not after `to`)",
-                "required": [
-                  "dataset",
-                  "from",
-                  "to"
-                ],
-                "properties": {
-                  "dataset": {
-                    "type": "string",
-                    "description": "Parsed data set: `f13` 13F holdings, `f345` Forms 3/4/5, `formd` Form D, `nport` Form N-PORT",
-                    "enum": [
-                      "f13",
-                      "f345",
-                      "formd",
-                      "nport"
-                    ],
-                    "example": "f13"
+                "description": "Create an SEC company export, a full Screener metrics export, or an incremental Screener metrics update export.",
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/BulkSecExportRequest"
                   },
-                  "format": {
-                    "type": "string",
-                    "description": "File format",
-                    "enum": [
-                      "csv_gz",
-                      "parquet"
-                    ],
-                    "default": "csv_gz",
-                    "example": "csv_gz"
+                  {
+                    "$ref": "#/components/schemas/BulkMetricsFullExportRequest"
                   },
-                  "company": {
-                    "type": "array",
-                    "description": "Issuers (0–50): tickers or CIKs. f13 / nport: holdings of these issuers; f345: their insiders' filings; formd: their offerings",
-                    "maxItems": 50,
-                    "items": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 20
-                    },
-                    "example": [
-                      "AAPL"
-                    ]
-                  },
-                  "filer": {
-                    "type": "array",
-                    "description": "Filers (0–50), CIKs only. f13: the 13F manager; f345: any reporting owner; nport: the fund registrant; not available for formd",
-                    "maxItems": 50,
-                    "items": {
-                      "type": "string",
-                      "pattern": "^[0-9]{1,10}$"
-                    },
-                    "example": [
-                      "0001067983"
-                    ]
-                  },
-                  "date_field": {
-                    "type": "string",
-                    "description": "The date `from` / `to` apply to (default `filed_date`): f13 `filed_date` / `period_of_report`, f345 `filed_date` / `transaction_date`, formd `filed_date` / `first_sale_date`, nport `filed_date` / `report_date`",
-                    "enum": [
-                      "filed_date",
-                      "period_of_report",
-                      "transaction_date",
-                      "first_sale_date",
-                      "report_date"
-                    ],
-                    "example": "period_of_report"
-                  },
-                  "from": {
-                    "type": "string",
-                    "description": "First day of the range, inclusive (YYYY-MM-DD)",
-                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                    "example": "2026-01-01"
-                  },
-                  "to": {
-                    "type": "string",
-                    "description": "Last day of the range, inclusive (YYYY-MM-DD)",
-                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                    "example": "2026-06-30"
+                  {
+                    "$ref": "#/components/schemas/BulkMetricsUpdateExportRequest"
                   }
-                }
+                ]
               },
               "example": {
-                "dataset": "f13",
-                "format": "csv_gz",
-                "company": [
-                  "AAPL"
+                "dataset": "metrics",
+                "columns": [
+                  "is_total_revenue",
+                  "ratio_net_margin_pct"
                 ],
-                "date_field": "period_of_report",
-                "from": "2026-01-01",
-                "to": "2026-06-30"
+                "basis": "ttm",
+                "format": "csv"
               }
             }
           },
-          "required": true,
-          "description": "A company export: one parsed data set filtered by companies and / or filers over a date range (at least one company or filer, at most 3,660 days, `from` not after `to`)"
+          "description": "Create an SEC company export, a full Screener metrics export, or an incremental Screener metrics update export.",
+          "required": true
         },
         "parameters": [
           {
@@ -79176,7 +79729,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The export an earlier identical request with the same Idempotency-Key created (nothing new submitted)",
+            "description": "The finished export (with `download` when ready and within `max_credits`, else `download: null`)",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/X-Request-Id"
@@ -79212,13 +79765,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BulkExport"
+                  "$ref": "#/components/schemas/BulkExportCreated"
                 }
               }
             }
           },
           "202": {
-            "description": "The export, queued",
+            "description": "The export, still queued or running after the 15 s wait (`download: null`)",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/X-Request-Id"
@@ -79254,7 +79807,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BulkExport"
+                  "$ref": "#/components/schemas/BulkExportCreated"
                 }
               }
             }
@@ -79284,8 +79837,10 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "enterprise",
+        "x-tier": "lite",
         "x-credits": 0,
+        "x-free-trial": true,
+        "x-measured-credits": true,
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
@@ -79452,6 +80007,17 @@
                       "date_field": "period_of_report",
                       "from": "2025-01-01",
                       "to": "2025-06-30",
+                      "as_of": null,
+                      "columns": null,
+                      "basis": null,
+                      "resolved_columns": null,
+                      "request": null,
+                      "kind": null,
+                      "snapshot_at": null,
+                      "update_of": null,
+                      "update_key": null,
+                      "changed_rows": null,
+                      "removed_rows": null,
                       "created_at": "2026-11-26T22:00:31.479Z",
                       "started_at": "2026-11-26T22:20:12.931Z",
                       "finished_at": "2026-11-26T22:21:13.828Z",
@@ -79460,6 +80026,8 @@
                       "bytes": 748632,
                       "sha256": "d8607e376d80217e7a9ec3085d25b92f0658d1088b8b4126dfb685dbeceab3d5",
                       "row_count": 19139,
+                      "value_count": null,
+                      "credits": 479,
                       "schema_version": "1",
                       "error_code": null,
                       "coverage": {
@@ -79515,8 +80083,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "enterprise",
+        "x-tier": "lite",
         "x-credits": 0,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
@@ -79622,6 +80191,17 @@
                   "date_field": "period_of_report",
                   "from": "2025-01-01",
                   "to": "2025-06-30",
+                  "as_of": null,
+                  "columns": null,
+                  "basis": null,
+                  "resolved_columns": null,
+                  "request": null,
+                  "kind": null,
+                  "snapshot_at": null,
+                  "update_of": null,
+                  "update_key": null,
+                  "changed_rows": null,
+                  "removed_rows": null,
                   "created_at": "2026-11-26T22:00:31.479Z",
                   "started_at": "2026-11-26T22:20:12.931Z",
                   "finished_at": "2026-11-26T22:21:13.828Z",
@@ -79630,6 +80210,8 @@
                   "bytes": 748632,
                   "sha256": "d8607e376d80217e7a9ec3085d25b92f0658d1088b8b4126dfb685dbeceab3d5",
                   "row_count": 19139,
+                  "value_count": null,
+                  "credits": 479,
                   "schema_version": "1",
                   "error_code": null,
                   "coverage": {
@@ -79679,8 +80261,9 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "enterprise",
+        "x-tier": "lite",
         "x-credits": 0,
+        "x-free-trial": true,
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {
@@ -79707,8 +80290,19 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "Get a short-lived download URL for a finished company export.\n\nEnterprise only. An account gets 500 download URLs and 200 GB of file size per UTC day; past either, `429 rate_limited` with `Retry-After`. If the budget cannot be checked, `503 unavailable`. Neither returns a URL or is charged.\n\nThe URL expires after 15 minutes.",
+        "description": "Get a short-lived download URL for a finished bulk export.\n\nCosts 1 credit per 1,000 values (minimum 5 credits; 0 for an update export with no changed rows); a new link for a paid file is free while the file exists. Pass `max_credits` to refuse a higher new debit with `409 conflict` without charging or signing.\n\nAn account gets 500 download URLs and 200 GB of declared file size per UTC day. The URL expires after 1 hour, and the export file is deleted after 24 hours.",
         "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query",
+            "name": "max_credits",
+            "required": false,
+            "description": "Maximum new credit debit accepted for this download; if the export costs more, answers 409 `conflict` with `credits_required` and `export_id` without charging or signing",
+            "example": 100
+          },
           {
             "schema": {
               "type": "string",
@@ -79814,8 +80408,10 @@
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "x-tier": "enterprise",
+        "x-tier": "lite",
         "x-credits": 0,
+        "x-free-trial": true,
+        "x-measured-credits": true,
         "x-license": "display",
         "x-cache-control": "private, no-store",
         "x-cli": {

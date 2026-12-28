@@ -169,6 +169,14 @@
       "anchor": "ambiguous_name",
       "action": "discover",
       "transient": false
+    },
+    {
+      "code": "update_base_unusable",
+      "title": "Update base unusable",
+      "remedy": "Order a full export and use its export_id from then on.",
+      "anchor": "update_base_unusable",
+      "action": "edit",
+      "transient": false
     }
   ],
   "problem_vectors": {
@@ -1170,25 +1178,42 @@
       }
     ]
   },
+  "bulk_pricing": {
+    "export": {
+      "unit": "values",
+      "per_credit": 1000,
+      "minimum_credits": 5,
+      "empty_update_credits": 0
+    },
+    "file": {
+      "unit": "bytes",
+      "per_credit": 1000000,
+      "minimum_credits": 1
+    },
+    "link_ttl_seconds": 3600,
+    "export_retention_hours": 24,
+    "reissue_paid_file_credits": 0
+  },
   "provenance": {
-    "secdoorsOpenapiSha256": "e4099286806272d125f5df68e4f391b4f676ec11c5eab41e4ed631933a4c2d17",
+    "secdoorsOpenapiSha256": "67fdc875e68c48df743cf8bd4a0f158141a84ea9098977905bf25a5fe42ae647",
     "repository": "https://github.com/outraday-org/invinite-data-api",
     "version": "1.0.0",
-    "specSha256": "46349ee60070fa04637410a0fedd9496253bac9a255f9a352612fc2bf90f6c0d",
+    "specSha256": "9e9abd4ee0ee94cd26dee6026ce5c9420c40f6cd2f26d76227ab0b5d97ed4e3e",
     "sourceHashes": {
-      "openapi.json": "46349ee60070fa04637410a0fedd9496253bac9a255f9a352612fc2bf90f6c0d",
+      "openapi.json": "9e9abd4ee0ee94cd26dee6026ce5c9420c40f6cd2f26d76227ab0b5d97ed4e3e",
       "package.json": "6aac26ee0e11b03eb9e37e7cf51582ecd2bad087478d6568f1fac1911333f9dc",
-      "scripts/export-reference.ts": "720f14b21f25930c3d25a4b307804b48d662d3052b0004b083119a00de0bbd57",
+      "scripts/export-reference.ts": "6e97cee730cfcde8135e270df1ac0c5b5b9edf9811c81e7ad32e47165a4982b4",
       "scripts/gen-secdoors-types.ts": "c8dcc15d74b66a8919fd6c4bfbcfddde15b18b1c1307dbeb8f974feaf4492a2d",
       "scripts/generate-openapi.ts": "fbe46c3e37efc42efc4bfbb854f94559f17bcc1566e6d12b4b5390171881ecb0",
       "scripts/operation-ids.snapshot.json": "ce64d3e866677a667af54b953e252394b75f21beae89c906d6b31b62a33f7fb4",
       "scripts/reference-artifacts.ts": "0ef8e67cb5454a3f50f43de77b0be1aebb7897164ddf3f5288b58dc7d0f47255",
       "scripts/reference-env.ts": "105b341c463b24e99d349d50a96634f83b1b8dca8a669c84730dc93f24e122e0",
-      "src/lib/secStore/secdoors-openapi.json": "ed90ad8d103fa1281556834db65f274ffbb7c349f7d679bc8f8b72d9b978b3c3",
+      "src/lib/constants/bulkCredits.ts": "38927f1efe557e7a3e5c0699895a82ba72d23c747d4217f0b5bd4e3adbb73c40",
+      "src/lib/secStore/secdoors-openapi.json": "9a9a9744d127680578849253a8585e5444177888d6c3dcc3d48b9f351bbfa2bb",
       "src/lib/v2/fixtures/agent-problems.json": "282e594b4af28c4f09ab72294e7129606709115913b903724346ae22b21faa37",
-      "src/lib/v2/problem.ts": "fbdf0610ec0c7a04e83b2c8ff9fbdefe2a0cd68d9eea1e26223c457fe7457151"
+      "src/lib/v2/problem.ts": "a7fa539875f005c9304659745b3ea4af54c38d721368b7fd1c533f741c679f06"
     },
-    "revision": "593285a13c818e84c468fe69df1db8d784b132af",
-    "fingerprint": "dabb5e346f30fada7ef4c2c92a3e26ea0a47d5981f39bad67f759c120a25bf6e"
+    "revision": "9af3bcd22e92cbbbee5561b295a91a3dcc05f542",
+    "fingerprint": "d9321d8c375b0653a8e732e0377e054b10755fc8adb6360586cd670eae0b087b"
   }
 }

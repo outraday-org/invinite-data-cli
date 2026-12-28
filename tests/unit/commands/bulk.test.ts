@@ -198,7 +198,7 @@ describe('invd bulk export --wait', () => {
     vi.spyOn(waitClock, 'sleep').mockImplementation(async (ms: number) => { sleeps.push(ms); });
   });
 
-  it('sends the body, polls every 10 s until ready, then downloads with --out', async () => {
+  it('sends the body, polls starting at 2 s until ready, then downloads with --out', async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(json(job('queued'), 202))
       .mockResolvedValueOnce(json(job('running')))
@@ -215,7 +215,7 @@ describe('invd bulk export --wait', () => {
       'https://api.example.com/v1/bulk/exports/bx_01JDXR2A4B6C8D0E2F4G6H8J0K/download',
       SIGNED,
     ]);
-    expect(sleeps).toEqual([10_000, 10_000]);
+    expect(sleeps).toEqual([2_000, 2_000]);
     expect(readFileSync(join(dir, 'sec-f13-2026q3.parquet'))).toEqual(BYTES);
     expect(out.join('\n')).toContain('ready');
   });
@@ -320,10 +320,77 @@ describe('invd bulk export --wait', () => {
     expect(headerOf(4)).toBeUndefined();
   });
 
-  it('--out without --wait is refused before the export is created (exit 2)', async () => {
-    expect(await exitOf(...create, '--out', dir)).toBe(2);
+  it('--out implies --wait and uses immediate download from create response without a separate /download call', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(new Response(JSON.stringify(job('ready', { credits: 5, download: ticket() })), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'X-Credits-Charged': '5' },
+      }))
+      .mockResolvedValueOnce(file());
+    await run(...create, '--out', dir, '--json');
+    expect(calls()).toEqual(['https://api.example.com/v1/bulk/exports', SIGNED]);
+    expect(readFileSync(join(dir, 'sec-f13-2026q3.parquet'))).toEqual(BYTES);
+    expect(out.join('\n')).not.toContain('X-Amz-Signature');
+    expect(JSON.parse(out.join('\n')).download.url).toBe(hiddenUrl('2026-11-26T16:15:00Z'));
+    expect(err.join('\n')).toContain('credits charged: 5');
+  });
+
+  it('hides nested download.url in every output format when createBulkExport returns an immediate download', async () => {
+    for (const flags of [['--json'], ['--plain'], ['--jq', '.download.url'], ['--output', 'csv'], ['--output', 'jsonl']]) {
+      out = [];
+      vi.mocked(fetch).mockResolvedValueOnce(json(job('ready', { download: ticket() })));
+      await run(...create, ...flags);
+      expect(out.join('\n')).not.toContain('X-Amz-Signature');
+    }
+  });
+
+  it('carries --max-credits through polling and stops before downloading when credits exceed ceiling', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(json(job('queued'), 202))
+      .mockResolvedValueOnce(json(job('ready', { credits: 120 })));
+    expect(await exitOf(...create, '--max-credits', '50', '--out', dir)).toBe(1);
+    expect(calls()).toEqual([
+      'https://api.example.com/v1/bulk/exports',
+      'https://api.example.com/v1/bulk/exports/bx_01JDXR2A4B6C8D0E2F4G6H8J0K',
+    ]);
+    expect(err.join('\n')).toContain('exceeds --max-credits 50');
+  });
+
+  it('402 insufficient_credits exits 6 naming credits_required and export_id', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(json({
+      title: 'Insufficient credits',
+      status: 402,
+      code: 'insufficient_credits',
+      detail: 'Not enough credits to download this export.',
+      credits_required: 42,
+      export_id: 'bx_01JDXR2A4B6C8D0E2F4G6H8J0K',
+    }, 402));
+    expect(await exitOf(...create, '--out', dir)).toBe(6);
+    expect(err.join('\n')).toContain('42 credits');
+    expect(err.join('\n')).toContain('bx_01JDXR2A4B6C8D0E2F4G6H8J0K');
+  });
+
+  it.each([
+    ['SEC flag --filer on metrics', ['bulk', 'export', '--dataset', 'metrics', '--columns', 'is_total_revenue', '--filer', '0001067983']],
+    ['metrics flag --columns on f13', ['bulk', 'export', '--dataset', 'f13', '--from', '2026-01-01', '--to', '2026-06-30', '--columns', 'is_total_revenue']],
+    ['csv format on f13', ['bulk', 'export', '--dataset', 'f13', '--from', '2026-01-01', '--to', '2026-06-30', '--format', 'csv']],
+    ['--columns combined with --update-of on metrics', ['bulk', 'export', '--dataset', 'metrics', '--columns', 'is_total_revenue', '--update-of', 'bx_1']],
+  ])('refuses %s locally with exit 2 and zero requests', async (_label, args) => {
+    expect(await exitOf(...args)).toBe(2);
     expect(calls()).toHaveLength(0);
-    expect(err.join('\n')).toContain('add --wait');
+  });
+
+  it('prints REASON_LABELS for history_incomplete and too_large, and --help states the 7 update contract points', () => {
+    expect(REASON_LABELS.history_incomplete).toBeTruthy();
+    expect(REASON_LABELS.too_large).toBeTruthy();
+    let help = '';
+    const program = createProgram().configureOutput({ writeOut: chunk => { help += chunk; }, writeErr: () => undefined });
+    const exportCmd = program.commands.find(c => c.name() === 'bulk')?.commands.find(c => c.name() === 'export');
+    exportCmd?.outputHelp();
+    expect(help).toContain('The update contract');
+    expect(help).toContain('1. What you send');
+    expect(help).toContain('7. Its limits');
+    expect(help).toContain('--update <file>');
   });
 
   it('prints the coverage reason and the N-PORT scope of a finished export on stderr', async () => {

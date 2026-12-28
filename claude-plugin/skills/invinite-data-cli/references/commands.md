@@ -166,16 +166,16 @@ invd auth logout
 
 ### bulk
 
-SEC data sets as files (Enterprise): raw SEC release files, parsed period files and company export jobs; downloads go to disk with --out / --save
+Bulk exports and SEC data sets as files (all plans): Screener metrics exports with incremental --update, raw SEC release files, parsed period files and company export jobs; downloads go to disk with --out / --save
 
 ```bash
 # Get a bulk file download URL (optional: --save, --out, --print-url)
 invd bulk download bf_01M8CTRB9NHDPCD2YVF86K1NB6 --json
 
-# Create a company export (optional: --idempotency-key, --dataset, --format, --company, --filer, --date-field, --from, --to, --body, --body-file, --wait, --save, --out)
-invd bulk export --body '{"dataset":"f13","format":"csv_gz","company":["AAPL"],"date_field":"period_of_report","from":"2026-01-01","to":"2026-06-30"}' --json
+# Create a company export (optional: --idempotency-key, --dataset, --format, --company, --filer, --date-field, --from, --to, --max-credits, --columns, --basis, --as-of, --include-delisted, --update-of, --body, --body-file, --wait, --save, --out)
+invd bulk export --body '{"dataset":"metrics","columns":["is_total_revenue","ratio_net_margin_pct"],"basis":"ttm","format":"csv"}' --json
 
-# Get a company export download URL (optional: --save, --out, --print-url)
+# Get a company export download URL (optional: --max-credits, --save, --out, --print-url)
 invd bulk export-download bx_01JDXR2A4B6C8D0E2F4G6H8J0K --json
 
 # Get a company export
@@ -731,7 +731,7 @@ invd politicians trades P000197 --json
 Screen operating companies and discover the fields available for screening.
 
 ```bash
-# Screen operating companies (optional: --fields, --limit, --cursor, --basis, --filter, --columns, --sort, --include-delisted, --max-period-age-months, --as-of, --body, --body-file, --all)
+# Screen operating companies (optional: --fields, --limit, --cursor, --basis, --filter, --columns, --sort, --include-delisted, --max-period-age-months, --as-of, --consistency, --body, --body-file, --all)
 invd screen list --body '{"basis":"ttm","where":{"and":[{"field":"is_total_revenue","basis":"annual","op":"gt","value":10000000000},{"field":"growth_total_revenue:yoy","basis":"quarterly","op":"gt","value":20},{"field":"ratio_net_margin_pct","op":"gt","value":15}]},"columns":[{"field":"is_total_revenue","basis":"annual"},{"field":"is_total_revenue","basis":"quarterly"},"is_total_revenue"],"sort":{"field":"is_total_revenue","basis":"annual","direction":"desc"}}' --json
 ```
 

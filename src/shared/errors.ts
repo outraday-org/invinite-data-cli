@@ -149,6 +149,7 @@ const CODE_EXIT: Readonly<Record<string, number>> = {
   invalid_parameter: EXIT.usage,
   unknown_parameter: EXIT.usage,
   cursor_mismatch: EXIT.usage,
+  update_base_unusable: EXIT.usage,
   // A person name that fits several people (409, Data API 19.6): the caller must pick one of the listed ids.
   ambiguous_name: EXIT.usage,
   restart_required: EXIT.failure,
@@ -276,7 +277,17 @@ export function apiErrorHint(error: ApiError): string | undefined {
     const plan = planNamedIn(error.message);
     return plan ? `This operation needs the ${plan} plan: invd me show` : 'This operation needs a higher plan: invd me show';
   }
-  if (error.code === 'insufficient_credits') return 'View your credit balance and plan: invd me show';
+  if (error.code === 'insufficient_credits' || error.statusCode === 402) {
+    const required = property(error.body, 'credits_required');
+    const exportId = field(error.body, 'export_id');
+    const details = [
+      ...(typeof required === 'number' ? [`needs ${required} credit${required === 1 ? '' : 's'}`] : []),
+      ...(exportId ? [`export ${exportId}`] : []),
+    ];
+    return details.length > 0
+      ? `Insufficient credits (${details.join(' · ')}). View your credit balance and plan: invd me show`
+      : 'View your credit balance and plan: invd me show';
+  }
   if (error.code === 'free_ip_credits_exhausted') return 'Free credits are exhausted. The CLI will not retry this automatically. View your plan: invd me show';
   if (error.code === 'rate_limited' || error.code === 'free_ip_rate_limited') {
     const wait = error.retryAfterMs === undefined ? 'Wait before retrying' : `Retry after ${Math.ceil(error.retryAfterMs / 1000)} seconds`;

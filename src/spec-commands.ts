@@ -1,12 +1,32 @@
 import { createHash } from 'node:crypto';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { errStyle } from './shared/style.js';
 import { Command, Option } from 'commander';
-import { apiCall, buildUrl, type HttpMethod, type QueryValue, type RequestOptions } from './client/api-client.js';
-import { DownloadStatusError, exists, safeFileName, saveVerified } from './client/download.js';
+import { apiCall, buildUrl, type ApiResponse, type HttpMethod, type QueryValue, type RequestOptions } from './client/api-client.js';
+import { DownloadStatusError, exists, safeFileName, saveVerified, type VerifiedFile } from './client/download.js';
 import { nextCursorOf, parseMaxPages, positionsPin, rowsOf, walkPages } from './client/pagination.js';
-import { getSetting } from './config/config-manager.js';
-import { exampleLines, peopleHelp, positionsHelp, screenHelp } from './examples.js';
+import { getApiKey } from './config/auth.js';
+import { getBaseUrl, getSetting } from './config/config-manager.js';
+import { bulkExportHelp, exampleLines, peopleHelp, positionsHelp, screenHelp } from './examples.js';
+import {
+  buildSidecarFromJob,
+  checksumMismatchError,
+  commitStaged,
+  countCsvRows,
+  deriveAccountProfile,
+  formatUpdateSummary,
+  mergeCsvBytes,
+  missingSidecarError,
+  parquetRefusalError,
+  readSidecar,
+  recoverTransaction,
+  sha256Bytes,
+  sha256FileSync,
+  sidecarPathFor,
+  withPathLock,
+  type MetricsSidecarV1,
+} from './bulk-update.js';
 import { JOB_WAITS, waitForJob } from './job-wait.js';
 import { pick } from './formatters/flatten.js';
 import { batchRefusal, batchResults, batchShape } from './output/batch.js';
@@ -135,6 +155,9 @@ const canonicalJson = (value: unknown): string => {
 export function defaultWaitIdempotencyKey(operationId: string, body: unknown, now: Date = new Date()): string {
   const day = now.toISOString().slice(0, 10);
   const digest = createHash('sha256').update(`${operationId}\n${canonicalJson(body)}`).digest('hex').slice(0, 32);
+  if (isRecord(body) && typeof body.update_of === 'string' && body.update_of !== '') {
+    return `invd-update-${body.update_of}-${day}-${digest}`;
+  }
   return `invd-wait-${day}-${digest}`;
 }
 
@@ -320,15 +343,18 @@ function addCommandOptions(command: Command, operation: ManifestOperation, conte
   }
   const wait = context.waits?.get(operation.operationId);
   if (wait) {
-    command.option('--wait', 'Check the job every 10 s (backing off to 60 s) until it is ready, failed or expired (Ctrl-C stops waiting, the job keeps running)');
+    command.option('--wait', 'Poll the job (starting at 2 s, backing off to 60 s) until it is ready, failed or expired (Ctrl-C stops waiting, the job keeps running)');
+  }
+  if (operation.operationId === 'createBulkExport') {
+    command.option('--update <file>', 'Refresh a saved metrics CSV / CSV.GZ file in place using its <file>.invd.json sidecar');
   }
   if (operation.download !== undefined || wait) {
-    const when = wait ? 'With --wait: save the finished job\'s file' : 'Save the file this response points to';
+    const when = wait ? 'Save the finished job\'s file (implies --wait)' : 'Save the file this response points to';
     command.option('--save <file>', `${when} (size and SHA-256 verified)`);
     if (operation.downloadNamed || wait?.download.downloadNamed) {
       command.option('--out <dir>', `${when} into this directory under the answer's file name`);
     }
-    command.option('--force', `With --save${operation.downloadNamed || wait ? ' / --out' : ''}: replace an existing file`);
+    command.option('--force', `With --save${operation.downloadNamed || wait ? ' / --out / --update' : ''}: replace an existing file or rebuild a modified file`);
   }
   if (operation.signedDownload) {
     command.option('--print-url', 'Print the short-lived download URL and download nothing (never store or share it)');
@@ -338,7 +364,8 @@ function addCommandOptions(command: Command, operation: ManifestOperation, conte
 
 function addBodyHelp(command: Command, operation: ManifestOperation): void {
   const body = operation.body;
-  if (!body?.variants) {
+  const isAlertTypeVariants = Boolean(body?.variants && (body.variants[0]?.discriminator ?? 'type') === 'type');
+  if (!isAlertTypeVariants || !body?.variants) {
     command.addHelpText('before', helpExamples(exampleLines(operation)));
     return;
   }
@@ -369,6 +396,8 @@ function defineOperationCommand(command: Command, operation: ManifestOperation, 
   if (people) command.addHelpText('after', people);
   const screen = screenHelp(operation.operationId);
   if (screen) command.addHelpText('after', screen);
+  const bulkHelp = bulkExportHelp(operation.operationId);
+  if (bulkHelp) command.addHelpText('after', bulkHelp);
   command.action(withErrorHandling(async (...args: unknown[]) => {
     const invoked = args[args.length - 1] as Command;
     await runOperation(operation, invoked.processedArgs, invoked.opts<Opts>(), context);
@@ -522,10 +551,18 @@ async function planRequest(operation: ManifestOperation, positionals: unknown[],
     return found.type;
   }) : undefined;
   if (operation.operationId === 'screenCompanies') {
+    if (opts.all === true && isRecord(body) && !('filters' in body) && !('where' in body) && body.as_of === undefined) {
+      if (body.sort === undefined && body.consistency === undefined) {
+        body.sort = 'cik';
+        body.consistency = 'relaxed';
+      }
+      if (query.limit === undefined) query.limit = '200';
+    }
     screenMatrix = validateScreenBody(body, context.screenIdentity);
   }
   const acceptsIdempotency = operation.params.some(param => param.in === 'header' && param.name === 'Idempotency-Key');
-  if (opts.wait === true && context.waits?.has(operation.operationId) && acceptsIdempotency && headers['Idempotency-Key'] === undefined) {
+  const waiting = Boolean(context.waits?.has(operation.operationId) && (opts.wait === true || typeof opts.save === 'string' || typeof opts.out === 'string'));
+  if (waiting && acceptsIdempotency && headers['Idempotency-Key'] === undefined) {
     headers['Idempotency-Key'] = defaultWaitIdempotencyKey(operation.operationId, body);
   }
   return {
@@ -743,9 +780,11 @@ export const REASON_LABELS: Readonly<Record<string, string>> = {
   registration_scope_unresolved: 'the filings covered by this offering have not been established',
   awaiting_source: 'the filed original is not stored yet',
   statements_not_verified: 'the filing was read, but its statements did not pass the checks',
-  // A company export's `coverage.reason` (`invd bulk export-status`, Data API 12.2).
+  // A company export's `coverage.reason` / `error_code` (`invd bulk export-status`).
   before_postgres_window: 'the earlier part of the range is only in the raw SEC bulk files (invd bulk files --kind raw)',
   capped_window: 'a period date range read releases filed up to one year after its end',
+  history_incomplete: 'historical coverage is incomplete for part of the requested companies or range',
+  too_large: 'the export exceeded the maximum value limit; narrow the columns, companies or date range',
 };
 
 /** A company export's `coverage.scope` (N-PORT exports read the served scope, the N-PORT bulk files hold every fund). */
@@ -835,18 +874,29 @@ const downloadTarget = (operation: ManifestOperation, body: unknown): unknown =>
 export const hiddenUrl = (expiresAt: unknown): string =>
   `<hidden: valid until ${typeof expiresAt === 'string' && expiresAt !== '' ? expiresAt : 'it expires'}; use --save, --out or --print-url>`;
 
+/** Redacts a signed download URL in an arbitrary body (root signed download or nested `download.url`). */
+function redactNestedDownload(body: unknown): unknown {
+  if (!isRecord(body)) return body;
+  if (isRecord(body.download) && typeof body.download.url === 'string' && 'expires_at' in body.download) {
+    return { ...body, download: { ...body.download, url: hiddenUrl(body.download.expires_at) } };
+  }
+  return body;
+}
+
 /**
- * The answer as it is rendered: a signed download URL (`operation.signedDownload`, the bulk data downloads) replaced
- * by `hiddenUrl`, in every output format, so a terminal log or a captured `--json` never holds the credential. A
- * permanent public URL (transcript PDF, audio, news PDF, investor document) is printed as before.
+ * The answer as it is rendered: a signed download URL (`operation.signedDownload`, or a nested `download` object with
+ * `expires_at` such as `BulkExportCreated`) replaced by `hiddenUrl`, in every output format, so a terminal log or a
+ * captured `--json` never holds the credential. A permanent public URL (transcript PDF, audio, news PDF, investor
+ * document) is printed as before.
  */
 export function withHiddenUrl(operation: ManifestOperation, body: unknown): unknown {
-  if (!operation.signedDownload) return body;
-  const target = downloadTarget(operation, body);
-  if (!isRecord(target) || typeof target.url !== 'string') return body;
+  const redactedNested = redactNestedDownload(body);
+  if (!operation.signedDownload) return redactedNested;
+  const target = downloadTarget(operation, redactedNested);
+  if (!isRecord(target) || typeof target.url !== 'string') return redactedNested;
   const hidden = { ...target, url: hiddenUrl(target.expires_at) };
-  if (operation.download === '' || operation.download === undefined || !isRecord(body)) return hidden;
-  return { ...body, [operation.download]: hidden };
+  if (operation.download === '' || operation.download === undefined || !isRecord(redactedNested)) return hidden;
+  return { ...redactedNested, [operation.download]: hidden };
 }
 
 /** `--save` / `--out` / `--print-url` of one command line, refused when they contradict each other (exit 2). */
@@ -863,7 +913,7 @@ function saveTargetOf(opts: Opts, all: boolean): SaveTarget | undefined {
   return file !== undefined || dir !== undefined ? { file, dir, force: opts.force === true } : undefined;
 }
 
-async function saveOnce(operation: ManifestOperation, body: unknown, target: SaveTarget): Promise<void> {
+async function saveOnce(operation: ManifestOperation, body: unknown, target: SaveTarget): Promise<VerifiedFile> {
   const found = downloadTarget(operation, body);
   const url = isRecord(found) ? found.url : undefined;
   if (typeof url !== 'string' || url === '') {
@@ -885,10 +935,11 @@ async function saveOnce(operation: ManifestOperation, body: unknown, target: Sav
     },
   });
   console.error(errStyle.green(`${saved.skipped ? 'Already saved' : 'Saved'} ${saved.path} (${saved.bytes} bytes, sha256 ${saved.sha256})`));
+  return saved;
 }
 
 /**
- * Saves the file a response points to and returns the response that was saved from. A signed URL the file host
+ * Saves the file a response points to and returns the response and verified file metadata. A signed URL the file host
  * refuses with 403 (it expired) is asked for once more through `refetch` (the API counts that as another download);
  * a second 403 fails with a sentence. Any other failure is thrown as it is.
  */
@@ -897,18 +948,18 @@ async function saveDownload(
   body: unknown,
   target: SaveTarget,
   refetch: () => Promise<unknown>,
-): Promise<unknown> {
+): Promise<{ body: unknown; saved: VerifiedFile }> {
   try {
-    await saveOnce(operation, body, target);
-    return body;
+    const saved = await saveOnce(operation, body, target);
+    return { body, saved };
   } catch (error) {
     if (!(operation.signedDownload && error instanceof DownloadStatusError && error.status === 403)) throw error;
   }
   console.error(errStyle.yellow('The download URL was refused (it expired); asking for a new one, which counts as another download'));
   const fresh = await refetch();
   try {
-    await saveOnce(operation, fresh, target);
-    return fresh;
+    const saved = await saveOnce(operation, fresh, target);
+    return { body: fresh, saved };
   } catch (error) {
     if (error instanceof DownloadStatusError && error.status === 403) {
       throw new Error('The file host refused the new download URL as well; nothing was saved. Run the command again later.');
@@ -935,6 +986,16 @@ const machineOf = (settings: OutputSettings): 'json' | 'jsonl' | undefined => {
   return settings.format === 'records' ? 'jsonl' : undefined;
 };
 
+/** Reads `X-Credits-Charged` from an API response, or `undefined` when absent/unparseable. */
+function chargedHeaderOf(headers: Headers | undefined): number | undefined {
+  const raw = headers?.get('X-Credits-Charged');
+  if (raw === null || raw === undefined || !/^\d+$/u.test(raw)) return undefined;
+  const amount = Number(raw);
+  return Number.isSafeInteger(amount) ? amount : undefined;
+}
+
+const SCREEN_CONFIRM_CUMULATIVE_CREDITS = 50;
+
 /**
  * `--all`: every page, streamed in the row formats, held for the tables and the one `--json` object. A failure after
  * delivered rows exits 7 with the resume cursor, Ctrl-C prints the cursor and exits 130 (`resumeOnInterrupt`); both
@@ -946,9 +1007,11 @@ async function streamAll(
   shape: ShapeInfo,
   settings: OutputSettings,
   coverageScope: CoverageScope | undefined,
-  operationId: string,
+  operation: ManifestOperation,
   maxPages: number,
+  opts: Opts,
 ): Promise<void> {
+  const operationId = operation.operationId;
   const positions = isPositionsOperation(operationId);
   const positionList = operationId === POSITIONS_LIST;
   const pin = positions ? positionsPin(first.body) : undefined;
@@ -959,6 +1022,8 @@ async function streamAll(
   let columns: string[] | undefined;
   const collected: unknown[] = [];
   let incompleteManagerQuarter = false;
+  let spentCredits = 0;
+  let confirmedOverLimit = opts.yes === true;
   const release = holdPartial(() => state.partial());
   const unregister = resumeOnInterrupt(() => ({ written: state.written, cursor: state.cursor, snapshot: pin?.snapshot }));
   const unregisterHuman = human ? onInterrupt(() => {
@@ -971,7 +1036,20 @@ async function streamAll(
   if (periods) console.error(errStyle.yellow(periods));
   if (positions) for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(errStyle.cyan(note));
   try {
-    for await (const page of walkPages(request, first, { pin, maxPages })) {
+    for await (const page of walkPages(request, first, {
+      pin,
+      maxPages,
+      beforeNextPage: async () => {
+        if (operationId === 'screenCompanies' && !confirmedOverLimit && spentCredits + operation.credits > SCREEN_CONFIRM_CUMULATIVE_CREDITS) {
+          await confirmCost(
+            `Continuing invd screen --all will exceed ${SCREEN_CONFIRM_CUMULATIVE_CREDITS} credits (${spentCredits} credits spent across ${state.pageCount} pages). Continue?`,
+            opts,
+          );
+          confirmedOverLimit = true;
+        }
+      },
+    })) {
+      spentCredits += chargedHeaderOf(page.headers) ?? operation.credits;
       const note = coverageNote(page.body, coverageScope);
       incompleteManagerQuarter ||= hasIncompleteManagerQuarter(page.body, coverageScope);
       if (note) console.error(errStyle.yellow(note));
@@ -1001,6 +1079,9 @@ async function streamAll(
     }
   } catch (error) {
     state.failed(error);
+    if (error instanceof UsageError && error.problem.code === 'approval_required') {
+      throw error;
+    }
     if (state.written > 0) {
       if (human) emit(humanText({ data: collected }, shape, settings), { human });
       throw new PartialResultError(error, state.written, state.cursor, pin?.snapshot);
@@ -1018,6 +1099,9 @@ async function streamAll(
     if (emptyNote) console.error(errStyle.yellow(emptyNote));
     const suppressEmptyTable = settings.format === 'table' && collected.length === 0 && (incompleteManagerQuarter || emptyNote);
     if (!suppressEmptyTable) emit(humanText({ data: collected }, shape, settings), { human: true });
+  }
+  if (operationId === 'screenCompanies') {
+    console.error(errStyle.dim(`${state.pageCount} page${state.pageCount === 1 ? '' : 's'}, ${spentCredits} credit${spentCredits === 1 ? '' : 's'}`));
   }
 }
 
@@ -1068,13 +1152,17 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   const settings = resolveOutput(opts, { knownFields: operation.fields, fieldSelection: operation.fieldSelection, fieldsParam, list: operation.list });
   setMachineMode(machineOf(settings));
   const all = opts.all === true;
-  const target = saveTargetOf(opts, all);
   const wait = context.waits?.get(operation.operationId);
-  if (wait && target && opts.wait !== true) {
-    throw new UsageError(`${target.file !== undefined ? '--save' : '--out'} saves the finished job's file: add --wait`);
+  if (operation.operationId === 'createBulkExport' && typeof opts.update === 'string') {
+    if (!wait) throw new Error('Bulk export wait configuration is missing');
+    await runBulkUpdate(operation, wait, opts.update, opts, settings);
+    return;
   }
+  const target = saveTargetOf(opts, all);
+  // `--out` and `--save` imply `--wait` on job-creating commands (`invd bulk export`).
+  const waiting = Boolean(wait && (opts.wait === true || target !== undefined));
   // Refused before the job is created, not after minutes of waiting.
-  if (wait && target?.file !== undefined && !target.force && await exists(target.file)) {
+  if (waiting && target?.file !== undefined && !target.force && await exists(target.file)) {
     throw new UsageError(`${target.file} already exists (use --force to overwrite)`);
   }
   const maxPages = parseMaxPages(opts.maxPages);
@@ -1111,7 +1199,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   const first = await apiCall(plan.request);
   const coverageScope = coverageScopeOf(operation, plan.request);
   if (all) {
-    await streamAll(plan.request, first, shape, settings, coverageScope, operation.operationId, maxPages);
+    await streamAll(plan.request, first, shape, settings, coverageScope, operation, maxPages, opts);
     return;
   }
   const note = coverageNote(first.body, coverageScope);
@@ -1127,8 +1215,8 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     if (machineOf(settings) === 'json') writeFinal({ ok: true, status: first.status });
     return;
   }
-  if (wait && opts.wait === true) {
-    await finishJob(operation, wait, first.body, target, settings);
+  if (waiting && wait) {
+    await finishJob(operation, wait, first, plan.request.body, target, settings);
     return;
   }
   if (opts.printUrl === true) {
@@ -1146,7 +1234,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   let body: unknown = first.body;
   if (target) {
     try {
-      body = await saveDownload(operation, body, target, async () => (await apiCall(plan.request)).body);
+      body = (await saveDownload(operation, body, target, async () => (await apiCall(plan.request)).body)).body;
     } catch (error) {
       // The answer was billed: under --json it stands beside the error of its file.
       throw error instanceof Error ? withAnswer(error, withHiddenUrl(operation, body)) : error;
@@ -1190,35 +1278,123 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   }
 }
 
+/** Downloads a signed ticket's bytes into a Buffer, verifying byte length and SHA-256; refetches once on 403. */
+async function fetchVerifiedBytes(
+  ticket: unknown,
+  refetch: () => Promise<unknown>,
+): Promise<Buffer> {
+  const downloadOnce = async (record: unknown): Promise<Buffer> => {
+    if (!isRecord(record) || typeof record.url !== 'string' || record.url === '') {
+      throw new Error('Download ticket is missing a url');
+    }
+    const response = await fetch(record.url);
+    if (!response.ok) throw new DownloadStatusError(response.status);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (typeof record.bytes === 'number' && bytes.length !== record.bytes) {
+      throw new LocalError(`Downloaded ${bytes.length} bytes, expected ${record.bytes}; nothing was updated`, EXIT.integrity, {
+        code: 'integrity_failed', action: 'wait', remedy: 'Run the command again.',
+      });
+    }
+    if (typeof record.sha256 === 'string' && sha256Bytes(bytes) !== record.sha256.toLowerCase()) {
+      throw new LocalError(`Downloaded SHA-256 differs from stated ${record.sha256}; nothing was updated`, EXIT.integrity, {
+        code: 'integrity_failed', action: 'stop',
+      });
+    }
+    return bytes;
+  };
+  try {
+    return await downloadOnce(ticket);
+  } catch (error) {
+    if (!(error instanceof DownloadStatusError && error.status === 403)) throw error;
+  }
+  console.error(errStyle.yellow('The download URL was refused (it expired); asking for a new one, which counts as another download'));
+  const fresh = await refetch();
+  return downloadOnce(fresh);
+}
+
+/** Writes (or removes, for non-updatable history/SEC files) the Sidecar v1 for a saved bulk export file. */
+async function syncSavedSidecar(
+  saved: VerifiedFile,
+  job: unknown,
+  requestedCompany: readonly string[] | undefined,
+): Promise<void> {
+  if (!isRecord(job)) return;
+  const apiKey = await getApiKey().catch(() => '');
+  const accountProfile = deriveAccountProfile(getBaseUrl(), apiKey);
+  const rowCount = typeof job.row_count === 'number'
+    ? job.row_count
+    : (job.format === 'csv' || job.format === 'csv_gz'
+      ? countCsvRows(await readFile(saved.path), job.format === 'csv_gz')
+      : 0);
+  const sidecar = buildSidecarFromJob({
+    job,
+    accountProfile,
+    requestedCompany,
+    fileSha256: saved.sha256,
+    fileBytes: saved.bytes,
+    rowCount,
+  });
+  const sidecarPath = sidecarPathFor(saved.path);
+  await withPathLock(saved.path, async () => {
+    recoverTransaction(saved.path);
+    if (sidecar) {
+      commitStaged({
+        targetPath: saved.path,
+        sidecarPath,
+        dataBytes: null,
+        dataSha256: saved.sha256,
+        sidecarObj: sidecar,
+        removeSidecar: false,
+      });
+    } else {
+      commitStaged({
+        targetPath: saved.path,
+        sidecarPath,
+        dataBytes: null,
+        dataSha256: saved.sha256,
+        sidecarObj: null,
+        removeSidecar: true,
+      });
+    }
+  });
+}
+
 /**
- * `--wait` (`JOB_WAITS`): reads the job until it is ready, failed or expired, prints it in its read operation's view,
- * then downloads a ready job's file with `--save` / `--out`. A failed or expired job exits 1 after it is printed.
+ * `--wait` / `--out` / `--save` (`JOB_WAITS`): polls if queued/running (starting at 2 s), uses immediate `download`
+ * when present, enforces `max_credits` before downloading, reports actual `X-Credits-Charged`, hides nested
+ * `download.url` in every format, and writes Sidecar v1 for latest `metrics` exports.
  */
 async function finishJob(
   operation: ManifestOperation,
   wait: JobWaitPlan,
-  created: unknown,
+  createdResponse: ApiResponse,
+  requestBodyObj: unknown,
   target: SaveTarget | undefined,
   settings: OutputSettings,
 ): Promise<void> {
+  const created = createdResponse.body;
   const id = isRecord(created) ? created[wait.id] : undefined;
   if (typeof id !== 'string' || id === '') throw new Error(`The response names no ${wait.id}; nothing to wait for`);
-  const read = (step: ManifestOperation) => async () => (await apiCall({
+  const maxCredits = isRecord(requestBodyObj) && typeof requestBodyObj.max_credits === 'number' ? requestBodyObj.max_credits : undefined;
+  const requestedCompany = isRecord(requestBodyObj) && Array.isArray(requestBodyObj.company) ? requestBodyObj.company.map(String) : undefined;
+  let actualCharged: number | undefined = chargedHeaderOf(createdResponse.headers);
+  const readResp = (step: ManifestOperation) => async () => apiCall({
     path: step.path.replace(`{${wait.id}}`, encodeURIComponent(id)),
     method: 'GET',
     auth: step.auth,
     silent: true,
-  })).body;
+  });
+  const readBody = (step: ManifestOperation) => async () => (await readResp(step)()).body;
   const follow = `invd ${commandName(wait.status)} ${id}`;
   const fetchFile = `invd ${commandName(wait.download)} ${id} ${wait.download.downloadNamed ? '--out <dir>' : '--save <file>'}`;
   const resumeHint = (status: string) => `${id} is ${status} and keeps running; follow it with ${follow}, then ${fetchFile}`;
   // On stderr in every format (the spinner is silent under --json and without a terminal): the handle on the job.
   console.error(errStyle.dim(`${commandName(operation)}: ${id} created; waiting (Ctrl-C stops waiting, the job keeps running)`));
   let job: unknown = created;
-  // Whatever ends the wait, the one --json object keeps the job and its id.
-  const release = holdPartial(() => ({ written: 0, members: answerObject(job) }));
+  // Whatever ends the wait, the one --json object keeps the job and its id (never a signed URL).
+  const release = holdPartial(() => ({ written: 0, members: answerObject(redactNestedDownload(job)) }));
   try {
-    job = await waitForJob(created, { id, read: read(wait.status), resumeHint: status => `Stopped waiting; ${resumeHint(status)}` });
+    job = await waitForJob(created, { id, read: readBody(wait.status), resumeHint: status => `Stopped waiting; ${resumeHint(status)}` });
   } catch (error) {
     console.error(errStyle.yellow(`Stopped waiting; ${resumeHint('not finished yet')}`));
     throw error;
@@ -1228,14 +1404,44 @@ async function finishJob(
   const coverage = jobCoverageNote(job);
   if (coverage && human) console.error(errStyle.yellow(coverage));
   const shape: ShapeInfo = { list: false, view: wait.status.view, ...(wait.status.columns ? { columns: wait.status.columns } : {}) };
+  const redactedJob = redactNestedDownload(job);
   // Under --json the job is written once, at the end: with the error when its file could not be had.
   const machine = machineOf(settings) === 'json';
-  if (!machine) emit(renderBody(job, shape, settings), { human });
+  if (!machine) emit(renderBody(redactedJob, shape, settings), { human });
   if (status === 'ready' && target) {
+    const jobCredits = isRecord(job) && typeof job.credits === 'number' ? job.credits : undefined;
+    if (maxCredits !== undefined && jobCredits !== undefined && jobCredits > maxCredits) {
+      throw withAnswer(
+        new LocalError(
+          `Export ${id} costs ${creditLabel(jobCredits)}, which exceeds --max-credits ${maxCredits}; nothing was charged or downloaded`,
+          EXIT.failure,
+          { code: 'max_credits_exceeded', action: 'edit', remedy: `Download without the ceiling using ${fetchFile}, or raise --max-credits.` },
+        ),
+        redactedJob,
+      );
+    }
     const retry = `${id} is ready; download it with ${fetchFile}`;
     const unregister = onInterrupt(() => console.error(retry));
     try {
-      await saveDownload(wait.download, await read(wait.download)(), target, read(wait.download));
+      const immediateDownload = isRecord(job) && isRecord(job.download) && typeof job.download.url === 'string'
+        ? job.download
+        : undefined;
+      const ticket = immediateDownload ?? await (async () => {
+        const resp = await readResp(wait.download)();
+        const dlCharged = chargedHeaderOf(resp.headers);
+        if (dlCharged !== undefined) actualCharged = dlCharged;
+        return resp.body;
+      })();
+      const { saved } = await saveDownload(wait.download, ticket, target, async () => {
+        const resp = await readResp(wait.download)();
+        const dlCharged = chargedHeaderOf(resp.headers);
+        if (dlCharged !== undefined) actualCharged = dlCharged;
+        return resp.body;
+      });
+      await syncSavedSidecar(saved, job, requestedCompany);
+      if (actualCharged !== undefined) {
+        console.error(errStyle.dim(`credits charged: ${actualCharged}`));
+      }
     } catch (error) {
       console.error(errStyle.yellow(retry));
       throw error;
@@ -1244,13 +1450,278 @@ async function finishJob(
     }
   }
   if (status === 'failed') {
-    const code = isRecord(job) && typeof job.error_code === 'string' ? ` (${job.error_code})` : '';
-    throw new JobEndedError(`${id} failed${code}; nothing to download (create a new one with invd ${commandName(operation)})`, status);
+    const errorCode = isRecord(job) && typeof job.error_code === 'string' ? job.error_code : undefined;
+    const reasonText = errorCode && REASON_LABELS[errorCode] ? ` — ${REASON_LABELS[errorCode]}` : '';
+    const code = errorCode ? ` (${errorCode})` : '';
+    throw new JobEndedError(`${id} failed${code}${reasonText}; nothing to download (create a new one with invd ${commandName(operation)})`, status);
   }
   if (status === 'expired') {
     throw new JobEndedError(`${id} expired and its file was deleted (create a new one with invd ${commandName(operation)})`, status);
   }
   if (status !== 'ready') throw new JobEndedError(`${id} answered the unknown status ${status}; follow it with ${follow}`, status);
   release();
-  if (machine) writeFinal(answerObject(shapeBody(job, shape, settings)));
+  if (machine) writeFinal(answerObject(shapeBody(redactedJob, shape, settings)));
+}
+
+/** Flags that cannot be combined with `--update <file>` (selection comes from the sidecar). */
+const UPDATE_FORBIDDEN_FLAGS: readonly string[] = [
+  'dataset', 'columns', 'basis', 'as-of', 'from', 'to', 'company', 'filer', 'date-field',
+  'include-delisted', 'format', 'update-of', 'body', 'body-file', 'out', 'save', 'print-url',
+];
+
+/**
+ * `invd bulk export --update <file>`: refreshes a saved metrics CSV or CSV.GZ file in place using its Sidecar v1
+ * (`<file>.invd.json`), an exclusive path lock, and a recoverable atomic journal.
+ */
+async function runBulkUpdate(
+  operation: ManifestOperation,
+  wait: JobWaitPlan,
+  filePath: string,
+  opts: Opts,
+  settings: OutputSettings,
+): Promise<void> {
+  const conflict = UPDATE_FORBIDDEN_FLAGS.find(flag => opts[attributeName(flag)] !== undefined);
+  if (conflict) {
+    throw new UsageError(`--update cannot be combined with --${conflict}; the selection is read from ${sidecarPathFor(filePath)}`);
+  }
+  let maxCredits: number | undefined;
+  if (opts.maxCredits !== undefined) {
+    const parsed = Number(opts.maxCredits);
+    if (!Number.isInteger(parsed) || parsed < 1) throw new UsageError('--max-credits expects a positive integer');
+    maxCredits = parsed;
+  }
+  const targetPath = resolve(filePath);
+  const sidecarPath = sidecarPathFor(targetPath);
+
+  await withPathLock(targetPath, async () => {
+    recoverTransaction(targetPath);
+    const sidecar = readSidecar(sidecarPath);
+    if (!sidecar) throw missingSidecarError(filePath);
+    if (sidecar.format === 'parquet') throw parquetRefusalError(filePath, sidecar);
+
+    const fileExists = await exists(targetPath);
+    const intact = fileExists && sha256FileSync(targetPath) === sidecar.sha256.toLowerCase();
+    if (!intact && !opts.force) {
+      throw checksumMismatchError(filePath);
+    }
+
+    const rebuildFull = !intact && opts.force === true;
+    const reqBody: Record<string, unknown> = rebuildFull
+      ? {
+        dataset: sidecar.dataset,
+        columns: sidecar.selection.columns,
+        basis: sidecar.selection.basis,
+        ...(sidecar.selection.company
+          ? { company: sidecar.selection.company }
+          : sidecar.selection.company_ciks ? { company: sidecar.selection.company_ciks } : {}),
+        include_delisted: sidecar.selection.include_delisted,
+        format: sidecar.format,
+        ...(maxCredits !== undefined ? { max_credits: maxCredits } : {}),
+      }
+      : {
+        dataset: sidecar.dataset,
+        update_of: sidecar.export_id,
+        format: sidecar.format,
+        ...(maxCredits !== undefined ? { max_credits: maxCredits } : {}),
+      };
+
+    const headers: Record<string, string> = {};
+    if (typeof opts.idempotencyKey === 'string' && opts.idempotencyKey !== '') {
+      headers['Idempotency-Key'] = opts.idempotencyKey;
+    } else {
+      headers['Idempotency-Key'] = defaultWaitIdempotencyKey(operation.operationId, reqBody);
+    }
+
+    const request: RequestOptions = {
+      path: operation.path,
+      method: 'POST',
+      headers,
+      body: reqBody,
+      auth: operation.auth,
+    };
+
+    if (opts.dryRun) {
+      printPlan(operation, { request }, settings, opts, false);
+      return;
+    }
+
+    const createdResp = await apiCall(request);
+    let actualCharged: number | undefined = chargedHeaderOf(createdResp.headers);
+    const created = createdResp.body;
+    const id = isRecord(created) ? created[wait.id] : undefined;
+    if (typeof id !== 'string' || id === '') throw new Error(`The response names no ${wait.id}; nothing to update`);
+
+    const readResp = (step: ManifestOperation) => async () => apiCall({
+      path: step.path.replace(`{${wait.id}}`, encodeURIComponent(id)),
+      method: 'GET',
+      auth: step.auth,
+      silent: true,
+    });
+    const readBody = (step: ManifestOperation) => async () => (await readResp(step)()).body;
+    const follow = `invd ${commandName(wait.status)} ${id}`;
+    const resumeHint = (status: string) => `${id} is ${status} and keeps running; follow it with ${follow}`;
+
+    const job = await waitForJob(created, { id, read: readBody(wait.status), resumeHint });
+    const status = isRecord(job) && typeof job.status === 'string' ? job.status : 'unknown';
+    if (status === 'failed') {
+      const errorCode = isRecord(job) && typeof job.error_code === 'string' ? job.error_code : undefined;
+      const reasonText = errorCode && REASON_LABELS[errorCode] ? ` — ${REASON_LABELS[errorCode]}` : '';
+      throw new JobEndedError(`${id} failed${errorCode ? ` (${errorCode})` : ''}${reasonText}`, status);
+    }
+    if (status === 'expired') throw new JobEndedError(`${id} expired and its file was deleted`, status);
+    if (status !== 'ready') throw new JobEndedError(`${id} answered the unknown status ${status}`, status);
+    if (!isRecord(job)) throw new Error('Expected export object');
+
+    const jobCredits = typeof job.credits === 'number' ? job.credits : undefined;
+    if (maxCredits !== undefined && jobCredits !== undefined && jobCredits > maxCredits) {
+      throw withAnswer(
+        new LocalError(
+          `Export ${id} costs ${creditLabel(jobCredits)}, which exceeds --max-credits ${maxCredits}; nothing was charged or updated`,
+          EXIT.failure,
+          { code: 'max_credits_exceeded', action: 'edit', remedy: `Raise --max-credits to at least ${jobCredits} and re-run.` },
+        ),
+        redactNestedDownload(job),
+      );
+    }
+
+    const snapshotAt = typeof job.snapshot_at === 'string' && job.snapshot_at !== ''
+      ? job.snapshot_at
+      : sidecar.snapshot_at;
+    const apiKey = await getApiKey().catch(() => '');
+    const accountProfile = deriveAccountProfile(getBaseUrl(), apiKey);
+
+    const resolveTicket = async (): Promise<unknown> => {
+      if (isRecord(job.download) && typeof job.download.url === 'string') return job.download;
+      const resp = await readResp(wait.download)();
+      const dlCharged = chargedHeaderOf(resp.headers);
+      if (dlCharged !== undefined) actualCharged = dlCharged;
+      return resp.body;
+    };
+    const refetchTicket = async (): Promise<unknown> => {
+      const resp = await readResp(wait.download)();
+      const dlCharged = chargedHeaderOf(resp.headers);
+      if (dlCharged !== undefined) actualCharged = dlCharged;
+      return resp.body;
+    };
+
+    const compressed = sidecar.format === 'csv_gz';
+
+    if (rebuildFull) {
+      const ticket = await resolveTicket();
+      const fullBytes = await fetchVerifiedBytes(ticket, refetchTicket);
+      const newSha = sha256Bytes(fullBytes);
+      const rowCount = typeof job.row_count === 'number' ? job.row_count : countCsvRows(fullBytes, compressed);
+      const nextSidecar = buildSidecarFromJob({
+        job,
+        accountProfile,
+        requestedCompany: sidecar.selection.company,
+        fileSha256: newSha,
+        fileBytes: fullBytes.length,
+        rowCount,
+      }) ?? {
+        ...sidecar,
+        account_profile: accountProfile,
+        export_id: id,
+        snapshot_at: snapshotAt,
+        sha256: newSha,
+        bytes: fullBytes.length,
+        row_count: rowCount,
+        updated_at: new Date().toISOString().replace(/\.\d{3}Z$/u, 'Z'),
+      };
+      commitStaged({
+        targetPath,
+        sidecarPath,
+        dataBytes: fullBytes,
+        dataSha256: newSha,
+        sidecarObj: nextSidecar,
+        removeSidecar: false,
+      });
+      const credits = actualCharged ?? jobCredits ?? 0;
+      const msg = `Rebuilt ${targetPath} (${rowCount} rows, ${creditLabel(credits)}); file is current as of ${snapshotAt}`;
+      if (machineOf(settings) === 'json') {
+        writeFinal({ ...answerObject(redactNestedDownload(job)), path: targetPath, rebuilt: true, credits_charged: credits, row_count: rowCount });
+      } else {
+        console.error(errStyle.green(msg));
+      }
+      return;
+    }
+
+    const changedRows = typeof job.changed_rows === 'number' ? job.changed_rows : (typeof job.row_count === 'number' ? job.row_count : 0);
+    const removedRows = typeof job.removed_rows === 'number' ? job.removed_rows : 0;
+
+    if (changedRows === 0 && removedRows === 0) {
+      const nextSidecar: MetricsSidecarV1 = {
+        ...sidecar,
+        export_id: id,
+        snapshot_at: snapshotAt,
+        updated_at: new Date().toISOString().replace(/\.\d{3}Z$/u, 'Z'),
+      };
+      commitStaged({
+        targetPath,
+        sidecarPath,
+        dataBytes: null,
+        dataSha256: sidecar.sha256,
+        sidecarObj: nextSidecar,
+        removeSidecar: false,
+      });
+      const credits = actualCharged ?? 0;
+      const summary = formatUpdateSummary({ updated: 0, added: 0, removed: 0, credits, snapshotAt });
+      if (machineOf(settings) === 'json') {
+        writeFinal({ ...answerObject(redactNestedDownload(job)), path: targetPath, updated: 0, added: 0, removed: 0, credits_charged: credits });
+      } else {
+        console.error(errStyle.green(summary));
+      }
+      return;
+    }
+
+    // Apply update (including removal-only updates where changedRows === 0 && removedRows > 0 even when free).
+    const ticket = await resolveTicket();
+    const updateBytes = await fetchVerifiedBytes(ticket, refetchTicket);
+    const baseBytes = await readFile(targetPath);
+    const updateKey = Array.isArray(job.update_key) && job.update_key.length > 0
+      ? job.update_key.map(String)
+      : sidecar.update_key;
+    const merged = mergeCsvBytes(baseBytes, updateBytes, updateKey, compressed);
+    const mergedSha = sha256Bytes(merged.mergedBytes);
+    const nextSidecar: MetricsSidecarV1 = {
+      ...sidecar,
+      account_profile: accountProfile,
+      update_key: updateKey,
+      export_id: id,
+      snapshot_at: snapshotAt,
+      sha256: mergedSha,
+      bytes: merged.mergedBytes.length,
+      row_count: merged.rowCount,
+      updated_at: new Date().toISOString().replace(/\.\d{3}Z$/u, 'Z'),
+    };
+    commitStaged({
+      targetPath,
+      sidecarPath,
+      dataBytes: merged.mergedBytes,
+      dataSha256: mergedSha,
+      sidecarObj: nextSidecar,
+      removeSidecar: false,
+    });
+    const credits = actualCharged ?? jobCredits ?? 0;
+    const summary = formatUpdateSummary({
+      updated: merged.updated,
+      added: merged.added,
+      removed: merged.removed,
+      credits,
+      snapshotAt,
+    });
+    if (machineOf(settings) === 'json') {
+      writeFinal({
+        ...answerObject(redactNestedDownload(job)),
+        path: targetPath,
+        updated: merged.updated,
+        added: merged.added,
+        removed: merged.removed,
+        row_count: merged.rowCount,
+        credits_charged: credits,
+      });
+    } else {
+      console.error(errStyle.green(summary));
+    }
+  });
 }

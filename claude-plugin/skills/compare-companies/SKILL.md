@@ -6,7 +6,8 @@ description: Use when the user wants two or more companies side by side — "com
 # Compare companies
 
 1. **Resolve** every name or uncertain ticker with `search_instruments`. Only stocks have statements: if one of them
-   is a fund, say so and compare it separately (`get_fund`).
+   is a fund, say so and compare it separately (`get_fund`). To find peer companies by criteria or ranking first, see
+   `invinite-financial-data` ("Building a screen": `screen_companies` or `export_dataset`).
 2. **Read the metric catalog** (`invinite://catalog/metrics`) before choosing metric ids.
 3. **Fetch, all companies in one call each** (run them in parallel when your host allows):
    - the snapshot: `get_financials company=AAPL,MSFT,GOOGL fiscal_year=2025` (or `limit=1` for each company's latest

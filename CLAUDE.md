@@ -1,5 +1,23 @@
 # invinite-data-cli (`invd`)
 
+CLI **22.0.0 / plugin 0.67.0** adopt bulk metrics exports, all-plan bulk data access, and whole-universe Screen walking
+(backend `tasks/2-bulk-metrics-export/` task 13):
+- `scripts/build-cli-manifest.ts` and `src/spec-manifest.ts` / `src/spec-body.ts` extend `bodyVariants` beyond `type.enum`
+  to support `dataset.enum` and nested sub-variants (`update_of` on `metrics`), rejecting cross-dataset flags and invalid
+  per-dataset formats locally with exit 2.
+- `src/bulk-update.ts` implements Sidecar v1 (`<file>.invd.json`, shared with the Python and TypeScript SDKs via
+  `reference/metrics-sidecar.schema.json`), exclusive path lock + recoverable journal (`withPathLock`, `recoverTransaction`,
+  `commitStaged`), generic `update_key` CSV/CSV_GZ merge tested against the shared `reference/metrics-roundtrip.fixture.json`
+  vector, Parquet refusal with the DuckDB statement, checksum verification + `--force` rebuild, zero-row (`Already current. 0 credits.`),
+  and free removal-only updates.
+- `invd bulk export`: `--out` / `--save` imply `--wait`; `pollDelayMs` (`src/job-wait.ts`) starts at 2 s (backing off to 60 s);
+  uses immediate `download` from the create response when present; deterministic `Idempotency-Key` bound to `update_of` for updates;
+  carries `max_credits` through polling; reports actual `X-Credits-Charged` headers; hides nested `download.url` in every format;
+  402 exits 6 naming `credits_required` and `export_id`; `REASON_LABELS` adds `history_incomplete` and `too_large`.
+- `invd screen` / `invd screen list`: allows omitting both `filters` and `where` when `--columns` (1–30) is given; unsorted
+  latest whole-universe `--all` walks default to `sort: "cik"`, `consistency: "relaxed"`, and `limit: 200`, confirm before
+  cumulative spend exceeds 50 credits unless `--yes` (refusing non-interactive overrun), and print page count and actual credits to stderr.
+
 CLI **21.7.0 / plugin 0.66.0** adopt the raw XBRL facts and notes Data API contract (backend `tasks/X-2-raw-xbrl-facts-and-notes/` task 10):
 six new generated commands — the `xbrl` group (`xbrl concepts`, `xbrl facts`, `xbrl notes`, `xbrl note`, `xbrl note-diff`) and
 `catalog note-topics` — plus six new filter flags (`--axis`, `--member`, `--period-end-gte`, `--period-end-lte`, `--dimensions`,

@@ -36,6 +36,8 @@ routing guide; read a file under `references/` when the question goes deep into 
 | Statements (income, balance sheet, cash flow), several companies in one snapshot | `get_financials` |
 | Ratios, growth, CAGR, segments | `get_metrics` (`kind=segments`, `segment_id` for catalog categories; `metric` for statement metric ids) |
 | Where one number comes from | `explain_fact` |
+| Filter, sort or rank US operating companies on the server | `screen_companies` (filters optional; fields via `lookup_catalog catalog=screen-fields`) |
+| Export whole-universe metrics as a file for own formulas, >30 columns or backtests | `export_dataset` (`dataset="metrics"`, only when you can run code on a file) |
 | Raw as-filed XBRL concepts, custom tags, dimensions or point-in-time raw facts | `get_xbrl_facts` (`query` to find concepts, then `concepts`, `filing` or `filed_since`) |
 | Accounting footnote disclosures by topic, full note text or period-over-period note diffs | `get_notes` (topics in `invinite://catalog/note-topics` or `lookup_catalog catalog=note-topics`) |
 | A company's, fund's or any filer's SEC filings, or every filer's newest ones / one filing's text | `list_filings` (no `symbol` = every filer, last 7 days), then `read_filing` |
@@ -115,7 +117,7 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
 - An error carries the API's own detail and remedy. A plan refusal names the plan the operation needs: tell the user,
   do not try other tools to get around it. Every plan, including the Free trial, and existing prepaid accounts can use the same ordinary reads and searches within their limits,
   including the financial screener and investor-document reads and search. Free gets 100 one-time credits and
-  cannot manage or run alerts or webhooks, use WebSockets, or access Enterprise Bulk. Access does not grant display or redistribution rights. Audio, slide, download, alert and streaming delivery are bounded by daily per-account budgets.
+  cannot manage or run alerts or webhooks, or use WebSockets. Access does not grant display or redistribution rights. Audio, slide, download, alert and streaming delivery are bounded by daily per-account budgets.
 
 ## 5. Keep the cost down
 
@@ -135,7 +137,80 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
 - Give the period, as-of date and source of every number; never add values from different sources or dates.
 - Separate what the data says from your interpretation, and name what is missing.
 
-## 7. Changes to the user's account
+## 7. Building a screen
+
+Any screen over US operating companies can be built here (today or for a past day). Look up field keys, bases and
+units first with `lookup_catalog catalog=screen-fields` (free). Screens cover US operating companies only (not ETFs or
+funds), and price-based fields are current-only.
+
+| Need | Tool | Price |
+|---|---|---|
+| Conditions and a sort over prepared fields (<=30 columns, all companies, pages to the end) | `screen_companies` | 5 credits per page (up to 200 rows) |
+| Own formula, custom ranking score, >30 columns, multi-day backtest, or script-repeated work (only if you can run code and read a file) | `export_dataset` (`dataset="metrics"`) | 1 credit per 1,000 values (min 5; 0 for no-change updates) |
+
+Worked `where` group with `screen_companies` (filters are optional; omit filters/where and pass 1–30 `columns` with
+`consistency="relaxed"` and `sort="cik"` or `"-cik"` to page all current companies across hourly rewrites):
+
+```json
+{
+  "body": {
+    "where": {
+      "and": [
+        { "field": "is_total_revenue", "op": "gt", "value": 1000000000 },
+        { "or": [
+          { "field": "ratio_net_margin_pct", "op": "gt", "value": 20 },
+          { "field": "growth_total_revenue:yoy", "op": "gt", "value": 15 }
+        ]}
+      ]
+    },
+    "columns": ["is_total_revenue", "ratio_net_margin_pct", "growth_total_revenue:yoy"],
+    "sort": "-ratio_net_margin_pct"
+  }
+}
+```
+
+Worked `export_dataset` screened in code (6 lines of pandas):
+
+```python
+import pandas as pd
+df = pd.read_csv("metrics.csv", dtype={"cik": str})
+df["rule_of_40"] = df["growth_total_revenue:yoy"] + df["ratio_operating_margin_pct"]
+hits = df[(df["is_total_revenue"] > 1e9) & (df["rule_of_40"] >= 40)].sort_values("rule_of_40", ascending=False)
+print(hits[["ticker", "is_total_revenue", "rule_of_40"]].head(20))
+```
+
+## 8. Keeping an exported file current
+
+1. **What you send:** send `update_of` with the `export_id` of the last export you applied; the server reuses its columns,
+   basis, companies, and `include_delisted`.
+2. **What you get:** only the rows that changed since that export (`kind` `update`, file starting with
+   `invinite-metrics-changes-`), never the whole universe (it can have zero data rows).
+3. **Whole rows:** each changed company arrives as a complete whole row with every column of your file.
+4. **How to apply:** the first column is `change`, keyed by `cik` (or the export's `update_key`): `upsert` replaces or
+   appends by `cik`, and `remove` deletes the row for that `cik`.
+5. **How to go on:** keep the new `export_id` and send it as `update_of` next time.
+6. **What it costs:** updates cost 1 credit per 1,000 values of `upsert` rows (min 5); zero upserts and `remove` rows
+   cost 0 credits.
+7. **Limits:** updates work only for today's values within 60 days on your own finished metrics export (else
+   `update_base_unusable`, and you run a new full export); price-based fields change daily so keep them in a small full
+   export.
+
+Apply an update file in 6 lines of pandas:
+
+```python
+import pandas as pd
+df = pd.read_csv("metrics.csv", dtype={"cik": str})
+u = pd.read_csv("invinite-metrics-changes.csv", dtype={"cik": str})
+df = df[~df["cik"].isin(u["cik"])]
+df = pd.concat([df, u[u["change"] == "upsert"].drop(columns=["change"])], ignore_index=True)
+df.to_csv("metrics.csv", index=False)
+```
+
+Two mistakes to avoid:
+- Never screen an update file as if it were the full universe — merge it into your base file first.
+- Never order a new full export when the user already has a base file and only wants fresh numbers — pass `update_of`.
+
+## 9. Changes to the user's account
 
 Only `prepare_change` and `apply_change` can change anything, and only the user's own alerts, end users and existing
 webhooks. A prepared change runs once, after the user approved it; nothing you send is an approval. Creating or

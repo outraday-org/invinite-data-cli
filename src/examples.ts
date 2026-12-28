@@ -171,19 +171,43 @@ Identity fields (sector, sic, country_code, …) never take a period pin. Mixed 
   }
   if (operationId !== 'screenCompanies') return undefined;
   return `
-Repeat --filter for flat AND filters, or pass a grouped JSON body with "where" via --body, --body-file <path> or
---body-file - (stdin). Never combine --filter (or "filters") with "where". Shared flags such as --basis merge into a
-JSON body. Append @annual, @quarterly or @ttm to any period-bearing metric in --filter, --columns or --sort (for
-example growth_total_revenue:yoy@quarterly:gt:20, where 20 means 20 percentage points); never pin identity fields or
-cik. Pinned --columns and --sort lower to JSON objects; plain flags keep strings. Use --json for one page (with
-next_cursor), --cursor <token> with the same body to resume, --all to walk every page, and --dry-run to preview the
-request without sending it.
+Repeat --filter for flat AND filters, pass a grouped JSON body with "where" via --body / --body-file <path> /
+--body-file - (stdin), or omit both with --columns (1–30 fields) to walk the whole universe. Never combine --filter
+(or "filters") with "where". Shared flags such as --basis merge into a JSON body. Append @annual, @quarterly or @ttm
+to any period-bearing metric in --filter, --columns or --sort (for example growth_total_revenue:yoy@quarterly:gt:20,
+where 20 means 20 percentage points); never pin identity fields or cik. Pinned --columns and --sort lower to JSON
+objects; plain flags keep strings. For an unsorted latest whole-universe --all walk, invd defaults to CIK order,
+--consistency relaxed and --limit 200, and asks before cumulative spend exceeds 50 credits (pass --yes to accept).
 
+  $ invd screen --columns is_total_revenue,ratio_gross_margin_pct --all --yes
   $ invd screen --filter is_total_revenue@annual:gt:10000000000 --filter growth_total_revenue:yoy@quarterly:gt:20 --filter ratio_net_margin_pct:gt:15 --columns is_total_revenue@annual,is_total_revenue@quarterly,is_total_revenue --sort -is_total_revenue@annual --basis ttm
   $ invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40 --basis ttm
   $ invd screen --body-file screen.json --basis ttm --json
   $ invd screen --body-file screen.json --cursor <next_cursor> --json
   $ cat screen.json | invd screen --body-file - --all
   $ invd screen --body-file screen.json --dry-run
+`;
+}
+
+/** Usage notes and the seven update-contract points for `invd bulk export`. */
+export function bulkExportHelp(operationId: string): string | undefined {
+  if (operationId !== 'createBulkExport') return undefined;
+  return `
+Bulk exports (all plans; 1 credit per 1,000 values, min 5; 0 for an empty update; signed link valid 1 hour, file deleted after 24 hours).
+--out and --save imply --wait. Saving a latest metrics export writes a <file>.invd.json sidecar so --update <file> can refresh it in place.
+
+The update contract (latest metrics only; refresh with --update, never by ordering a new full export):
+  1. What you send: update_of = the export_id of the last export applied to your file. The server reuses its columns, basis, companies and include_delisted.
+  2. What you get: ONLY rows that changed since that export (kind: update, filename invinite-metrics-changes-...), never the whole universe. It can have zero rows.
+  3. Whole rows: a changed company arrives as its complete row with every column of your file, not just changed cells.
+  4. How to apply: leading column \`change\` — upsert replaces by key (cik) or appends; remove deletes by key (empty value cells; missing key is a no-op).
+  5. How to go on: keep the new export_id as your next update_of (even after skipping days or months); applying the same update twice is harmless.
+  6. What it costs: 1 credit per 1,000 values of upsert rows (min 5); zero upserts and remove rows cost 0 credits.
+  7. Its limits: today's values only (not as_of or from/to), your own finished metrics export within 60 days (else 400 update_base_unusable). Price-based fields change daily — keep them in a small separate full export.
+
+  $ invd bulk export --dataset metrics --columns "*" --out .
+  $ invd bulk export --dataset metrics --columns is_total_revenue,ratio_net_margin_pct --save metrics.csv
+  $ invd bulk export --update metrics.csv
+  $ invd bulk export --dataset f13 --company AAPL --from 2026-01-01 --to 2026-06-30 --out .
 `;
 }

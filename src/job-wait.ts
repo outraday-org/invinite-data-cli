@@ -29,8 +29,8 @@ export const waitClock = {
   sleep: (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms)),
 };
 
-/** The pause before read `attempt` (0-based): 10 s for the first minute, then 20 s, 40 s, and 60 s from then on. */
-export const pollDelayMs = (attempt: number): number => Math.min(60_000, 10_000 * 2 ** Math.floor(attempt / 6));
+/** The pause before read `attempt` (0-based): starts at 2 s and doubles every 3 checks up to 60 s. */
+export const pollDelayMs = (attempt: number): number => Math.min(60_000, 2_000 * 2 ** Math.floor(attempt / 3));
 
 /**
  * Reads in a row that may fail with a 429 / 5xx or a network error before the wait gives up (the job keeps running

@@ -355,17 +355,28 @@ export function validateScreenBody(
   body: unknown,
   identityFields: readonly ScreenIdentityField[] = [],
 ): ScreenMatrixShape {
-  if (!isRecord(body) || ('filters' in body) === ('where' in body)) {
-    throw new UsageError('Screen requires a JSON object with exactly one of filters or where');
+  if (!isRecord(body)) {
+    throw new UsageError('Screen requires a JSON object with filters, where, or columns');
+  }
+  const hasFilters = 'filters' in body;
+  const hasWhere = 'where' in body;
+  if (hasFilters && hasWhere) {
+    throw new UsageError('Screen request body cannot contain both "filters" and "where"');
+  }
+  if (!hasFilters && !hasWhere && (!Array.isArray(body.columns) || body.columns.length === 0)) {
+    throw new UsageError('Screen without filters or where requires --columns (1 to 30 fields)');
   }
   if (body.basis !== undefined && (typeof body.basis !== 'string' || !isScreenBasis(body.basis))) {
     throw new UsageError(`--basis expects one of ${SCREEN_BASES.join(', ')}`);
   }
+  if (body.consistency !== undefined && body.consistency !== 'strict' && body.consistency !== 'relaxed') {
+    throw new UsageError('--consistency expects strict or relaxed');
+  }
   const defaultBasis: ScreenBasis = typeof body.basis === 'string' && isScreenBasis(body.basis) ? body.basis : 'ttm';
   const context: ScreenBodyContext = { identityFields, defaultBasis, usedBases: new Set(), mixed: false };
 
-  if ('filters' in body) checkFilters(body.filters, context);
-  else checkWhereGroup(body.where, 1, 0, context);
+  if (hasFilters) checkFilters(body.filters, context);
+  else if (hasWhere) checkWhereGroup(body.where, 1, 0, context);
   if (body.sort !== undefined) checkSort(body.sort, context);
   const projections = body.columns === undefined ? [] : checkColumns(body.columns, context);
   if (context.mixed) checkDuplicateProjections(projections, context);

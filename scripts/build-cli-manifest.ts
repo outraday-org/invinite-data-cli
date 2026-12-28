@@ -54,7 +54,7 @@ export const GROUP_DESCRIPTIONS: Readonly<Record<string, string>> = {
   'alert-templates': 'The indicator templates an `indicator` alert names (RSI, MACD, EMA cross …), with their inputs',
   'alert-users': 'Create and update your alert end users, inspect their limits and usage, or pause and resume their alerts',
   alerts: 'Alert rules: create, change, pause, batch and test them, and read one alert\'s events',
-  bulk: 'SEC data sets as files (Enterprise): raw SEC release files, parsed period files and company export jobs; downloads go to disk with --out / --save',
+  bulk: 'Bulk exports and SEC data sets as files (all plans): Screener metrics exports with incremental --update, raw SEC release files, parsed period files and company export jobs; downloads go to disk with --out / --save',
   catalog: 'Static catalogs (metrics, sections, forms, event types, document kinds, mapping rules, exchanges, sectors, KPIs, note topics) and the screen fields',
   companies: 'Operating companies: list, profile and fiscal periods (a fund is `invd funds`)',
   webhooks: 'Webhook endpoints alert events are delivered to: secrets, test deliveries and the delivery log',
@@ -459,36 +459,79 @@ function requiredPaths(spec: Spec, schema: JsonSchema, path: string[] = [], dept
   return [...own, ...mapped, ...Object.entries(properties).flatMap(([name, property]) => requiredPaths(spec, property, [...path, name], depth + 1))];
 }
 
-/** Resolve create's mapped variants and PATCH's typed branches, retaining a settings-only branch as common fields. */
+/** Resolve create's mapped variants (alerts `type.enum`, bulk exports `dataset.enum` + nested sub-variants) and PATCH's typed branches. */
 function bodyVariants(spec: Spec, schema: JsonSchema, aliases: Record<string, string>, taken: Set<string>, where: string): ManifestBodyVariant[] | undefined {
   if (!Array.isArray(schema.oneOf)) return undefined;
   const branches = schema.oneOf.map(branch => resolveSchema(spec, branch));
-  const parents = new Map<string, Set<string>>();
-  for (const branch of branches) {
-    for (const [parent, property] of Object.entries(propertiesOf(spec, branch))) {
-      if (property.type !== 'object' || !['condition', 'trigger'].includes(parent)) continue;
-      for (const name of Object.keys(propertiesOf(spec, property))) {
-        const owners = parents.get(name) ?? new Set<string>();
-        owners.add(parent);
-        parents.set(name, owners);
+  const hasTypeEnum = branches.some(branch => Array.isArray(propertiesOf(spec, branch).type?.enum));
+  const hasDatasetEnum = !hasTypeEnum && branches.some(branch => Array.isArray(propertiesOf(spec, branch).dataset?.enum));
+  if (!hasTypeEnum && !hasDatasetEnum) return undefined;
+
+  if (hasTypeEnum) {
+    const parents = new Map<string, Set<string>>();
+    for (const branch of branches) {
+      for (const [parent, property] of Object.entries(propertiesOf(spec, branch))) {
+        if (property.type !== 'object' || !['condition', 'trigger'].includes(parent)) continue;
+        for (const name of Object.keys(propertiesOf(spec, property))) {
+          const owners = parents.get(name) ?? new Set<string>();
+          owners.add(parent);
+          parents.set(name, owners);
+        }
       }
     }
+    const collisions = new Set([...parents].filter(([, owners]) => owners.size > 1).map(([name]) => name));
+    const variants = branches.flatMap(branch => {
+      const props = propertiesOf(spec, branch);
+      const type = Array.isArray(props.type?.enum) ? props.type.enum[0] : undefined;
+      if (typeof type !== 'string') return [];
+      const fields = bodyFields(spec, branch, aliases, new Set(taken), where, collisions, true);
+      const required = requiredPaths(spec, branch);
+      return [{
+        type,
+        description: typeof branch.description === 'string' ? branch.description : type,
+        notes: ['condition', 'trigger'].flatMap(key => typeof props[key]?.description === 'string' ? [props[key].description] : []),
+        fields,
+        required,
+        ...(branch.example !== undefined ? { example: branch.example } : {}),
+      }];
+    });
+    return variants.length > 0 ? variants : undefined;
   }
-  const collisions = new Set([...parents].filter(([, owners]) => owners.size > 1).map(([name]) => name));
-  const variants = branches.flatMap(branch => {
+
+  // `dataset.enum` union (e.g. `createBulkExport`: SEC datasets + metrics full + metrics update).
+  const branchEntries = branches.flatMap(branch => {
     const props = propertiesOf(spec, branch);
-    const type = Array.isArray(props.type?.enum) ? props.type.enum[0] : undefined;
-    if (typeof type !== 'string') return [];
-    const fields = bodyFields(spec, branch, aliases, new Set(taken), where, collisions, true);
+    const values = Array.isArray(props.dataset?.enum) ? props.dataset.enum.filter((v): v is string => typeof v === 'string') : [];
+    if (values.length === 0) return [];
+    return [{ branch, props, values }];
+  });
+  const variants: ManifestBodyVariant[] = branchEntries.map(({ branch, props, values }) => {
+    const siblings = branchEntries.filter(other => other.branch !== branch && other.values.some(v => values.includes(v)));
+    const reqList = Array.isArray(branch.required) ? branch.required.map(String) : [];
+    let selectorField: string | undefined;
+    if (siblings.length > 0) {
+      // Find a required property unique to this branch (e.g. `update_of` on metrics-update, not `columns` on metrics-full).
+      const uniqueReq = reqList.filter(key => key !== 'dataset' && siblings.every(sib => !(key in sib.props)));
+      if (uniqueReq.includes('update_of')) selectorField = 'update_of';
+      else if (uniqueReq.length === 1 && siblings.some(sib => Array.isArray(sib.branch.required) && sib.branch.required.includes('columns'))) {
+        selectorField = uniqueReq[0];
+      }
+    }
+    const baseName = values.length === 1 ? values[0]! : 'sec';
+    const type = selectorField ? `${baseName}-${selectorField.replace(/_/g, '-')}` : baseName;
+    const fields = bodyFields(spec, branch, aliases, new Set(taken), where, undefined, false);
     const required = requiredPaths(spec, branch);
-    return [{
+    return {
       type,
+      discriminator: 'dataset',
+      values,
+      ...(selectorField ? { selectorField } : {}),
       description: typeof branch.description === 'string' ? branch.description : type,
-      notes: ['condition', 'trigger'].flatMap(key => typeof props[key]?.description === 'string' ? [props[key].description] : []),
+      notes: [],
       fields,
       required,
       ...(branch.example !== undefined ? { example: branch.example } : {}),
-    }];
+    };
   });
   return variants.length > 0 ? variants : undefined;
 }
@@ -577,7 +620,22 @@ export function buildManifest(rawSpec: unknown, specText: string): Manifest {
         const schema = isRecord(media) ? resolveSchema(spec, media.schema) : {};
         const taken = new Set(params.map(param => param.flag));
         const variants = bodyVariants(spec, schema, cli.flags ?? {}, taken, where);
-        const unionFields = variants ? [...new Map(variants.flatMap(variant => variant.fields).map(field => [field.flag, field])).values()] : undefined;
+        let unionFields: ManifestBodyField[] | undefined;
+        if (variants) {
+          const merged = new Map<string, ManifestBodyField>();
+          for (const variant of variants) {
+            for (const field of variant.fields) {
+              const existing = merged.get(field.flag);
+              if (!existing) {
+                merged.set(field.flag, { ...field });
+              } else if (existing.enum || field.enum) {
+                const combined = [...new Set([...(existing.enum ?? []), ...(field.enum ?? [])])];
+                merged.set(field.flag, { ...existing, enum: combined });
+              }
+            }
+          }
+          unionFields = [...merged.values()];
+        }
         out.body = {
           required: operation.requestBody.required === true,
           contentType: 'application/json',

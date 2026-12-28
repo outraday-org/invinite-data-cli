@@ -10,8 +10,8 @@ afterEach(() => {
 const hint = (status: string) => `stopped at ${status}; resume with invd bulk export-status bx_1`;
 
 describe('pollDelayMs', () => {
-  it('10 s for the first minute, then backing off to 60 s', () => {
-    expect([0, 5, 6, 11, 12, 17, 18, 40].map(pollDelayMs)).toEqual([10_000, 10_000, 20_000, 20_000, 40_000, 40_000, 60_000, 60_000]);
+  it('starts at 2 s and doubles every 3 checks up to 60 s', () => {
+    expect([0, 2, 3, 5, 6, 8, 9, 12, 15, 30].map(pollDelayMs)).toEqual([2_000, 2_000, 4_000, 4_000, 8_000, 8_000, 16_000, 32_000, 60_000, 60_000]);
   });
 });
 

@@ -63,7 +63,10 @@ the `invd` CLI (version 21.0 or later) and return it in a clean, structured form
 - Exit 4 = no or invalid key: report it and tell the caller to run `invd auth login` (or set `INVD_API_KEY`).
   Exit 6 = credits exhausted or plan required: report the plan or credit message as given.
 - Never pass `--save` / `--out` unless the caller asked for a file; never pass `--print-url` (a bulk download URL is a
-  short-lived credential).
+  short-lived 1-hour credential).
+- **Bulk metrics files**: when refreshing a saved metrics file that has a `<file>.invd.json` sidecar, ALWAYS use
+  `invd bulk export --update <file>`, never order a new full export. For a filterless whole-universe Screen walk, pass
+  `--columns` with `--all` (confirming spend above 50 credits with the user or `--yes` when authorized).
 - When the command tree lacks an operation, `invd api GET /v1/<path>` reaches it (it prints JSON).
 
 ## MCP equivalents
@@ -75,7 +78,7 @@ splits), `get_fund` (funds get, holdings, weights, dividends, splits),
 documents fact-places), `list_filings` (filings list), `read_filing` (filings get, documents get / sections / figure),
 `search_filings` (search filings), `get_holders` (holders, holders changes, filers holdings / holding-changes, filings
 holdings), `get_insider_trades` (insider-trades), `get_insider` (insider-trades insiders / portfolio / performance), `get_politician_trades`
-and `get_politician` (politicians), `screen_companies` (screen), `get_dividend_summary` (dividends summary), `list_events`
+and `get_politician` (politicians), `screen_companies` (screen), `export_dataset` (bulk export --dataset metrics), `get_dividend_summary` (dividends summary), `list_events`
 (events list), `get_event` (events get, outline, transcript, transcript-text, qa, stats, comparison, press-release, slides …),
 `search_transcripts` (search transcripts, search investor-documents), `get_news` (news, search news), `get_account`
 (me), `resolve_alert_subjects` (alerts resolve-subjects), `lookup_catalog` (catalog), and `search_endpoints` + `call_api` for every

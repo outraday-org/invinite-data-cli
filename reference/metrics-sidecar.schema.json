@@ -1,0 +1,164 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://data.invinite.com/schemas/metrics-sidecar.v1.schema.json",
+  "title": "Invinite Bulk Export Sidecar (v1)",
+  "description": "Shared local cache sidecar (<path>.invd.json) written and read by the Python SDK, TypeScript SDK, and invd CLI for incremental bulk export updates. Never stores credentials, API keys, tokens, or presigned download URLs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "account_profile",
+    "dataset",
+    "selection",
+    "resolved_columns",
+    "format",
+    "update_key",
+    "export_id",
+    "snapshot_at",
+    "sha256",
+    "bytes",
+    "row_count",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Sidecar schema version (v1)."
+    },
+    "account_profile": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "Nonsecret account profile identifier (e.g. prof_<24-hex> derived from API host and credential hash, or CLI profile identifier). Prevents cache reuse across accounts or environments; never stores raw credentials."
+    },
+    "dataset": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Bulk export dataset name (e.g. metrics)."
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "columns",
+        "basis",
+        "company",
+        "company_ciks",
+        "include_delisted"
+      ],
+      "description": "Normalized request selection that produced the cached file, preserving original tokens (including wildcards such as [\"*\"]).",
+      "properties": {
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Original requested column tokens in request order (e.g. [\"*\"] or [\"is_total_revenue\", \"ratio_net_margin_pct@annual\"])."
+        },
+        "basis": {
+          "type": "string",
+          "enum": ["ttm", "annual", "quarterly"],
+          "description": "Default period basis for unpinned columns."
+        },
+        "company": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Normalized requested company filter tokens (sorted uppercase), or null for the whole universe."
+        },
+        "company_ciks": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$"
+          },
+          "description": "Server-resolved 10-digit issuer CIKs (sorted), or null for the whole universe."
+        },
+        "include_delisted": {
+          "type": "boolean",
+          "description": "Whether delisted companies are included."
+        }
+      }
+    },
+    "resolved_columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "key", "basis", "unit"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Column header name in the exported file."
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Canonical metric key."
+          },
+          "basis": {
+            "type": "string",
+            "enum": ["ttm", "annual", "quarterly"],
+            "description": "Resolved period basis (including server-pinned defaults for wildcard columns)."
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unit of the metric values."
+          }
+        }
+      },
+      "description": "Ordered resolved metric columns and basis pins from the server job response (wildcards frozen for the update chain)."
+    },
+    "format": {
+      "type": "string",
+      "enum": ["parquet", "csv", "csv_gz"],
+      "description": "Local file format. Sent back to the server on subsequent update exports."
+    },
+    "update_key": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Primary key column names returned by the API (e.g. [\"cik\"] for latest metrics, or composite multi-column keys for future datasets)."
+    },
+    "export_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Export ID of the most recently applied full or update export; sent as update_of on the next refresh."
+    },
+    "snapshot_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC snapshot instant of the most recently applied export."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex SHA-256 digest of the merged local data file at <path>."
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Byte size of the merged local data file at <path>."
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of data rows currently stored in the merged local data file at <path>."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp when this sidecar file was written."
+    }
+  }
+}

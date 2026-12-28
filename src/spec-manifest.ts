@@ -64,6 +64,12 @@ const bodyFieldSchema = z.object({
 
 const bodyVariantSchema = z.object({
   type: z.string(),
+  /** Body property selecting this variant (defaults to `"type"` when omitted, e.g. `"dataset"` on `createBulkExport`). */
+  discriminator: z.string().optional(),
+  /** Discriminator values that select this variant when one branch covers several values (e.g. SEC datasets). */
+  values: z.array(z.string()).optional(),
+  /** Disambiguating body property when two branches share the same discriminator value (e.g. `update_of` on `metrics`). */
+  selectorField: z.string().optional(),
   description: z.string(),
   notes: z.array(z.string()),
   fields: z.array(bodyFieldSchema),

@@ -128,6 +128,33 @@ beforeAll(async () => {
         return;
       }
 
+      // Whole-universe 5,500-row fixture when filters and where are both omitted.
+      if (body !== null && !('filters' in body) && !('where' in body)) {
+        const limit = Number(url.searchParams.get('limit') ?? '25');
+        const offset = cursor && cursor.startsWith('u:') ? Number(cursor.slice(2)) : 0;
+        const total = 5_500;
+        const end = Math.min(total, offset + limit);
+        const rows = [];
+        for (let i = offset; i < end; i += 1) {
+          const cik = String(i + 1).padStart(10, '0');
+          rows.push({
+            company: { cik, ticker: `C${i + 1}`, name: `Company ${i + 1}` },
+            period_end: '2026-09-27',
+            basis: 'ttm',
+            values: { is_total_revenue: (i + 1) * 1000 },
+          });
+        }
+        const nextCursor = end < total ? `u:${end}` : null;
+        res.setHeader('X-Credits-Charged', '5');
+        res.end(JSON.stringify({
+          data: rows,
+          has_more: nextCursor !== null,
+          next_cursor: nextCursor,
+          meta: { universe: { rows: total, as_of: '2026-12-27' }, consistency: body.consistency ?? 'strict' },
+        }));
+        return;
+      }
+
       const isMixedBody = body !== null && (
         (Array.isArray(body.filters) && body.filters.some((f: Record<string, unknown>) => 'basis' in f))
         || (Array.isArray(body.columns) && body.columns.some(c => typeof c === 'object' && c !== null))
@@ -528,6 +555,47 @@ describe('invd screen through bin/invd.ts', () => {
       expect(seen).toHaveLength(1);
       expect(stderr).toContain('invalid_parameter');
       expect(stdout + stderr).not.toContain('fixture');
+    }, 30_000);
+  });
+
+  describe('whole-universe filterless Screen walk', () => {
+    it('walks 5,500 fixture rows in 28 pages / 140 credits with CIK relaxed and limit 200 when --yes is passed', async () => {
+      const { code, stdout, stderr } = await invd(
+        'screen', '--columns', 'is_total_revenue', '--all', '--yes', '--output', 'jsonl',
+      );
+      expect(code).toBe(0);
+      expect(seen).toHaveLength(28);
+      expect(seen[0]?.body).toEqual({ columns: ['is_total_revenue'], sort: 'cik', consistency: 'relaxed' });
+      expect(seen[0]?.body).not.toHaveProperty('filters');
+      expect(seen[0]?.body).not.toHaveProperty('where');
+      expect(new URLSearchParams(seen[0]?.rawQuery).get('limit')).toBe('200');
+      const lines = stdout.trim().split('\n');
+      expect(lines).toHaveLength(5_500);
+      expect(stderr).toContain('28 pages, 140 credits');
+    }, 30_000);
+
+    it('refuses non-interactive overrun before cumulative spend exceeds 50 credits without --yes', async () => {
+      const { code, stderr } = await invd(
+        'screen', '--columns', 'is_total_revenue', '--all', '--output', 'jsonl',
+      );
+      expect(code).toBe(2);
+      expect(seen).toHaveLength(10); // 10 pages * 5 credits = 50 credits; stopped before page 11
+      expect(stderr).toContain('exceed 50 credits');
+    }, 30_000);
+
+    it('preserves explicit --sort, --consistency, --limit, and --as-of on filterless Screen requests', async () => {
+      const { code } = await invd(
+        'screen', 'list', '--columns', 'is_total_revenue', '--sort', '-is_total_revenue', '--consistency', 'strict', '--limit', '50', '--as-of', '2025-12-31', '--json',
+      );
+      expect(code).toBe(0);
+      expect(seen).toHaveLength(1);
+      expect(seen[0]?.body).toEqual({
+        columns: ['is_total_revenue'],
+        sort: '-is_total_revenue',
+        consistency: 'strict',
+        as_of: '2025-12-31',
+      });
+      expect(new URLSearchParams(seen[0]?.rawQuery).get('limit')).toBe('50');
     }, 30_000);
   });
 });

@@ -430,6 +430,7 @@ describe('screen filter identity table', () => {
       'include-delisted',
       'max-period-age-months',
       'as-of',
+      'consistency',
     ]);
     expect(screen?.body?.fields.some(field => ['where', 'and', 'or'].includes(field.flag))).toBe(false);
     expect(screen?.body?.fields.find(field => field.flag === 'filter')?.identity?.length).toBeGreaterThan(0);

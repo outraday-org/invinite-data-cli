@@ -26,6 +26,13 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 22.0.0
+
+CLI 22.0.0 and plugin 0.67.0 adopt bulk metrics exports, all-plan bulk data access, and whole-universe Screen walking.
+
+- **Bulk metrics exports and `--update <file>`**: `invd bulk export --dataset metrics` exports Screener metrics for the whole universe (or up to 50 companies) as CSV, gzipped CSV (`csv_gz`) or Parquet — today's values, `--as-of`, or `--from` / `--to`. All bulk operations are open to every plan (including Free trial, 5 exports/day): exports cost **1 credit per 1,000 values** (min 5; 0 for an empty update) and ready-made SEC files cost **1 credit per MB**. Signed links last **1 hour** and export files **24 hours** (re-issuing a link for a paid file is free). `--out` and `--save` imply `--wait`, polling starts at 2 s, and `--max-credits` caps the debit before downloading. Saving a latest metrics export writes a `<file>.invd.json` sidecar (v1, shared with the Python and TypeScript SDKs); `invd bulk export --update <file>` refreshes CSV and CSV.GZ files atomically in place.
+- **Whole-universe `invd screen`**: omit both `--filter` and `"where"` with `--columns` (1–30 fields) to walk all operating companies. Unsorted latest whole-universe `--all` walks default to CIK order, `--consistency relaxed`, and `--limit 200`, confirm before cumulative spend exceeds 50 credits (pass `--yes` to accept), and print page count and actual credits to stderr.
+
 ## Changes in 21.7.0
 
 CLI 21.7.0 and plugin 0.66.0 follow the raw XBRL facts and notes API additions (186 operations). Nothing breaks.
@@ -769,7 +776,7 @@ Commands are noun-verb over the API's groups:
 | `screen` | screen operating companies by their latest metrics with repeated `--filter field:operator[:value]` (flat AND) or grouped `where` JSON via `--body` / `--body-file` / `--body-file -` |
 | `segments` | revenue/cost breakdowns and business operating income, D&A, assets, goodwill and capex |
 | `filings` | SEC filings, their numeric and text facts, review chains, dataset releases |
-| `bulk` | the SEC data sets as files (Enterprise): raw SEC release files, parsed period files (`csv_gz`, `parquet`) and company export jobs, saved with `--out` / `--save` |
+| `bulk` | bulk exports and SEC data sets as files (all plans): Screener metrics exports with incremental `--update`, raw SEC release files, parsed period files (`csv_gz`, `parquet`) and company export jobs, saved with `--out` / `--save` |
 | `documents` | immutable SEC filing document versions: blocks, pages, sections, figures, fact places |
 | `events` | earnings calls and other corporate events: transcripts, Q&A, slides, audio, call analytics |
 | `guidance` | guidance items (numeric and statements), KPI mentions, KPI series (`guidance kpi-series`) and reported non-GAAP figures with their reconciliation (`guidance non-gaap`) |
@@ -824,10 +831,10 @@ invd events press-release MSFT 2026Q1
 `invd <group> --help` lists a group's actions; `invd <group> <action> --help` lists every flag with the API's own
 description, the credit cost and plan, and the fields of each row.
 
-All subscriptions, the Free trial (100 credits once) and existing prepaid accounts share ordinary reads and searches.
+All subscriptions, the Free trial (100 credits once) and existing prepaid accounts share ordinary reads, searches, and bulk data (exports and ready-made SEC files).
 Credit limits, rate limits, usage rights and delivery holds still apply. In JSON dry runs, `tier` is the API
 subscription floor, not an upgrade requirement for an operation marked `free_trial: true`. Alerts and
-webhooks need a paid plan (Lite and up), the WebSocket needs Pro or Enterprise, and Bulk is Enterprise-only.
+webhooks need a paid plan (Lite and up), and the WebSocket needs Pro or Enterprise.
 
 ### Delivery limits
 
@@ -1030,23 +1037,42 @@ invd search filings "chief financial officer" --symbol AAPL --form 8-K --item 5.
 invd search filings "Apple Operations" --symbol AAPL --exhibit-type EX-21.1   # only the subsidiaries exhibit
 ```
 
-### SEC bulk data (Enterprise)
+### Bulk data (metrics exports and SEC files)
+
+All bulk operations are available on every plan (including Free trial, up to 5 exports/day). Exports cost **1 credit per 1,000 values** (rows × requested columns, min 5; 0 for an empty update), and ready-made SEC files cost **1 credit per MB**. Signed download URLs are valid for **1 hour** and are printed as `<hidden: valid until …>`; `--print-url` prints the URL without downloading (never store or share it). Export files are retained for **24 hours**; requesting a fresh link for an already-paid file is free.
+
+`--out <dir>` and `--save <file>` imply `--wait` (polling starts at 2 s, backing off to 60 s). Pass `--max-credits <n>` to cap the debit before downloading; a 402 credit refusal exits 6 naming `credits_required` and `export_id`.
 
 ```bash
+invd bulk export --dataset metrics --columns "*" --out .
+invd bulk export --dataset metrics --columns is_total_revenue,ratio_net_margin_pct --save metrics.csv
+invd bulk export --update metrics.csv
+invd bulk export --dataset metrics --columns is_total_revenue --as-of 2025-12-31 --save metrics-2025.csv
 invd bulk files --dataset f13 --kind parsed --format parquet
 invd bulk download bf_01JDXQ8M6V3S2T4N5P7R9K0W1Y --out .
 invd bulk download bf_01JDXQ8M6V3S2T4N5P7R9K0W1Y --print-url
-invd bulk export --dataset f13 --company AAPL,MSFT --date-field period_of_report --from 2025-01-01 --to 2026-09-30 --format parquet --wait --out .
+invd bulk export --dataset f13 --company AAPL,MSFT --date-field period_of_report --from 2025-01-01 --to 2026-09-30 --format parquet --out .
 invd bulk exports
 invd bulk export-status bx_01JDXR2A4B6C8D0E2F4G6H8J0K
 invd bulk export-download bx_01JDXR2A4B6C8D0E2F4G6H8J0K --out downloads
 ```
 
-A download URL is valid for 15 minutes and is printed as `<hidden: valid until …>`; `--print-url` shows it (never
-store or share it). Downloads and new exports count against daily limits per account (429 when reached).
+#### The update contract (`--update <file>`)
+
+Saving a latest `metrics` export writes a Sidecar v1 file (`<file>.invd.json`, shared with the Python and TypeScript SDKs). Refresh a saved CSV or CSV.GZ file in place with `invd bulk export --update <file>` (never by ordering a new full export). Parquet files are refused with the DuckDB statement to apply a raw update.
+
+1. **What you send.** `update_of` = the `export_id` of the last export applied to your file. The server reuses that export's columns, basis, companies and `include_delisted`.
+2. **What you get.** A file with ONLY the rows that changed since that export, never the whole universe (`kind: update`, file name starting with `invinite-metrics-changes-`). It can have zero data rows.
+3. **Whole rows.** A changed company arrives as its complete row with every column of your file, not only the changed cells.
+4. **How to apply.** The first column is `change`. `upsert`: replace the row with the same key (`cik` for `metrics`) or append it when new. `remove`: delete the row with that key (empty value cells; removing a key you do not have is a no-op).
+5. **How to go on.** Keep the new `export_id` as your next `update_of` — even if you skipped a day or a month. Applying the same update twice is harmless.
+6. **What it costs.** 1 credit per 1,000 values of `upsert` rows (min 5). Zero `upsert` rows = 0 credits (`Already current. 0 credits.`). `remove` rows are free (and removal-only updates are still applied).
+7. **Its limits.** Today's values only (not `--as-of` or `--from` / `--to`). The named export must be yours, `metrics`, finished, and at most 60 days old (else 400 `update_base_unusable`). Price-based fields (market, valuation, profile, dividend) change daily: keep them in a separate small full export.
+
+A hand-edited data file is refused with exit 2 unless you pass `--force` (which rebuilds cleanly from the saved selection instead of merging corrupt data). Updates lock the file path and commit through a recoverable journal so an interrupted run leaves the previous file and sidecar intact.
 
 A filing's `documents` carry the `version_id` of each immutable document version; cite a passage by `version_id` and
-`block_id` (and the printed page label when present). `search filings` costs 1 credit a page.
+`block_id` (and the printed page label when present). `search filings` costs 2 credits a page.
 
 ### Earnings calls and events
 

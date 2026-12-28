@@ -31,6 +31,10 @@ export class WalkState {
     this.cursor = options.cursor;
   }
 
+  get pageCount(): number {
+    return this.pages;
+  }
+
   /** One delivered page. `rows` are its rows as shown (projected); `count` where one page's output is not its rows (`--jq`). */
   add(body: unknown, rows: readonly unknown[] = rowsOf(body), count = rows.length): void {
     this.pages += 1;
