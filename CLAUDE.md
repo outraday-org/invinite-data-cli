@@ -1,7 +1,7 @@
 # invinite-data-cli (`invd`)
 
 CLI **22.0.0 / plugin 0.67.0** adopt bulk metrics exports, all-plan bulk data access, and whole-universe Screen walking
-(backend `tasks/2-bulk-metrics-export/` task 13):
+(backend `tasks/old/X-2-bulk-metrics-export/` task 13):
 - `scripts/build-cli-manifest.ts` and `src/spec-manifest.ts` / `src/spec-body.ts` extend `bodyVariants` beyond `type.enum`
   to support `dataset.enum` and nested sub-variants (`update_of` on `metrics`), rejecting cross-dataset flags and invalid
   per-dataset formats locally with exit 2.

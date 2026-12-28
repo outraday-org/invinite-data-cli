@@ -96,6 +96,20 @@ describe('bulk-update core merge and recovery (shared roundtrip vector)', () => 
     expect({ updated: merged.updated, added: merged.added, removed: merged.removed }).toEqual({ updated: 1, added: 1, removed: 1 });
   });
 
+  it('does not mark a raw delta as a complete, refreshable file', () => {
+    const metadata = {
+      dataset: 'metrics', export_id: 'bx_delta', format: 'csv', update_key: ['cik'],
+      snapshot_at: '2026-12-27T15:58:02Z', columns: ['is_total_revenue'],
+    };
+    const build = (job: Record<string, unknown>) => buildSidecarFromJob({
+      job: { ...metadata, ...job }, accountProfile: 'profile', fileSha256: 'a'.repeat(64), fileBytes: 100, rowCount: 1,
+    });
+    expect(build({ kind: 'full', update_of: null })).not.toBeNull();
+    expect(build({ kind: 'update' })).toBeNull();
+    expect(build({ update_of: 'bx_base' })).toBeNull();
+    expect(build({ request: { update_of: 'bx_base' } })).toBeNull();
+  });
+
   it('builds a Sidecar v1 containing every required schema field and no credentials', () => {
     const profile = deriveAccountProfile('https://api.data.invinite.com/', 'secret_key_123');
     expect(profile).toMatch(/^prof_[0-9a-f]{24}$/);

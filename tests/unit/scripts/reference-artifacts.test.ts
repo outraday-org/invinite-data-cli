@@ -34,7 +34,8 @@ describe('owner reference provenance', () => {
   });
   it('exports the 20.0.0 financials, metrics explain, and ipos financials options without legacy fields', () => {
     const artifact = JSON.parse(readFileSync(resolve(ROOT, 'reference/data-cli-reference.snapshot.json'), 'utf8'));
-    expect(artifact.provenance.version).toBe('21.7.0');
+    const manifest = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
+    expect(artifact.provenance.version).toBe(manifest.version);
     const byCommand = new Map<string, { options: Array<{ flags: string }> }>(
       artifact.commands.map((entry: { command: string; options: Array<{ flags: string }> }) => [entry.command, entry]),
     );

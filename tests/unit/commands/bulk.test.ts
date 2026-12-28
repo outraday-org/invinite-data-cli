@@ -344,6 +344,20 @@ describe('invd bulk export --wait', () => {
     }
   });
 
+  it('keeps the ceiling on the delayed download and the renewed ticket, not the status or file URL', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(json(job('queued'), 202))
+      .mockResolvedValueOnce(json(job('ready', { credits: 5 })))
+      .mockResolvedValueOnce(json(ticket()))
+      .mockResolvedValueOnce(file(403))
+      .mockResolvedValueOnce(json(ticket()))
+      .mockResolvedValueOnce(file());
+    await run(...create, '--max-credits', '5', '--out', dir);
+    const status = 'https://api.example.com/v1/bulk/exports/bx_01JDXR2A4B6C8D0E2F4G6H8J0K';
+    const download = `${status}/download?max_credits=5`;
+    expect(calls().slice(1)).toEqual([status, download, SIGNED, download, SIGNED]);
+  });
+
   it('carries --max-credits through polling and stops before downloading when credits exceed ceiling', async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(json(job('queued'), 202))

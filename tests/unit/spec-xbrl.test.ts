@@ -258,7 +258,7 @@ describe('XBRL and notes commands', () => {
       '--member', 'aapl:ProductsMember',
       '--period-end-gte', '2025-01-01',
       '--period-end-lte', '2026-12-31',
-      '--dimensions', 'none',
+      '--dimensions', 'any',
       '--no-is-custom',
       '-l', '25',
       '--cursor', cursor,
@@ -273,11 +273,21 @@ describe('XBRL and notes commands', () => {
         member: 'aapl:ProductsMember',
         'period_end.gte': '2025-01-01',
         'period_end.lte': '2026-12-31',
-        dimensions: 'none',
+        dimensions: 'any',
         is_custom: 'false',
         limit: '25',
         cursor,
       },
+    }]);
+  });
+
+  it.each(['facts', 'notes'] as const)('invd filings %s requests totals without dimension selectors', async action => {
+    replies.push(listPage([]));
+    await run('filings', action, accession, '--dimensions', 'none', '--json');
+    expect(requests()).toEqual([{
+      path: `/v1/filings/${accession}/${action}`,
+      method: 'GET',
+      query: { dimensions: 'none' },
     }]);
   });
 

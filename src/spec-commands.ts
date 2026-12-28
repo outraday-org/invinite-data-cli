@@ -1380,6 +1380,7 @@ async function finishJob(
   let actualCharged: number | undefined = chargedHeaderOf(createdResponse.headers);
   const readResp = (step: ManifestOperation) => async () => apiCall({
     path: step.path.replace(`{${wait.id}}`, encodeURIComponent(id)),
+    ...(step === wait.download && maxCredits !== undefined ? { query: { max_credits: String(maxCredits) } } : {}),
     method: 'GET',
     auth: step.auth,
     silent: true,
@@ -1553,6 +1554,7 @@ async function runBulkUpdate(
 
     const readResp = (step: ManifestOperation) => async () => apiCall({
       path: step.path.replace(`{${wait.id}}`, encodeURIComponent(id)),
+      ...(step === wait.download && maxCredits !== undefined ? { query: { max_credits: String(maxCredits) } } : {}),
       method: 'GET',
       auth: step.auth,
       silent: true,

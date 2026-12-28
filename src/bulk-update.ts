@@ -351,6 +351,8 @@ export function buildSidecarFromJob(params: {
     return null;
   }
   const req = isRecord(job.request) ? job.request : undefined;
+  // A raw --update-of file is a delta, not the merged snapshot. Only --update advances an existing sidecar.
+  if (job.kind === 'update' || typeof job.update_of === 'string' || typeof req?.update_of === 'string') return null;
   const hasHistory = (obj: Record<string, unknown>) =>
     (obj.as_of !== undefined && obj.as_of !== null)
     || (obj.from !== undefined && obj.from !== null)
