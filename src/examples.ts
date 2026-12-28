@@ -211,3 +211,72 @@ The update contract (latest metrics only; refresh with --update, never by orderi
   $ invd bulk export --dataset f13 --company AAPL --from 2026-01-01 --to 2026-06-30 --out .
 `;
 }
+
+/** Usage notes for permanent 32-hex UUIDv7 instrument ID selectors on the 10 supported operations. */
+export function instrumentIdHelp(operationId: string): string | undefined {
+  const id = '019a1234567870008000123456789abc';
+  switch (operationId) {
+    case 'listInstruments':
+      return `
+Permanent instrument ID lookup (mutually exclusive with --q, --cusip and --isin):
+
+  $ invd instruments list --instrument-id ${id} --json
+`;
+    case 'getInstrument':
+      return `
+The positional accepts a ticker or a 32-character lowercase hex UUIDv7 instrument ID:
+
+  $ invd instruments get ${id}
+`;
+    case 'getFund':
+      return `
+The positional accepts a ticker, a fund key (S000024908, cik:884394), or a 32-character lowercase hex UUIDv7 instrument ID:
+
+  $ invd funds get ${id}
+`;
+    case 'listFundPositions':
+      return `
+The positional accepts a ticker, a fund key, or a 32-character lowercase hex UUIDv7 instrument ID:
+
+  $ invd funds holdings ${id} --json
+`;
+    case 'listFundWeights':
+      return `
+The positional accepts a ticker, a fund key, or a 32-character lowercase hex UUIDv7 instrument ID:
+
+  $ invd funds weights ${id} --json
+`;
+    case 'listDividends':
+      return `
+Pass either positional symbol(s) or a single comma-separated --instrument-id <32hex> list (up to 50 IDs, never repeated flags):
+
+  $ invd dividends --instrument-id ${id} --json
+`;
+    case 'getDividendSummary':
+      return `
+Pass either one positional symbol or --instrument-id <32hex> (not both):
+
+  $ invd dividends summary --instrument-id ${id} --json
+`;
+    case 'listSplits':
+      return `
+Pass either positional symbol(s) or a single comma-separated --instrument-id <32hex> list (up to 50 IDs, never repeated flags):
+
+  $ invd splits --instrument-id ${id} --json
+`;
+    case 'listHolders':
+      return `
+Pass either one positional symbol or --instrument-id <32hex> (not both; --source 13dg is issuer-level and does not accept --instrument-id):
+
+  $ invd holders --instrument-id ${id} --source 13f --json
+`;
+    case 'listHolderChanges':
+      return `
+Pass either one positional symbol or --instrument-id <32hex> (not both):
+
+  $ invd holders changes --instrument-id ${id} --json
+`;
+    default:
+      return undefined;
+  }
+}

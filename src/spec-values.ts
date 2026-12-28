@@ -36,6 +36,90 @@ const rangeWords = ({ minimum, maximum }: Constrained): string => {
   return maximum === undefined ? '' : ` of at most ${maximum}`;
 };
 
+/** Canonical permanent instrument ID pattern: 32 lowercase hex UUIDv7 characters (no hyphens). */
+export const INSTRUMENT_ID_PATTERN = '^[0-9a-f]{12}7[0-9a-f]{3}[89ab][0-9a-f]{15}$';
+const INSTRUMENT_ID_RE = new RegExp(INSTRUMENT_ID_PATTERN, 'u');
+
+/** Maximum raw count of comma-separated instrument IDs on multi-value operations (`dividends`, `splits`) before dedup. */
+export const MAX_INSTRUMENT_ID_LIST = 50;
+
+/** Strict Task 1 UUIDv7 validator: exact 32 lowercase hex chars, no trimming, uppercase, hyphens, or newline. */
+export function isInstrumentId(value: string): boolean {
+  return value.length === 32 && INSTRUMENT_ID_RE.test(value);
+}
+
+/**
+ * Validates `--instrument-id` (single or comma-separated multi-value) without trimming, uppercasing, or coercing.
+ * Rejects duplicate `--instrument-id` flags, empty/blank items, raw count > 50 before dedup, and malformed UUIDv7s.
+ * Multi-value returns one comma-separated string retaining first occurrence per ID (never repeated query keys).
+ */
+export function validateInstrumentId(raw: unknown, opts: { multi: boolean }): string {
+  let text: string;
+  if (Array.isArray(raw)) {
+    if (raw.length > 1) {
+      throw issueError({
+        param: 'instrument_id',
+        flag: '--instrument-id',
+        reason: 'conflict',
+        detail: '--instrument-id may be passed at most once; do not repeat the flag',
+        remedy: opts.multi
+          ? 'Pass multiple IDs in one comma-separated --instrument-id <32hex>,<32hex> flag.'
+          : 'Pass a single --instrument-id <32hex> value.',
+      });
+    }
+    text = String(raw[0] ?? '');
+  } else {
+    text = String(raw);
+  }
+  if (!opts.multi) {
+    if (!isInstrumentId(text)) {
+      throw issueError({
+        param: 'instrument_id',
+        flag: '--instrument-id',
+        reason: 'format',
+        expected: { pattern: INSTRUMENT_ID_PATTERN },
+        detail: `--instrument-id expects a 32-character lowercase hex UUIDv7 instrument ID (got ${JSON.stringify(text)})`,
+        remedy: 'Pass a 32-character lowercase hex UUIDv7 instrument ID (e.g. 019a1234567870008000123456789abc).',
+      });
+    }
+    return text;
+  }
+  if (text === '') {
+    throw issueError({
+      param: 'instrument_id',
+      flag: '--instrument-id',
+      reason: 'format',
+      expected: { pattern: INSTRUMENT_ID_PATTERN, maximum: MAX_INSTRUMENT_ID_LIST },
+      detail: '--instrument-id cannot be empty',
+      remedy: 'Pass one or more 32-character lowercase hex UUIDv7 instrument IDs separated by commas.',
+    });
+  }
+  const rawItems = text.split(',');
+  if (rawItems.length > MAX_INSTRUMENT_ID_LIST) {
+    throw issueError({
+      param: 'instrument_id',
+      flag: '--instrument-id',
+      reason: 'range',
+      expected: { maximum: MAX_INSTRUMENT_ID_LIST },
+      detail: `--instrument-id accepts at most ${MAX_INSTRUMENT_ID_LIST} comma-separated IDs (got ${rawItems.length})`,
+      remedy: `Pass at most ${MAX_INSTRUMENT_ID_LIST} comma-separated instrument IDs per request.`,
+    });
+  }
+  for (const item of rawItems) {
+    if (!isInstrumentId(item)) {
+      throw issueError({
+        param: 'instrument_id',
+        flag: '--instrument-id',
+        reason: 'format',
+        expected: { pattern: INSTRUMENT_ID_PATTERN },
+        detail: `--instrument-id contains an invalid 32-character lowercase hex UUIDv7 instrument ID (got ${JSON.stringify(item)})`,
+        remedy: 'Pass 32-character lowercase hex UUIDv7 instrument IDs separated by commas with no spaces or blanks.',
+      });
+    }
+  }
+  return [...new Set(rawItems)].join(',');
+}
+
 /** What a flag accepts, in words: the error message and the `--help` note say the same. */
 export function expectation(field: Constrained): string {
   const choices = field.enum ?? listChoices(field.pattern);
@@ -46,6 +130,7 @@ export function expectation(field: Constrained): string {
   if (field.type === 'number') return `a number${rangeWords(field)}`;
   if (field.format === 'date') return 'a calendar day (YYYY-MM-DD)';
   if (field.format === 'date-time') return 'a day (YYYY-MM-DD) or a timestamp (2026-01-31T14:30:00Z)';
+  if (field.pattern === INSTRUMENT_ID_PATTERN) return 'a 32-character lowercase hex UUIDv7 instrument ID';
   if (field.pattern) return `a value matching ${field.pattern}`;
   return 'a value';
 }

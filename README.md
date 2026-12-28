@@ -877,14 +877,18 @@ invd filers get 0000102909
 
 ```bash
 invd instruments get TQQQ                           # type, structure and datasets first
+invd instruments get 019a1234567870008000123456789abc  # or by permanent 32-hex UUIDv7 instrument ID
 invd instruments list -q ultra -t etf -e XNAS       # ETFs on Nasdaq whose name or ticker matches
 invd instruments list --cusip 543518104             # a security by its CUSIP (or --isin US5435181046)
+invd instruments list --instrument-id 019a1234567870008000123456789abc  # exact lookup by permanent ID
 invd funds list --type etf
 invd funds get SPY                                  # net assets, expense ratio, advisers, share classes
 invd funds holdings SPY                             # the freshest composition (header: source · as of)
 invd funds holdings SPY --as-of 2026-11-10          # the composition stored on or before a day
 invd funds weights SPY --dimension sector           # sector weights (country, asset_class; a comma list)
 invd dividends TQQQ
+invd dividends --instrument-id 019a1234567870008000123456789abc  # dividends by permanent ID (or comma list, up to 50)
+invd splits --instrument-id 019a1234567870008000123456789abc     # splits by permanent ID
 invd filings SPY --form N-CSR
 ```
 
@@ -1111,6 +1115,7 @@ Every `*_ms` field is milliseconds from the call's start; cite it as `[m:ss]`.
 
 ```bash
 invd holders NVDA                                   # overview: each source's top holders, total and as-of date
+invd holders --instrument-id 019a1234567870008000123456789abc --source 13f  # holders by permanent ID
 invd holders NVDA --source 13f                      # 13F managers (quarter end), paged
 invd holders AAPL --source 13f --period-end 2026-06-30 --instruments all
 invd holders NVDA --source nport                    # funds holding it (each fund's latest N-PORT report)

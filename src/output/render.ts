@@ -141,7 +141,7 @@ export const csvColumns = (rows: unknown[]): string[] =>
 
 export const csvHeader = (columns: readonly string[]): string => columns.map(csvCell).join(',');
 export const csvRow = (row: unknown, columns: readonly string[]): string =>
-  columns.map(column => csvCell(isRecord(row) ? row[column] : undefined)).join(',');
+  columns.map(column => csvCell(isRecord(row) ? (column in row ? row[column] : pick(row, column)) : undefined)).join(',');
 
 /** The rows a body contributes to JSONL / CSV: a list's `data[]`, else the object itself. */
 export const bodyRows = (body: unknown, shape: ShapeInfo): unknown[] =>

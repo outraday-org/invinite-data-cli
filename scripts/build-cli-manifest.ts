@@ -97,6 +97,7 @@ const VARIADIC: Readonly<Record<string, 'comma' | 'space'>> = { company: 'comma'
  * per call). Their positional is a single word.
  */
 const SINGLE_SUBJECT: ReadonlySet<string> = new Set([
+  'getDividendSummary',
   'listHolders',
   'listHolderChanges',
   'listFinancialVintages',

@@ -556,9 +556,32 @@
                 "fund_weights"
               ]
             }
+          },
+          "instrument_id": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/InstrumentId"
+                  }
+                ],
+                "description": "Permanent canonical instrument ID for this security; null until assigned."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "Instrument"
+      },
+      "InstrumentId": {
+        "type": "string",
+        "minLength": 32,
+        "maxLength": 32,
+        "pattern": "^[0-9a-f]{12}7[0-9a-f]{3}[89ab][0-9a-f]{15}$",
+        "description": "Permanent 32-character lowercase hexadecimal UUIDv7 identifier for one exchange-traded US security (no hyphens or prefix). Stable across ticker renames; distinct per share class and ETF security; proved duplicate IDs resolve to the canonical survivor.",
+        "example": "019a1234567870008000123456789abc"
       },
       "MetaCoverage": {
         "type": "object",
@@ -1043,6 +1066,21 @@
             "type": "string",
             "description": "Permanent logo URL",
             "nullable": true
+          },
+          "instrument_id": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/InstrumentId"
+                  }
+                ],
+                "description": "Permanent canonical instrument ID for this listed fund security; null until assigned."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "FundListItem"
@@ -1280,6 +1318,21 @@
                 "is_listed": {
                   "type": "boolean",
                   "description": "Exchange-traded (an instrument)"
+                },
+                "instrument_id": {
+                  "anyOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/InstrumentId"
+                        }
+                      ],
+                      "description": "Permanent canonical instrument ID for a listed share class; null for unlisted classes or unassigned rows."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             }
@@ -1336,6 +1389,21 @@
               }
             },
             "nullable": true
+          },
+          "instrument_id": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/InstrumentId"
+                  }
+                ],
+                "description": "Permanent canonical instrument ID for this listed fund security; null until assigned."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "Fund"
@@ -1412,6 +1480,21 @@
                 "type": "string",
                 "nullable": true,
                 "description": "The fund's name"
+              },
+              "instrument_id": {
+                "anyOf": [
+                  {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/InstrumentId"
+                      }
+                    ],
+                    "description": "Permanent canonical instrument ID of the reporting fund; null until assigned."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             }
           },
@@ -1478,6 +1561,21 @@
                 "type": "string",
                 "nullable": true,
                 "description": "How `cik` was found: cusip_cache, isin, ticker, not_equity or unresolved"
+              },
+              "holding_instrument_id": {
+                "anyOf": [
+                  {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/InstrumentId"
+                      }
+                    ],
+                    "description": "Permanent canonical instrument ID of the held security (distinct from the reporting fund ID); null when unresolved, unlisted, or non-equity."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             }
           },
@@ -1565,6 +1663,21 @@
                 "type": "string",
                 "nullable": true,
                 "description": "The fund's name"
+              },
+              "instrument_id": {
+                "anyOf": [
+                  {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/InstrumentId"
+                      }
+                    ],
+                    "description": "Permanent canonical instrument ID of the reporting fund; null until assigned."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             }
           },
@@ -2668,6 +2781,21 @@
             "type": "string",
             "format": "date",
             "description": "Shareholder record date"
+          },
+          "instrument_id": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/InstrumentId"
+                  }
+                ],
+                "description": "Permanent canonical instrument ID proved for this dividend row; null for unresolved historical rows."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "Dividend"
@@ -2690,6 +2818,21 @@
             "type": "string",
             "description": "Ticker",
             "example": "TQQQ"
+          },
+          "instrument_id": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/InstrumentId"
+                  }
+                ],
+                "description": "Permanent canonical instrument ID for this listed fund security when proved on a security-scoped row; null or omitted on issuer/series-level rows."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "FundRef"
@@ -3010,6 +3153,21 @@
               }
             },
             "description": "Which values are proven, bounded or unavailable"
+          },
+          "instrument_id": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/InstrumentId"
+                  }
+                ],
+                "description": "Permanent canonical instrument ID verified for this prepared dividend summary; null until assigned."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "DividendSummary",
@@ -3073,6 +3231,21 @@
           "split_to": {
             "type": "number",
             "description": "Post-split share count"
+          },
+          "instrument_id": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/InstrumentId"
+                  }
+                ],
+                "description": "Permanent canonical instrument ID proved for this split row; null for unresolved historical rows."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "Split"
@@ -9785,6 +9958,15 @@
                 "format": "date",
                 "description": "Fund (nport rows): the date of the fund's newest issuer holdings file when it has one: a fresher source than this N-PORT row (GET /v1/holders?source=issuer_file, GET /v1/funds/{fund}/holdings); null when it has none",
                 "nullable": true
+              },
+              "instrument_id": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/InstrumentId"
+                  }
+                ],
+                "description": "Permanent canonical instrument ID of the holding fund (nport / issuer_file rows); null for 13F institutions, unlisted funds, or unresolved rows.",
+                "nullable": true
               }
             }
           },
@@ -9832,6 +10014,15 @@
                 "type": "string",
                 "nullable": true,
                 "description": "N-PORT: how the issuer was found (cusip_cache, isin, ticker, not_equity, unresolved); null otherwise"
+              },
+              "holding_instrument_id": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/InstrumentId"
+                  }
+                ],
+                "description": "Permanent canonical instrument ID of the held security class; null when unresolved or issuer-only.",
+                "nullable": true
               }
             }
           },
@@ -10212,6 +10403,21 @@
                 "type": "string",
                 "nullable": true,
                 "description": "N-PORT: how the issuer was found (cusip_cache, isin, ticker, not_equity, unresolved); null otherwise"
+              },
+              "holding_instrument_id": {
+                "anyOf": [
+                  {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/InstrumentId"
+                      }
+                    ],
+                    "description": "Permanent canonical instrument ID of the held security class; null when unresolved or issuer-only."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             }
           },
@@ -54027,6 +54233,19 @@
           {
             "schema": {
               "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^[0-9a-f]{12}7[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+            },
+            "in": "query",
+            "name": "instrument_id",
+            "required": false,
+            "description": "Permanent 32-character lowercase hexadecimal UUIDv7 identifier for one exchange-traded security (no hyphens). Mutually exclusive with `symbol` (or `q`, `cusip`, `isin` on `/v1/instruments`). Proved duplicate alias IDs resolve to the canonical survivor.",
+            "example": "019a1234567870008000123456789abc"
+          },
+          {
+            "schema": {
+              "type": "string",
               "pattern": "^(stock|etf|closed_end_fund|etn)(,(stock|etf|closed_end_fund|etn))*$"
             },
             "in": "query",
@@ -54341,7 +54560,7 @@
             "in": "path",
             "name": "symbol",
             "required": true,
-            "description": "Ticker (case-insensitive); a bare ticker is a US listing (`TICKER.<MIC>` answers 400)",
+            "description": "Ticker (case-insensitive); a bare ticker is a US listing (`TICKER.<MIC>` answers 400) Also accepts a 32-character lowercase hexadecimal UUIDv7 permanent `instrument_id` (canonical or proved alias).",
             "example": "TQQQ"
           }
         ],
@@ -54810,7 +55029,7 @@
             "in": "path",
             "name": "fund",
             "required": true,
-            "description": "Ticker of any current class, or the fund key (`S000024908`; `cik:884394` for a fund without a series). A current delisted fund with a verified identity is served by fund key or by an unambiguous ticker no listed instrument holds today. A retired fund has no current profile",
+            "description": "Ticker of any current class, or the fund key (`S000024908`; `cik:884394` for a fund without a series). A current delisted fund with a verified identity is served by fund key or by an unambiguous ticker no listed instrument holds today. A retired fund has no current profile Also accepts a 32-character lowercase hexadecimal UUIDv7 permanent `instrument_id` (canonical or proved alias).",
             "example": "TQQQ"
           }
         ],
@@ -55054,7 +55273,7 @@
             "in": "path",
             "name": "fund",
             "required": true,
-            "description": "Ticker of any listed class, or the fund key (`S000024908`; `cik:884394` for a fund without a series). Listed funds only: an unlisted fund is a holder row, never a portfolio",
+            "description": "Ticker of any listed class, or the fund key (`S000024908`; `cik:884394` for a fund without a series). Listed funds only: an unlisted fund is a holder row, never a portfolio Also accepts a 32-character lowercase hexadecimal UUIDv7 permanent `instrument_id` (canonical or proved alias).",
             "example": "SPY"
           }
         ],
@@ -55431,7 +55650,7 @@
             "in": "path",
             "name": "fund",
             "required": true,
-            "description": "Ticker of any listed class, or the fund key (`S000024908`; `cik:884394` for a fund without a series). Listed funds only: an unlisted fund is a holder row, never a portfolio",
+            "description": "Ticker of any listed class, or the fund key (`S000024908`; `cik:884394` for a fund without a series). Listed funds only: an unlisted fund is a holder row, never a portfolio Also accepts a 32-character lowercase hexadecimal UUIDv7 permanent `instrument_id` (canonical or proved alias).",
             "example": "SPY"
           }
         ],
@@ -57537,9 +57756,20 @@
             },
             "in": "query",
             "name": "symbol",
-            "required": true,
-            "description": "Ticker of any instrument (a stock, a fund, an ETN), a fund key (`S000024908`, `cik:884394`) or a company CIK (its primary listing); a comma list of 1–50. A bare ticker is a US listing (`TICKER.<MIC>` is refused with a 400). Required. A delisted instrument’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker.",
+            "required": false,
+            "description": "Ticker of any instrument (a stock, a fund, an ETN), a fund key (`S000024908`, `cik:884394`) or a company CIK (its primary listing); a comma list of 1–50. A bare ticker is a US listing (`TICKER.<MIC>` is refused with a 400). Required unless `instrument_id` is passed; mutually exclusive with `instrument_id`. A delisted instrument’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker.",
             "example": "AAPL"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "instrument_id",
+            "required": false,
+            "description": "Permanent 32-character lowercase hexadecimal UUIDv7 identifier(s) for exchange-traded securities (comma-separated list of 1–50, no hyphens or whitespace). Mutually exclusive with `symbol`; one of `symbol` or `instrument_id` is required. Proved duplicate alias IDs resolve to the canonical survivor before deduplication.",
+            "example": "019a1234567870008000123456789abc"
           },
           {
             "schema": {
@@ -57812,7 +58042,9 @@
             "currency"
           ]
         },
-        "x-example-params": []
+        "x-example-params": [
+          "symbol"
+        ]
       }
     },
     "/v1/dividends/summary": {
@@ -57831,9 +58063,22 @@
             },
             "in": "query",
             "name": "symbol",
-            "required": true,
-            "description": "One ticker or company CIK (its primary listing)",
+            "required": false,
+            "description": "One ticker or company CIK (its primary listing) Required unless `instrument_id` is passed; mutually exclusive with `instrument_id`.",
             "example": "AAPL"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^[0-9a-f]{12}7[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+            },
+            "in": "query",
+            "name": "instrument_id",
+            "required": false,
+            "description": "Permanent 32-character lowercase hexadecimal UUIDv7 identifier for one exchange-traded security (no hyphens). Mutually exclusive with `symbol` (or `q`, `cusip`, `isin` on `/v1/instruments`). Proved duplicate alias IDs resolve to the canonical survivor.",
+            "example": "019a1234567870008000123456789abc"
           },
           {
             "schema": {
@@ -57945,7 +58190,9 @@
             "next_ex_date"
           ]
         },
-        "x-example-params": []
+        "x-example-params": [
+          "symbol"
+        ]
       }
     },
     "/v1/splits": {
@@ -57964,9 +58211,20 @@
             },
             "in": "query",
             "name": "symbol",
-            "required": true,
-            "description": "Ticker of any instrument (a stock, a fund, an ETN), a fund key (`S000024908`, `cik:884394`) or a company CIK (its primary listing); a comma list of 1–50. A bare ticker is a US listing (`TICKER.<MIC>` is refused with a 400). Required. A delisted instrument’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker.",
+            "required": false,
+            "description": "Ticker of any instrument (a stock, a fund, an ETN), a fund key (`S000024908`, `cik:884394`) or a company CIK (its primary listing); a comma list of 1–50. A bare ticker is a US listing (`TICKER.<MIC>` is refused with a 400). Required unless `instrument_id` is passed; mutually exclusive with `instrument_id`. A delisted instrument’s eligible history is named in its instrument’s `datasets`; use its CIK, or its unambiguous ticker when no listed instrument holds it today. A ticker held by several historical registrants answers 404 `not_covered` naming the identities to use; a former ticker of a listed registrant names its current ticker.",
             "example": "AAPL"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "instrument_id",
+            "required": false,
+            "description": "Permanent 32-character lowercase hexadecimal UUIDv7 identifier(s) for exchange-traded securities (comma-separated list of 1–50, no hyphens or whitespace). Mutually exclusive with `symbol`; one of `symbol` or `instrument_id` is required. Proved duplicate alias IDs resolve to the canonical survivor before deduplication.",
+            "example": "019a1234567870008000123456789abc"
           },
           {
             "schema": {
@@ -58187,7 +58445,9 @@
             "split_to"
           ]
         },
-        "x-example-params": []
+        "x-example-params": [
+          "symbol"
+        ]
       }
     },
     "/v1/market-holidays": {
@@ -80666,9 +80926,22 @@
             },
             "in": "query",
             "name": "symbol",
-            "required": true,
-            "description": "ONE instrument held: a stock's ticker or CIK, a fund's ticker or fund key (`S000024908`, `cik:884394`), or an ETN's ticker. A fund or an ETN is found by its own CUSIP, never by its trust or its issuing bank (a series of a multi-series trust such as TQQQ answers its own holders; VXX answers the holders of the note, not of Barclays). Required.",
+            "required": false,
+            "description": "ONE instrument held: a stock's ticker or CIK, a fund's ticker or fund key (`S000024908`, `cik:884394`), or an ETN's ticker. A fund or an ETN is found by its own CUSIP, never by its trust or its issuing bank (a series of a multi-series trust such as TQQQ answers its own holders; VXX answers the holders of the note, not of Barclays). Required. Required unless `instrument_id` is passed; mutually exclusive with `instrument_id`.",
             "example": "NVDA"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^[0-9a-f]{12}7[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+            },
+            "in": "query",
+            "name": "instrument_id",
+            "required": false,
+            "description": "Permanent 32-character lowercase hexadecimal UUIDv7 identifier for one exchange-traded security (no hyphens). Mutually exclusive with `symbol`; one of `symbol` or `instrument_id` is required. Not supported with `source=13dg` (Schedule 13D/13G filings are issuer-level; returns 400).",
+            "example": "019a1234567870008000123456789abc"
           },
           {
             "schema": {
@@ -81093,6 +81366,7 @@
           ]
         },
         "x-example-params": [
+          "symbol",
           "source"
         ]
       }
@@ -81113,9 +81387,22 @@
             },
             "in": "query",
             "name": "symbol",
-            "required": true,
-            "description": "ONE instrument held: a stock's ticker or CIK, a fund's ticker or fund key (`S000024908`, `cik:884394`), or an ETN's ticker. A fund or an ETN is found by its own CUSIP, never by its trust or its issuing bank (a series of a multi-series trust such as TQQQ answers its own holders; VXX answers the holders of the note, not of Barclays). Required.",
+            "required": false,
+            "description": "ONE instrument held: a stock's ticker or CIK, a fund's ticker or fund key (`S000024908`, `cik:884394`), or an ETN's ticker. A fund or an ETN is found by its own CUSIP, never by its trust or its issuing bank (a series of a multi-series trust such as TQQQ answers its own holders; VXX answers the holders of the note, not of Barclays). Required. Required unless `instrument_id` is passed; mutually exclusive with `instrument_id`.",
             "example": "NVDA"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^[0-9a-f]{12}7[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+            },
+            "in": "query",
+            "name": "instrument_id",
+            "required": false,
+            "description": "Permanent 32-character lowercase hexadecimal UUIDv7 identifier for one exchange-traded security (no hyphens). Mutually exclusive with `symbol` (or `q`, `cusip`, `isin` on `/v1/instruments`). Proved duplicate alias IDs resolve to the canonical survivor.",
+            "example": "019a1234567870008000123456789abc"
           },
           {
             "schema": {
@@ -81442,6 +81729,7 @@
           ]
         },
         "x-example-params": [
+          "symbol",
           "type"
         ]
       }

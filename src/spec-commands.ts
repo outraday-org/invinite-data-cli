@@ -8,7 +8,7 @@ import { DownloadStatusError, exists, safeFileName, saveVerified, type VerifiedF
 import { nextCursorOf, parseMaxPages, positionsPin, rowsOf, walkPages } from './client/pagination.js';
 import { getApiKey } from './config/auth.js';
 import { getBaseUrl, getSetting } from './config/config-manager.js';
-import { bulkExportHelp, exampleLines, peopleHelp, positionsHelp, screenHelp } from './examples.js';
+import { bulkExportHelp, exampleLines, instrumentIdHelp, peopleHelp, positionsHelp, screenHelp } from './examples.js';
 import {
   buildSidecarFromJob,
   checksumMismatchError,
@@ -75,7 +75,7 @@ import {
   type ScreenMatrixShape,
 } from './screen-filter.js';
 import { attributeName, GLOBAL_PARAM_FLAGS } from './spec-flags.js';
-import { checkValue, isCalendarDay, listChoices, valueError } from './spec-values.js';
+import { checkValue, isCalendarDay, listChoices, validateInstrumentId, valueError } from './spec-values.js';
 import {
   accessLabel,
   commandName,
@@ -187,6 +187,18 @@ function describeParam(param: Pick<ManifestParam, 'description' | 'default' | 'e
   return [param.description ?? '', notes.length ? `(${notes.join('; ')})` : ''].filter(Boolean).join(' ');
 }
 
+/** Operations where `--instrument-id` accepts a single comma-separated list of up to 50 IDs (never repeated flags). */
+const MULTI_INSTRUMENT_ID_OPERATIONS: ReadonlySet<string> = new Set(['listDividends', 'listSplits']);
+
+/** Operations requiring exactly one of positional `symbol` or `--instrument-id`. */
+const INSTRUMENT_ID_XOR_SYMBOL_OPERATIONS: ReadonlySet<string> = new Set([
+  'listDividends',
+  'getDividendSummary',
+  'listSplits',
+  'listHolders',
+  'listHolderChanges',
+]);
+
 /** The options of one parameter: `--flag <value>`, or `--flag` / `--no-flag` for a boolean. */
 function paramOptions(param: ManifestParam, required: boolean): Option[] {
   const short = param.alias ? `-${param.alias}, ` : '';
@@ -196,7 +208,12 @@ function paramOptions(param: ManifestParam, required: boolean): Option[] {
       new Option(`--no-${param.flag}`, `Sends ${param.name}=false`),
     ];
   }
-  const option = new Option(`${short}--${param.flag} <${param.type === 'array' ? 'list' : 'value'}>`, describeParam(param));
+  const placeholder = param.name === 'instrument_id' ? '32hex' : (param.type === 'array' ? 'list' : 'value');
+  const option = new Option(`${short}--${param.flag} <${placeholder}>`, describeParam(param));
+  if (param.name === 'instrument_id') {
+    // Collect occurrences so duplicate `--instrument-id` flags are rejected in `planRequest` instead of silently overwritten.
+    option.argParser((value: string, prior?: string[]) => [...(prior ?? []), value]);
+  }
   if (required) option.makeOptionMandatory();
   if (param.enum && param.type !== 'array') option.choices(param.enum);
   return [option];
@@ -235,6 +252,55 @@ export function wireValue(param: ManifestParam, raw: unknown): QueryValue {
   // A decimal is sent as typed, never re-spelled; a whole number only loses its leading zeros.
   if (param.type === 'integer' && Number.isSafeInteger(Number(text))) return String(Number(text));
   return param.type === 'number' ? text.trim() : text;
+}
+
+/** Local mutual-exclusion and conditional-requirement checks for `--instrument-id` (Task 7 §2 / §5). */
+function checkInstrumentIdSelectors(operation: ManifestOperation, values: ReadonlyMap<string, QueryValue>): void {
+  const hasId = values.has('instrument_id');
+  if (operation.operationId === 'listInstruments' && hasId) {
+    const conflicts = ['q', 'cusip', 'isin'].filter(name => values.has(name));
+    if (conflicts.length > 0) {
+      throw issueError({
+        param: 'instrument_id',
+        flag: '--instrument-id',
+        reason: 'conflict',
+        expected: { conflicts_with: ['q', 'cusip', 'isin'] },
+        detail: `--instrument-id cannot be combined with ${conflicts.map(name => `--${name}`).join(', ')}`,
+        remedy: 'Pass only --instrument-id <32hex>, or remove it to filter by --q, --cusip or --isin.',
+      });
+    }
+  }
+  if (INSTRUMENT_ID_XOR_SYMBOL_OPERATIONS.has(operation.operationId)) {
+    const hasSymbol = values.has('symbol');
+    if (hasSymbol && hasId) {
+      throw issueError({
+        param: 'instrument_id',
+        flag: '--instrument-id',
+        reason: 'conflict',
+        expected: { conflicts_with: ['symbol'] },
+        detail: 'Pass either a positional symbol or --instrument-id, not both',
+        remedy: 'Remove the positional symbol to query by --instrument-id, or drop --instrument-id to query by symbol.',
+      });
+    }
+    if (!hasSymbol && !hasId) {
+      throw issueError({
+        param: 'symbol',
+        reason: 'required',
+        detail: 'Supply a positional symbol or --instrument-id <32hex>',
+        remedy: 'Pass a symbol (e.g. AAPL) or --instrument-id <32hex>.',
+      });
+    }
+  }
+  if (operation.operationId === 'listHolders' && hasId && values.get('source') === '13dg') {
+    throw issueError({
+      param: 'instrument_id',
+      flag: '--instrument-id',
+      reason: 'conflict',
+      expected: { conflicts_with: ['source=13dg'] },
+      detail: '--instrument-id is not supported with --source 13dg (Schedule 13D/13G filings are issuer-level)',
+      remedy: 'Use a positional ticker or CIK with --source 13dg, or omit --source 13dg when querying by --instrument-id.',
+    });
+  }
 }
 
 /** Two flags that each choose the point in time: the person picks one, nothing is assumed. */
@@ -398,6 +464,8 @@ function defineOperationCommand(command: Command, operation: ManifestOperation, 
   if (screen) command.addHelpText('after', screen);
   const bulkHelp = bulkExportHelp(operation.operationId);
   if (bulkHelp) command.addHelpText('after', bulkHelp);
+  const idHelp = instrumentIdHelp(operation.operationId);
+  if (idHelp) command.addHelpText('after', idHelp);
   command.action(withErrorHandling(async (...args: unknown[]) => {
     const invoked = args[args.length - 1] as Command;
     await runOperation(operation, invoked.processedArgs, invoked.opts<Opts>(), context);
@@ -503,12 +571,15 @@ async function planRequest(operation: ManifestOperation, positionals: unknown[],
     if (param.name === positional?.name) continue;
     const raw = GLOBAL_PARAM_FLAGS.includes(param.flag) ? opts[param.flag] : opts[attributeName(param.flag)];
     if (raw === undefined) continue;
-    const value = wireValue(param, raw);
+    const value = param.name === 'instrument_id'
+      ? validateInstrumentId(raw, { multi: MULTI_INSTRUMENT_ID_OPERATIONS.has(operation.operationId) })
+      : wireValue(param, raw);
     if (operation.guidanceMetrics && typeof value === 'string') {
       validateGuidanceFilter(operation.guidanceMetrics, param, value);
     }
     values.set(param.name, value);
   }
+  checkInstrumentIdSelectors(operation, values);
   checkCutoffs(operation, values);
   for (const name of impliedFor(operation)) {
     if (values.has(name)) continue;
@@ -1120,6 +1191,13 @@ function holdersColumns(operation: ManifestOperation, request: RequestOptions): 
   return request.query?.source === undefined ? [...operation.columns, 'percent_of_class'] : undefined;
 }
 
+/** Ensure `invd instruments list` and `invd instruments get` include the full `instrument_id` column. */
+function instrumentsColumns(operation: ManifestOperation): string[] | undefined {
+  if ((operation.operationId !== 'listInstruments' && operation.operationId !== 'getInstrument')
+    || !operation.columns || operation.columns.includes('instrument_id')) return undefined;
+  return [...operation.columns, 'instrument_id'];
+}
+
 /** Ensure `invd funds list` always displays the `structure` column after `type`. */
 function fundsColumns(operation: ManifestOperation): string[] | undefined {
   if (operation.operationId !== 'listFunds' || !operation.columns || operation.columns.includes('structure')) return undefined;
@@ -1181,7 +1259,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   plan = await resolveLookup(plan);
   const columns = operation.group === 'macro' && operation.columns?.includes('reference_date')
     ? [...operation.columns, operation.action.startsWith('inflation') ? 'change_1m_pct' : 'change_prior']
-    : positionsColumns(operation.operationId) ?? holdersColumns(operation, plan.request) ?? fundsColumns(operation) ?? operation.columns;
+    : positionsColumns(operation.operationId) ?? holdersColumns(operation, plan.request) ?? fundsColumns(operation) ?? instrumentsColumns(operation) ?? operation.columns;
   const positionList = operation.operationId === POSITIONS_LIST;
   const positions = isPositionsOperation(operation.operationId);
   const shape: ShapeInfo = {

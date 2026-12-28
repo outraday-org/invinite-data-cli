@@ -289,10 +289,10 @@ invd config path
 Cash dividends of any instrument (a stock, an ETF, a closed-end fund, an ETN)
 
 ```bash
-# List dividends (optional: --ex-date-gte, --ex-date-gt, --ex-date-lte, --ex-date-lt, --sort, --fields, --limit, --cursor, --all)
+# List dividends (optional: --instrument-id, --ex-date-gte, --ex-date-gt, --ex-date-lte, --ex-date-lt, --sort, --fields, --limit, --cursor, --all)
 invd dividends list AAPL --json
 
-# Get dividend summary (optional: --fields)
+# Get dividend summary (optional: --instrument-id, --fields)
 invd dividends summary AAPL --json
 ```
 
@@ -469,10 +469,10 @@ invd guidance non-gaap AAPL --json
 Who holds a stock or a fund: 13F managers, funds' N-PORT reports, ETF issuer files or 13D / 13G holders above 5 % (--source), and 13F changes
 
 ```bash
-# List 13F position changes in a stock or a fund (optional: --filer, --period-end, --prior-period-end, --comparison, --period-end-gte, --period-end-lte, --type, --fields, --limit, --cursor, --all)
+# List 13F position changes in a stock or a fund (optional: --instrument-id, --filer, --period-end, --prior-period-end, --comparison, --period-end-gte, --period-end-lte, --type, --fields, --limit, --cursor, --all)
 invd holders changes NVDA -t new --json
 
-# List who holds a stock or a fund (optional: --source, --period-end, --period-end-gte, --period-end-lte, --instruments, --sort, --fields, --limit, --cursor, --all)
+# List who holds a stock or a fund (optional: --instrument-id, --source, --period-end, --period-end-gte, --period-end-lte, --instruments, --sort, --fields, --limit, --cursor, --all)
 invd holders list NVDA -s 13f --json
 ```
 
@@ -523,7 +523,7 @@ Everything exchange-traded: stocks, funds and ETNs, one type each
 # Get an instrument (optional: --fields)
 invd instruments get TQQQ --json
 
-# List instruments (optional: --q, --cusip, --isin, --type, --structure, --exchange, --is-active, --sort, --fields, --limit, --cursor, --all)
+# List instruments (optional: --q, --cusip, --isin, --instrument-id, --type, --structure, --exchange, --is-active, --sort, --fields, --limit, --cursor, --all)
 invd instruments list -q TQQ --json
 ```
 
@@ -807,7 +807,7 @@ invd segments list-detailed AAPL -p annual --segment-id seg_operating_income_bus
 Stock splits of any instrument (a stock, an ETF, a closed-end fund, an ETN)
 
 ```bash
-# List stock splits (optional: --sort, --fields, --limit, --cursor, --all)
+# List stock splits (optional: --instrument-id, --sort, --fields, --limit, --cursor, --all)
 invd splits list AAPL --json
 ```
 
