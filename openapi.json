@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Invinite API",
-    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md); a paid Data plan is required. `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits. Each account logs up to 1000 (LITE), 10000 (STANDARD) or 50000 (PRO) matches per UTC day, or its Enterprise contract value; later matches are neither logged nor delivered (one `account.fire_cap_reached` per day). Delivery attempts per day are 3 times that. At most 60 fires per alert per rolling hour (beyond: counted in the next fire's `suppressed_since_last`). An end user's `max_fires_per_day` caps that user: beyond it `delivery_skipped: alert_user_fire_cap`.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nMarket data: Prices, price-performance, technical (moving averages, RSI, average true range, beta, relative volume, all-time high) and valuation figures are Invinite's own computations from its stored daily prices and volumes; listing facts (shares outstanding, free float, short interest, average volume) and short-interest dates come from the market-data vendor, standardised by Invinite. The company screen serves them under the display right, with attribution.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Politician trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Politicians, Ownership, Filings, XBRL, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Alerts, Alert users, Alert events, Webhooks, Scripts.",
+    "description": "Invinite financial data API. Each operation has a base credit cost: `x-credits` is the base cost; responses add 1 credit per started 1,000 rows beyond the first 1,000; `X-Credits-Charged` reports the final debit and `X-Credits-Remaining` what is left of the plan's included credits after it. A `304 Not Modified` costs nothing. `GET /v1/me/usage` returns your account's usage by day, product family and key (it costs no credits).\n\n**Coverage.** Financial data covers US SEC registrants and their US listings; a symbol that is not a US SEC registrant (or a crypto pair such as `X:BTCUSD`) is not a known company and answers 404. A known company with no data in a family (for example no statements yet) answers 404 with `code: not_covered`; an empty page of a covered company stays 200 with an empty list. `GET /v1/companies` lists every known company.\n\n## Webhooks\n\nAlerts (`POST /v1/alerts`) deliver their events to webhooks (`POST /v1/webhooks`) as [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md); a paid Data plan is required. `alert.fired`, `alert.fired.batch`, `alert.status_changed`, `webhook.disabled`, `webhook.test`, `account.fire_cap_reached`, `alert_user.fire_cap_reached`; see `x-webhooks` for each `data` object. Every event is also on the pull feed `GET /v1/alert-events`.\n\nEvery delivery is a `POST` with `Content-Type: application/json`, the body `{type, timestamp, data}` (or the webhook's `body_template`) and the headers `webhook-id` (the event id; a batch: its `bat_…` id), `webhook-timestamp` (unix seconds) and `webhook-signature`: space-separated `v1,<base64 HMAC-SHA256 of <webhook-id>.<webhook-timestamp>.<raw body>>`, keyed with the base64-DECODED bytes of the webhook's `whsec_…` secret — any Standard Webhooks library verifies it. After `POST /v1/webhooks/{id}:rotate-secret` the old secret keeps signing beside the new one for 24 h (two `v1` entries). Reject a timestamp older than 5 minutes. Any 2xx within 10 s acknowledges; redirects are not followed; a body above 256 KB is not sent. A failed attempt is retried after [0, 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 10 h, 34 h] (attempt n waits the n-th step) plus up to 10 % jitter; the delivery is dead after attempt 10. A 410 disables the webhook at once; so do 72 h of nothing but failures with at least 10 failed attempts in a row (a `webhook.disabled` event on the feed and a mail; `PATCH` with `status: active` re-enables it). Delivery is at-least-once and unordered: dedupe on `webhook-id`, order by `timestamp`. A `batch_webhook` webhook receives `alert.fired.batch` with the pending events in `data.events[]` (dedupe on each `data.event_id`).\n\nFires and deliveries cost no credits. Each account logs up to 1000 (LITE), 10000 (STANDARD) or 50000 (PRO) matches per UTC day, or its Enterprise contract value; later matches are neither logged nor delivered (one `account.fire_cap_reached` per day). Delivery attempts per day are 3 times that. At most 60 fires per alert per rolling hour (beyond: counted in the next fire's `suppressed_since_last`). An end user's `max_fires_per_day` caps that user: beyond it `delivery_skipped: alert_user_fire_cap`.\n\n## Licensing\n\n| Tier | display | redistribute | rag | train | audio | redistribute_api | resell |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| FREE | – | – | – | – | – | – | – |\n| LITE | – | – | – | – | – | – | – |\n| STANDARD | ✓ | ✓ | ✓ | – | – | – | – |\n| PRO | ✓ | ✓ | ✓ | – | ✓ | – | – |\n| ENTERPRISE | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | – |\n\n\\* Depending on the contract.\n\nInvinite data may be used inside the licensee's own organisation from LITE and, from STANDARD, shown and redistributed inside the licensee's own product (on screen, in exports and in embedded widgets) with attribution (\"Source: Invinite\"). Passing the data on through the licensee's own API is an ENTERPRISE right, granted in the contract. It may never be resold, relicensed, white-labelled or offered as a data feed as the licensee's own data, at any tier, under any contract.\n\nInternal use: Subject to the applicable dataset terms, internal use includes analysis, internal tools, internal agent use and dashboards for the licensee’s own staff, including on Lite. An internal-use grant is not an indexing, training, display or redistribution grant.\n\nEndpoint access or a route license label alone does not grant retention, indexing, display, redistribution or training. Display, product redistribution and API redistribution are distinct permissions. A bring-your-own-key integration does not confer partner resale rights.\n\nPolicy version: 2026-12-draft-3.\n\nAudio files carry a forensic watermark that identifies the recording. Audio is subject to per-company takedown and may not be re-hosted.\n\nSEC data: Figures and filings originate from SEC EDGAR; the standardisation, mapping and derived metrics are Invinite's.\n\nMarket data: Prices, price-performance, technical (moving averages, RSI, average true range, beta, relative volume, all-time high) and valuation figures are Invinite's own computations from its stored daily prices and volumes; listing facts (shares outstanding, free float, short interest, average volume) and short-interest dates come from the market-data vendor, standardised by Invinite. The company screen serves them under the display right, with attribution.\n\nNews: News text is Invinite's own summary of the issuer's or the SEC's publication (the publisher's text and media are never served); the licensee shows the attribution (publisher, source URL and date) next to it; the resale rule applies.\n\nPDF documents: New branded transcript and news PDF references are issued within a daily per-account budget. A previously issued permanent URL may still work until the original object and its cached copies are removed. A previously authorized PDF may be shown, downloaded and forwarded unmodified under the applicable license with its notice page intact; the resale rule applies unchanged. News PDFs carry Invinite's summary under the attribution on the notice page.\n\nEvery `/v1/*` data operation carries `x-license`, a label for the applicable use category, not an independent rights grant; `GET /status/licensing` serves the same matrix per route, rendered at [data.invinite.com/docs/licensing](https://data.invinite.com/docs/licensing). `/v1/me` and `/v1/me/usage` serve no licensed data and carry none.\n\n## Status\n\n[`/status`](/status) reports product-family uptime in `services` and request health and latency by documentation group in `groups`. Windows with too few requests have no figures. [`/status/licensing`](/status/licensing) serves the licensing matrix per route. The status routes need no API key and are cached for 5 minutes. The public status page is [status.data.invinite.com](https://status.data.invinite.com): a snapshot of `/status` every 15 minutes plus an external reachability probe of the API.\n\nUptime is the share of requests answered without a server error, measured by the API per product family; a window with too little traffic to judge shows no figure. Status reflects the last 24 hours.\n\nProduct families: Company, Financials, Screen, SEC Filings, Insider Trades, Politician trades, Institutional Ownership, Ownership Filings, IPOs, Market, Metadata, Earnings Calls, News, WebSocket, Account, Alerts, Bulk data.\n\nMeasured documentation groups: Corporate actions, Calendar, Instruments, Companies, Funds, Catalog, Macro, News, Financials, Metrics, Screen, Offerings, Holders, Insider trades, Politicians, Ownership, Filings, XBRL, Bulk data, Events, Call analytics, Transcripts, Guidance, Investor documents, Discovery, Alerts, Alert users, Alert events, Webhooks, Scripts.",
     "version": "2026-12-21"
   },
   "components": {
@@ -8569,6 +8569,609 @@
           }
         },
         "title": "FilingSearchCoverage"
+      },
+      "FilingSearchGroup": {
+        "type": "object",
+        "title": "FilingSearchGroup",
+        "description": "One distinct SEC filing accession matched by a grouped filing search",
+        "required": [
+          "accession",
+          "form",
+          "filing_date",
+          "filer",
+          "filers",
+          "matched_units",
+          "more_hits",
+          "more_hits_is_lower_bound",
+          "matched_filenames",
+          "best_hit",
+          "hits",
+          "target",
+          "expand"
+        ],
+        "properties": {
+          "accession": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string"
+          },
+          "filing_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "filer": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/FilingGroupFiler"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "filers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilingGroupFiler"
+            }
+          },
+          "matched_units": {
+            "type": "integer"
+          },
+          "more_hits": {
+            "type": "integer"
+          },
+          "more_hits_is_lower_bound": {
+            "type": "boolean"
+          },
+          "matched_filenames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "best_hit": {
+            "$ref": "#/components/schemas/FilingGroupHit"
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilingGroupHit"
+            }
+          },
+          "target": {
+            "$ref": "#/components/schemas/FilingGroupTarget"
+          },
+          "expand": {
+            "$ref": "#/components/schemas/FilingGroupExpand"
+          }
+        }
+      },
+      "FilingGroupFiler": {
+        "type": "object",
+        "title": "FilingGroupFiler",
+        "description": "Filer metadata for a grouped SEC filing match",
+        "required": [
+          "cik",
+          "role",
+          "name",
+          "name_as_filed"
+        ],
+        "properties": {
+          "cik": {
+            "type": "string",
+            "description": "10-digit SEC CIK"
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "name_as_filed": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "FilingGroupHit": {
+        "type": "object",
+        "title": "FilingGroupHit",
+        "description": "One verified matching passage within an accession group",
+        "required": [
+          "version_id",
+          "accession",
+          "filename",
+          "doc_type",
+          "exhibit_type",
+          "document_role",
+          "unit_id",
+          "block_ids",
+          "text",
+          "text_truncated",
+          "excerpt_start",
+          "excerpt_unique",
+          "score",
+          "match",
+          "document_spans",
+          "page",
+          "section",
+          "citation"
+        ],
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accession": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "doc_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "exhibit_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "document_role": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit_id": {
+            "type": "integer"
+          },
+          "block_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "text": {
+            "type": "string",
+            "description": "Excerpt text with zero-based half-open Unicode code-point spans"
+          },
+          "text_truncated": {
+            "type": "boolean"
+          },
+          "excerpt_start": {
+            "type": "integer"
+          },
+          "excerpt_unique": {
+            "type": "boolean"
+          },
+          "score": {
+            "type": "number",
+            "description": "Lexical rank; 0 for literal mode"
+          },
+          "match": {
+            "$ref": "#/components/schemas/HitMatch"
+          },
+          "document_spans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Each span in document-text and block offsets (Unicode code points)"
+          },
+          "page": {
+            "type": "object",
+            "required": [
+              "ordinal",
+              "printed"
+            ],
+            "properties": {
+              "ordinal": {
+                "type": "integer",
+                "nullable": true
+              },
+              "printed": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "section": {
+            "type": "object",
+            "required": [
+              "status",
+              "source",
+              "key",
+              "part",
+              "item",
+              "title",
+              "path"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "unavailable"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "legacy_outline",
+                  "block_section_path"
+                ],
+                "nullable": true
+              },
+              "key": {
+                "type": "string",
+                "nullable": true
+              },
+              "part": {
+                "type": "string",
+                "nullable": true
+              },
+              "item": {
+                "type": "string",
+                "nullable": true
+              },
+              "title": {
+                "type": "string",
+                "nullable": true
+              },
+              "path": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "citation": {
+            "type": "object",
+            "required": [
+              "version_id",
+              "accession",
+              "filename",
+              "source"
+            ],
+            "properties": {
+              "version_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "accession": {
+                "type": "string"
+              },
+              "filename": {
+                "type": "string"
+              },
+              "source": {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "FilingGroupTarget": {
+        "type": "object",
+        "title": "FilingGroupTarget",
+        "description": "Independently usable pinned source target or honest fallback for the group",
+        "required": [
+          "status",
+          "reason",
+          "pin_state",
+          "is_head",
+          "version_id",
+          "accession",
+          "filename",
+          "block_ids",
+          "document_path",
+          "filing_path",
+          "source_url"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pinned",
+              "fallback",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "pin_state": {
+            "type": "string",
+            "enum": [
+              "current",
+              "superseded",
+              "unavailable"
+            ]
+          },
+          "is_head": {
+            "type": "boolean"
+          },
+          "version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accession": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "block_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "document_path": {
+            "type": "string",
+            "nullable": true
+          },
+          "filing_path": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "FilingGroupExpand": {
+        "type": "object",
+        "title": "FilingGroupExpand",
+        "description": "How to expand all matching passages of this accession with the original query and filters",
+        "required": [
+          "operation",
+          "path",
+          "accession",
+          "filename",
+          "version_id",
+          "exact_legacy"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "searchFilingGroups"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "accession": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string",
+            "nullable": true
+          },
+          "version_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "exact_legacy": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GroupedSearchWindow": {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "description": "Resolved calendar day bounds applied to the grouped search",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Inclusive lower calendar day bound (YYYY-MM-DD); null when unbounded"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Inclusive upper calendar day bound (YYYY-MM-DD); null when unbounded"
+          }
+        },
+        "title": "GroupedSearchWindow"
+      },
+      "GroupedFilingSearchCoverage": {
+        "type": "object",
+        "title": "GroupedFilingSearchCoverage",
+        "description": "Index readiness, match bounds, group counts, and registry vs documents access status for grouped filing search",
+        "required": [
+          "completeness",
+          "lexical",
+          "reasons",
+          "forms_indexed",
+          "matches",
+          "total_groups",
+          "total_groups_at_least",
+          "access",
+          "hint"
+        ],
+        "properties": {
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "unknown"
+            ]
+          },
+          "lexical": {
+            "type": "object",
+            "nullable": true,
+            "required": [
+              "state",
+              "indexed",
+              "pending",
+              "failed",
+              "not_indexed_by_policy"
+            ],
+            "properties": {
+              "state": {
+                "type": "string"
+              },
+              "indexed": {
+                "type": "integer"
+              },
+              "pending": {
+                "type": "integer"
+              },
+              "failed": {
+                "type": "integer"
+              },
+              "not_indexed_by_policy": {
+                "type": "integer"
+              }
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "forms_indexed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "matches": {
+            "type": "object",
+            "nullable": true,
+            "required": [
+              "capped",
+              "cap",
+              "examined",
+              "examined_in_scope",
+              "total",
+              "total_at_least",
+              "order",
+              "complete_since",
+              "window_from",
+              "filed_from",
+              "filed_to",
+              "narrow_with"
+            ],
+            "properties": {
+              "capped": {
+                "type": "boolean"
+              },
+              "cap": {
+                "type": "integer"
+              },
+              "examined": {
+                "type": "integer"
+              },
+              "examined_in_scope": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer",
+                "nullable": true
+              },
+              "total_at_least": {
+                "type": "integer",
+                "nullable": true
+              },
+              "order": {
+                "type": "string"
+              },
+              "complete_since": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "window_from": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "filed_from": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "filed_to": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "narrow_with": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "total_groups": {
+            "type": "integer",
+            "nullable": true
+          },
+          "total_groups_at_least": {
+            "type": "integer",
+            "nullable": true
+          },
+          "access": {
+            "type": "object",
+            "required": [
+              "registry",
+              "documents"
+            ],
+            "properties": {
+              "registry": {
+                "type": "string",
+                "enum": [
+                  "available",
+                  "unknown"
+                ]
+              },
+              "documents": {
+                "type": "string",
+                "enum": [
+                  "available",
+                  "unavailable",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "hint": {
+            "type": "string",
+            "nullable": true
+          }
+        }
       },
       "Dataset": {
         "type": "object",
@@ -19295,6 +19898,516 @@
           }
         },
         "title": "Problem"
+      },
+      "TranscriptSearchGroup": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "event",
+          "matched_passages",
+          "more_hits",
+          "sources_matched",
+          "best_hit",
+          "hits",
+          "filings",
+          "target",
+          "expand"
+        ],
+        "description": "One distinct earnings event matched by a grouped transcript search",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Event identifier"
+          },
+          "event": {
+            "type": "object",
+            "required": [
+              "event_id",
+              "cik",
+              "symbol",
+              "conference_date",
+              "fiscal_year",
+              "fiscal_quarter",
+              "event_type",
+              "transcript_version"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "cik": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "conference_date": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "fiscal_year": {
+                "type": "integer",
+                "nullable": true
+              },
+              "fiscal_quarter": {
+                "type": "integer",
+                "nullable": true
+              },
+              "event_type": {
+                "type": "string"
+              },
+              "transcript_version": {
+                "type": "integer"
+              }
+            }
+          },
+          "matched_passages": {
+            "type": "integer",
+            "description": "Total passages in this event matching the query and filters"
+          },
+          "more_hits": {
+            "type": "integer",
+            "description": "Additional matched passages in this event not included in hits[]"
+          },
+          "sources_matched": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "spoken",
+                "slides"
+              ]
+            },
+            "description": "Content sources that matched within this event"
+          },
+          "best_hit": {
+            "$ref": "#/components/schemas/TranscriptGroupHit"
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranscriptGroupHit"
+            },
+            "description": "Top matched passages returned for this event"
+          },
+          "filings": {
+            "type": "object",
+            "required": [
+              "results_filing",
+              "periodic_report"
+            ],
+            "properties": {
+              "results_filing": {
+                "type": "object",
+                "nullable": true,
+                "required": [
+                  "accession",
+                  "form",
+                  "accepted_at",
+                  "edgar_index_url"
+                ],
+                "properties": {
+                  "accession": {
+                    "type": "string"
+                  },
+                  "form": {
+                    "type": "string"
+                  },
+                  "accepted_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "edgar_index_url": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              },
+              "periodic_report": {
+                "type": "object",
+                "nullable": true,
+                "required": [
+                  "accession",
+                  "form",
+                  "period_end",
+                  "filing_date",
+                  "accepted_at",
+                  "edgar_index_url"
+                ],
+                "properties": {
+                  "accession": {
+                    "type": "string"
+                  },
+                  "form": {
+                    "type": "string"
+                  },
+                  "period_end": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  },
+                  "filing_date": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  },
+                  "accepted_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "edgar_index_url": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          },
+          "target": {
+            "$ref": "#/components/schemas/TranscriptGroupTarget"
+          },
+          "expand": {
+            "$ref": "#/components/schemas/TranscriptGroupExpand"
+          }
+        },
+        "title": "TranscriptSearchGroup"
+      },
+      "TranscriptGroupHit": {
+        "type": "object",
+        "required": [
+          "type",
+          "source",
+          "section",
+          "speaker",
+          "start_ms",
+          "end_ms",
+          "chunk_index",
+          "qa_seq",
+          "qa_role",
+          "text",
+          "text_truncated",
+          "score",
+          "match",
+          "audio_url",
+          "slide"
+        ],
+        "description": "One matched passage within an event group",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "transcript",
+              "qa",
+              "prepared",
+              "presentation"
+            ],
+            "description": "Chunk type"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "spoken",
+              "slides"
+            ],
+            "description": "Content source"
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "prepared",
+              "qa"
+            ],
+            "nullable": true,
+            "description": "Spoken section; null for slides or unsegmented transcripts"
+          },
+          "speaker": {
+            "type": "object",
+            "required": [
+              "label",
+              "name",
+              "title"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "nullable": true
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "title": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "start_ms": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Start offset in milliseconds; null for slides or untimed transcripts"
+          },
+          "end_ms": {
+            "type": "integer",
+            "nullable": true,
+            "description": "End offset in milliseconds"
+          },
+          "chunk_index": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Passage position within the event and source family"
+          },
+          "qa_seq": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Q&A pair sequence number when stamped; null otherwise"
+          },
+          "qa_role": {
+            "type": "string",
+            "enum": [
+              "question",
+              "answer"
+            ],
+            "nullable": true,
+            "description": "Q&A role when stamped; null otherwise"
+          },
+          "text": {
+            "type": "string",
+            "description": "Passage excerpt cut to at most 600 code points around the first match"
+          },
+          "text_truncated": {
+            "type": "boolean",
+            "description": "true when text is shorter than the full passage"
+          },
+          "score": {
+            "type": "number",
+            "description": "Relevance score (4 decimals) for lexical mode; 0 for literal mode"
+          },
+          "match": {
+            "$ref": "#/components/schemas/HitMatch"
+          },
+          "audio_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Recording reference with #t fragment; null past the daily budget or when unavailable"
+          },
+          "slide": {
+            "type": "object",
+            "nullable": true,
+            "required": [
+              "page",
+              "image_url"
+            ],
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "image_url": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          }
+        },
+        "title": "TranscriptGroupHit"
+      },
+      "TranscriptGroupTarget": {
+        "type": "object",
+        "required": [
+          "kind",
+          "event_id",
+          "transcript_version",
+          "chunk_index",
+          "start_ms",
+          "end_ms",
+          "page",
+          "jumpable",
+          "path"
+        ],
+        "description": "Independently usable source locator for the group's representative passage",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "transcript",
+              "slides"
+            ]
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transcript_version": {
+            "type": "integer"
+          },
+          "chunk_index": {
+            "type": "integer",
+            "nullable": true
+          },
+          "start_ms": {
+            "type": "integer",
+            "nullable": true
+          },
+          "end_ms": {
+            "type": "integer",
+            "nullable": true
+          },
+          "page": {
+            "type": "integer",
+            "nullable": true
+          },
+          "jumpable": {
+            "type": "boolean"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "title": "TranscriptGroupTarget"
+      },
+      "TranscriptGroupExpand": {
+        "type": "object",
+        "required": [
+          "operation",
+          "path",
+          "event_id",
+          "exact_legacy"
+        ],
+        "description": "How to expand all matching passages for this event under the same query",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "searchTranscriptGroups",
+              "searchTranscripts"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "exact_legacy": {
+            "type": "boolean",
+            "description": "true when legacy owner-scoped searchTranscripts produces the exact same full hit set"
+          }
+        },
+        "title": "TranscriptGroupExpand"
+      },
+      "GroupedSearchCoverage": {
+        "type": "object",
+        "required": [
+          "completeness",
+          "spoken",
+          "slides",
+          "candidate_cap_reached",
+          "reasons"
+        ],
+        "description": "Per-source current-revision coverage and candidate cap status for grouped transcript search",
+        "properties": {
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "unknown"
+            ],
+            "description": "complete = full coverage within bounds; partial = some owners unindexed or candidate cap reached; unknown = no indexed owners or coverage unavailable"
+          },
+          "spoken": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/GroupedSearchSourceCoverage"
+                  }
+                ],
+                "description": "Spoken transcript coverage; null when spoken was not requested or coverage could not be read"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slides": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/GroupedSearchSourceCoverage"
+                  }
+                ],
+                "description": "Slide deck coverage; null when slides were not requested or coverage could not be read"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidate_cap_reached": {
+            "type": "boolean",
+            "description": "true when the distinct-event candidate ceiling was exhausted before ranking"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "lexical_backfill_pending",
+                "projection_failed",
+                "coverage_unavailable",
+                "candidate_cap_reached"
+              ]
+            },
+            "description": "Why the answer may be incomplete"
+          }
+        },
+        "title": "GroupedSearchCoverage"
+      },
+      "GroupedSearchSourceCoverage": {
+        "type": "object",
+        "required": [
+          "state",
+          "owners",
+          "indexed",
+          "pending",
+          "failed"
+        ],
+        "description": "Current-revision index readiness for one content source within the queried scope",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "not_ready"
+            ],
+            "description": "ready = nothing outstanding; partial = some owners outstanding; not_ready = nothing indexed"
+          },
+          "owners": {
+            "type": "integer",
+            "description": "Visible owners of this source in scope"
+          },
+          "indexed": {
+            "type": "integer",
+            "description": "Visible owners indexed at their current revision"
+          },
+          "pending": {
+            "type": "integer",
+            "description": "Visible owners not yet indexed at their current revision"
+          },
+          "failed": {
+            "type": "integer",
+            "description": "Visible owners whose last projection failed"
+          }
+        },
+        "title": "GroupedSearchSourceCoverage"
       },
       "GuidanceItem": {
         "type": "object",
@@ -49613,6 +50726,872 @@
           }
         }
       },
+      "DiscoveryEvidenceResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "direction",
+              "primary",
+              "links",
+              "related",
+              "qa",
+              "guidance",
+              "call_comparison",
+              "filing_diff",
+              "audio",
+              "epistemic_notice",
+              "budget"
+            ],
+            "properties": {
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "event_to_filing",
+                  "filing_to_event"
+                ]
+              },
+              "primary": {
+                "$ref": "#/components/schemas/DiscoveryEvidenceSide"
+              },
+              "links": {
+                "$ref": "#/components/schemas/DiscoveryEvidenceLinks"
+              },
+              "related": {
+                "type": "object",
+                "nullable": true,
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "id",
+                  "availability",
+                  "passages",
+                  "target",
+                  "fallback"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "event",
+                      "filing"
+                    ]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "company": {
+                    "$ref": "#/components/schemas/CompanyRef"
+                  },
+                  "occurred_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "form": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "fiscal_year": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "fiscal_quarter": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "availability": {
+                    "type": "string",
+                    "enum": [
+                      "available",
+                      "partial",
+                      "unavailable",
+                      "unknown"
+                    ]
+                  },
+                  "availability_reason": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "selector_status": {
+                    "type": "string",
+                    "enum": [
+                      "matched",
+                      "not_requested",
+                      "unavailable"
+                    ],
+                    "nullable": true
+                  },
+                  "relation": {
+                    "type": "string",
+                    "enum": [
+                      "primary",
+                      "related_document",
+                      "same_topic",
+                      "independent_hit"
+                    ],
+                    "nullable": true
+                  },
+                  "passages": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/DiscoveryEvidencePassage"
+                    }
+                  },
+                  "target": {
+                    "$ref": "#/components/schemas/DiscoveryEvidenceTarget"
+                  },
+                  "fallback": {
+                    "$ref": "#/components/schemas/DiscoveryEvidenceTarget"
+                  }
+                }
+              },
+              "qa": {
+                "$ref": "#/components/schemas/DiscoveryEvidenceQa"
+              },
+              "guidance": {
+                "$ref": "#/components/schemas/DiscoveryEvidenceGuidance"
+              },
+              "call_comparison": {
+                "$ref": "#/components/schemas/DiscoveryEvidenceCallComparison"
+              },
+              "filing_diff": {
+                "$ref": "#/components/schemas/DiscoveryEvidenceFilingDiff"
+              },
+              "audio": {
+                "$ref": "#/components/schemas/DiscoveryEvidenceAudio"
+              },
+              "epistemic_notice": {
+                "type": "string"
+              },
+              "budget": {
+                "$ref": "#/components/schemas/DiscoveryEvidenceBudget"
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "as_of",
+              "coverage"
+            ],
+            "properties": {
+              "as_of": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "coverage": {
+                "$ref": "#/components/schemas/MetaCoverage"
+              },
+              "source": {
+                "$ref": "#/components/schemas/MetaSource"
+              }
+            }
+          }
+        },
+        "title": "DiscoveryEvidenceResponse"
+      },
+      "DiscoveryEvidenceSide": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "availability",
+          "passages",
+          "target",
+          "fallback"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "event",
+              "filing"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "company": {
+            "$ref": "#/components/schemas/CompanyRef"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "form": {
+            "type": "string",
+            "nullable": true
+          },
+          "fiscal_year": {
+            "type": "integer",
+            "nullable": true
+          },
+          "fiscal_quarter": {
+            "type": "integer",
+            "nullable": true
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "partial",
+              "unavailable",
+              "unknown"
+            ]
+          },
+          "availability_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "selector_status": {
+            "type": "string",
+            "enum": [
+              "matched",
+              "not_requested",
+              "unavailable"
+            ],
+            "nullable": true
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "related_document",
+              "same_topic",
+              "independent_hit"
+            ],
+            "nullable": true
+          },
+          "passages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscoveryEvidencePassage"
+            }
+          },
+          "target": {
+            "$ref": "#/components/schemas/DiscoveryEvidenceTarget"
+          },
+          "fallback": {
+            "$ref": "#/components/schemas/DiscoveryEvidenceTarget"
+          }
+        },
+        "title": "DiscoveryEvidenceSide"
+      },
+      "DiscoveryEvidencePassage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_type",
+          "owner_id",
+          "excerpt",
+          "spans",
+          "selected",
+          "jumpable"
+        ],
+        "properties": {
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "spoken",
+              "slides",
+              "press_release",
+              "filing_block"
+            ]
+          },
+          "owner_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "nullable": true
+          },
+          "chunk_index": {
+            "type": "integer",
+            "nullable": true
+          },
+          "block_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "filename": {
+            "type": "string",
+            "nullable": true
+          },
+          "section": {
+            "type": "string",
+            "nullable": true
+          },
+          "speaker_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "speaker_title": {
+            "type": "string",
+            "nullable": true
+          },
+          "qa_seq": {
+            "type": "integer",
+            "nullable": true
+          },
+          "qa_role": {
+            "type": "string",
+            "enum": [
+              "question",
+              "answer"
+            ],
+            "nullable": true
+          },
+          "start_ms": {
+            "type": "integer",
+            "nullable": true
+          },
+          "end_ms": {
+            "type": "integer",
+            "nullable": true
+          },
+          "page": {
+            "type": "integer",
+            "nullable": true
+          },
+          "fingerprint": {
+            "type": "string",
+            "nullable": true
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "spans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscoveryEvidenceSpan"
+            }
+          },
+          "selected": {
+            "type": "boolean"
+          },
+          "jumpable": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "title": "DiscoveryEvidencePassage"
+      },
+      "DiscoveryEvidenceSpan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start",
+          "end"
+        ],
+        "properties": {
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Zero-based inclusive Unicode code-point offset."
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Zero-based exclusive Unicode code-point offset."
+          }
+        },
+        "title": "DiscoveryEvidenceSpan"
+      },
+      "DiscoveryEvidenceTarget": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "path"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "event",
+              "transcript",
+              "slides",
+              "filing",
+              "document_version",
+              "edgar_index",
+              "audio"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "accession": {
+            "type": "string",
+            "nullable": true
+          },
+          "version_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "filename": {
+            "type": "string",
+            "nullable": true
+          },
+          "block_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "chunk_index": {
+            "type": "integer",
+            "nullable": true
+          },
+          "transcript_version": {
+            "type": "integer",
+            "nullable": true
+          },
+          "start_ms": {
+            "type": "integer",
+            "nullable": true
+          },
+          "page": {
+            "type": "integer",
+            "nullable": true
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "title": "DiscoveryEvidenceTarget"
+      },
+      "DiscoveryEvidenceLinks": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "results_filing",
+          "periodic_report",
+          "reverse_events",
+          "selected_related_kind",
+          "selected_related_id",
+          "ambiguous",
+          "relation"
+        ],
+        "properties": {
+          "results_filing": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": false,
+            "required": [
+              "accession",
+              "form",
+              "accepted_at",
+              "edgar_index_url"
+            ],
+            "properties": {
+              "accession": {
+                "type": "string"
+              },
+              "form": {
+                "type": "string"
+              },
+              "accepted_at": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "edgar_index_url": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "periodic_report": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": false,
+            "required": [
+              "accession",
+              "form",
+              "period_end",
+              "filing_date",
+              "accepted_at",
+              "edgar_index_url"
+            ],
+            "properties": {
+              "accession": {
+                "type": "string"
+              },
+              "form": {
+                "type": "string"
+              },
+              "period_end": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "filing_date": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "accepted_at": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "edgar_index_url": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "reverse_events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "link_kind",
+                "symbol",
+                "conference_date"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string"
+                },
+                "link_kind": {
+                  "type": "string",
+                  "enum": [
+                    "results_filing",
+                    "periodic_report"
+                  ]
+                },
+                "cik": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "conference_date": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "form": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "selected_related_kind": {
+            "type": "string",
+            "enum": [
+              "results_filing",
+              "periodic_report",
+              "event"
+            ],
+            "nullable": true
+          },
+          "selected_related_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "ambiguous": {
+            "type": "boolean"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "related_document",
+              "none",
+              "ambiguous"
+            ]
+          }
+        },
+        "title": "DiscoveryEvidenceLinks"
+      },
+      "DiscoveryEvidenceQa": {
+        "type": "object",
+        "nullable": true,
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "reason",
+          "matched_role",
+          "pairs"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable",
+              "unknown"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "matched_role": {
+            "type": "string",
+            "enum": [
+              "question_only",
+              "answer_only",
+              "both",
+              "unpaired"
+            ],
+            "nullable": true
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "seq",
+                "paired",
+                "matched_role",
+                "question_text",
+                "question_spans",
+                "answer_text",
+                "answer_spans"
+              ],
+              "properties": {
+                "seq": {
+                  "type": "integer"
+                },
+                "paired": {
+                  "type": "boolean"
+                },
+                "matched_role": {
+                  "type": "string",
+                  "enum": [
+                    "question_only",
+                    "answer_only",
+                    "both",
+                    "unpaired"
+                  ]
+                },
+                "analyst_name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "firm": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "question_text": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "question_start_ms": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "question_spans": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DiscoveryEvidenceSpan"
+                  }
+                },
+                "answer_text": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "answer_start_ms": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "answer_spans": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DiscoveryEvidenceSpan"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "title": "DiscoveryEvidenceQa"
+      },
+      "DiscoveryEvidenceGuidance": {
+        "type": "object",
+        "nullable": true,
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "reason",
+          "comparisons"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable",
+              "unknown"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "comparisons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "title": "DiscoveryEvidenceGuidance"
+      },
+      "DiscoveryEvidenceCallComparison": {
+        "type": "object",
+        "nullable": true,
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "reason",
+          "summary"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable",
+              "unknown"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "summary": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          }
+        },
+        "title": "DiscoveryEvidenceCallComparison"
+      },
+      "DiscoveryEvidenceFilingDiff": {
+        "type": "object",
+        "nullable": true,
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "reason",
+          "comparison"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "unavailable",
+              "unknown"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "comparison": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          }
+        },
+        "title": "DiscoveryEvidenceFilingDiff"
+      },
+      "DiscoveryEvidenceAudio": {
+        "type": "object",
+        "nullable": true,
+        "additionalProperties": false,
+        "required": [
+          "available",
+          "url",
+          "reason"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "title": "DiscoveryEvidenceAudio"
+      },
+      "DiscoveryEvidenceBudget": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "max_cost",
+          "billed_parts",
+          "truncated",
+          "omitted_excerpts",
+          "response_bytes",
+          "max_response_bytes",
+          "deadline_ms"
+        ],
+        "properties": {
+          "max_cost": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "billed_parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "omitted_excerpts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "response_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_response_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "deadline_ms": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "title": "DiscoveryEvidenceBudget"
+      },
       "WebSocketSubscribeMacro": {
         "type": "object",
         "properties": {
@@ -53541,6 +55520,7 @@
                               "transcripts",
                               "guidance",
                               "investor_documents",
+                              "discovery",
                               "alerts",
                               "alert_users",
                               "alert_events",
@@ -74997,6 +76977,17 @@
           },
           {
             "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "in": "query",
+            "name": "merge",
+            "required": false,
+            "description": "When `true` with multiple `symbol` values, merge all eligible subjects globally by `filing_date` descending, `filed_at` descending (nulls last), and `accession` descending, deduplicating shared accessions across subjects. Default `false` preserves requested symbol order",
+            "example": false
+          },
+          {
+            "schema": {
               "type": "string"
             },
             "in": "query",
@@ -75151,6 +77142,17 @@
                           "items": {
                             "$ref": "#/components/schemas/FilingSymbolResolution"
                           }
+                        },
+                        "as_of": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Frozen UTC cutoff instant when `merge=true`"
+                        },
+                        "last_drained_day": {
+                          "type": "string",
+                          "format": "date",
+                          "nullable": true,
+                          "description": "Oldest filing day drained when a market-wide window finishes with `merge=true`; null while more pages remain in the window"
                         }
                       }
                     }
@@ -76666,6 +78668,382 @@
             "form",
             "accession",
             "score"
+          ]
+        },
+        "x-example-params": [
+          "symbol"
+        ]
+      }
+    },
+    "/v1/search/filings/grouped": {
+      "get": {
+        "operationId": "searchFilingGroups",
+        "summary": "Search filings grouped by accession",
+        "tags": [
+          "Discovery"
+        ],
+        "description": "Search SEC filing passages grouped by accession with verified pin locators, typed coverage gaps, and pagination.\n\nEach row represents one distinct filing accession with its representative passage, total matched units, matched filenames, source target, and expansion query. Filter by `symbol`, `form`, `item`, `exhibit_type`, `filed_at`, or expand one filing with `accession` and optional `filename` or `version_id`.\n\nMixed lists combining a multi-series trust fund with non-series subjects are rejected rather than post-filtered. Cursors bind to the query, resolved scope, filters, and index snapshot. Narrowing hints use `symbol`, `form`, and `filed_at`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "description": "Query (1 to 1,000 characters)",
+            "example": "supply chain risk"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "lexical",
+                "literal"
+              ],
+              "default": "lexical"
+            },
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "description": "lexical = ranked words; literal = exact phrase",
+            "example": "lexical"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "in": "query",
+            "name": "case_sensitive",
+            "required": false,
+            "description": "literal mode only",
+            "example": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "symbol",
+            "required": false,
+            "description": "Ticker of any instrument (a stock, a fund, an ETN), a fund key (`S000024908`, `cik:884394`), a company CIK (its primary listing), the CIK of any other SEC filer or the proposed ticker of an open IPO registration; a comma list of 1–50. A bare ticker is a US listing (`TICKER.<MIC>` is refused with a 400). A series of a multi-series trust (TQQQ) is searched alone.",
+            "example": "AAPL"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "accession",
+            "required": false,
+            "description": "Accession numbers, comma list of up to 20; pass a single accession to expand all matching passages of that filing",
+            "example": "0000320193-26-000026"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "filename",
+            "required": false,
+            "description": "Document filenames within a single expanded accession, comma list of up to 20 (requires a single accession)",
+            "example": "ex99-1.htm"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "version_id",
+            "required": false,
+            "description": "Published document version UUIDs within a single expanded accession, comma list of up to 20 (requires a single accession)",
+            "example": "11111111-2222-5333-8444-555555555555"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "form",
+            "required": false,
+            "description": "Forms, comma list of up to 20",
+            "example": "10-K"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "item",
+            "required": false,
+            "description": "8-K item numbers, comma list of up to 20 (`2.02`, `5.02`; see GET /v1/catalog/form-8k-items)",
+            "example": "2.02"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9 ._-]{1,30}(,[A-Za-z0-9 ._-]{1,30}){0,19}$"
+            },
+            "in": "query",
+            "name": "exhibit_type",
+            "required": false,
+            "description": "Exhibit document types, comma list of up to 20 (`EX-21.1`, `EX-99.1`; case-insensitive)",
+            "example": "EX-99.1"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "filed_at.gte",
+            "required": false,
+            "description": "`filed_at` on or after this value",
+            "example": "2025-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "filed_at.gt",
+            "required": false,
+            "description": "`filed_at` after this value",
+            "example": "2025-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "filed_at.lte",
+            "required": false,
+            "description": "`filed_at` on or before this value",
+            "example": "2025-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "filed_at.lt",
+            "required": false,
+            "description": "`filed_at` before this value",
+            "example": "2025-01-01"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Rows per page (default 25, max 200)",
+            "example": 25
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+            "example": "eyJ2IjoyfQ"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of rows",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "A page of FilingSearchGroup rows (the list envelope, R3)",
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "has_more",
+                    "next_cursor",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "description": "Distinct matching filings for this page",
+                      "items": {
+                        "$ref": "#/components/schemas/FilingSearchGroup"
+                      }
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "true when a next page exists"
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "description": "Opaque cursor of the next page; null on the last page",
+                      "nullable": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Page metadata",
+                      "properties": {
+                        "coverage": {
+                          "$ref": "#/components/schemas/MetaCoverage"
+                        },
+                        "source": {
+                          "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "query": {
+                          "type": "string",
+                          "description": "The normalized query"
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "lexical",
+                            "literal"
+                          ],
+                          "description": "The search mode applied"
+                        },
+                        "window": {
+                          "$ref": "#/components/schemas/GroupedSearchWindow"
+                        },
+                        "index": {
+                          "$ref": "#/components/schemas/GroupedFilingSearchCoverage"
+                        },
+                        "resolved": {
+                          "type": "array",
+                          "description": "Inputs resolved as SEC filer CIKs or proposed IPO tickers",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "symbol",
+                              "cik",
+                              "via"
+                            ],
+                            "properties": {
+                              "symbol": {
+                                "type": "string"
+                              },
+                              "cik": {
+                                "type": "string"
+                              },
+                              "via": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/SearchTooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/SearchServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 2,
+        "x-free-trial": true,
+        "x-license": "rag",
+        "x-cache-control": "no-store",
+        "x-cli": {
+          "group": "discovery",
+          "action": "filings",
+          "positional": "q",
+          "flags": {
+            "symbol": "s",
+            "form": "f",
+            "limit": "l"
+          },
+          "columns": [
+            "accession",
+            "form",
+            "filing_date",
+            "matched_units"
           ]
         },
         "x-example-params": [
@@ -89585,16 +91963,106 @@
           {
             "schema": {
               "type": "string",
+              "format": "date-time"
+            },
+            "in": "query",
+            "name": "call_at.gte",
+            "required": false,
+            "description": "`call_at` on or after this UTC instant",
+            "example": "2026-11-01T14:00:00Z"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query",
+            "name": "call_at.gt",
+            "required": false,
+            "description": "`call_at` after this UTC instant",
+            "example": "2026-11-01T14:00:00Z"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query",
+            "name": "call_at.lte",
+            "required": false,
+            "description": "`call_at` on or before this UTC instant",
+            "example": "2026-11-01T14:00:00Z"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query",
+            "name": "call_at.lt",
+            "required": false,
+            "description": "`call_at` before this UTC instant",
+            "example": "2026-11-01T14:00:00Z"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query",
+            "name": "transcript_published_at.gte",
+            "required": false,
+            "description": "`transcript_published_at` on or after this UTC instant",
+            "example": "2026-11-01T14:00:00Z"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query",
+            "name": "transcript_published_at.gt",
+            "required": false,
+            "description": "`transcript_published_at` after this UTC instant",
+            "example": "2026-11-01T14:00:00Z"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query",
+            "name": "transcript_published_at.lte",
+            "required": false,
+            "description": "`transcript_published_at` on or before this UTC instant",
+            "example": "2026-11-01T14:00:00Z"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query",
+            "name": "transcript_published_at.lt",
+            "required": false,
+            "description": "`transcript_published_at` before this UTC instant",
+            "example": "2026-11-01T14:00:00Z"
+          },
+          {
+            "schema": {
+              "type": "string",
               "enum": [
                 "scheduled_at",
-                "-scheduled_at"
+                "-scheduled_at",
+                "call_at",
+                "-transcript_published_at"
               ],
               "default": "scheduled_at"
             },
             "in": "query",
             "name": "sort",
             "required": false,
-            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `scheduled_at`",
+            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. `call_at` lists next-confirmed future calls (`call_status = confirmed`, `call_at > as_of`); `-transcript_published_at` lists recently published in-house transcripts (`published_at <= as_of`). Default `scheduled_at`",
             "example": "scheduled_at"
           },
           {
@@ -89717,6 +92185,11 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "as_of": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Frozen UTC cutoff instant used across pages when `sort=call_at` or `sort=-transcript_published_at`"
                         }
                       }
                     }
@@ -92792,6 +95265,684 @@
         },
         "x-example-params": [
           "company"
+        ]
+      }
+    },
+    "/v1/search/transcripts/grouped": {
+      "get": {
+        "operationId": "searchTranscriptGroups",
+        "summary": "Search transcripts grouped by event",
+        "tags": [
+          "Discovery"
+        ],
+        "description": "Search call transcripts and slides grouped by earnings event with cited passages and pagination.\n\nEach row represents one distinct event with its top passage, total matched passages, and canonical SEC filing links. Spoken passages are searched by default; pass `source=slides` or `source=spoken,slides` to include visible slide decks. Filter by `company`, `event`, `conference_date`, `fiscal_year`, `fiscal_quarter`, `section`, or `speaker` before grouping.\n\nAll scopes share the same query matching rules, while narrower scopes rank qualifying passages with in-scope relevance scoring. Pass `event` to expand all matching passages of one call beyond eight hits using `cursor`. Cursors are bound to the query, resolved scope, date window, and index snapshot.\n\nA `503 unavailable` response includes `Retry-After` on timeout; narrow by company, date, or source and retry.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "description": "Query",
+            "example": "gross margin"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "company",
+            "required": false,
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Omit it to search every company. A listed company without coverage is skipped.",
+            "example": "AAPL"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "event",
+            "required": false,
+            "description": "Event id",
+            "example": "evt_01JC8M2X"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(spoken|slides)(,(spoken|slides))*$",
+              "default": "spoken"
+            },
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "description": "Content sources — `spoken`, `slides`, or comma-separated `spoken,slides`. Defaults to `spoken` (slides require explicit selection and a visible deck).",
+            "example": "spoken"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(prepared|qa)(,(prepared|qa))*$"
+            },
+            "in": "query",
+            "name": "section",
+            "required": false,
+            "description": "Spoken transcript sections — `prepared`, `qa`, or `prepared,qa`. Applies to spoken passages only.",
+            "example": "qa"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "in": "query",
+            "name": "speaker",
+            "required": false,
+            "description": "Case-insensitive filter matching speaker name, label, or title on spoken passages.",
+            "example": "Tim Cook"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1990,
+              "maximum": 2100
+            },
+            "in": "query",
+            "name": "fiscal_year",
+            "required": false,
+            "description": "Filter by the call's fiscal year.",
+            "example": 2026
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "in": "query",
+            "name": "fiscal_quarter",
+            "required": false,
+            "description": "Filter by the call's fiscal quarter (1–4).",
+            "example": 4
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "lexical",
+                "literal"
+              ],
+              "default": "lexical"
+            },
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "description": "Mode",
+            "example": "lexical"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "conference_date.gte",
+            "required": false,
+            "description": "`conference_date` on or after this value",
+            "example": "2026-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "conference_date.gt",
+            "required": false,
+            "description": "`conference_date` after this value",
+            "example": "2026-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "conference_date.lte",
+            "required": false,
+            "description": "`conference_date` on or before this value",
+            "example": "2026-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "conference_date.lt",
+            "required": false,
+            "description": "`conference_date` before this value",
+            "example": "2026-01-01"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 1
+            },
+            "in": "query",
+            "name": "hits_per_group",
+            "required": false,
+            "description": "Maximum passages returned per event group (1–20; default 1). When `event` is set, `limit` controls how many passages are returned on the page.",
+            "example": 1
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Maximum distinct event groups per page (or passages per page when `event` is set), 1–50.",
+            "example": 20
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "description": "Opaque cursor bound to the normalized query, resolved scope, date window, and index snapshot.",
+            "example": "eyJ2IjoyfQ"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of grouped event search results",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "A page of TranscriptSearchGroup rows (the list envelope, R3)",
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "has_more",
+                    "next_cursor",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "description": "Distinct matching events for this page",
+                      "items": {
+                        "$ref": "#/components/schemas/TranscriptSearchGroup"
+                      }
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "true when a next page exists"
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "description": "Opaque cursor of the next page; null on the last page",
+                      "nullable": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Page metadata",
+                      "properties": {
+                        "coverage": {
+                          "$ref": "#/components/schemas/MetaCoverage"
+                        },
+                        "source": {
+                          "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "query": {
+                          "type": "string",
+                          "description": "The normalized query"
+                        },
+                        "window": {
+                          "$ref": "#/components/schemas/GroupedSearchWindow"
+                        },
+                        "index": {
+                          "$ref": "#/components/schemas/GroupedSearchCoverage"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/SearchTooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "description": "503 unavailable: Transcript search is not enabled, or the text query timed out. A timeout includes Retry-After. If the enabled shared search cap cannot verify admission, it returns unavailable with Retry-After: 2 and the retry interval in the problem detail.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 2,
+        "x-free-trial": true,
+        "x-license": "rag",
+        "x-cache-control": "no-store",
+        "x-cli": {
+          "group": "discovery",
+          "action": "transcripts",
+          "positional": "q",
+          "flags": {
+            "company": "c",
+            "limit": "l"
+          },
+          "columns": [
+            "event.symbol",
+            "event.conference_date",
+            "matched_passages",
+            "best_hit.score"
+          ]
+        },
+        "x-example-params": [
+          "company"
+        ]
+      }
+    },
+    "/v1/discovery/evidence": {
+      "get": {
+        "operationId": "getDiscoveryEvidence",
+        "summary": "Get cross-source discovery evidence",
+        "tags": [
+          "Discovery"
+        ],
+        "description": "Get an auditable cross-source evidence preview for one earnings event or SEC filing accession.\n\nPass exactly one of event_id or accession, optional pinned passage selectors, an optional query string, and opt-in include parts. Authoritative results release and periodic report links remain distinct, comparisons are deterministic, and responses stay within strict size and time bounds.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "query",
+            "name": "event_id",
+            "required": false,
+            "description": "Primary earnings event UUID. Exactly one of event_id or accession must be supplied.",
+            "example": "2463cda2-9968-411d-886c-e638d71f34b3"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{10}-\\d{2}-\\d{6}$"
+            },
+            "in": "query",
+            "name": "accession",
+            "required": false,
+            "description": "Primary SEC filing accession number. Exactly one of event_id or accession must be supplied.",
+            "example": "0001045810-25-000228"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(related_filing|related_event|qa|guidance|call_comparison|filing_diff|slides|audio)(,(related_filing|related_event|qa|guidance|call_comparison|filing_diff|slides|audio))*$"
+            },
+            "in": "query",
+            "name": "include",
+            "required": false,
+            "description": "Comma-separated opt-in evidence parts: related_filing, related_event, qa, guidance, call_comparison, filing_diff, slides, audio.",
+            "example": "related_filing,qa"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "results_filing",
+                "periodic_report"
+              ]
+            },
+            "in": "query",
+            "name": "related_link_kind",
+            "required": false,
+            "description": "Authoritative filing link kind to open when an event has both a results release and a periodic report.",
+            "example": "results_filing"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Optional query string to locate matching passages and highlight spans on the selected owner.",
+            "example": "Blackwell Ultra"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "spoken",
+                "slides",
+                "press_release"
+              ]
+            },
+            "in": "query",
+            "name": "source_type",
+            "required": false,
+            "description": "Call passage source type bound to event_id: spoken, slides, or press_release.",
+            "example": "spoken"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "in": "query",
+            "name": "chunk_index",
+            "required": false,
+            "description": "Zero-based transcript or slide chunk index bound to event_id.",
+            "example": 27
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query",
+            "name": "transcript_version",
+            "required": false,
+            "description": "Published transcript version bound to event_id.",
+            "example": 1
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "in": "query",
+            "name": "filename",
+            "required": false,
+            "description": "SEC filing exhibit or primary filename bound to accession.",
+            "example": "nvda-20251119xex992.htm"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "query",
+            "name": "version_id",
+            "required": false,
+            "description": "Pinned SEC document version UUID bound to accession.",
+            "example": "11111111-2222-5333-8444-555555555555"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "in": "query",
+            "name": "block_id",
+            "required": false,
+            "description": "Pinned SEC document block identifier bound to accession and version_id.",
+            "example": "b00012"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "in": "query",
+            "name": "section_key",
+            "required": false,
+            "description": "Optional canonical filing section key for bounded filing comparisons.",
+            "example": "item_2"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "in": "query",
+            "name": "fingerprint",
+            "required": false,
+            "description": "Optional SHA-256 content fingerprint bound to the selected passage; mismatches are rejected.",
+            "example": "a1b2c3d4e5f60718"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "in": "query",
+            "name": "span_start",
+            "required": false,
+            "description": "Zero-based inclusive Unicode code-point start offset within the selected passage.",
+            "example": 0
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query",
+            "name": "span_end",
+            "required": false,
+            "description": "Zero-based exclusive Unicode code-point end offset within the selected passage.",
+            "example": 15
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25
+            },
+            "in": "query",
+            "name": "max_credits",
+            "required": false,
+            "description": "Optional caller ceiling for the computed maximum request charge; requests above it are rejected before work.",
+            "example": 5
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Auditable cross-source evidence preview",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryEvidenceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/SearchTooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "description": "503 unavailable: A requested source is temporarily unavailable, guidance reads are in maintenance (Retry-After: 60), or the evidence deadline was exceeded (Retry-After: 2).",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "rag",
+        "x-cache-control": "no-store",
+        "x-cli": {
+          "group": "discovery",
+          "action": "evidence",
+          "flags": {
+            "event_id": "e",
+            "accession": "a",
+            "include": "i",
+            "q": "q"
+          },
+          "columns": [
+            "direction",
+            "primary.kind",
+            "primary.id",
+            "links.relation"
+          ]
+        },
+        "x-example-params": [
+          "event_id",
+          "include"
         ]
       }
     },
@@ -103973,6 +107124,10 @@
     {
       "name": "Investor documents",
       "description": "Company-published documents and their search"
+    },
+    {
+      "name": "Discovery",
+      "description": "Grouped search across earnings calls and SEC filings, plus cross-source evidence."
     },
     {
       "name": "Alerts",

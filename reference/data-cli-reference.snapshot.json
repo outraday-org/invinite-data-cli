@@ -9,10 +9,10 @@
     "engines": {
       "node": ">=20"
     },
-    "verifiedOn": "2026-12-28",
+    "verifiedOn": "2026-12-29",
     "sourceHashes": {
-      "api-contract.json": "268077110ea651bfe5e1a74e3f28a6373aa429f8b4af58b73ea6bf7879030834",
-      "openapi.json": "615e955bf0f87ffc7c083a128c57bbc7eb7fb34280bcacc1bedaeee0fca3dedf",
+      "api-contract.json": "e34fd502be6a158a1ef7980701553ae32f49bda3f42121d63ecbb9509b865ee3",
+      "openapi.json": "a7371ba4f25ea47909e34e73d794cbf434a653b10cc79cefa57a30e3686cf07d",
       "package.json": "576931f31d610ac59124c078a846046ea77d46a757361227c6071506e9338c3f",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
@@ -35,7 +35,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "5a9f0716f92b9f6321969d4fc4679b02073ad0628bd6a479cfe8d9b1f02a80f0",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "910c8c58c2ed7b3f32f1e6ead3b8a20357c8238d4ac1758ba42e04244020b604",
+      "src/generated/cli-manifest.json": "c8c6acf94d68a400d9fb218ce3f384b5032274d290f0579b398eb784e814d2b5",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "8bd12d429d86b498507142d429cf24ec96a4d45560044da81b05786236ec59dd",
       "src/output/batch.ts": "a63daaeff9312348b2760fd8c71859bcc8f47ccb5086496294194f8ade4d980e",
@@ -48,7 +48,7 @@
       "src/output/options.ts": "98ebee7581f87313010213fadab7c09bf5ff39a2d5efb742402d079889562462",
       "src/output/outline.ts": "2e1600acd52f8a9d506257f8191b1e212184501712e61f7866078e40a58c49c7",
       "src/output/portfolio.ts": "ec5f2ca65abcdd47a7d592b653b30c1120347697bbd72f0d42d0ae9a7eb238fa",
-      "src/output/render.ts": "aaf9ff07b3a5b76c40f0cb15d4b24e02c0387b3f8205fa73c54fad6722328ca4",
+      "src/output/render.ts": "8eafd56e51b4711dcb878ad8d6c89c5392e8a1f85351f8259214f7af420df570",
       "src/output/screen-matrix.ts": "0f790b4c6656010319275ee04880ce55d90908af9692083c56edf7d9c24c2081",
       "src/output/transcript.ts": "bf539a393857d8a7c5044cc584b9a2820bae786d6eb66edfdfc428a7d157c882",
       "src/output/walk-state.ts": "11202e37e3b91b71ff67031c8b2095d8f459ca0e54d244dd4249f57384e7583b",
@@ -69,9 +69,9 @@
       "src/spec-values.ts": "2a87c26f2ee376292b1d4d2e8f4ee99a1c582ca45701c5b3c1db6565d86c0c84",
       "src/update-notifier.ts": "61415aaa3fcb13ed2eb04e3582ee55b3dd7e84503d180399d37f349ee0025985"
     },
-    "specSha256": "615e955bf0f87ffc7c083a128c57bbc7eb7fb34280bcacc1bedaeee0fca3dedf",
-    "revision": "809867b047a3c0dd958c44159a5fe39b61c234e5",
-    "fingerprint": "a867bb3efc3923da9228fb2756cd3cf6adc4dda606a2d46a88cef53b1577df25"
+    "specSha256": "a7371ba4f25ea47909e34e73d794cbf434a653b10cc79cefa57a30e3686cf07d",
+    "revision": "5a7b97da1cd50205ed399ba06cb75238cc4e7d05",
+    "fingerprint": "0e4d36762fe678ddcbb097129936c5a5bcb382835cc43ef2f2777fb8d0fd391f"
   },
   "globalOptions": [
     {
@@ -128,6 +128,10 @@
     {
       "id": "config",
       "description": "Local settings: ~/.config/invinite/invd.toml (XDG) and ./.invd.toml; flags > env > local > global"
+    },
+    {
+      "id": "discovery",
+      "description": "Grouped search across earnings calls and SEC filings, plus cross-source evidence."
     },
     {
       "id": "dividends",
@@ -6788,6 +6792,504 @@
       ]
     },
     {
+      "command": "discovery evidence",
+      "group": "discovery",
+      "origin": "spec",
+      "description": "Get cross-source discovery evidence",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/discovery/evidence"
+        }
+      ],
+      "arguments": [],
+      "options": [
+        {
+          "flags": "-e, --event-id <value>",
+          "description": "Primary earnings event UUID. Exactly one of event_id or accession must be supplied. (e.g. 2463cda2-9968-411d-886c-e638d71f34b3)",
+          "required": false
+        },
+        {
+          "flags": "-a, --accession <value>",
+          "description": "Primary SEC filing accession number. Exactly one of event_id or accession must be supplied. (e.g. 0001045810-25-000228)",
+          "required": false
+        },
+        {
+          "flags": "-i, --include <value>",
+          "description": "Comma-separated opt-in evidence parts: related_filing, related_event, qa, guidance, call_comparison, filing_diff, slides, audio. (comma-separated: related_filing, related_event, qa, guidance, call_comparison, filing_diff, slides, audio; e.g. related_filing,qa)",
+          "required": false
+        },
+        {
+          "flags": "--related-link-kind <value>",
+          "description": "Authoritative filing link kind to open when an event has both a results release and a periodic report. (e.g. results_filing)",
+          "required": false,
+          "choices": [
+            "results_filing",
+            "periodic_report"
+          ]
+        },
+        {
+          "flags": "-q, --q <value>",
+          "description": "Optional query string to locate matching passages and highlight spans on the selected owner. (e.g. Blackwell Ultra)",
+          "required": false
+        },
+        {
+          "flags": "--source-type <value>",
+          "description": "Call passage source type bound to event_id: spoken, slides, or press_release. (e.g. spoken)",
+          "required": false,
+          "choices": [
+            "spoken",
+            "slides",
+            "press_release"
+          ]
+        },
+        {
+          "flags": "--chunk-index <value>",
+          "description": "Zero-based transcript or slide chunk index bound to event_id. (at least 0; e.g. 27)",
+          "required": false
+        },
+        {
+          "flags": "--transcript-version <value>",
+          "description": "Published transcript version bound to event_id. (at least 1; e.g. 1)",
+          "required": false
+        },
+        {
+          "flags": "--filename <value>",
+          "description": "SEC filing exhibit or primary filename bound to accession. (e.g. nvda-20251119xex992.htm)",
+          "required": false
+        },
+        {
+          "flags": "--version-id <value>",
+          "description": "Pinned SEC document version UUID bound to accession. (e.g. 11111111-2222-5333-8444-555555555555)",
+          "required": false
+        },
+        {
+          "flags": "--block-id <value>",
+          "description": "Pinned SEC document block identifier bound to accession and version_id. (e.g. b00012)",
+          "required": false
+        },
+        {
+          "flags": "--section-key <value>",
+          "description": "Optional canonical filing section key for bounded filing comparisons. (e.g. item_2)",
+          "required": false
+        },
+        {
+          "flags": "--fingerprint <value>",
+          "description": "Optional SHA-256 content fingerprint bound to the selected passage; mismatches are rejected. (e.g. a1b2c3d4e5f60718)",
+          "required": false
+        },
+        {
+          "flags": "--span-start <value>",
+          "description": "Zero-based inclusive Unicode code-point start offset within the selected passage. (at least 0; e.g. 0)",
+          "required": false
+        },
+        {
+          "flags": "--span-end <value>",
+          "description": "Zero-based exclusive Unicode code-point end offset within the selected passage. (at least 1; e.g. 15)",
+          "required": false
+        },
+        {
+          "flags": "--max-credits <value>",
+          "description": "Optional caller ceiling for the computed maximum request charge; requests above it are rejected before work. (1 to 25; e.g. 5)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print exactly one JSON object, a failure included; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these fields of each row (pruned locally)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Accept the cost of an --all walk without being asked (never confirms a delete, a secret rotation or a test)",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "discovery filings",
+      "group": "discovery",
+      "origin": "spec",
+      "description": "Search filings grouped by accession",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/search/filings/grouped"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "q",
+          "description": "Query (1 to 1,000 characters)",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "--mode <value>",
+          "description": "lexical = ranked words; literal = exact phrase (default: \"lexical\"; e.g. lexical)",
+          "required": false,
+          "choices": [
+            "lexical",
+            "literal"
+          ]
+        },
+        {
+          "flags": "--case-sensitive",
+          "description": "literal mode only (default: false; e.g. false) (sends true)",
+          "required": false
+        },
+        {
+          "flags": "--no-case-sensitive",
+          "description": "Sends case_sensitive=false",
+          "required": false
+        },
+        {
+          "flags": "-s, --symbol <value>",
+          "description": "Ticker of any instrument (a stock, a fund, an ETN), a fund key (`S000024908`, `cik:884394`), a company CIK (its primary listing), the CIK of any other SEC filer or the proposed ticker of an open IPO registration; a comma list of 1–50. A bare ticker is a US listing (`TICKER.<MIC>` is refused with a 400). A series of a multi-series trust (TQQQ) is searched alone. (e.g. AAPL)",
+          "required": false
+        },
+        {
+          "flags": "--accession <value>",
+          "description": "Accession numbers, comma list of up to 20; pass a single accession to expand all matching passages of that filing (e.g. 0000320193-26-000026)",
+          "required": false
+        },
+        {
+          "flags": "--filename <value>",
+          "description": "Document filenames within a single expanded accession, comma list of up to 20 (requires a single accession) (e.g. ex99-1.htm)",
+          "required": false
+        },
+        {
+          "flags": "--version-id <value>",
+          "description": "Published document version UUIDs within a single expanded accession, comma list of up to 20 (requires a single accession) (e.g. 11111111-2222-5333-8444-555555555555)",
+          "required": false
+        },
+        {
+          "flags": "-f, --form <value>",
+          "description": "Forms, comma list of up to 20 (e.g. 10-K)",
+          "required": false
+        },
+        {
+          "flags": "--item <value>",
+          "description": "8-K item numbers, comma list of up to 20 (`2.02`, `5.02`; see GET /v1/catalog/form-8k-items) (e.g. 2.02)",
+          "required": false
+        },
+        {
+          "flags": "--exhibit-type <value>",
+          "description": "Exhibit document types, comma list of up to 20 (`EX-21.1`, `EX-99.1`; case-insensitive) (e.g. EX-99.1)",
+          "required": false
+        },
+        {
+          "flags": "--filed-at-gte <value>",
+          "description": "`filed_at` on or after this value (YYYY-MM-DD; e.g. 2025-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--filed-at-gt <value>",
+          "description": "`filed_at` after this value (YYYY-MM-DD; e.g. 2025-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--filed-at-lte <value>",
+          "description": "`filed_at` on or before this value (YYYY-MM-DD; e.g. 2025-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--filed-at-lt <value>",
+          "description": "`filed_at` before this value (YYYY-MM-DD; e.g. 2025-01-01)",
+          "required": false
+        },
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Rows per page (default 25, max 200) (1 to 200; default: 25; e.g. 25)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print exactly one JSON object, a failure included; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these fields of each row (pruned locally)",
+          "required": false
+        },
+        {
+          "flags": "--jsonl [fields]",
+          "description": "Stream one JSON record per row ({\"type\":\"row\"}) and a last one that says complete, partial or error",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page, each billed: raw rows as JSONL, one object with --json, records with --jsonl, or --output csv",
+          "required": false
+        },
+        {
+          "flags": "--max-pages <n>",
+          "description": "With --all: stop after this many pages (default 1000); what is left makes the result partial (exit 7)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Accept the cost of an --all walk without being asked (never confirms a delete, a secret rotation or a test)",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "discovery transcripts",
+      "group": "discovery",
+      "origin": "spec",
+      "description": "Search transcripts grouped by event",
+      "source": "src/generated/cli-manifest.json",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/search/transcripts/grouped"
+        }
+      ],
+      "arguments": [
+        {
+          "name": "q",
+          "description": "Query",
+          "required": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-c, --company <value>",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Omit it to search every company. A listed company without coverage is skipped. (e.g. AAPL)",
+          "required": false
+        },
+        {
+          "flags": "--event <value>",
+          "description": "Event id (e.g. evt_01JC8M2X)",
+          "required": false
+        },
+        {
+          "flags": "--source <value>",
+          "description": "Content sources — `spoken`, `slides`, or comma-separated `spoken,slides`. Defaults to `spoken` (slides require explicit selection and a visible deck). (comma-separated: spoken, slides; default: \"spoken\"; e.g. spoken)",
+          "required": false
+        },
+        {
+          "flags": "--section <value>",
+          "description": "Spoken transcript sections — `prepared`, `qa`, or `prepared,qa`. Applies to spoken passages only. (comma-separated: prepared, qa; e.g. qa)",
+          "required": false
+        },
+        {
+          "flags": "--speaker <value>",
+          "description": "Case-insensitive filter matching speaker name, label, or title on spoken passages. (e.g. Tim Cook)",
+          "required": false
+        },
+        {
+          "flags": "--fiscal-year <value>",
+          "description": "Filter by the call's fiscal year. (1990 to 2100; e.g. 2026)",
+          "required": false
+        },
+        {
+          "flags": "--fiscal-quarter <value>",
+          "description": "Filter by the call's fiscal quarter (1–4). (1 to 4; e.g. 4)",
+          "required": false
+        },
+        {
+          "flags": "--mode <value>",
+          "description": "Mode (default: \"lexical\"; e.g. lexical)",
+          "required": false,
+          "choices": [
+            "lexical",
+            "literal"
+          ]
+        },
+        {
+          "flags": "--conference-date-gte <value>",
+          "description": "`conference_date` on or after this value (YYYY-MM-DD; e.g. 2026-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--conference-date-gt <value>",
+          "description": "`conference_date` after this value (YYYY-MM-DD; e.g. 2026-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--conference-date-lte <value>",
+          "description": "`conference_date` on or before this value (YYYY-MM-DD; e.g. 2026-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--conference-date-lt <value>",
+          "description": "`conference_date` before this value (YYYY-MM-DD; e.g. 2026-01-01)",
+          "required": false
+        },
+        {
+          "flags": "--hits-per-group <value>",
+          "description": "Maximum passages returned per event group (1–20; default 1). When `event` is set, `limit` controls how many passages are returned on the page. (1 to 20; default: 1; e.g. 1)",
+          "required": false
+        },
+        {
+          "flags": "-l, --limit <value>",
+          "description": "Maximum distinct event groups per page (or passages per page when `event` is set), 1–50. (1 to 50; default: 20; e.g. 20)",
+          "required": false
+        },
+        {
+          "flags": "--cursor <value>",
+          "description": "Opaque cursor bound to the normalized query, resolved scope, date window, and index snapshot. (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--json [fields]",
+          "description": "Print exactly one JSON object, a failure included; with a comma list, only those fields of each row (see Fields below)",
+          "required": false
+        },
+        {
+          "flags": "--output <format>",
+          "description": "Output format",
+          "required": false,
+          "choices": [
+            "table",
+            "plain",
+            "json",
+            "jsonl",
+            "csv"
+          ]
+        },
+        {
+          "flags": "--jq <expr>",
+          "description": "Filter the JSON with a jq expression (strings print raw)",
+          "required": false
+        },
+        {
+          "flags": "--plain",
+          "description": "Tab-separated rows without colour or decoration (the default when piped)",
+          "required": false
+        },
+        {
+          "flags": "--fields <list>",
+          "description": "Only these root fields (sent as fields=, pruned by the API)",
+          "required": false
+        },
+        {
+          "flags": "--jsonl [fields]",
+          "description": "Stream one JSON record per row ({\"type\":\"row\"}) and a last one that says complete, partial or error",
+          "required": false
+        },
+        {
+          "flags": "--all",
+          "description": "Fetch every page, each billed: raw rows as JSONL, one object with --json, records with --jsonl, or --output csv",
+          "required": false
+        },
+        {
+          "flags": "--max-pages <n>",
+          "description": "With --all: stop after this many pages (default 1000); what is left makes the result partial (exit 7)",
+          "required": false
+        },
+        {
+          "flags": "--dry-run",
+          "description": "Print the request plan and its credit estimate; send nothing",
+          "required": false
+        },
+        {
+          "flags": "--yes",
+          "description": "Accept the cost of an --all walk without being asked (never confirms a delete, a secret rotation or a test)",
+          "required": false
+        },
+        {
+          "flags": "--no-input",
+          "description": "Never prompt (a confirmation that is needed fails instead)",
+          "required": false
+        },
+        {
+          "flags": "--show-cost",
+          "description": "Print the credits this command cost to stderr (or set INVD_SHOW_COST=1)",
+          "required": false
+        }
+      ]
+    },
+    {
       "command": "dividends list",
       "group": "dividends",
       "origin": "spec",
@@ -7753,12 +8255,54 @@
           "required": false
         },
         {
+          "flags": "--call-at-gte <value>",
+          "description": "`call_at` on or after this UTC instant (e.g. 2026-11-01T14:00:00Z)",
+          "required": false
+        },
+        {
+          "flags": "--call-at-gt <value>",
+          "description": "`call_at` after this UTC instant (e.g. 2026-11-01T14:00:00Z)",
+          "required": false
+        },
+        {
+          "flags": "--call-at-lte <value>",
+          "description": "`call_at` on or before this UTC instant (e.g. 2026-11-01T14:00:00Z)",
+          "required": false
+        },
+        {
+          "flags": "--call-at-lt <value>",
+          "description": "`call_at` before this UTC instant (e.g. 2026-11-01T14:00:00Z)",
+          "required": false
+        },
+        {
+          "flags": "--transcript-published-at-gte <value>",
+          "description": "`transcript_published_at` on or after this UTC instant (e.g. 2026-11-01T14:00:00Z)",
+          "required": false
+        },
+        {
+          "flags": "--transcript-published-at-gt <value>",
+          "description": "`transcript_published_at` after this UTC instant (e.g. 2026-11-01T14:00:00Z)",
+          "required": false
+        },
+        {
+          "flags": "--transcript-published-at-lte <value>",
+          "description": "`transcript_published_at` on or before this UTC instant (e.g. 2026-11-01T14:00:00Z)",
+          "required": false
+        },
+        {
+          "flags": "--transcript-published-at-lt <value>",
+          "description": "`transcript_published_at` before this UTC instant (e.g. 2026-11-01T14:00:00Z)",
+          "required": false
+        },
+        {
           "flags": "--sort <value>",
-          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `scheduled_at` (default: \"scheduled_at\"; e.g. scheduled_at)",
+          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. `call_at` lists next-confirmed future calls (`call_status = confirmed`, `call_at > as_of`); `-transcript_published_at` lists recently published in-house transcripts (`published_at <= as_of`). Default `scheduled_at` (default: \"scheduled_at\"; e.g. scheduled_at)",
           "required": false,
           "choices": [
             "scheduled_at",
-            "-scheduled_at"
+            "-scheduled_at",
+            "call_at",
+            "-transcript_published_at"
           ]
         },
         {
@@ -10015,6 +10559,16 @@
             "filed_at",
             "-filed_at"
           ]
+        },
+        {
+          "flags": "--merge",
+          "description": "When `true` with multiple `symbol` values, merge all eligible subjects globally by `filing_date` descending, `filed_at` descending (nulls last), and `accession` descending, deduplicating shared accessions across subjects. Default `false` preserves requested symbol order (default: false; e.g. false) (sends true)",
+          "required": false
+        },
+        {
+          "flags": "--no-merge",
+          "description": "Sends merge=false",
+          "required": false
         },
         {
           "flags": "-l, --limit <value>",

@@ -72,6 +72,19 @@ describe('owner reference provenance', () => {
       '--is-custom',
       '--no-is-custom',
     ]));
+
+    for (const command of ['discovery transcripts', 'discovery filings', 'discovery evidence']) {
+      expect(byCommand.has(command), command).toBe(true);
+    }
+    const filingsListFlags = byCommand.get('filings list')?.options.map(({ flags }) => flags) ?? [];
+    expect(filingsListFlags).toEqual(expect.arrayContaining(['--merge', '--no-merge']));
+    const eventsListFlags = byCommand.get('events list')?.options.map(({ flags }) => flags) ?? [];
+    expect(eventsListFlags).toEqual(expect.arrayContaining([
+      '--call-at-gte <value>',
+      '--call-at-lte <value>',
+      '--transcript-published-at-gte <value>',
+      '--transcript-published-at-lte <value>',
+    ]));
   });
   for (const name of ['data-cli-reference.snapshot.json', 'data-plugin-identity.snapshot.json']) {
     it(`checks ${name} source hashes and payload fingerprint offline`, () => {

@@ -57,6 +57,11 @@ what the filing states from your reading of it, and say when a section is missin
   (`1A` = risk factors), `exhibit_type` (exhibit documents only: `EX-21.1` subsidiaries, `EX-10.1` a material
   contract), `filed_from` / `filed_to`. A search narrowed by `item` or `exhibit_type` is never capped.
 - `mode=lexical` (default) ranks words; `mode=literal` matches an exact string (`FY2027`, `10b5-1`, a product name).
+- To browse one row per filing accession with matched unit counts, target document pins and expansion pointers:
+  `call_api operation_id=searchFilingGroups query={q: "tariff", symbol: "MSFT"}` (2 base credits, waived only when there
+  are no hits and no indexed filings). To inspect linked call and filing evidence side by side from a known `accession`
+  (or `event_id`) without model calls: `call_api operation_id=getDiscoveryEvidence query={accession: "<accession>", include: "related_event"}`
+  (1 base credit plus each selected `include` part's cost; 2 base credits when `q` is also sent).
 - To read one known filing use `read_filing`, never `search_filings`.
 
 ## Filers, registrations, offerings

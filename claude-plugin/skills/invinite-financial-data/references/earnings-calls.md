@@ -137,3 +137,9 @@ table already shows the useful value per item; quote it with its unit and period
 - Retry “Search is temporarily unavailable” once after the retry delay. A disabled search requires enablement.
   Neither failure is billed.
 - Transcript and investor-document searches cost 2 base credits per call. A `Coverage: pending` note means no hits is not proof the topic was never mentioned.
+- To group transcript search results one row per event (with `best_hit`, `matched_passages`, canonical `filings`, and
+  `expand`): `call_api operation_id=searchTranscriptGroups query={q: "Blackwell", company: "NVDA"}` (2 base credits;
+  defaults to spoken passages, `source="spoken,slides"` (or `source="slides"`) opts into slides). To connect a known call (`event_id`) with its
+  linked filing, Q&A, guidance, or filing diff deterministically:
+  `call_api operation_id=getDiscoveryEvidence query={event_id: "<event_id>", include: "related_filing"}` (1 base credit
+  plus each selected `include` part's cost, or 2 base credits when `q` is also sent).

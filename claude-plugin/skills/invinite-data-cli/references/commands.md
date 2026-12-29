@@ -284,6 +284,21 @@ invd config path
 ```
 <!-- /invd:hand:config -->
 
+### discovery
+
+Grouped search across earnings calls and SEC filings, plus cross-source evidence.
+
+```bash
+# Get cross-source discovery evidence (optional: --event-id, --accession, --include, --related-link-kind, --q, --source-type, --chunk-index, --transcript-version, --filename, --version-id, --block-id, --section-key, --fingerprint, --span-start, --span-end, --max-credits)
+invd discovery evidence -e 2463cda2-9968-411d-886c-e638d71f34b3 -i related_filing,qa --json
+
+# Search filings grouped by accession (optional: --mode, --case-sensitive, --symbol, --accession, --filename, --version-id, --form, --item, --exhibit-type, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --limit, --cursor, --all)
+invd discovery filings "supply chain risk" -s AAPL --json
+
+# Search transcripts grouped by event (optional: --company, --event, --source, --section, --speaker, --fiscal-year, --fiscal-quarter, --mode, --conference-date-gte, --conference-date-gt, --conference-date-lte, --conference-date-lt, --hits-per-group, --fields, --limit, --cursor, --all)
+invd discovery transcripts "gross margin" -c AAPL --json
+```
+
 ### dividends
 
 Cash dividends of any instrument (a stock, an ETF, a closed-end fund, an ETN)
@@ -328,7 +343,7 @@ invd events comparison evt_01JC8M2X --json
 # Get an event (optional: --expand, --fields)
 invd events get evt_01JC8M2X --json
 
-# List events (optional: --type, --status, --scheduled-at-gte, --scheduled-at-gt, --scheduled-at-lte, --scheduled-at-lt, --fiscal-year, --fiscal-quarter, --date-kind, --expand, --sort, --fields, --limit, --cursor, --all)
+# List events (optional: --type, --status, --scheduled-at-gte, --scheduled-at-gt, --scheduled-at-lte, --scheduled-at-lt, --fiscal-year, --fiscal-quarter, --date-kind, --expand, --call-at-gte, --call-at-gt, --call-at-lte, --call-at-lt, --transcript-published-at-gte, --transcript-published-at-gt, --transcript-published-at-lte, --transcript-published-at-lt, --sort, --fields, --limit, --cursor, --all)
 invd events list AAPL --json
 
 # Get an event's live audio URL
@@ -406,7 +421,7 @@ invd filings get 0000320193-26-000026 --json
 # List a holdings filing's lines (optional: --fields, --limit, --cursor, --all)
 invd filings holdings 0002012383-26-003238 --json
 
-# List filings (optional: --form, --items, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --sort, --fields, --limit, --cursor, --all)
+# List filings (optional: --form, --items, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --sort, --merge, --fields, --limit, --cursor, --all)
 invd filings list AAPL --json
 
 # List a filing's text facts (optional: --tag, --axis, --member, --period-end-gte, --period-end-lte, --dimensions, --is-custom, --fields, --limit, --cursor, --all)

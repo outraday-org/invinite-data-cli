@@ -79,11 +79,16 @@ describe('the hand-written roster', () => {
     expect(catalog.map(operation => operation.action)).toContain('note-topics');
   });
 
+  it('generates the discovery group from x-cli', () => {
+    const discovery = loadManifest().operations.filter(operation => operation.group === 'discovery');
+    expect(discovery.map(operation => operation.action).sort()).toEqual(['evidence', 'filings', 'transcripts']);
+  });
+
   it('the tree is the v2 groups plus the hand-written roster, no command twice', () => {
     const top = createProgram().commands.map(command => command.name()).sort();
     expect(top).toEqual([
       'agent-setup', 'alert-events', 'alert-templates', 'alert-users', 'alerts', 'api', 'auth', 'bulk', 'catalog', 'companies',
-      'completion', 'config', 'dividends', 'documents', 'events', 'filers', 'filings', 'financials',
+      'completion', 'config', 'discovery', 'dividends', 'documents', 'events', 'filers', 'filings', 'financials',
       'funds', 'guidance', 'holders', 'insider-trades', 'instruments', 'investor-documents', 'ipos', 'macro', 'market', 'me',
       'metrics', 'news', 'offerings', 'ownership', 'people', 'plugin', 'politicians', 'screen', 'script-versions', 'scripts', 'search', 'segments', 'splits', 'webhooks', 'xbrl',
     ]);

@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-21",
-  "specSha256": "615e955bf0f87ffc7c083a128c57bbc7eb7fb34280bcacc1bedaeee0fca3dedf",
+  "specSha256": "a7371ba4f25ea47909e34e73d794cbf434a653b10cc79cefa57a30e3686cf07d",
   "groups": [
     {
       "name": "alert-events",
@@ -29,6 +29,10 @@
     {
       "name": "companies",
       "description": "Operating companies: list, profile and fiscal periods (a fund is `invd funds`)"
+    },
+    {
+      "name": "discovery",
+      "description": "Grouped search across earnings calls and SEC filings, plus cross-source evidence."
     },
     {
       "name": "dividends",
@@ -54212,6 +54216,1587 @@
       }
     },
     {
+      "operationId": "getDiscoveryEvidence",
+      "group": "discovery",
+      "action": "evidence",
+      "method": "get",
+      "path": "/v1/discovery/evidence",
+      "auth": true,
+      "summary": "Get cross-source discovery evidence",
+      "credits": 1,
+      "tier": "lite",
+      "freeTrial": true,
+      "params": [
+        {
+          "name": "event_id",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2463cda2-9968-411d-886c-e638d71f34b3",
+          "description": "Primary earnings event UUID. Exactly one of event_id or accession must be supplied.",
+          "alias": "e",
+          "flag": "event-id"
+        },
+        {
+          "name": "accession",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^\\d{10}-\\d{2}-\\d{6}$",
+          "example": "0001045810-25-000228",
+          "description": "Primary SEC filing accession number. Exactly one of event_id or accession must be supplied.",
+          "alias": "a",
+          "flag": "accession"
+        },
+        {
+          "name": "include",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^(related_filing|related_event|qa|guidance|call_comparison|filing_diff|slides|audio)(,(related_filing|related_event|qa|guidance|call_comparison|filing_diff|slides|audio))*$",
+          "example": "related_filing,qa",
+          "description": "Comma-separated opt-in evidence parts: related_filing, related_event, qa, guidance, call_comparison, filing_diff, slides, audio.",
+          "alias": "i",
+          "flag": "include"
+        },
+        {
+          "name": "related_link_kind",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "results_filing",
+            "periodic_report"
+          ],
+          "example": "results_filing",
+          "description": "Authoritative filing link kind to open when an event has both a results release and a periodic report.",
+          "flag": "related-link-kind"
+        },
+        {
+          "name": "q",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "Blackwell Ultra",
+          "description": "Optional query string to locate matching passages and highlight spans on the selected owner.",
+          "alias": "q",
+          "flag": "q"
+        },
+        {
+          "name": "source_type",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "spoken",
+            "slides",
+            "press_release"
+          ],
+          "example": "spoken",
+          "description": "Call passage source type bound to event_id: spoken, slides, or press_release.",
+          "flag": "source-type"
+        },
+        {
+          "name": "chunk_index",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "minimum": 0,
+          "example": 27,
+          "description": "Zero-based transcript or slide chunk index bound to event_id.",
+          "flag": "chunk-index"
+        },
+        {
+          "name": "transcript_version",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "example": 1,
+          "description": "Published transcript version bound to event_id.",
+          "flag": "transcript-version"
+        },
+        {
+          "name": "filename",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "nvda-20251119xex992.htm",
+          "description": "SEC filing exhibit or primary filename bound to accession.",
+          "flag": "filename"
+        },
+        {
+          "name": "version_id",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "11111111-2222-5333-8444-555555555555",
+          "description": "Pinned SEC document version UUID bound to accession.",
+          "flag": "version-id"
+        },
+        {
+          "name": "block_id",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "example": "b00012",
+          "description": "Pinned SEC document block identifier bound to accession and version_id.",
+          "flag": "block-id"
+        },
+        {
+          "name": "section_key",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "item_2",
+          "description": "Optional canonical filing section key for bounded filing comparisons.",
+          "flag": "section-key"
+        },
+        {
+          "name": "fingerprint",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "a1b2c3d4e5f60718",
+          "description": "Optional SHA-256 content fingerprint bound to the selected passage; mismatches are rejected.",
+          "flag": "fingerprint"
+        },
+        {
+          "name": "span_start",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "minimum": 0,
+          "example": 0,
+          "description": "Zero-based inclusive Unicode code-point start offset within the selected passage.",
+          "flag": "span-start"
+        },
+        {
+          "name": "span_end",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "example": 15,
+          "description": "Zero-based exclusive Unicode code-point end offset within the selected passage.",
+          "flag": "span-end"
+        },
+        {
+          "name": "max_credits",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25,
+          "example": 5,
+          "description": "Optional caller ceiling for the computed maximum request charge; requests above it are rejected before work.",
+          "flag": "max-credits"
+        }
+      ],
+      "exampleParams": [
+        "event_id",
+        "include"
+      ],
+      "list": false,
+      "view": "keyValue",
+      "columns": [
+        "direction",
+        "primary.kind",
+        "primary.id",
+        "links.relation"
+      ],
+      "fields": [
+        "data",
+        "meta"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "data": "1",
+              "meta": "155"
+            }
+          },
+          "1": {
+            "properties": {
+              "direction": "2",
+              "primary": "3",
+              "links": "61",
+              "related": "87",
+              "qa": "103",
+              "guidance": "123",
+              "call_comparison": "129",
+              "filing_diff": "134",
+              "audio": "139",
+              "epistemic_notice": "144",
+              "budget": "145"
+            }
+          },
+          "2": {},
+          "3": {
+            "variants": [
+              "4"
+            ]
+          },
+          "4": {
+            "properties": {
+              "kind": "5",
+              "id": "6",
+              "company": "7",
+              "occurred_at": "11",
+              "form": "12",
+              "fiscal_year": "13",
+              "fiscal_quarter": "14",
+              "availability": "15",
+              "availability_reason": "16",
+              "selector_status": "17",
+              "relation": "18",
+              "passages": "19",
+              "target": "46",
+              "fallback": "60"
+            }
+          },
+          "5": {},
+          "6": {},
+          "7": {
+            "variants": [
+              "8"
+            ]
+          },
+          "8": {
+            "properties": {
+              "cik": "9",
+              "ticker": "10"
+            }
+          },
+          "9": {},
+          "10": {},
+          "11": {},
+          "12": {},
+          "13": {},
+          "14": {},
+          "15": {},
+          "16": {},
+          "17": {},
+          "18": {},
+          "19": {
+            "items": "20"
+          },
+          "20": {
+            "variants": [
+              "21"
+            ]
+          },
+          "21": {
+            "properties": {
+              "source_type": "22",
+              "owner_id": "23",
+              "version": "24",
+              "chunk_index": "25",
+              "block_id": "26",
+              "filename": "27",
+              "section": "28",
+              "speaker_name": "29",
+              "speaker_title": "30",
+              "qa_seq": "31",
+              "qa_role": "32",
+              "start_ms": "33",
+              "end_ms": "34",
+              "page": "35",
+              "fingerprint": "36",
+              "excerpt": "37",
+              "spans": "38",
+              "selected": "43",
+              "jumpable": "44",
+              "reason": "45"
+            }
+          },
+          "22": {},
+          "23": {},
+          "24": {},
+          "25": {},
+          "26": {},
+          "27": {},
+          "28": {},
+          "29": {},
+          "30": {},
+          "31": {},
+          "32": {},
+          "33": {},
+          "34": {},
+          "35": {},
+          "36": {},
+          "37": {},
+          "38": {
+            "items": "39"
+          },
+          "39": {
+            "variants": [
+              "40"
+            ]
+          },
+          "40": {
+            "properties": {
+              "start": "41",
+              "end": "42"
+            }
+          },
+          "41": {},
+          "42": {},
+          "43": {},
+          "44": {},
+          "45": {},
+          "46": {
+            "variants": [
+              "47"
+            ]
+          },
+          "47": {
+            "properties": {
+              "kind": "48",
+              "path": "49",
+              "event_id": "50",
+              "accession": "51",
+              "version_id": "52",
+              "filename": "53",
+              "block_id": "54",
+              "chunk_index": "55",
+              "transcript_version": "56",
+              "start_ms": "57",
+              "page": "58",
+              "label": "59"
+            }
+          },
+          "48": {},
+          "49": {},
+          "50": {},
+          "51": {},
+          "52": {},
+          "53": {},
+          "54": {},
+          "55": {},
+          "56": {},
+          "57": {},
+          "58": {},
+          "59": {},
+          "60": {
+            "variants": [
+              "47"
+            ]
+          },
+          "61": {
+            "variants": [
+              "62"
+            ]
+          },
+          "62": {
+            "properties": {
+              "results_filing": "63",
+              "periodic_report": "68",
+              "reverse_events": "75",
+              "selected_related_kind": "83",
+              "selected_related_id": "84",
+              "ambiguous": "85",
+              "relation": "86"
+            }
+          },
+          "63": {
+            "properties": {
+              "accession": "64",
+              "form": "65",
+              "accepted_at": "66",
+              "edgar_index_url": "67"
+            }
+          },
+          "64": {},
+          "65": {},
+          "66": {},
+          "67": {},
+          "68": {
+            "properties": {
+              "accession": "69",
+              "form": "70",
+              "period_end": "71",
+              "filing_date": "72",
+              "accepted_at": "73",
+              "edgar_index_url": "74"
+            }
+          },
+          "69": {},
+          "70": {},
+          "71": {},
+          "72": {},
+          "73": {},
+          "74": {},
+          "75": {
+            "items": "76"
+          },
+          "76": {
+            "properties": {
+              "event_id": "77",
+              "link_kind": "78",
+              "cik": "79",
+              "symbol": "80",
+              "conference_date": "81",
+              "form": "82"
+            }
+          },
+          "77": {},
+          "78": {},
+          "79": {},
+          "80": {},
+          "81": {},
+          "82": {},
+          "83": {},
+          "84": {},
+          "85": {},
+          "86": {},
+          "87": {
+            "properties": {
+              "kind": "88",
+              "id": "89",
+              "company": "90",
+              "occurred_at": "91",
+              "form": "92",
+              "fiscal_year": "93",
+              "fiscal_quarter": "94",
+              "availability": "95",
+              "availability_reason": "96",
+              "selector_status": "97",
+              "relation": "98",
+              "passages": "99",
+              "target": "101",
+              "fallback": "102"
+            }
+          },
+          "88": {},
+          "89": {},
+          "90": {
+            "variants": [
+              "8"
+            ]
+          },
+          "91": {},
+          "92": {},
+          "93": {},
+          "94": {},
+          "95": {},
+          "96": {},
+          "97": {},
+          "98": {},
+          "99": {
+            "items": "100"
+          },
+          "100": {
+            "variants": [
+              "21"
+            ]
+          },
+          "101": {
+            "variants": [
+              "47"
+            ]
+          },
+          "102": {
+            "variants": [
+              "47"
+            ]
+          },
+          "103": {
+            "variants": [
+              "104"
+            ]
+          },
+          "104": {
+            "properties": {
+              "status": "105",
+              "reason": "106",
+              "matched_role": "107",
+              "pairs": "108"
+            }
+          },
+          "105": {},
+          "106": {},
+          "107": {},
+          "108": {
+            "items": "109"
+          },
+          "109": {
+            "properties": {
+              "seq": "110",
+              "paired": "111",
+              "matched_role": "112",
+              "analyst_name": "113",
+              "firm": "114",
+              "question_text": "115",
+              "question_start_ms": "116",
+              "question_spans": "117",
+              "answer_text": "119",
+              "answer_start_ms": "120",
+              "answer_spans": "121"
+            }
+          },
+          "110": {},
+          "111": {},
+          "112": {},
+          "113": {},
+          "114": {},
+          "115": {},
+          "116": {},
+          "117": {
+            "items": "118"
+          },
+          "118": {
+            "variants": [
+              "40"
+            ]
+          },
+          "119": {},
+          "120": {},
+          "121": {
+            "items": "122"
+          },
+          "122": {
+            "variants": [
+              "40"
+            ]
+          },
+          "123": {
+            "variants": [
+              "124"
+            ]
+          },
+          "124": {
+            "properties": {
+              "status": "125",
+              "reason": "126",
+              "comparisons": "127"
+            }
+          },
+          "125": {},
+          "126": {},
+          "127": {
+            "items": "128"
+          },
+          "128": {
+            "additional": true
+          },
+          "129": {
+            "variants": [
+              "130"
+            ]
+          },
+          "130": {
+            "properties": {
+              "status": "131",
+              "reason": "132",
+              "summary": "133"
+            }
+          },
+          "131": {},
+          "132": {},
+          "133": {
+            "additional": true
+          },
+          "134": {
+            "variants": [
+              "135"
+            ]
+          },
+          "135": {
+            "properties": {
+              "status": "136",
+              "reason": "137",
+              "comparison": "138"
+            }
+          },
+          "136": {},
+          "137": {},
+          "138": {
+            "additional": true
+          },
+          "139": {
+            "variants": [
+              "140"
+            ]
+          },
+          "140": {
+            "properties": {
+              "available": "141",
+              "url": "142",
+              "reason": "143"
+            }
+          },
+          "141": {},
+          "142": {},
+          "143": {},
+          "144": {},
+          "145": {
+            "variants": [
+              "146"
+            ]
+          },
+          "146": {
+            "properties": {
+              "max_cost": "147",
+              "billed_parts": "148",
+              "truncated": "150",
+              "omitted_excerpts": "151",
+              "response_bytes": "152",
+              "max_response_bytes": "153",
+              "deadline_ms": "154"
+            }
+          },
+          "147": {},
+          "148": {
+            "items": "149"
+          },
+          "149": {},
+          "150": {},
+          "151": {},
+          "152": {},
+          "153": {},
+          "154": {},
+          "155": {
+            "properties": {
+              "as_of": "156",
+              "coverage": "157",
+              "source": "164"
+            }
+          },
+          "156": {},
+          "157": {
+            "variants": [
+              "158"
+            ]
+          },
+          "158": {
+            "properties": {
+              "state": "159",
+              "through": "160",
+              "retry_after_s": "161",
+              "reason": "162",
+              "latest_processed_filing_date": "163"
+            }
+          },
+          "159": {},
+          "160": {},
+          "161": {},
+          "162": {},
+          "163": {},
+          "164": {
+            "variants": [
+              "165"
+            ]
+          },
+          "165": {
+            "properties": {
+              "kind": "166",
+              "dataset_release": "167",
+              "version_id": "168",
+              "accession": "169",
+              "fetched_at": "170"
+            }
+          },
+          "166": {},
+          "167": {},
+          "168": {},
+          "169": {},
+          "170": {}
+        }
+      }
+    },
+    {
+      "operationId": "searchFilingGroups",
+      "group": "discovery",
+      "action": "filings",
+      "method": "get",
+      "path": "/v1/search/filings/grouped",
+      "auth": true,
+      "summary": "Search filings grouped by accession",
+      "credits": 2,
+      "tier": "lite",
+      "freeTrial": true,
+      "params": [
+        {
+          "name": "q",
+          "in": "query",
+          "required": true,
+          "type": "string",
+          "example": "supply chain risk",
+          "description": "Query (1 to 1,000 characters)",
+          "flag": "q"
+        },
+        {
+          "name": "mode",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "lexical",
+            "literal"
+          ],
+          "default": "lexical",
+          "example": "lexical",
+          "description": "lexical = ranked words; literal = exact phrase",
+          "flag": "mode"
+        },
+        {
+          "name": "case_sensitive",
+          "in": "query",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "example": false,
+          "description": "literal mode only",
+          "flag": "case-sensitive"
+        },
+        {
+          "name": "symbol",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "AAPL",
+          "description": "Ticker of any instrument (a stock, a fund, an ETN), a fund key (`S000024908`, `cik:884394`), a company CIK (its primary listing), the CIK of any other SEC filer or the proposed ticker of an open IPO registration; a comma list of 1–50. A bare ticker is a US listing (`TICKER.<MIC>` is refused with a 400). A series of a multi-series trust (TQQQ) is searched alone.",
+          "alias": "s",
+          "flag": "symbol"
+        },
+        {
+          "name": "accession",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "0000320193-26-000026",
+          "description": "Accession numbers, comma list of up to 20; pass a single accession to expand all matching passages of that filing",
+          "flag": "accession"
+        },
+        {
+          "name": "filename",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "ex99-1.htm",
+          "description": "Document filenames within a single expanded accession, comma list of up to 20 (requires a single accession)",
+          "flag": "filename"
+        },
+        {
+          "name": "version_id",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "11111111-2222-5333-8444-555555555555",
+          "description": "Published document version UUIDs within a single expanded accession, comma list of up to 20 (requires a single accession)",
+          "flag": "version-id"
+        },
+        {
+          "name": "form",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "10-K",
+          "description": "Forms, comma list of up to 20",
+          "alias": "f",
+          "flag": "form"
+        },
+        {
+          "name": "item",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "2.02",
+          "description": "8-K item numbers, comma list of up to 20 (`2.02`, `5.02`; see GET /v1/catalog/form-8k-items)",
+          "flag": "item"
+        },
+        {
+          "name": "exhibit_type",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^[A-Za-z0-9 ._-]{1,30}(,[A-Za-z0-9 ._-]{1,30}){0,19}$",
+          "example": "EX-99.1",
+          "description": "Exhibit document types, comma list of up to 20 (`EX-21.1`, `EX-99.1`; case-insensitive)",
+          "flag": "exhibit-type"
+        },
+        {
+          "name": "filed_at.gte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date",
+          "example": "2025-01-01",
+          "description": "`filed_at` on or after this value",
+          "flag": "filed-at-gte"
+        },
+        {
+          "name": "filed_at.gt",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date",
+          "example": "2025-01-01",
+          "description": "`filed_at` after this value",
+          "flag": "filed-at-gt"
+        },
+        {
+          "name": "filed_at.lte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date",
+          "example": "2025-01-01",
+          "description": "`filed_at` on or before this value",
+          "flag": "filed-at-lte"
+        },
+        {
+          "name": "filed_at.lt",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date",
+          "example": "2025-01-01",
+          "description": "`filed_at` before this value",
+          "flag": "filed-at-lt"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 25,
+          "example": 25,
+          "description": "Rows per page (default 25, max 200)",
+          "alias": "l",
+          "flag": "limit"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "eyJ2IjoyfQ",
+          "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch)",
+          "flag": "cursor"
+        }
+      ],
+      "positional": {
+        "name": "q",
+        "required": true,
+        "variadic": "space"
+      },
+      "exampleParams": [
+        "symbol"
+      ],
+      "list": true,
+      "view": "table",
+      "columns": [
+        "accession",
+        "form",
+        "filing_date",
+        "matched_units"
+      ],
+      "fields": [
+        "accession",
+        "form",
+        "filing_date",
+        "filer",
+        "filers",
+        "matched_units",
+        "more_hits",
+        "more_hits_is_lower_bound",
+        "matched_filenames",
+        "best_hit",
+        "hits",
+        "target",
+        "expand"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "accession": "1",
+              "form": "2",
+              "filing_date": "3",
+              "filer": "4",
+              "filers": "13",
+              "matched_units": "15",
+              "more_hits": "16",
+              "more_hits_is_lower_bound": "17",
+              "matched_filenames": "18",
+              "best_hit": "20",
+              "hits": "64",
+              "target": "66",
+              "expand": "80"
+            }
+          },
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {
+            "variants": [
+              "5",
+              "12"
+            ]
+          },
+          "5": {
+            "variants": [
+              "6"
+            ]
+          },
+          "6": {
+            "variants": [
+              "7"
+            ]
+          },
+          "7": {
+            "properties": {
+              "cik": "8",
+              "role": "9",
+              "name": "10",
+              "name_as_filed": "11"
+            }
+          },
+          "8": {},
+          "9": {},
+          "10": {},
+          "11": {},
+          "12": {},
+          "13": {
+            "items": "14"
+          },
+          "14": {
+            "variants": [
+              "7"
+            ]
+          },
+          "15": {},
+          "16": {},
+          "17": {},
+          "18": {
+            "items": "19"
+          },
+          "19": {},
+          "20": {
+            "variants": [
+              "21"
+            ]
+          },
+          "21": {
+            "properties": {
+              "version_id": "22",
+              "accession": "23",
+              "filename": "24",
+              "doc_type": "25",
+              "exhibit_type": "26",
+              "document_role": "27",
+              "unit_id": "28",
+              "block_ids": "29",
+              "text": "31",
+              "text_truncated": "32",
+              "excerpt_start": "33",
+              "excerpt_unique": "34",
+              "score": "35",
+              "match": "36",
+              "document_spans": "44",
+              "page": "46",
+              "section": "49",
+              "citation": "58"
+            }
+          },
+          "22": {},
+          "23": {},
+          "24": {},
+          "25": {},
+          "26": {},
+          "27": {},
+          "28": {},
+          "29": {
+            "items": "30"
+          },
+          "30": {},
+          "31": {},
+          "32": {},
+          "33": {},
+          "34": {},
+          "35": {},
+          "36": {
+            "variants": [
+              "37"
+            ]
+          },
+          "37": {
+            "properties": {
+              "type": "38",
+              "lexical_rank": "39",
+              "spans": "40"
+            }
+          },
+          "38": {},
+          "39": {},
+          "40": {
+            "items": "41"
+          },
+          "41": {
+            "properties": {
+              "start": "42",
+              "end": "43"
+            }
+          },
+          "42": {},
+          "43": {},
+          "44": {
+            "items": "45"
+          },
+          "45": {
+            "additional": true
+          },
+          "46": {
+            "properties": {
+              "ordinal": "47",
+              "printed": "48"
+            }
+          },
+          "47": {},
+          "48": {},
+          "49": {
+            "properties": {
+              "status": "50",
+              "source": "51",
+              "key": "52",
+              "part": "53",
+              "item": "54",
+              "title": "55",
+              "path": "56"
+            }
+          },
+          "50": {},
+          "51": {},
+          "52": {},
+          "53": {},
+          "54": {},
+          "55": {},
+          "56": {
+            "items": "57"
+          },
+          "57": {},
+          "58": {
+            "properties": {
+              "version_id": "59",
+              "accession": "60",
+              "filename": "61",
+              "source": "62"
+            }
+          },
+          "59": {},
+          "60": {},
+          "61": {},
+          "62": {
+            "properties": {
+              "url": "63"
+            }
+          },
+          "63": {},
+          "64": {
+            "items": "65"
+          },
+          "65": {
+            "variants": [
+              "21"
+            ]
+          },
+          "66": {
+            "variants": [
+              "67"
+            ]
+          },
+          "67": {
+            "properties": {
+              "status": "68",
+              "reason": "69",
+              "pin_state": "70",
+              "is_head": "71",
+              "version_id": "72",
+              "accession": "73",
+              "filename": "74",
+              "block_ids": "75",
+              "document_path": "77",
+              "filing_path": "78",
+              "source_url": "79"
+            }
+          },
+          "68": {},
+          "69": {},
+          "70": {},
+          "71": {},
+          "72": {},
+          "73": {},
+          "74": {},
+          "75": {
+            "items": "76"
+          },
+          "76": {},
+          "77": {},
+          "78": {},
+          "79": {},
+          "80": {
+            "variants": [
+              "81"
+            ]
+          },
+          "81": {
+            "properties": {
+              "operation": "82",
+              "path": "83",
+              "accession": "84",
+              "filename": "85",
+              "version_id": "86",
+              "exact_legacy": "87"
+            }
+          },
+          "82": {},
+          "83": {},
+          "84": {},
+          "85": {},
+          "86": {},
+          "87": {}
+        }
+      }
+    },
+    {
+      "operationId": "searchTranscriptGroups",
+      "group": "discovery",
+      "action": "transcripts",
+      "method": "get",
+      "path": "/v1/search/transcripts/grouped",
+      "auth": true,
+      "summary": "Search transcripts grouped by event",
+      "credits": 2,
+      "tier": "lite",
+      "freeTrial": true,
+      "params": [
+        {
+          "name": "q",
+          "in": "query",
+          "required": true,
+          "type": "string",
+          "example": "gross margin",
+          "description": "Query",
+          "flag": "q"
+        },
+        {
+          "name": "company",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "AAPL",
+          "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Omit it to search every company. A listed company without coverage is skipped.",
+          "alias": "c",
+          "flag": "company"
+        },
+        {
+          "name": "event",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "evt_01JC8M2X",
+          "description": "Event id",
+          "flag": "event"
+        },
+        {
+          "name": "source",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^(spoken|slides)(,(spoken|slides))*$",
+          "default": "spoken",
+          "example": "spoken",
+          "description": "Content sources — `spoken`, `slides`, or comma-separated `spoken,slides`. Defaults to `spoken` (slides require explicit selection and a visible deck).",
+          "flag": "source"
+        },
+        {
+          "name": "section",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "pattern": "^(prepared|qa)(,(prepared|qa))*$",
+          "example": "qa",
+          "description": "Spoken transcript sections — `prepared`, `qa`, or `prepared,qa`. Applies to spoken passages only.",
+          "flag": "section"
+        },
+        {
+          "name": "speaker",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "Tim Cook",
+          "description": "Case-insensitive filter matching speaker name, label, or title on spoken passages.",
+          "flag": "speaker"
+        },
+        {
+          "name": "fiscal_year",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "minimum": 1990,
+          "maximum": 2100,
+          "example": 2026,
+          "description": "Filter by the call's fiscal year.",
+          "flag": "fiscal-year"
+        },
+        {
+          "name": "fiscal_quarter",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "example": 4,
+          "description": "Filter by the call's fiscal quarter (1–4).",
+          "flag": "fiscal-quarter"
+        },
+        {
+          "name": "mode",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "lexical",
+            "literal"
+          ],
+          "default": "lexical",
+          "example": "lexical",
+          "description": "Mode",
+          "flag": "mode"
+        },
+        {
+          "name": "conference_date.gte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date",
+          "example": "2026-01-01",
+          "description": "`conference_date` on or after this value",
+          "flag": "conference-date-gte"
+        },
+        {
+          "name": "conference_date.gt",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date",
+          "example": "2026-01-01",
+          "description": "`conference_date` after this value",
+          "flag": "conference-date-gt"
+        },
+        {
+          "name": "conference_date.lte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date",
+          "example": "2026-01-01",
+          "description": "`conference_date` on or before this value",
+          "flag": "conference-date-lte"
+        },
+        {
+          "name": "conference_date.lt",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date",
+          "example": "2026-01-01",
+          "description": "`conference_date` before this value",
+          "flag": "conference-date-lt"
+        },
+        {
+          "name": "hits_per_group",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 1,
+          "example": 1,
+          "description": "Maximum passages returned per event group (1–20; default 1). When `event` is set, `limit` controls how many passages are returned on the page.",
+          "flag": "hits-per-group"
+        },
+        {
+          "name": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "fiscal_year,period_end",
+          "description": "Comma list of root-level fields to keep (R7)",
+          "flag": "fields"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20,
+          "example": 20,
+          "description": "Maximum distinct event groups per page (or passages per page when `event` is set), 1–50.",
+          "alias": "l",
+          "flag": "limit"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "example": "eyJ2IjoyfQ",
+          "description": "Opaque cursor bound to the normalized query, resolved scope, date window, and index snapshot.",
+          "flag": "cursor"
+        }
+      ],
+      "positional": {
+        "name": "q",
+        "required": true,
+        "variadic": "space"
+      },
+      "exampleParams": [
+        "company"
+      ],
+      "list": true,
+      "view": "table",
+      "columns": [
+        "event.symbol",
+        "event.conference_date",
+        "matched_passages",
+        "best_hit.score"
+      ],
+      "fields": [
+        "event_id",
+        "event",
+        "matched_passages",
+        "more_hits",
+        "sources_matched",
+        "best_hit",
+        "hits",
+        "filings",
+        "target",
+        "expand"
+      ],
+      "fieldSelection": {
+        "root": "0",
+        "nodes": {
+          "0": {
+            "properties": {
+              "event_id": "1",
+              "event": "2",
+              "matched_passages": "11",
+              "more_hits": "12",
+              "sources_matched": "13",
+              "best_hit": "15",
+              "hits": "44",
+              "filings": "46",
+              "target": "59",
+              "expand": "70"
+            }
+          },
+          "1": {},
+          "2": {
+            "properties": {
+              "event_id": "3",
+              "cik": "4",
+              "symbol": "5",
+              "conference_date": "6",
+              "fiscal_year": "7",
+              "fiscal_quarter": "8",
+              "event_type": "9",
+              "transcript_version": "10"
+            }
+          },
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {},
+          "7": {},
+          "8": {},
+          "9": {},
+          "10": {},
+          "11": {},
+          "12": {},
+          "13": {
+            "items": "14"
+          },
+          "14": {},
+          "15": {
+            "variants": [
+              "16"
+            ]
+          },
+          "16": {
+            "properties": {
+              "type": "17",
+              "source": "18",
+              "section": "19",
+              "speaker": "20",
+              "start_ms": "24",
+              "end_ms": "25",
+              "chunk_index": "26",
+              "qa_seq": "27",
+              "qa_role": "28",
+              "text": "29",
+              "text_truncated": "30",
+              "score": "31",
+              "match": "32",
+              "audio_url": "40",
+              "slide": "41"
+            }
+          },
+          "17": {},
+          "18": {},
+          "19": {},
+          "20": {
+            "properties": {
+              "label": "21",
+              "name": "22",
+              "title": "23"
+            }
+          },
+          "21": {},
+          "22": {},
+          "23": {},
+          "24": {},
+          "25": {},
+          "26": {},
+          "27": {},
+          "28": {},
+          "29": {},
+          "30": {},
+          "31": {},
+          "32": {
+            "variants": [
+              "33"
+            ]
+          },
+          "33": {
+            "properties": {
+              "type": "34",
+              "lexical_rank": "35",
+              "spans": "36"
+            }
+          },
+          "34": {},
+          "35": {},
+          "36": {
+            "items": "37"
+          },
+          "37": {
+            "properties": {
+              "start": "38",
+              "end": "39"
+            }
+          },
+          "38": {},
+          "39": {},
+          "40": {},
+          "41": {
+            "properties": {
+              "page": "42",
+              "image_url": "43"
+            }
+          },
+          "42": {},
+          "43": {},
+          "44": {
+            "items": "45"
+          },
+          "45": {
+            "variants": [
+              "16"
+            ]
+          },
+          "46": {
+            "properties": {
+              "results_filing": "47",
+              "periodic_report": "52"
+            }
+          },
+          "47": {
+            "properties": {
+              "accession": "48",
+              "form": "49",
+              "accepted_at": "50",
+              "edgar_index_url": "51"
+            }
+          },
+          "48": {},
+          "49": {},
+          "50": {},
+          "51": {},
+          "52": {
+            "properties": {
+              "accession": "53",
+              "form": "54",
+              "period_end": "55",
+              "filing_date": "56",
+              "accepted_at": "57",
+              "edgar_index_url": "58"
+            }
+          },
+          "53": {},
+          "54": {},
+          "55": {},
+          "56": {},
+          "57": {},
+          "58": {},
+          "59": {
+            "variants": [
+              "60"
+            ]
+          },
+          "60": {
+            "properties": {
+              "kind": "61",
+              "event_id": "62",
+              "transcript_version": "63",
+              "chunk_index": "64",
+              "start_ms": "65",
+              "end_ms": "66",
+              "page": "67",
+              "jumpable": "68",
+              "path": "69"
+            }
+          },
+          "61": {},
+          "62": {},
+          "63": {},
+          "64": {},
+          "65": {},
+          "66": {},
+          "67": {},
+          "68": {},
+          "69": {},
+          "70": {
+            "variants": [
+              "71"
+            ]
+          },
+          "71": {
+            "properties": {
+              "operation": "72",
+              "path": "73",
+              "event_id": "74",
+              "exact_legacy": "75"
+            }
+          },
+          "72": {},
+          "73": {},
+          "74": {},
+          "75": {}
+        }
+      }
+    },
+    {
       "operationId": "listDividends",
       "group": "dividends",
       "action": "list",
@@ -55912,17 +57497,99 @@
           "flag": "expand"
         },
         {
+          "name": "call_at.gte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date-time",
+          "example": "2026-11-01T14:00:00Z",
+          "description": "`call_at` on or after this UTC instant",
+          "flag": "call-at-gte"
+        },
+        {
+          "name": "call_at.gt",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date-time",
+          "example": "2026-11-01T14:00:00Z",
+          "description": "`call_at` after this UTC instant",
+          "flag": "call-at-gt"
+        },
+        {
+          "name": "call_at.lte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date-time",
+          "example": "2026-11-01T14:00:00Z",
+          "description": "`call_at` on or before this UTC instant",
+          "flag": "call-at-lte"
+        },
+        {
+          "name": "call_at.lt",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date-time",
+          "example": "2026-11-01T14:00:00Z",
+          "description": "`call_at` before this UTC instant",
+          "flag": "call-at-lt"
+        },
+        {
+          "name": "transcript_published_at.gte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date-time",
+          "example": "2026-11-01T14:00:00Z",
+          "description": "`transcript_published_at` on or after this UTC instant",
+          "flag": "transcript-published-at-gte"
+        },
+        {
+          "name": "transcript_published_at.gt",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date-time",
+          "example": "2026-11-01T14:00:00Z",
+          "description": "`transcript_published_at` after this UTC instant",
+          "flag": "transcript-published-at-gt"
+        },
+        {
+          "name": "transcript_published_at.lte",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date-time",
+          "example": "2026-11-01T14:00:00Z",
+          "description": "`transcript_published_at` on or before this UTC instant",
+          "flag": "transcript-published-at-lte"
+        },
+        {
+          "name": "transcript_published_at.lt",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "format": "date-time",
+          "example": "2026-11-01T14:00:00Z",
+          "description": "`transcript_published_at` before this UTC instant",
+          "flag": "transcript-published-at-lt"
+        },
+        {
           "name": "sort",
           "in": "query",
           "required": false,
           "type": "string",
           "enum": [
             "scheduled_at",
-            "-scheduled_at"
+            "-scheduled_at",
+            "call_at",
+            "-transcript_published_at"
           ],
           "default": "scheduled_at",
           "example": "scheduled_at",
-          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `scheduled_at`",
+          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. `call_at` lists next-confirmed future calls (`call_status = confirmed`, `call_at > as_of`); `-transcript_published_at` lists recently published in-house transcripts (`published_at <= as_of`). Default `scheduled_at`",
           "flag": "sort"
         },
         {
@@ -59594,6 +61261,16 @@
           "example": "-filed_at",
           "description": "Sort field (`-` = descending): `filed_at` only; the id tiebreaker is always appended. Default `-filed_at`",
           "flag": "sort"
+        },
+        {
+          "name": "merge",
+          "in": "query",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "example": false,
+          "description": "When `true` with multiple `symbol` values, merge all eligible subjects globally by `filing_date` descending, `filed_at` descending (nulls last), and `accession` descending, deduplicating shared accessions across subjects. Default `false` preserves requested symbol order",
+          "flag": "merge"
         },
         {
           "name": "fields",

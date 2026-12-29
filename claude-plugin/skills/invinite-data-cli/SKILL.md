@@ -56,6 +56,7 @@ version; use whatever tools it lists, or the CLI. `call_api` takes an `operation
 | Earnings-call calendar and history | `list_events` | `invd events list` |
 | One event: outline, transcript, Q&A, stats, comparison, press release, slides … | `get_event` | `invd events get\|outline\|transcript\|transcript-text\|qa\|stats\|comparison\|press-release\|slides\|price-attribution` |
 | Search transcripts and investor documents | `search_transcripts` | `invd search transcripts`, `invd search investor-documents` |
+| Grouped search across earnings calls or SEC filings (one row per event/accession) and cross-source evidence | `search_endpoints` + `call_api` (`searchTranscriptGroups`, `searchFilingGroups`, `getDiscoveryEvidence`) | `invd discovery transcripts`, `invd discovery filings`, `invd discovery evidence` |
 | News items, text, announcements, news search | `get_news` | `invd news list` (omit company for the seven-day market window), `invd news get\|text\|announcements`, `invd search news` |
 | Account and usage | `get_account` | `invd me show\|usage` |
 | Check alert subjects before creating a rule | `resolve_alert_subjects` | `invd alerts resolve-subjects --body '{…}'` |

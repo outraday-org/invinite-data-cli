@@ -198,7 +198,13 @@ export function humanText(body: unknown, shape: ShapeInfo, settings: OutputSetti
     return plain ? plainText(rows, columns) : tableText(rows, columns);
   }
   if (isRecord(body) && (shape.view === 'keyValue' || fields)) {
-    const row = columns ? selectFields(body, columns) : body;
+    const data = body.data;
+    const source = !fields && !settings.order && columns && isRecord(data)
+      && columns.every(col => !((col.split('.')[0] ?? '') in body))
+      && columns.some(col => (col.split('.')[0] ?? '') in data)
+      ? data
+      : body;
+    const row = columns ? selectFields(source, columns) : source;
     return plain ? plainText([row], Object.keys(row)) : keyValueText(row);
   }
   return JSON.stringify(body, null, 2);

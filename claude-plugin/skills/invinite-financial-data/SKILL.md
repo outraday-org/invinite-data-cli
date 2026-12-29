@@ -53,7 +53,7 @@ routing guide; read a file under `references/` when the question goes deep into 
 | Company news, newsroom announcements | `get_news` |
 | Credits left, plan | `get_account` (free) |
 | Alerts, webhooks, end users | read with `call_api`; change with `prepare_change`, then `apply_change`; `resolve_alert_subjects` first (load `alert-setup`) |
-| Anything else (IPOs, market holidays, insider holdings, fact vintages, debt maturity schedules, macro, people) | `search_endpoints`, then `call_api` |
+| Anything else (IPOs, market holidays, insider holdings, fact vintages, debt maturity schedules, grouped call/filing discovery, cross-source evidence, macro, people) | `search_endpoints`, then `call_api` |
 
 Use the dedicated tool before `call_api`. `search_endpoints` is free and prints each operation's exact path, query
 names and accepted values; `call_api` sends GET requests only, with those names (a date window is
