@@ -1,9 +1,7 @@
 # invinite-data-cli (`invd`)
 
-**Call & filing discovery candidate (unpublished, over `22.1.0` / plugin `0.66.0`; backend `tasks/X-2-call-filing-discovery/` task 10):**
-adopts the Task 9 Data API `21.2.0` candidate bundle (`openapi.json` SHA-256 `a7371ba4f25ea47909e34e73d794cbf434a653b10cc79cefa57a30e3686cf07d`,
-`api-contract.json` SHA-256 `e34fd502be6a158a1ef7980701553ae32f49bda3f42121d63ecbb9509b865ee3`, provenance fingerprint
-`c9fcb1c1dadc694d25efbe1a912b9e4b37b31fe36b549e61f3b397fdb770c149`):
+**Call & filing discovery (CLI `22.2.0`, published 2026-12-29; backend `tasks/X-2-call-filing-discovery/` task 10):**
+The local OpenAPI (`a7a08af9…`) and owner contract (`9ffa678f…`) are paired but predate the redacted API `data-sdk-v21.2.0` export (`2689b001…`). Refresh both from the same producer revision and re-export before claiming release parity.
 - 189 manifest operations across 38 groups (+3 `Discovery` commands: `invd discovery transcripts`, `invd discovery filings`,
   `invd discovery evidence`, plus additive opt-in browse flags `invd filings list --merge` and `invd events list --call-at-*` /
   `--transcript-published-at-*`; zero hand-written commands, zero new `meta.reason` labels).
@@ -11,7 +9,7 @@ adopts the Task 9 Data API `21.2.0` candidate bundle (`openapi.json` SHA-256 `a7
   (`{ data, meta }`, `getDiscoveryEvidence`) declares default `columns` on `data.*`, while keeping `--json`, `--json <fields>`,
   `--fields`, `--jq`, and CSV on the exact `{ data, meta }` contract envelope.
 - `reference/data-cli-reference.snapshot.json` and `claude-plugin/skills/invinite-data-cli/references/commands.md` are regenerated
-  and checked. Lead commit-gated finalization: commit `../invinite-data-api` (Task 9 skills), run
+  and checked. For a new owner revision, run
   `pnpm skills:import -- --from ../invinite-data-api --rev <committed-api-sha> && pnpm skills:import:check`, commit plugin inputs
   in this repo, then run `pnpm reference:export && pnpm reference:check`.
 
