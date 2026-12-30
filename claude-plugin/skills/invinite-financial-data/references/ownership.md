@@ -100,9 +100,10 @@ date. These are historical lines, not a current portfolio. 1 credit.
 
 ## Insider positions (latest reported state)
 
-`call_api operation_id=listInsiderPositions query={company: "AAPL"}` reconstructs the latest publicly reported state from
-holdings and trade closing balances. Use `owner: "<cik>"` for one person across issuers; supplying both filters
-selects their intersection. This is reported evidence, not guaranteed present-day ownership or complete coverage.
+`get_insider company="AAPL" include=["positions"]` (or `insider=<cik or name>`) reconstructs the latest publicly reported
+state from holdings and trade closing balances; its rows leave out the sources and stock-equivalent detail.
+`call_api operation_id=listInsiderPositions query={company: "AAPL"}` answers the whole rows and takes further filters;
+`owner: "<cik>"` is one person across issuers, and supplying both filters selects their intersection. This is reported evidence, not guaranteed present-day ownership or complete coverage.
 Trades remain historical movements and Holdings remain historical holding-only lines. Never derive a current
 portfolio from raw holdings pages or sum repeated post-transaction closing balances.
 

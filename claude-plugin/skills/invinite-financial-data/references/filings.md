@@ -70,12 +70,15 @@ what the filing states from your reading of it, and say when a section is missin
   `search_instruments scope=filers q=<name>` (`phase=manager` = 13F filers only). Any filer's CIK (and an open
   registration's proposed ticker) works as `symbol=` in `list_filings` and `search_filings`.
 - A company's filer record (former names and tickers, successors): `get_company include=["filer"]`.
-- IPOs from registration to listing: `call_api operation_id=listIpos` (`stage`, `is_spac`, `listing_date.gte`, `company`). An
-  announcement over a year old without a registration or a listing reads `dormant`: leave it out of upcoming IPOs.
-- Pre-IPO registration financial statements (`getIpoFinancials`): discover with `search_endpoints query="ipo financials"`,
-  then `call_api operation_id=getIpoFinancials path_params={ipo_id: "<ipo_id>"}` (`statement`: `income`, `balance`, `cash_flow`; `basis`:
-  `as_reported` default or offering-scoped `standardized`; `filing=<accession>` or `as_of=YYYY-MM-DD`, mutually
-  exclusive; `reported_only=true`; `with_formula=true`; 1 credit). Covers admissible S-1, S-1/A, F-1 and F-1/A
+- IPOs from registration to listing: `list_events kind=ipos` (`stage`, `is_spac`, `from` / `to` = listing date,
+  `company`). An announcement over a year old without a registration or a listing reads `dormant`: leave it out of
+  upcoming IPOs.
+- One offering: `list_events kind=ipos ipo_id=<ipo_id>`; `financials=true` adds its pre-IPO registration financial
+  statements, a second read billed separately (offering-scoped `standardized`). Another statement or basis, a filing or
+  cutoff: `call_api operation_id=getIpoFinancials path_params={ipo_id: "<ipo_id>"}` (`statement`: `income`, `balance`,
+  `cash_flow`; `basis`: `as_reported` default or offering-scoped `standardized`; `filing=<accession>` or
+  `as_of=YYYY-MM-DD`, mutually exclusive; `reported_only=true`; `with_formula=true`; 1 credit). Covers admissible S-1,
+  S-1/A, F-1 and F-1/A
   filings. Values are exact signed decimal strings in the statement's reporting currency (which need not be USD), with
   canonical `quality`, `source_kind` (independent of period `source.kind` such as `fsn`), `proof_status`,
   `reason_codes`, `unit_kind`, `currency`, `scale`, `source_cell` and optional `formula`. Historical `as_of` cutoffs

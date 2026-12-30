@@ -124,7 +124,7 @@ null until a dated report exists). Name one in `columns` to get it back as a row
 projected values: `quality_reported`, `quality_calculated` (`ᶜ`), `quality_estimated` (`≈`, never label an estimate as
 filed), `quality_unknown` (`?`), `class_a` (`ᴬ` EPS as reported per Class A, not a combined figure) and
 `provisional_close` (`ᴾ` a value on a close that is not final yet); show the mark with the number. Pre-IPO registration
-financials never feed Screen or Matrix — use `call_api operation_id=getIpoFinancials path_params={ipo_id: "<ipo_id>"}` for offering statements.
+financials never feed Screen or Matrix — use `list_events kind=ipos ipo_id=<ipo_id> financials=true` for offering statements.
 The catalog's fields of kind `debt` (debt maturing within 1, 3 and 5 years, as amounts and as shares of the total;
 TTM only) come from the newest debt maturity table a company filed. A missing value is never zero: that table does
 not prove the horizon, or no table was filed in the last 455 days. With `as_of` they use the tables filed before that

@@ -43,17 +43,19 @@ routing guide; read a file under `references/` when the question goes deep into 
 | A company's, fund's or any filer's SEC filings, or every filer's newest ones / one filing's text | `list_filings` (no `symbol` = every filer, last 7 days), then `read_filing` |
 | Which filings mention a topic | `search_filings` (2 base credits; narrow for relevant passages) |
 | Profile, fiscal calendar, dividends, splits, people | `get_company` (`include=`) |
+| Dividend summary and single payments over a window | `get_dividend_summary` (`include=["payments"]`, `from` / `to` = ex-date) |
 | A fund's profile, holdings, sector / country weights | `get_fund` |
 | Who holds a stock or fund, 13F changes, a manager's portfolio | `get_holders` |
 | Form 4 insider trades of a company, or of one insider by CIK or name | `get_insider_trades` |
-| One insider: relationships, valued portfolio, changes, performance | `get_insider` |
-| Congress trades (STOCK Act), one member with estimated portfolio | `get_politician_trades`, `get_politician` |
+| Insiders by company, role or name; one insider: relationships, portfolio, positions | `get_insider` (no `insider` = the directory) |
+| Congress trades (STOCK Act), members by chamber or party, one member's portfolio | `get_politician_trades`, `get_politician` |
 | Earnings-call calendar; one call's outline, transcript, Q&A, guidance | `list_events`, `get_event` |
+| IPO calendar, one offering and its registration financials | `list_events` `kind=ipos` (`ipo_id`, `financials`) |
 | What was said on calls / in investor documents | `search_transcripts` |
 | Company news, newsroom announcements | `get_news` |
 | Credits left, plan | `get_account` (free) |
 | Alerts, webhooks, end users | read with `call_api`; change with `prepare_change`, then `apply_change`; `resolve_alert_subjects` first (load `alert-setup`) |
-| Anything else (IPOs, market holidays, insider holdings, fact vintages, debt maturity schedules, grouped call/filing discovery, cross-source evidence, macro, people) | `search_endpoints`, then `call_api` |
+| Anything else (market holidays, historical insider holding-only lines, fact vintages, debt maturity schedules, grouped call/filing discovery, cross-source evidence, macro, people) | `search_endpoints`, then `call_api` |
 
 Use the dedicated tool before `call_api`. `search_endpoints` is free and prints each operation's exact path, query
 names and accepted values; `call_api` sends GET requests only, with those names (a date window is
@@ -121,7 +123,7 @@ and derived segmented-row identity (not a raw SEC fact); combine the ID with tar
 
 ## 5. Keep the cost down
 
-- Every operation costs the credits its tool description states; most cost 1. Filing, transcript, investor document and news searches each cost 2 base credits. A 304 costs nothing; a filing search is waived only when there are no hits and no indexed filings.
+- Every operation costs the credits its tool description states; most cost 1. Filing, transcript, investor document and news searches each cost 2 base credits. A 304 costs nothing; a filing search is waived only when there are no hits and no filing was indexed or the search ran out of time.
   The four searches share a per-account cap (60 per rolling minute by default); honor the retry delay in a cap refusal.
   Transcript reads and the Screener cost 5 credits. Media routes past their daily budget answer 429 without a charge.
 - Each `include` part of `get_company`, `get_fund` and `get_event` is its own billed operation: include only the parts

@@ -8467,7 +8467,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Why the answer may be incomplete: not_projected, projection_failed, not_published, not_held, held_not_verified, too_many_matches, candidate_cap_reached, scan_budget_reached, scope_needs_review, scope_not_current, form_not_indexed, older_than_index_window, no_forms_indexed, held_gap, search_provider_not_registered, search_projection_empty, search_timeout, scope_excluded, documents_not_held"
+            "description": "Why the answer may be incomplete: not_projected, projection_failed, not_published, not_held, held_not_verified, too_many_matches, candidate_cap_reached, scan_budget_reached, scope_needs_review, scope_not_current, form_not_indexed, older_than_index_window, no_forms_indexed, held_gap, search_provider_not_registered, search_projection_empty, search_timeout, scope_excluded, documents_not_held, time_budget_reached (the search ran out of time after it read the newest filings: `matches.complete_since` says how far back, older filings were not searched)"
           },
           "forms_indexed": {
             "type": "array",
@@ -8481,7 +8481,7 @@
             "type": "object",
             "nullable": true,
             "additionalProperties": true,
-            "description": "The selectivity cap of a search without a company filter (no filter at all, or only `form` and / or `filed_at`): at most `cap` matching passages are read from the index, newest filings first (`order`), then ranked and cited. null when the search names a `company` (never capped: that gives complete results)",
+            "description": "The selectivity cap of a search without a company filter (no filter at all, or only `form` and / or `filed_at`): at most `cap` matching passages are read from the index, newest filings first (`order`), then ranked and cited. `capped: false` with `total: null` = the search ran out of time (reason `time_budget_reached`): `total_at_least` = passages found, `complete_since` = read back to this date, older filings were not read. null when the search names a `company` (never capped: that gives complete results)",
             "required": [
               "capped",
               "cap",
@@ -8497,7 +8497,7 @@
             "properties": {
               "capped": {
                 "type": "boolean",
-                "description": "true = more passages match than were examined: the answer is partial (`too_many_matches`)"
+                "description": "true = more passages match than were examined: the answer is partial (`too_many_matches`). false with `total: null` = the search ran out of time (`time_budget_reached`)"
               },
               "cap": {
                 "type": "integer",
@@ -8514,12 +8514,12 @@
               "total": {
                 "type": "integer",
                 "nullable": true,
-                "description": "Every matching passage when not capped; null when capped (the total is unknown)"
+                "description": "Every matching passage when not capped; null when capped or when the search ran out of time (the total is unknown)"
               },
               "total_at_least": {
                 "type": "integer",
                 "nullable": true,
-                "description": "When capped: the total is at least this (cap + 1); never an estimate. null when not capped"
+                "description": "A lower bound of the total, never an estimate: cap + 1 when capped, the passages found when the search ran out of time; null when `total` is known"
               },
               "order": {
                 "type": "string",
@@ -8533,7 +8533,7 @@
                 "type": "string",
                 "format": "date",
                 "nullable": true,
-                "description": "`newest_first` only: every matching passage filed on or after this date was examined; null when even the newest window (7 days) holds more than `cap` matches, or when not capped"
+                "description": "`newest_first` only: every matching passage filed on or after this date was examined; null when even the newest window (7 days) holds more than `cap` matches, or when every match was examined"
               },
               "window_from": {
                 "type": "string",
@@ -9069,6 +9069,7 @@
           "matches": {
             "type": "object",
             "nullable": true,
+            "description": "As `matches` of `searchFilings`. `capped: false` with `total: null` = the search ran out of time (reason `time_budget_reached`): `total_at_least` = passages found, `complete_since` = read back to this date, older filings were not read",
             "required": [
               "capped",
               "cap",
@@ -79259,7 +79260,6 @@
                       "hint": null
                     },
                     "source": {
-                      "kind": null,
                       "dataset_release": null,
                       "version_id": null,
                       "accession": null,
@@ -95901,7 +95901,7 @@
                             }
                           ]
                         },
-                        "audio_url": "https://storage.invinite.com/earnings_events/us/320193/earnings/fy2026/q4/audio/q4-fy2026-earnings-call-3289xa.mp3#t=1905",
+                        "audio_url": "https://storage.example.com/REDACTED",
                         "slide": null
                       },
                       "hits": [
@@ -95932,7 +95932,7 @@
                               }
                             ]
                           },
-                          "audio_url": "https://storage.invinite.com/earnings_events/us/320193/earnings/fy2026/q4/audio/q4-fy2026-earnings-call-3289xa.mp3#t=1905",
+                          "audio_url": "https://storage.example.com/REDACTED",
                           "slide": null
                         }
                       ],
@@ -95996,7 +95996,6 @@
                       "state": "complete"
                     },
                     "source": {
-                      "kind": null,
                       "dataset_release": null,
                       "version_id": null,
                       "accession": null,
@@ -96484,7 +96483,6 @@
                       "reason": "no_canonical_version"
                     },
                     "source": {
-                      "kind": null,
                       "dataset_release": null,
                       "version_id": null,
                       "accession": null,

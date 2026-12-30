@@ -26,6 +26,12 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 22.2.1
+
+CLI 22.2.1 and plugin 0.68.0 update the plugin's skills to Data MCP server 3.9.0 (the insider and politician directories, insider
+positions, the IPO calendar and dividend payments on their own tools) and the API's descriptions of a search that ran out of time.
+No command or flag changed.
+
 ## Changes in 22.0.0
 
 CLI 22.0.0 and plugin 0.67.0 adopt bulk metrics exports, all-plan bulk data access, and whole-universe Screen walking.

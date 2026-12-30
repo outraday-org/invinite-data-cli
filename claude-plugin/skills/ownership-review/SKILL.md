@@ -13,7 +13,7 @@ description: Use when the user asks who owns a company or a fund, which institut
 3. **Funds holding it**: `get_holders symbol=AAPL source=nport`.
 4. **Insiders** (stocks only): `get_insider_trades company=AAPL from=<six months ago>` for historical trades
    (`side=buy` / `sell`; `is_derivative=false` for share trades only). For latest reported positions, use
-   `call_api operation_id=listInsiderPositions query={company: "AAPL"}`. For historical holding-only lines, use
+   `get_insider company="AAPL" include=["positions"]`. For historical holding-only lines, use
    `call_api operation_id=listInsiderHoldings query={company: "AAPL"}`.
 5. **One insider by name**: `get_insider insider="steven jobs"` (a name works in any case, with or without spaces,
    `-` or `_`; a CIK works too) answers the person, every issuer relationship (director, officer, 10 % owner, titles,
@@ -22,7 +22,7 @@ description: Use when the user asks who owns a company or a fund, which institut
    did to it, `include=["performance"]` the time-weighted index (grants and tax withholding never count as return);
    each part is billed separately. Coverage is the issuers in the insider data: say so on an empty answer.
    **One insider across issuers**: take the `owner_cik` of a trade row, then `get_insider_trades owner=<cik>` and
-   `call_api operation_id=listInsiderPositions query={owner: "<cik>"}` for latest reported positions; use
+   `get_insider insider=<cik> include=["positions"]` for latest reported positions; use
    `operation_id=listInsiderHoldings` for historical holding-only lines. Both company and owner filters together intersect.
 6. **One manager's portfolio**: find the CIK with `search_instruments scope=filers phase=manager q=<name>`, then
    `get_holders filer=<cik>` (and `changes=true`).
@@ -51,7 +51,7 @@ description: Use when the user asks who owns a company or a fund, which institut
    Amounts are filed ranges, never exact; filings arrive up to 45 days after the trade; the portfolio and the
    performance are estimates (`estimated: true`) from those ranges, not balances; `returns_after` and `return_stats`
    are exact price returns (after a sale a falling price is good timing). Ranking members by excess return is
-   `call_api operation_id=listPoliticians query={sort: "-excess_m3_filed"}`; `min_trades` keeps one lucky trade off the list.
+   `get_politician sort="-excess_m3_filed"`; `min_trades` keeps one lucky trade off the list.
 
 ## Present it
 

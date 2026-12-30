@@ -1,5 +1,9 @@
 # invinite-data-cli (`invd`)
 
+CLI **22.2.1 / plugin 0.68.0** (backend `tasks/data-mcp-optimisation/` task 5) carry the skills of Data MCP server 3.9.0 and the Data API
+contract of commit `07af2ed5` (OpenAPI `f214a8f4…`: the search descriptions name a search that ran out of time). No command or flag changed,
+189 operations. Plugin 0.67.0 was named for CLI 22.0.0 but never written into `plugin.json`, so the number is skipped.
+
 **Call & filing discovery (CLI `22.2.0`, published 2026-12-29; backend `tasks/X-2-call-filing-discovery/` task 10):**
 The local OpenAPI (`a7a08af9…`) and owner contract (`9ffa678f…`) are paired but predate the redacted API `data-sdk-v21.2.0` export (`2689b001…`). Refresh both from the same producer revision and re-export before claiming release parity.
 - 189 manifest operations across 38 groups (+3 `Discovery` commands: `invd discovery transcripts`, `invd discovery filings`,

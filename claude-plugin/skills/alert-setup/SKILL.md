@@ -151,8 +151,8 @@ macro_threshold: {series_id: "treasury_par_y10", field: "value", operator: "gt",
 - `indicator`: a built-in template (`call_api operation_id=listAlertTemplates` lists them: RSI, MACD signal, price vs a
   moving average, moving-average cross, new N-week high / low, Bollinger squeeze, ATR move; each with its
   `equivalent_condition`) as `condition.template: {key: "rsi-cross", inputs: {level: 30, direction: "below"}}`, or a
-  structured condition (`lhs`, `comparator`, `rhs`, optional `filters`; `call_api operation_id=listIndicatorCatalog` lists
-  every indicator with its series keys and parameters).
+  structured condition (`lhs`, `comparator`, `rhs`, optional `filters`; `lookup_catalog catalog=indicators` lists
+  every indicator with its series keys; `id=<id>` adds its parameters).
 - `script`: the user's own chartlang script, by `condition.script_version_id` (`scv_…`). Uploading and compiling a
   script is a REST call (`POST /v1/scripts`), not a tool: send the user there or to the dashboard. Read their scripts
   and versions with `call_api operation_id=listScripts` and `operation_id=listScriptVersions path_params={id: "<id>"}`; a version with compile errors
