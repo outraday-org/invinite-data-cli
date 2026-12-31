@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-21",
-  "specSha256": "f214a8f45052b921d838567a96fca16f3ef99d3bdaa99e0d833e48942f1ad583",
+  "specSha256": "166049788b47b8a4f2450c211c78ba624307bda497db1ff8aab46e314c755790",
   "groups": [
     {
       "name": "alert-events",
@@ -53964,7 +53964,8 @@
         "country_code",
         "filer_cik",
         "coverage",
-        "former_tickers"
+        "former_tickers",
+        "history"
       ],
       "fieldSelection": {
         "root": "0",
@@ -54003,7 +54004,8 @@
               "country_code": "31",
               "filer_cik": "32",
               "coverage": "33",
-              "former_tickers": "38"
+              "former_tickers": "38",
+              "history": "46"
             }
           },
           "1": {},
@@ -54077,7 +54079,25 @@
           "42": {},
           "43": {},
           "44": {},
-          "45": {}
+          "45": {},
+          "46": {
+            "items": "47"
+          },
+          "47": {
+            "variants": [
+              "48"
+            ]
+          },
+          "48": {
+            "properties": {
+              "cik": "49",
+              "name": "50",
+              "before": "51"
+            }
+          },
+          "49": {},
+          "50": {},
+          "51": {}
         }
       }
     },
@@ -60294,7 +60314,7 @@
           ],
           "default": "name",
           "example": "name",
-          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `name`",
+          "description": "Sort field (`-` = descending), applied over all matches before the page is cut; the id tiebreaker is always appended. Default `name`. `cik` / `-cik` needs a `phase` other than `manager`, or no `q`.",
           "flag": "sort"
         },
         {

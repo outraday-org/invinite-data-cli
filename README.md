@@ -26,6 +26,11 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 22.3.1
+
+Adopts the Data API 21.4.0 contract: a company that moved to a new SEC number stays one company, and `meta.history` names the
+earlier entities. No command or flag changed.
+
 ## Changes in 22.3.0
 
 CLI 22.3.0 and plugin 0.69.0 follow Data MCP server 4.0.0. No command or flag changed.

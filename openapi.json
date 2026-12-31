@@ -946,6 +946,13 @@
               "$ref": "#/components/schemas/FormerTicker"
             },
             "nullable": true
+          },
+          "history": {
+            "type": "array",
+            "description": "Only when asked by ticker and the company has earlier legal entities: their calls, transcripts, guidance, documents and news are included in requests by ticker or instrument_id. A request by CIK is exact.",
+            "items": {
+              "$ref": "#/components/schemas/CompanyPredecessor"
+            }
           }
         },
         "description": "A listed company's profile",
@@ -998,6 +1005,33 @@
           }
         },
         "title": "FormerTicker"
+      },
+      "CompanyPredecessor": {
+        "type": "object",
+        "description": "An earlier legal entity of the same company (a new holding company or other legal successor)",
+        "required": [
+          "cik",
+          "name",
+          "before"
+        ],
+        "properties": {
+          "cik": {
+            "type": "string",
+            "description": "SEC CIK of the earlier entity, 10 digits",
+            "example": "0000096021"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Its registered name"
+          },
+          "before": {
+            "type": "string",
+            "format": "date",
+            "description": "Its rows count only before this day"
+          }
+        },
+        "title": "CompanyPredecessor"
       },
       "FundListItem": {
         "type": "object",
@@ -19527,7 +19561,7 @@
               "partial",
               "unknown"
             ],
-            "description": "complete = no hits is a genuine no-result; partial / unknown = the answer may be incomplete"
+            "description": "complete = no hits is a genuine no-result; partial / unknown = the answer may be incomplete (a search over many calls stops at its cap of matching passages: see reasons and complete_since)"
           },
           "lexical": {
             "title": "SearchCoverageLeg",
@@ -19571,10 +19605,21 @@
               "enum": [
                 "lexical_backfill_pending",
                 "projection_failed",
-                "coverage_unavailable"
+                "coverage_unavailable",
+                "candidate_cap_reached"
               ]
             },
             "description": "Why the answer may be incomplete"
+          },
+          "complete_since": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Present with `candidate_cap_reached`: every call, or in the document search every dated document, on or after this day was searched whole. null = no such day can be named. Older ones were not all read."
+          },
+          "undated_unread": {
+            "type": "boolean",
+            "description": "Document search only, with `candidate_cap_reached`: documents without a date were not read either."
           }
         },
         "title": "SearchCoverage"
@@ -20353,7 +20398,7 @@
           },
           "candidate_cap_reached": {
             "type": "boolean",
-            "description": "true when the distinct-event candidate ceiling was exhausted before ranking"
+            "description": "true when a search over many calls stopped at its cap of matching passages before the end of the window"
           },
           "reasons": {
             "type": "array",
@@ -20367,6 +20412,12 @@
               ]
             },
             "description": "Why the answer may be incomplete"
+          },
+          "complete_since": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Present with `candidate_cap_reached`: every call on or after this day was searched whole. null = not even the newest day was. Older calls were not read."
           }
         },
         "title": "GroupedSearchCoverage"
@@ -49293,6 +49344,13 @@
           },
           "source": {
             "$ref": "#/components/schemas/MetaSource"
+          },
+          "history": {
+            "type": "array",
+            "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+            "items": {
+              "$ref": "#/components/schemas/CompanyPredecessor"
+            }
           }
         },
         "title": "ListMeta"
@@ -58377,7 +58435,7 @@
             "in": "query",
             "name": "sort",
             "required": false,
-            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `name`",
+            "description": "Sort field (`-` = descending), applied over all matches before the page is cut; the id tiebreaker is always appended. Default `name`. `cik` / `-cik` needs a `phase` other than `manager`, or no `q`.",
             "example": "name"
           },
           {
@@ -58957,6 +59015,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -59633,6 +59698,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -68443,6 +68515,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -69285,6 +69364,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -70748,6 +70834,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -71366,6 +71459,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -71865,6 +71965,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -72397,6 +72504,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -72744,6 +72858,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. A company named by ticker or `instrument_id` includes the filings of its earlier legal entities (a new holding company or other legal successor), only those of before the change; `meta.history` names them. A CIK is exact. What the earlier entity filed on or after the day of the change (a closing 8-K, a Form 25) is found by its CIK.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -73300,6 +73421,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. A company named by ticker or `instrument_id` includes the filings of its earlier legal entities (a new holding company or other legal successor), only those of before the change; `meta.history` names them. A CIK is exact. What the earlier entity filed on or after the day of the change (a closing 8-K, a Form 25) is found by its CIK.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -73678,6 +73806,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -74151,6 +74286,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -74580,6 +74722,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -75031,6 +75180,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -75153,7 +75309,7 @@
         "tags": [
           "Financials"
         ],
-        "description": "List segment values with their source filing and XBRL tag.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal. fiscal_quarter picks one quarter of a single fiscal year (quarterly, ytd or ttm).\n\nSegment operating income need not sum to consolidated income. Detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
+        "description": "List segment values with their source filing and XBRL tag.\n\nSelect company and period. segment_id filters catalog categories; metric filters standardized metric_id. Non-revenue metrics (operating income, D&A, assets, goodwill, capex) exist only on the business axis. Row currency is authoritative; catalog units are nominal. fiscal_quarter picks one quarter of a single fiscal year (quarterly, ytd or ttm).\n\nSegment operating income need not sum to consolidated income. Detailed rows carry roles and reconciles_to_total; the basic route does not establish reconciliation. Assets/goodwill are period-end balances: no TTM/YTD. Fiscal-Q4 quarterly rows exist only where the enriched filing holds one. Member links do not cross a change of legal entity.\n\nfollow_links keeps original rows and adds one-hop rename/merge predecessor copies before the successor first_period_end; never splits or sums. Keep source_row_id plus target dimensions when pivoting merge components. Links require filed proof and reach only as far as stored per-filing vintages. Use `as_of` or `filing` (not both) for history at a filing cutoff.",
         "parameters": [
           {
             "schema": {
@@ -75453,6 +75609,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -75832,7 +75995,7 @@
         "tags": [
           "Screen"
         ],
-        "description": "List operating companies with prepared filters or across the full universe; for bulk files see POST /v1/bulk/exports and the own-screener guide.\n\nSend 1–20 filters, a where group, or omit both with 1–30 columns to read all companies; any filter, column or sort may pin annual, quarterly or ttm. Values use GET /v1/catalog/screen-fields units (10% growth is 10; annual growth is YoY only). Pinned values and value_flags return as field@basis beside default_basis and period_ends.\n\nSubmit the same body with the next cursor in the query. Default consistency strict expires the cursor on row refreshes; consistency relaxed with omitted, cik or -cik sort continues past the last numeric CIK across rewrites (not a snapshot) and reports meta.consistency and meta.revision_changed.\n\nSet as_of to screen archived snapshots under current rules and split basis (strict only); market, profile, valuation and dividend fields are current TTM only, while debt maturity uses the latest prior table. Typed company fields return as row properties; unresolved archive gaps are omitted.",
+        "description": "List operating companies with prepared filters or across the full universe; for bulk files see POST /v1/bulk/exports and the own-screener guide.\n\nSend 1–20 filters, a where group, or omit both with 1–30 columns to read all companies; any filter, column or sort may pin annual, quarterly or ttm. Values use GET /v1/catalog/screen-fields units (10% growth is 10; annual growth is YoY only). Pinned values and value_flags return as field@basis beside default_basis and period_ends.\n\nSubmit the same body with the next cursor in the query. Default consistency strict expires the cursor on row refreshes; consistency relaxed with omitted, cik or -cik sort continues past the last numeric CIK across rewrites (not a snapshot) and reports meta.consistency and meta.revision_changed.\n\nSet as_of to screen archived snapshots under current rules and split basis (strict only); market, profile, valuation and dividend fields are current TTM only, while debt maturity uses the latest prior table. Typed company fields return as row properties; unresolved archive gaps are omitted. A past day lists a company once across a change of its legal entity.",
         "requestBody": {
           "required": true,
           "content": {
@@ -76367,7 +76530,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "Compare selected metrics across named companies using a default period basis or per-metric period pins.\n\nAppend @annual, @quarterly or @ttm to a metric key in metrics to pin its period; unpinned keys inherit basis. Pinned keys return as field@basis in values and value_flags, with default_basis and period_ends on each row. A company with at least one requested period remains in the result; a data refresh expires the cursor.\n\nGrowth and CAGR are percentage points, and typed fields may be named in metrics without a period pin. Set as_of to compare archived snapshots with today’s calculation rules and split basis. Debt maturity fields (TTM only) then use the newest maturity table filed before that date.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity.",
+        "description": "Compare selected metrics across named companies using a default period basis or per-metric period pins.\n\nAppend @annual, @quarterly or @ttm to a metric key in metrics to pin its period; unpinned keys inherit basis. Pinned keys return as field@basis in values and value_flags, with default_basis and period_ends on each row. A company with at least one requested period remains in the result; a data refresh expires the cursor.\n\nGrowth and CAGR are percentage points, and typed fields may be named in metrics without a period pin. Set as_of to compare archived snapshots with today’s calculation rules and split basis. Debt maturity fields (TTM only) then use the newest maturity table filed before that date.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity. With `as_of`, a ticker also reads an earlier legal entity.",
         "parameters": [
           {
             "schema": {
@@ -76560,6 +76723,13 @@
                             }
                           },
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -77154,6 +77324,13 @@
                           "format": "date",
                           "nullable": true,
                           "description": "Oldest filing day drained when a market-wide window finishes with `merge=true`; null while more pages remain in the window"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. A company named by ticker or `instrument_id` includes the filings of its earlier legal entities (a new holding company or other legal successor), only those of before the change; `meta.history` names them. A CIK is exact. What the earlier entity filed on or after the day of the change (a closing 8-K, a Form 25) is found by its CIK. `meta.form_facet` is omitted when a CIK is asked beside the ticker of its own company: its counts could not equal the listed rows.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -78518,6 +78695,13 @@
                           "items": {
                             "$ref": "#/components/schemas/FilingSymbolResolution"
                           }
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. A company named by ticker or `instrument_id` includes the filings of its earlier legal entities (a new holding company or other legal successor), only those of before the change; `meta.history` names them. A CIK is exact. What the earlier entity filed on or after the day of the change (a closing 8-K, a Form 25) is found by its CIK.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -78989,6 +79173,13 @@
                                 "type": "string"
                               }
                             }
+                          }
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. A company named by ticker or `instrument_id` includes the filings of its earlier legal entities (a new holding company or other legal successor), only those of before the change; `meta.history` names them. A CIK is exact. What the earlier entity filed on or after the day of the change (a closing 8-K, a Form 25) is found by its CIK.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
                           }
                         }
                       }
@@ -80001,6 +80192,13 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. A company named by ticker or `instrument_id` includes the filings of its earlier legal entities (a new holding company or other legal successor), only those of before the change; `meta.history` names them. A CIK is exact. What the earlier entity filed on or after the day of the change (a closing 8-K, a Form 25) is found by its CIK. A concept that several legal entities report is one row with the periods, units and axes of all of them; its `fact_count` and `filing_count` are those of the newest entity that reports it, not a sum.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -80405,6 +80603,13 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. A company named by ticker or `instrument_id` includes the filings of its earlier legal entities (a new holding company or other legal successor), only those of before the change; `meta.history` names them. A CIK is exact. What the earlier entity filed on or after the day of the change (a closing 8-K, a Form 25) is found by its CIK. Facts are ordered per legal entity, the current one first.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -80774,6 +80979,13 @@
                           "description": "Accessions of recent filings whose notes are not yet included in the pack",
                           "items": {
                             "type": "string"
+                          }
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. A company named by ticker or `instrument_id` includes the filings of its earlier legal entities (a new holding company or other legal successor), only those of before the change; `meta.history` names them. A CIK is exact. What the earlier entity filed on or after the day of the change (a closing 8-K, a Form 25) is found by its CIK.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
                           }
                         }
                       }
@@ -82815,7 +83027,7 @@
         "tags": [
           "Bulk data"
         ],
-        "description": "Create a bulk export of Screener metrics or SEC filing data for download.\n\nFor filtered screens use POST /v1/screen or the own-screener guide (https://data.invinite.com/docs/guides/own-screener). Metrics exports cover today, as_of, or from/to; SEC exports cover f13, f345, formd, and nport. Exports cost 1 credit per 1,000 values (min 5; 0 for an empty update) and wait up to 15 s before returning 202. Links last 1 hour, files 24 hours; a new link for a paid file is free.\n\nKeep a file current with update_of: send your last applied export_id and the server reuses its columns, basis, companies, and include_delisted. You get only changed whole rows (kind update, invinite-metrics-changes- file) keyed by cik with a change column: upsert replaces or appends by cik, remove deletes by cik. Keep the new export_id as your next update_of.\n\nUpdate pricing is 1 credit per 1,000 values of upsert rows (min 5); zero upserts and remove rows cost 0 credits. Updates work only for today's values within 60 days on your own finished metrics export (else 400 update_base_unusable); price-based fields change daily so keep them in a small full export.",
+        "description": "Create a bulk export of Screener metrics or SEC filing data for download.\n\nFor filtered screens use POST /v1/screen or the own-screener guide (https://data.invinite.com/docs/guides/own-screener). Metrics exports cover today, as_of, or from/to; SEC exports cover f13, f345, formd, and nport. Exports cost 1 credit per 1,000 values (min 5; 0 for an empty update) and wait up to 15 s before returning 202. Links last 1 hour, files 24 hours; a new link for a paid file is free.\n\nKeep a file current with update_of: send your last applied export_id and the server reuses its columns, basis, companies, and include_delisted. You get only changed whole rows (kind update, invinite-metrics-changes- file) keyed by cik with a change column: upsert replaces or appends by cik, remove deletes by cik. Keep the new export_id as your next update_of.\n\nUpdate pricing is 1 credit per 1,000 values of upsert rows (min 5); zero upserts and remove rows cost 0 credits. Updates work only for today's values within 60 days on your own finished metrics export (else 400 update_base_unusable); price-based fields change daily so keep them in a small full export. Export earlier CIKs separately.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -83922,6 +84134,13 @@
                           "items": {
                             "$ref": "#/components/schemas/MetaPeriod"
                           }
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. For a company named by ticker, positions reported under an earlier legal entity of the company are included (`meta.history` names it). A company that got a new CUSIP is not paired across the two: each holder reads as sold out of the old line and new in the new one.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -84263,6 +84482,13 @@
                           "description": "For adjacent-quarter ranges: every quarter pair with its availability, newest first. For opt-in ranges, see the actual dates on each row and meta.coverage for aggregate availability.",
                           "items": {
                             "$ref": "#/components/schemas/MetaPeriodPair"
+                          }
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. For a company named by ticker, positions reported under an earlier legal entity of the company are included (`meta.history` names it). A company that got a new CUSIP is not paired across the two: each holder reads as sold out of the old line and new in the new one.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
                           }
                         }
                       }
@@ -85330,6 +85556,13 @@
                           "items": {
                             "$ref": "#/components/schemas/MetaResolved"
                           }
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -85843,6 +86076,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -87433,6 +87673,13 @@
                           "items": {
                             "$ref": "#/components/schemas/MetaResolved"
                           }
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -88005,7 +88252,7 @@
         "tags": [
           "Insider trades"
         ],
-        "description": "List what each transaction date did to an insider's portfolio, newest date first.\n\nEvery item shows the share count, value and weight before and after, the kind of change and the trades behind it. Share counts are exact; values use the close of that day.",
+        "description": "List what each transaction date did to an insider's portfolio, newest date first.\n\nEvery item shows the share count, value and weight before and after, the kind of change and the trades behind it. Share counts are exact; values use the close of that day. A CIK the company used before a change of legal entity finds no records.",
         "parameters": [
           {
             "schema": {
@@ -88195,6 +88442,13 @@
                           "description": "The people given by name that were resolved (empty when every value was an id)",
                           "items": {
                             "$ref": "#/components/schemas/MetaResolved"
+                          }
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
                           }
                         }
                       }
@@ -89496,6 +89750,13 @@
                           "items": {
                             "$ref": "#/components/schemas/MetaResolved"
                           }
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -90238,6 +90499,13 @@
                           "description": "First filing date from which every filing of the requested scope is served (the first structured day when none is missing); with several scopes the latest of theirs",
                           "format": "date",
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. A company named by ticker or `instrument_id` includes the filings of its earlier legal entities (a new holding company or other legal successor), only those of before the change; `meta.history` names them. A CIK is exact. What the earlier entity filed on or after the day of the change (a closing 8-K, a Form 25) is found by its CIK.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -90575,6 +90843,13 @@
                           "description": "First filing date from which every filing of the requested scope is served (the first structured day when none is missing); with several scopes the latest of theirs",
                           "format": "date",
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. A company named by ticker or `instrument_id` includes the filings of its earlier legal entities (a new holding company or other legal successor), only those of before the change; `meta.history` names them. A CIK is exact. What the earlier entity filed on or after the day of the change (a closing 8-K, a Form 25) is found by its CIK.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -90949,6 +91224,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -91785,6 +92067,13 @@
                           "description": "Instant the page reads the offerings at",
                           "format": "date-time",
                           "nullable": true
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. A company named by ticker or `instrument_id` includes the filings of its earlier legal entities (a new holding company or other legal successor), only those of before the change; `meta.history` names them. A CIK is exact. What the earlier entity filed on or after the day of the change (a closing 8-K, a Form 25) is found by its CIK.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -92470,6 +92759,13 @@
                           "type": "string",
                           "format": "date-time",
                           "description": "Frozen UTC cutoff instant used across pages when `sort=call_at` or `sort=-transcript_published_at`"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -95193,7 +95489,7 @@
         "tags": [
           "Transcripts"
         ],
-        "description": "Search call transcripts and slides for cited passages.\n\nUse keywords or `mode=literal` for exact, case-sensitive text. Search up to 50 comma-separated companies or omit `company` for all. Set `event` for one call. Without company or event the window defaults to 365 days; a scoped search covers all its calls unless narrowed by dates.\n\nA single page has at most 8 hits by relevance (literal: newest first); `has_more` is always false. Without an event, common words across all or over 10 companies rank the newest 1,000 matches; narrower scopes rank all matches. Audio and slide-image URLs count against the daily media budgets and are null past them.\n\nA `503 unavailable` is not billed. The detail “Transcript search is not enabled” means search is switched off. On timeout, retry once after `Retry-After` or narrow by company, date or type.",
+        "description": "Search call transcripts and slides for cited passages.\n\nUse keywords or `mode=literal` for exact, case-sensitive text. Name up to 50 `company` values, one `event`, or neither (then the window defaults to 365 days).\n\nOne page of at most 8 hits by relevance (literal: newest first); `has_more` is always false. Audio and slide-image URLs count against daily media budgets and are null past them. A `503 unavailable` is not billed. “Transcript search is not enabled” means it is switched off. After a timeout retry once after `Retry-After`, or narrow the search.\n\nWithout `event`, all or over 10 companies are read newest first up to 1,000 matching passages (500 over 300 companies), needing every word, or 3 letters or digits in a row for exact text. A search cut there is `partial` with `candidate_cap_reached`, ranks the calls read and says in `complete_since` how far back they are whole; an empty one is not billed. Narrower searches match any word.",
         "parameters": [
           {
             "schema": {
@@ -95414,6 +95710,13 @@
                         },
                         "index": {
                           "$ref": "#/components/schemas/SearchCoverage"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -95555,7 +95858,7 @@
         "tags": [
           "Discovery"
         ],
-        "description": "Search call transcripts and slides grouped by earnings event with cited passages and pagination.\n\nEach row represents one distinct event with its top passage, total matched passages, and canonical SEC filing links. Spoken passages are searched by default; pass `source=slides` or `source=spoken,slides` to include visible slide decks. Filter by `company`, `event`, `conference_date`, `fiscal_year`, `fiscal_quarter`, `section`, or `speaker` before grouping.\n\nAll scopes share the same query matching rules, while narrower scopes rank qualifying passages with in-scope relevance scoring. Pass `event` to expand all matching passages of one call beyond eight hits using `cursor`. Cursors are bound to the query, resolved scope, date window, and index snapshot.\n\nA `503 unavailable` response includes `Retry-After` on timeout; narrow by company, date, or source and retry.",
+        "description": "Search call transcripts and slides grouped by earnings event with cited passages and pagination.\n\nEach row is one event with its top passage, matched passage count and SEC filing links. Spoken passages are searched by default; `source=slides` or `spoken,slides` adds slide decks. All filters apply before grouping.\n\nEvery word (or the exact text) must match. Without `event` calls are read newest first up to 1,000 matching passages (500 over 300 companies). A search cut there is `partial` with `candidate_cap_reached`: `complete_since` says how far back it is whole, counts and order cover those calls, and an empty page is not billed.\n\n`event` expands one call past eight hits with `cursor`, ranked in scope. Without it or up to 10 `company` values, `mode=literal` needs 3 letters or digits in a row. A `503` carries `Retry-After`.",
         "parameters": [
           {
             "schema": {
@@ -95850,6 +96153,13 @@
                         },
                         "index": {
                           "$ref": "#/components/schemas/GroupedSearchCoverage"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -96779,6 +97089,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -97291,6 +97608,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -97625,6 +97949,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -97917,6 +98248,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -98174,6 +98512,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -98457,7 +98802,7 @@
         "tags": [
           "Investor documents"
         ],
-        "description": "Search investor documents for passages with page numbers.\n\nUse keywords or `mode=literal` for exact text. Narrow to one company or selected kinds. The response is a single page of up to 20 hits.\n\n`source_url` cites the original issuer or SEC source, which serves its own bytes. The mirror `url` is null past the daily document budget. Search returns `503 unavailable` when switched off.",
+        "description": "Search investor documents for passages with page numbers.\n\nUse keywords or `mode=literal` for exact text. Narrow to one company or selected kinds. Pages of up to 20 hits, newest documents first (a page can hold fewer); `next_cursor` goes on with older documents, also after a partial page; documents known only by their year carry no date. Within one company the exact text is found anywhere; over all companies where it starts at a word.\n\nA search that stops before it has read everything is `partial` with `candidate_cap_reached`: `complete_since` says how far back it is whole, `undated_unread` that undated documents were left, and an empty one is not billed. Follow `next_cursor`, or narrow by company or kind, to read older documents.\n\n`source_url` cites the original issuer or SEC source, which serves its own bytes. The mirror `url` is null past the daily document budget. Search returns `503 unavailable` when switched off. A `company` named by ticker is searched with its earlier legal entities (`meta.history`); a CIK is exact.",
         "parameters": [
           {
             "schema": {
@@ -98623,6 +98968,13 @@
                         },
                         "index": {
                           "$ref": "#/components/schemas/SearchCoverage"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -98971,6 +99323,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -99700,6 +100059,13 @@
                         },
                         "index": {
                           "$ref": "#/components/schemas/SearchCoverage"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -100012,6 +100378,13 @@
                         },
                         "source": {
                           "$ref": "#/components/schemas/MetaSource"
+                        },
+                        "history": {
+                          "type": "array",
+                          "description": "Only when rows of an earlier legal entity of a requested company can be in the answer. Requests by CIK are exact. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+                          "items": {
+                            "$ref": "#/components/schemas/CompanyPredecessor"
+                          }
                         }
                       }
                     }
@@ -107215,7 +107588,7 @@
         ],
         "operationId": "streamEvents",
         "summary": "Stream filings, news, live events, alerts and macro releases",
-        "description": "Stream filings, news, live events, alerts and macro releases.\n\nOne account may receive at most 600 messages per UTC minute and 1 GB (1,000,000,000 bytes) of message payload per UTC day, shared by all its connections. A connection lasts at most 24 hours.\n\nAfter upgrade the socket closes with `4001` for invalid credentials, `4003` for missing entitlement, `4029` for the concurrency or slow-consumer ceiling and `4010` when the 24-hour session ends (reconnect now).\n\nIt closes with `4031` at the per-minute message limit, `4032` at the daily byte limit (both reasons state the seconds to wait) and `1013` when authentication, account status or the delivery budget is temporarily unavailable.",
+        "description": "Stream filings, news, live events, alerts and macro releases.\n\nOne account may receive at most 600 messages per UTC minute and 1 GB (1,000,000,000 bytes) of message payload per UTC day, shared by all its connections. A connection lasts at most 24 hours.\n\nAfter upgrade the socket closes with `4001` for invalid credentials, `4003` for missing entitlement, `4029` for the concurrency or slow-consumer ceiling and `4010` when the 24-hour session ends (reconnect now).\n\nIt closes with `4031` at the per-minute message limit, `4032` at the daily byte limit (both reasons state the seconds to wait) and `1013` when authentication, account status or the delivery budget is temporarily unavailable. After a change of legal entity, reconnect to follow a ticker's new CIK.",
         "tags": [
           "Realtime"
         ],
