@@ -26,6 +26,13 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 22.4.0
+
+CLI 22.4.0 and plugin 0.70.0 follow Data MCP server 4.1.0 and 4.1.1 (insider rows say what each transaction is: only
+purchases and sales are market trades, gifts and tax withholding are no sales): thirteen read-only tools, with company profiles, statements,
+XBRL facts, the screener, holders and insider trades beside earnings calls and SEC filings. The two skills stay; the CLI
+skill and the data agent name the new tools. No command or flag changed.
+
 ## Changes in 22.3.1
 
 Adopts the Data API 21.4.0 contract: a company that moved to a new SEC number stays one company, and `meta.history` names the

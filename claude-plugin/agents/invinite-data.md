@@ -70,11 +70,13 @@ the `invd` CLI (version 21.0 or later) and return it in a clean, structured form
 
 ## MCP equivalents
 
-When the caller works over the Invinite MCP connector instead: the server (4.0) has seven read-only tools for earnings
-calls and SEC filings: `search_instruments` (instruments list / get, filers list), `list_events` (events list),
-`get_event` (events get, transcript, qa, press-release, slides …), `search_transcripts` (search transcripts, search
-investor-documents), `list_filings` (filings list), `read_filing` (filings get, documents get / sections) and
-`search_filings` (search filings). Every other read here has no MCP tool: run the `invd` command. This agent changes
+When the caller works over the Invinite MCP connector instead: the server (4.1) has thirteen read-only tools:
+`search_instruments` (instruments list / get, filers list), `get_company` (companies get, dividends summary, splits),
+`list_events` (events list), `get_event` (events get, transcript, qa, press-release, slides …), `search_transcripts`
+(search transcripts, search investor-documents), `list_filings` (filings list), `read_filing` (filings get, documents
+get / sections), `search_filings` (search filings), `get_financials` (financials, segments), `screen_companies` (screen),
+`get_xbrl_facts` (xbrl concepts / facts), `get_holders` (holders, holders changes, filers holdings) and
+`get_insider_trades` (insider-trades). Every other read here has no MCP tool: run the `invd` command. This agent changes
 nothing.
 
 ## National macroeconomic data

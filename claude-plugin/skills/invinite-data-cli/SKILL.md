@@ -6,15 +6,16 @@ allowed-tools: Bash(invd *)
 
 # Invinite Data CLI (`invd`)
 
-The `invd` CLI reaches the same Data API as the Invinite Data MCP tools and bills the same account. The MCP server (4.0)
-serves earnings calls and SEC filings; everything else the API offers is reached with this CLI. The other Invinite
+The `invd` CLI reaches the same Data API as the Invinite Data MCP tools and bills the same account. The MCP server
+(4.1) serves earnings calls, SEC filings, company profiles, statements, XBRL facts, the screener, holders and insider
+trades; everything else the API offers is reached with this CLI. The other Invinite
 skills (`analyze-earnings-call`, `analyze-filing`) are written in MCP tool terms: when you work through the CLI, follow
 them and translate each tool with the first table below.
 Read [references/commands.md](references/commands.md) for one example of every command.
 
 ## Transport selection
 
-1. For earnings calls and SEC filings prefer the MCP tools when an Invinite Data connector is connected: call the tool
+1. For earnings calls, SEC filings, financials and ownership prefer the MCP tools when an Invinite Data connector is connected: call the tool
    matching the request.
 2. For every other data need, and when no connector is connected, use the CLI (21.0 or later). Pass `--json` (or
    `--json a,b` for only the fields you need) for data you analyse, and read stdout and the exit code, never stderr.
@@ -22,7 +23,7 @@ Read [references/commands.md](references/commands.md) for one example of every c
 
 ## MCP tools and their commands
 
-The seven read-only tools of the MCP server 4.0. A connector that lists other tool names serves another version; use
+The thirteen read-only tools of the MCP server 4.1. A connector that lists other tool names serves another version; use
 whatever tools it lists, or the CLI.
 
 | Data need | MCP tool | CLI |
@@ -34,28 +35,29 @@ whatever tools it lists, or the CLI.
 | SEC filings of a stock or a fund | `list_filings` | `invd filings list` |
 | Read a filing or document version | `read_filing` | `invd filings get`, `invd documents get\|sections\|figure` |
 | Full-text search of filings (2 base credits) | `search_filings` | `invd search filings` |
+| One company: last close, market cap, shares, dividends of 12 months, splits, price returns, short interest | `get_company` | `invd companies get`, `invd dividends summary`, `invd splits` |
+| Statements and segments by fiscal period | `get_financials` | `invd financials AAPL --basis … --view …`, `invd segments list\|list-detailed` |
+| Screen companies on prepared figures; the screen fields | `screen_companies` | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd catalog screen-fields --all` |
+| As-filed XBRL concepts and values (custom tags, dimensions) | `get_xbrl_facts` | `invd xbrl concepts AAPL -k numeric`, `invd xbrl facts AAPL -c us-gaap:Revenues -d year` |
+| Who holds a stock or a fund, 13F changes, a manager's portfolio | `get_holders` | `invd holders list\|changes`, `--source 13dg`, `invd filers holdings\|holding-changes` |
+| Form 4 insider trades, one insider across companies | `get_insider_trades` | `invd insider-trades list\|get`, `--owner <cik>` |
 
 ## Data with no MCP tool
 
 | Data need | CLI |
 |---|---|
 | US inflation, GDP and income, employment, weekly claims or Treasury yields | `invd macro series`, `invd macro inflation --series cpi_all_sa`, `invd macro gdp-snapshot`, `invd macro labor --series initial_claims_sa`, `invd macro yield-curve-snapshot` |
-| Company profile, fiscal periods, dividends, splits | `invd companies get\|fiscal-periods`, `invd dividends`, `invd dividends summary`, `invd splits` |
+| Fiscal periods, single dividend payments | `invd companies fiscal-periods`, `invd dividends` |
 | Fund profile, holdings, weights (ETFs, closed-end funds) | `invd funds get\|holdings\|weights`, `invd funds list --type etf` |
-| Statements (standardized / as-reported; summary / detailed / presentation) | `invd financials AAPL --basis … --view …` |
 | Selectable stored statement renderings | `invd filings financials AAPL --basis as_reported --period annual --all` |
 | Debt maturity schedules a company printed in its 10-K / 10-Q filings | `invd financials debt-schedules AAPL -p annual` |
-| Ratios, growth, CAGR, segments | `invd metrics ratios\|growth\|cagr`, `invd segments list\|list-detailed` |
-| Screen companies by latest metrics (5 base credits per page); the screen fields | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd screen --columns is_total_revenue,ratio_gross_margin_pct --all --yes`, `invd catalog screen-fields --all` |
+| Ratios, growth, CAGR | `invd metrics ratios\|growth\|cagr` |
 | Bulk Screener metrics export (CSV / CSV.GZ / Parquet, all plans, 1 credit / 1,000 values min 5) and incremental `--update` | `invd bulk export --dataset metrics --columns "*" --out .`, `invd bulk export --update metrics.csv` |
 | Latest metrics of named companies side by side | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
 | Where a number comes from | `invd metrics explain`, `invd documents fact-places` |
 | Every value filed for one XBRL fact (restatements, by filing) | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
-| As-filed company XBRL concepts and facts over time (custom tags, dimensions, point-in-time) | `invd xbrl concepts AAPL -k numeric`, `invd xbrl facts AAPL -c us-gaap:Revenues -d year` |
 | As-filed XBRL footnote disclosures by topic, full note Markdown and period-over-period note diffs | `invd xbrl notes AAPL -t debt -f 10-K`, `invd xbrl note <note_id>`, `invd xbrl note-diff <note_id>`, `invd catalog note-topics` |
 | Per-filing numeric and text XBRL facts | `invd filings facts <accession>`, `invd filings notes <accession>` |
-| Who holds a stock or a fund (13F, N-PORT, issuer files, 13D / 13G holders above 5 %), 13F changes, a manager's portfolio | `invd holders list\|changes`, `--source 13dg`, `invd filers holdings\|holding-changes`, `invd filings holdings` |
-| Form 4 insider trades, one insider across issuers | `invd insider-trades list\|get`, `--owner <cik>` |
 | Form 3/4/5 insider holdings (by company or by insider) | `invd insider-trades holdings`, `--owner <cik>` |
 | Latest reported insider positions and observations | `invd insider-trades positions AAPL` |
 | Find an insider by name; an insider's valued portfolio, its changes and time-weighted performance | `invd insider-trades insiders jobs`, `insider-trades portfolio <cik\|name> --as-of`, `insider-trades changes`, `insider-trades performance` |

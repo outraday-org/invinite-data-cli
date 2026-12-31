@@ -1,5 +1,8 @@
 # invinite-data-cli (`invd`)
 
+CLI **22.4.0 / plugin 0.70.0** follow Data MCP server 4.1.1 (thirteen tools, two skills unchanged) and the Data API
+contract of that release.
+
 CLI **22.3.1 / plugin 0.69.0** (22.3.0 = the same without the 21.4.0 contract) follow Data MCP server 4.0.0 (backend `tasks/lean-mcp-and-api-answers/`): the server has
 seven read-only tools and two skills, so the plugin ships `analyze-earnings-call`, `analyze-filing` and `invinite-data-cli`;
 everything else is CLI only. **22.3.1** adopts the Data API 21.4.0 contract (commit `5d21d170`, OpenAPI `16604978…`). `invd plugin install` / `uninstall` remove the eight retired skills
