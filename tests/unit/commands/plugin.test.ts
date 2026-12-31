@@ -7,27 +7,17 @@ import {
   installedPaths,
   LEGACY_PATHS,
   pluginSkillFiles,
+  RETIRED_SKILLS,
   RUNTIMES,
   uninstallRuntime,
+  VENDORED_SKILL_FOOTER,
   type Runtime,
 } from '../../../src/commands/plugin.js';
 
 const SOURCE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../claude-plugin');
 
-/** The eleven skill folders the plugin ships: ten vendored from invinite-data-api + the CLI skill. */
-const SKILLS = [
-  'alert-setup',
-  'analyze-earnings-call',
-  'analyze-filing',
-  'compare-companies',
-  'earnings-preview',
-  'financial-research',
-  'invinite-data-cli',
-  'invinite-financial-data',
-  'ownership-review',
-  'restatement-history',
-  'what-changed-since-last-report',
-];
+/** The three skill folders the plugin ships: two vendored from invinite-data-api + the CLI skill. */
+const SKILLS = ['analyze-earnings-call', 'analyze-filing', 'invinite-data-cli'];
 
 const SKILL_FILES = pluginSkillFiles(SOURCE_DIR);
 
@@ -59,10 +49,9 @@ describe('plugin install / uninstall', () => {
     fs.rmSync(path.dirname(target), { recursive: true, force: true });
   });
 
-  it('ships the eleven skill folders with their references and no commands', () => {
+  it('ships the three skill folders with their references and no commands', () => {
     expect([...new Set(SKILL_FILES.map(file => file.split('/')[1]))]).toEqual(SKILLS);
     expect(SKILL_FILES).toContain('skills/invinite-data-cli/references/commands.md');
-    expect(SKILL_FILES).toContain('skills/invinite-financial-data/references/financials.md');
     expect(fs.existsSync(path.join(SOURCE_DIR, 'commands'))).toBe(false);
   });
 
@@ -114,16 +103,16 @@ describe('plugin install / uninstall', () => {
     fs.mkdirSync(linked);
     fs.writeFileSync(path.join(linked, 'SKILL.md'), 'the link target');
     fs.mkdirSync(path.join(target, 'skills'), { recursive: true });
-    fs.symlinkSync(linked, path.join(target, 'skills/alert-setup'));
+    fs.symlinkSync(linked, path.join(target, 'skills/analyze-filing'));
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     RUNTIMES.claude.install(SOURCE_DIR, target);
     expect(read(path.join(linked, 'SKILL.md'))).toBe('the link target');
-    expect(errors.mock.calls.join('\n')).toContain('skills/alert-setup');
+    expect(errors.mock.calls.join('\n')).toContain('skills/analyze-filing');
 
     const removed = uninstallRuntime('claude', target, SOURCE_DIR);
     expect(read(path.join(linked, 'SKILL.md'))).toBe('the link target');
-    expect(removed).toBe(EXPECTED.claude.filter(file => !file.startsWith('skills/alert-setup/')).length);
+    expect(removed).toBe(EXPECTED.claude.filter(file => !file.startsWith('skills/analyze-filing/')).length);
     errors.mockRestore();
   });
 
@@ -147,6 +136,28 @@ describe('plugin install / uninstall', () => {
       }
       uninstallRuntime(runtime, target, SOURCE_DIR);
       expect(filesUnder(target)).toEqual([path.relative(target, keep).split(path.sep).join('/')]);
+    });
+  }
+
+  for (const runtime of ['claude', 'codex', 'copilot'] as const) {
+    it(`${runtime}: removes the vendored copies of the retired skills and keeps a skill of your own`, () => {
+      const write = (rel: string, content: string) => {
+        fs.mkdirSync(path.dirname(path.join(target, rel)), { recursive: true });
+        fs.writeFileSync(path.join(target, rel), content);
+      };
+      const retired = Object.entries(RETIRED_SKILLS).filter(([skill]) => skill !== 'compare-companies');
+      for (const [skill, references] of retired) {
+        write(`skills/${skill}/SKILL.md`, `old\n\n${VENDORED_SKILL_FOOTER}\n`);
+        for (const name of references) write(`skills/${skill}/references/${name}.md`, 'old');
+      }
+      write('skills/compare-companies/SKILL.md', 'mine');
+
+      RUNTIMES[runtime].install(SOURCE_DIR, target);
+      expect(filesUnder(target)).toEqual([...EXPECTED[runtime], 'skills/compare-companies/SKILL.md'].sort());
+
+      for (const [skill] of retired) write(`skills/${skill}/SKILL.md`, VENDORED_SKILL_FOOTER);
+      uninstallRuntime(runtime, target, SOURCE_DIR);
+      expect(filesUnder(target)).toEqual(['skills/compare-companies/SKILL.md']);
     });
   }
 });

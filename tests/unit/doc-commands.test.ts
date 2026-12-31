@@ -160,7 +160,7 @@ describe('invd command spellings in the docs', () => {
   }
 
   it('reads the fenced and inline spellings of the README, the CLI skill and its command reference', () => {
-    expect(DOCUMENTS).toContain('claude-plugin/skills/invinite-financial-data/references/financials.md');
+    expect(DOCUMENTS).toContain('claude-plugin/skills/invinite-data-cli/SKILL.md');
     for (const document of DOCUMENTS.slice(0, 3)) expect(invdLines(readFileSync(`${ROOT}${document}`, 'utf8')).length, document).toBeGreaterThan(10);
   });
 

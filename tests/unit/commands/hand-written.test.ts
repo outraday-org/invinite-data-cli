@@ -164,7 +164,7 @@ describe('invd agent-setup', () => {
       expect(existsSync(join(cwd, '.codex/config.toml'))).toBe(true);
       for (const [runtime, dir] of [['claude', '.claude'], ['codex', '.codex']] as const) {
         const paths = installedPaths(runtime);
-        expect(paths).toContain('skills/invinite-financial-data/references/ownership.md');
+        expect(paths).toContain('skills/analyze-filing/SKILL.md');
         expect(paths).toContain('skills/invinite-data-cli/references/commands.md');
         for (const file of paths) expect(existsSync(join(cwd, dir, file)), `${dir}/${file}`).toBe(true);
       }

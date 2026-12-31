@@ -3,7 +3,6 @@ name: invinite-data
 description: Fetches financial data from the Invinite Data API (v2) for analysis. Use this agent whenever you need company financials (standardized or as-reported, point in time), ratios, growth, CAGR, segments, SEC filings and filing documents, 13F holdings, insider trades, earnings calls (calendar, transcripts, Q&A, guidance and KPIs, call comparison, press releases, slides), executives and analysts, company news and announcements, investor documents, IPOs, or any stock/company data. Delegate to this agent when the user asks for financial data retrieval, company research, or comparative financial analysis — even if they don't mention "Invinite" explicitly. This agent knows how to efficiently query the right endpoints, combine data from multiple sources, and return structured results ready for analysis. Covers US inflation, GDP, labor, jobless claims and Treasury yields.
 tools: Bash(invd *), Read, Glob, Grep
 skills:
-  - invinite-financial-data
   - invinite-data-cli
 model: sonnet
 ---
@@ -71,23 +70,16 @@ the `invd` CLI (version 21.0 or later) and return it in a clean, structured form
 
 ## MCP equivalents
 
-When the caller works over the Invinite MCP connector instead, the v2 tool roster maps onto these commands:
-`search_instruments` (instruments list / get, filers list), `get_company` (companies get, fiscal-periods, dividends,
-splits), `get_fund` (funds get, holdings, weights, dividends, splits),
-`get_financials` (financials), `get_metrics` (metrics ratios / growth / cagr, segments), `explain_fact` (metrics explain,
-documents fact-places), `list_filings` (filings list), `read_filing` (filings get, documents get / sections / figure),
-`search_filings` (search filings), `get_holders` (holders, holders changes, filers holdings / holding-changes, filings
-holdings), `get_insider_trades` (insider-trades), `get_insider` (insider-trades insiders / portfolio / performance), `get_politician_trades`
-and `get_politician` (politicians), `screen_companies` (screen), `export_dataset` (bulk export --dataset metrics), `get_dividend_summary` (dividends summary), `list_events`
-(events list), `get_event` (events get, outline, transcript, transcript-text, qa, stats, comparison, press-release, slides …),
-`search_transcripts` (search transcripts, search investor-documents), `get_news` (news, search news), `get_account`
-(me), `resolve_alert_subjects` (alerts resolve-subjects), `lookup_catalog` (catalog), and `search_endpoints` + `call_api` for every
-other read (any command; `invd api` for a path without one). `prepare_change` / `apply_change` change alerts after the user
-approved it; this agent changes nothing. `invd alert-events tail` follows the alert event log live (no MCP tool).
+When the caller works over the Invinite MCP connector instead: the server (4.0) has seven read-only tools for earnings
+calls and SEC filings: `search_instruments` (instruments list / get, filers list), `list_events` (events list),
+`get_event` (events get, transcript, qa, press-release, slides …), `search_transcripts` (search transcripts, search
+investor-documents), `list_filings` (filings list), `read_filing` (filings get, documents get / sections) and
+`search_filings` (search filings). Every other read here has no MCP tool: run the `invd` command. This agent changes
+nothing.
 
 ## National macroeconomic data
 
-For US CPI, GDP, income, payrolls, job openings, weekly unemployment claims and Treasury yields, start with `invd macro series --json` or the corresponding MCP macro catalog. These series have public IDs and need no company or ticker resolution. Read `invd macro labor --series initial_claims_sa --limit 1 --json` for an initial-claims week or `invd macro yield-curve-snapshot --json` for one complete quotation date. Respect null tenors and preserve each series' reference date, source and unit.
+For US CPI, GDP, income, payrolls, job openings, weekly unemployment claims and Treasury yields, start with `invd macro series --json`. These series have public IDs and need no company or ticker resolution. Read `invd macro labor --series initial_claims_sa --limit 1 --json` for an initial-claims week or `invd macro yield-curve-snapshot --json` for one complete quotation date. Respect null tenors and preserve each series' reference date, source and unit.
 
 ## Query planning
 

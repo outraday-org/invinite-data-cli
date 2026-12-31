@@ -43,7 +43,7 @@ export interface PlannedFile {
   readonly transform?: (content: string) => string;
 }
 
-/** Every file under `claude-plugin/skills/` (the eleven skill folders, `references/` included), relative to the plugin. */
+/** Every file under `claude-plugin/skills/` (every skill folder, `references/` included), relative to the plugin. */
 export function pluginSkillFiles(sourceDir: string): string[] {
   const walk = (directory: string): string[] =>
     fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -120,6 +120,7 @@ function installRuntime(runtime: Runtime, sourceDir: string, targetDir: string):
     if (throughSymlink(targetDir, legacy)) skipped.push(legacy);
     else removeFile(targetDir, legacy);
   }
+  removeRetiredSkills(runtime, targetDir, skipped);
   for (const file of installPlan(runtime, sourceDir)) {
     if (throughSymlink(targetDir, file.to)) {
       skipped.push(file.to);
@@ -160,6 +161,41 @@ export const RUNTIMES: Record<Runtime, RuntimeConfig> = {
   },
 };
 
+/**
+ * The skills of MCP server 3.x that 4.0.0 no longer serves (plugin 0.68.0 and earlier installed them). Their names are
+ * common words, so a folder is removed only when its `SKILL.md` carries the footer of a vendored copy.
+ */
+export const RETIRED_SKILLS: Readonly<Record<string, readonly string[]>> = {
+  'alert-setup': [],
+  'compare-companies': [],
+  'earnings-preview': [],
+  'financial-research': [],
+  'invinite-financial-data': ['alerts', 'earnings-calls', 'filings', 'financials', 'news', 'ownership'],
+  'ownership-review': [],
+  'restatement-history': [],
+  'what-changed-since-last-report': [],
+};
+
+/** Removes the vendored copies of the retired skills below `targetDir`; returns how many files were removed. */
+function removeRetiredSkills(runtime: Runtime, targetDir: string, skipped: string[]): number {
+  if (runtime === 'opencode') return 0;
+  let removed = 0;
+  for (const [skill, references] of Object.entries(RETIRED_SKILLS)) {
+    const main = `skills/${skill}/SKILL.md`;
+    if (throughSymlink(targetDir, main)) {
+      skipped.push(main);
+      continue;
+    }
+    const mainPath = path.join(targetDir, main);
+    if (!fs.existsSync(mainPath) || !fs.readFileSync(mainPath, 'utf-8').includes(VENDORED_SKILL_FOOTER)) continue;
+    for (const rel of [...references.map(name => `skills/${skill}/references/${name}.md`), main]) {
+      if (throughSymlink(targetDir, rel)) skipped.push(rel);
+      else if (removeFile(targetDir, rel)) removed++;
+    }
+  }
+  return removed;
+}
+
 /** Every file `install` writes for a runtime (what `uninstall` removes), relative to the runtime's directory. */
 export function installedPaths(runtime: Runtime, sourceDir: string = getSourceDir()): string[] {
   return installPlan(runtime, sourceDir).map(file => file.to);
@@ -184,6 +220,7 @@ export function uninstallRuntime(runtime: Runtime, targetDir: string, sourceDir:
     if (throughSymlink(targetDir, rel)) skipped.push(rel);
     else if (removeFile(targetDir, rel)) removed++;
   }
+  removed += removeRetiredSkills(runtime, targetDir, skipped);
   warnSkipped(targetDir, skipped);
   return removed;
 }

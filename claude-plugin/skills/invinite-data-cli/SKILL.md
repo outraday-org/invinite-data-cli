@@ -1,76 +1,76 @@
 ---
 name: invinite-data-cli
-description: Use the invd CLI for Invinite financial data when no Invinite Data MCP connector is available or the user asks for the invd CLI, a shell command or a script — it maps every Invinite Data MCP tool to an invd command and gives the CLI grammar, output flags, exit codes and the full command reference.
+description: Use the invd CLI for Invinite financial data — financial statements, metrics, screens, ownership, insiders, news, macro series and alerts, earnings calls and SEC filings without an Invinite Data MCP connector, or when the user asks for the invd CLI, a shell command or a script. It maps the MCP tools to invd commands and gives the CLI grammar, output flags, exit codes and the full command reference.
 allowed-tools: Bash(invd *)
 ---
 
 # Invinite Data CLI (`invd`)
 
-The `invd` CLI reaches the same Data API as the Invinite Data MCP tools and bills the same account. The other
-Invinite skills (`invinite-financial-data`, the data guide, and the workflows such as `analyze-earnings-call`) are
-written in MCP tool terms: when you work through the CLI, follow them and translate each tool with the table below.
+The `invd` CLI reaches the same Data API as the Invinite Data MCP tools and bills the same account. The MCP server (4.0)
+serves earnings calls and SEC filings; everything else the API offers is reached with this CLI. The other Invinite
+skills (`analyze-earnings-call`, `analyze-filing`) are written in MCP tool terms: when you work through the CLI, follow
+them and translate each tool with the first table below.
 Read [references/commands.md](references/commands.md) for one example of every command.
 
 ## Transport selection
 
-1. Prefer the MCP tools when an Invinite Data connector is connected: call the domain tool matching the request.
-   `search_endpoints` + `call_api` reach any operation without a dedicated tool.
-2. Otherwise use the CLI (21.0 or later). Pass `--json` (or `--json a,b` for only the fields you need) for data you
-   analyse, and read stdout and the exit code, never stderr.
+1. For earnings calls and SEC filings prefer the MCP tools when an Invinite Data connector is connected: call the tool
+   matching the request.
+2. For every other data need, and when no connector is connected, use the CLI (21.0 or later). Pass `--json` (or
+   `--json a,b` for only the fields you need) for data you analyse, and read stdout and the exit code, never stderr.
 3. Do not repeat a successful request over the other transport.
 
-## MCP and CLI mapping
+## MCP tools and their commands
 
-The tool roster of the MCP server 3.0 and the matching CLI commands. A connector that lists other tool names serves another
-version; use whatever tools it lists, or the CLI. `call_api` takes an `operation_id` with that operation's own `path_params` and
-`query` names, never a path; `search_endpoints query=…` finds the operation.
+The seven read-only tools of the MCP server 4.0. A connector that lists other tool names serves another version; use
+whatever tools it lists, or the CLI.
 
-| Data need | MCP tool (v2 roster) | CLI |
+| Data need | MCP tool | CLI |
 |---|---|---|
-| US inflation, GDP and income, employment, weekly claims or Treasury yields | `search_endpoints query="macro"`, then `call_api` | `invd macro series`, `invd macro inflation --series cpi_all_sa`, `invd macro gdp-snapshot`, `invd macro labor --series initial_claims_sa`, `invd macro yield-curve-snapshot` |
 | What a ticker is (stock, ETF, closed-end fund, ETN) and what is served for it; find an instrument (also by CUSIP / ISIN) or filer | `search_instruments` | `invd instruments get TQQQ`, `invd instruments list -q apple`, `invd instruments list --cusip 543518104`, `invd filers list -q berkshire` |
-| Company profile, fiscal periods, dividends, splits | `get_company` | `invd companies get\|fiscal-periods`, `invd dividends`, `invd dividends summary`, `invd splits` |
-| Fund profile, holdings, weights (ETFs, closed-end funds) | `get_fund` | `invd funds get\|holdings\|weights`, `invd funds list --type etf` |
-| Statements (standardized / as-reported; summary / detailed / presentation) | `get_financials` | `invd financials AAPL --basis … --view …` |
-| Selectable stored statement renderings | `call_api operation_id=listFinancialFilings` | `invd filings financials AAPL --basis as_reported --period annual --all` |
-| Debt maturity schedules a company printed in its 10-K / 10-Q filings | `call_api operation_id=listDebtSchedules` | `invd financials debt-schedules AAPL -p annual` |
-| Ratios, growth, CAGR, segments | `get_metrics` | `invd metrics ratios\|growth\|cagr`, `invd segments list\|list-detailed` |
-| Screen companies by latest metrics (5 base credits per page); the screen fields (every plan) | `screen_companies`; `call_api operation_id=listScreenFields` | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd screen --columns is_total_revenue,ratio_gross_margin_pct --all --yes`, `invd catalog screen-fields --all` |
-| Bulk Screener metrics export (CSV / CSV.GZ / Parquet, all plans, 1 credit / 1,000 values min 5) and incremental `--update` | `export_dataset` | `invd bulk export --dataset metrics --columns "*" --out .`, `invd bulk export --update metrics.csv` |
-| Latest metrics of named companies side by side | `call_api operation_id=listMetricsMatrix` | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
-| Where a number comes from | `explain_fact` | `invd metrics explain`, `invd documents fact-places` |
-| Every value filed for one XBRL fact (restatements, by filing) | `call_api operation_id=listFinancialVintages` | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
-| As-filed company XBRL concepts and facts over time (custom tags, dimensions, point-in-time) | `get_xbrl_facts` | `invd xbrl concepts AAPL -k numeric`, `invd xbrl facts AAPL -c us-gaap:Revenues -d year` |
-| As-filed XBRL footnote disclosures by topic, full note Markdown and period-over-period note diffs | `get_notes` | `invd xbrl notes AAPL -t debt -f 10-K`, `invd xbrl note <note_id>`, `invd xbrl note-diff <note_id>`, `invd catalog note-topics` |
-| SEC filings of a stock or a fund; per-filing numeric and text XBRL facts | `list_filings` | `invd filings list`, `invd filings facts <accession>`, `invd filings notes <accession>` |
+| Earnings-call calendar and history | `list_events` | `invd events list` |
+| One event: transcript, Q&A, guidance, press release, slides, documents, participants | `get_event` | `invd events get\|outline\|transcript\|transcript-text\|qa\|stats\|comparison\|press-release\|slides\|price-attribution`, `invd guidance list --event <event_id>` |
+| Search transcripts and investor documents | `search_transcripts` | `invd search transcripts`, `invd search investor-documents` |
+| SEC filings of a stock or a fund | `list_filings` | `invd filings list` |
 | Read a filing or document version | `read_filing` | `invd filings get`, `invd documents get\|sections\|figure` |
 | Full-text search of filings (2 base credits) | `search_filings` | `invd search filings` |
-| Who holds a stock or a fund (13F, N-PORT, issuer files, 13D / 13G holders above 5 %), 13F changes, a manager's portfolio | `get_holders` | `invd holders list\|changes`, `--source 13dg`, `invd filers holdings\|holding-changes`, `invd filings holdings` |
-| Form 4 insider trades, one insider across issuers | `get_insider_trades` (`company` or `owner`) | `invd insider-trades list\|get`, `--owner <cik>` |
-| Form 3/4/5 insider holdings (by company or by insider) | `call_api operation_id=listInsiderHoldings` | `invd insider-trades holdings`, `--owner <cik>` |
-| Latest reported insider positions and observations | `call_api operation_id=listInsiderPositions` | `invd insider-trades positions AAPL` |
-| Find an insider by name; an insider's valued portfolio, its changes and time-weighted performance | `get_insider` | `invd insider-trades insiders jobs`, `insider-trades portfolio <cik\|name> --as-of`, `insider-trades changes`, `insider-trades performance` |
-| Trades of members of Congress (STOCK Act), their estimated portfolios and performance | `get_politician_trades`, `get_politician` | `invd politicians trades P000197`, `politicians portfolio nancy-pelosi --as-of 2026-01-02`, `politicians performance` |
-| Holders above 5 % (Schedule 13D activist / 13G passive), the amendment chain, the market's filings of one week | `call_api operation_id=listBeneficialOwnershipFilings` | `invd ownership beneficial`, `--filer <cik>`, `--type`, `--no-current`; without a company or `--filer`: the last 7 days |
-| Planned insider sales (Form 144) and the Form 4 sales matching them (`executed_trades`) | `call_api operation_id=listInsiderSaleNotices` | `invd ownership sale-notices`, `--owner <cik>`; without a company or `--owner`: the last 7 days |
-| Earnings-call calendar and history | `list_events` | `invd events list` |
-| One event: outline, transcript, Q&A, stats, comparison, press release, slides … | `get_event` | `invd events get\|outline\|transcript\|transcript-text\|qa\|stats\|comparison\|press-release\|slides\|price-attribution` |
-| Search transcripts and investor documents | `search_transcripts` | `invd search transcripts`, `invd search investor-documents` |
-| Grouped search across earnings calls or SEC filings (one row per event/accession) and cross-source evidence | `search_endpoints` + `call_api` (`searchTranscriptGroups`, `searchFilingGroups`, `getDiscoveryEvidence`) | `invd discovery transcripts`, `invd discovery filings`, `invd discovery evidence` |
-| News items, text, announcements, news search | `get_news` | `invd news list` (omit company for the seven-day market window), `invd news get\|text\|announcements`, `invd search news` |
-| Account and usage | `get_account` | `invd me show\|usage` |
-| Check alert subjects before creating a rule | `resolve_alert_subjects` | `invd alerts resolve-subjects --body '{…}'` |
-| Valid values with their ids (metrics, sections, forms, event types, KPIs, alert types …) | `lookup_catalog` | `invd catalog metrics`, `invd catalog sections --form 10-K`, … |
-| Read alerts, their events, webhooks and end users | `call_api` (`listAlerts`, `listAlertEvents`, `listWebhooks`, `listAlertUsers` …) | `invd alerts list\|get`, `invd alert-events list\|get\|tail`, `invd webhooks list\|get\|deliveries`, `invd alert-users list\|get`, `invd me alert-user-defaults-get` |
-| Change alerts, end users or an existing webhook | `prepare_change`, then `apply_change` after the user approved | `--dry-run` first, then `invd alerts create\|update\|pause\|resume`, `invd alert-users update\|pause\|resume`, `invd me alert-user-defaults-update`; what only the user runs is below |
-| Hosted chartlang scripts, indicator templates | `call_api` (`listScripts`, `listAlertTemplates`) | `invd scripts list\|get\|upload\|delete`, `invd script-versions list`, `invd alert-templates list` |
-| Any other operation | `search_endpoints` + `call_api` | `invd api GET /v1/…` |
 
-`lookup_catalog` and the MCP resources `invinite://catalog/metrics`, `invinite://catalog/sections`,
-`invinite://catalog/event-types`, `invinite://catalog/forms` and `invinite://catalog/document-kinds` are the catalogs (`invd catalog metrics`, `invd catalog sections`, `invd catalog event-types`, `invd catalog forms`,
-`invd catalog document-kinds`); `invd catalog exchanges` and `invd catalog sectors` list the exchanges and sectors.
-The server's prompts are `analyse_earnings_call`, `compare_companies`, `summarise_10k_risk_factors`, `earnings_preview`,
-`ownership_and_insiders`, `what_changed_since_last_report` and `restatement_history`.
+## Data with no MCP tool
+
+| Data need | CLI |
+|---|---|
+| US inflation, GDP and income, employment, weekly claims or Treasury yields | `invd macro series`, `invd macro inflation --series cpi_all_sa`, `invd macro gdp-snapshot`, `invd macro labor --series initial_claims_sa`, `invd macro yield-curve-snapshot` |
+| Company profile, fiscal periods, dividends, splits | `invd companies get\|fiscal-periods`, `invd dividends`, `invd dividends summary`, `invd splits` |
+| Fund profile, holdings, weights (ETFs, closed-end funds) | `invd funds get\|holdings\|weights`, `invd funds list --type etf` |
+| Statements (standardized / as-reported; summary / detailed / presentation) | `invd financials AAPL --basis … --view …` |
+| Selectable stored statement renderings | `invd filings financials AAPL --basis as_reported --period annual --all` |
+| Debt maturity schedules a company printed in its 10-K / 10-Q filings | `invd financials debt-schedules AAPL -p annual` |
+| Ratios, growth, CAGR, segments | `invd metrics ratios\|growth\|cagr`, `invd segments list\|list-detailed` |
+| Screen companies by latest metrics (5 base credits per page); the screen fields | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd screen --columns is_total_revenue,ratio_gross_margin_pct --all --yes`, `invd catalog screen-fields --all` |
+| Bulk Screener metrics export (CSV / CSV.GZ / Parquet, all plans, 1 credit / 1,000 values min 5) and incremental `--update` | `invd bulk export --dataset metrics --columns "*" --out .`, `invd bulk export --update metrics.csv` |
+| Latest metrics of named companies side by side | `invd metrics matrix AAPL MSFT --metrics is_total_revenue,ratio_gross_margin_pct --basis annual` |
+| Where a number comes from | `invd metrics explain`, `invd documents fact-places` |
+| Every value filed for one XBRL fact (restatements, by filing) | `invd metrics vintages AAPL -c RevenueFromContractWithCustomerExcludingAssessedTax -e 2024-09-28` |
+| As-filed company XBRL concepts and facts over time (custom tags, dimensions, point-in-time) | `invd xbrl concepts AAPL -k numeric`, `invd xbrl facts AAPL -c us-gaap:Revenues -d year` |
+| As-filed XBRL footnote disclosures by topic, full note Markdown and period-over-period note diffs | `invd xbrl notes AAPL -t debt -f 10-K`, `invd xbrl note <note_id>`, `invd xbrl note-diff <note_id>`, `invd catalog note-topics` |
+| Per-filing numeric and text XBRL facts | `invd filings facts <accession>`, `invd filings notes <accession>` |
+| Who holds a stock or a fund (13F, N-PORT, issuer files, 13D / 13G holders above 5 %), 13F changes, a manager's portfolio | `invd holders list\|changes`, `--source 13dg`, `invd filers holdings\|holding-changes`, `invd filings holdings` |
+| Form 4 insider trades, one insider across issuers | `invd insider-trades list\|get`, `--owner <cik>` |
+| Form 3/4/5 insider holdings (by company or by insider) | `invd insider-trades holdings`, `--owner <cik>` |
+| Latest reported insider positions and observations | `invd insider-trades positions AAPL` |
+| Find an insider by name; an insider's valued portfolio, its changes and time-weighted performance | `invd insider-trades insiders jobs`, `insider-trades portfolio <cik\|name> --as-of`, `insider-trades changes`, `insider-trades performance` |
+| Trades of members of Congress (STOCK Act), their estimated portfolios and performance | `invd politicians trades P000197`, `politicians portfolio nancy-pelosi --as-of 2026-01-02`, `politicians performance` |
+| Holders above 5 % (Schedule 13D activist / 13G passive), the amendment chain, the market's filings of one week | `invd ownership beneficial`, `--filer <cik>`, `--type`, `--no-current`; without a company or `--filer`: the last 7 days |
+| Planned insider sales (Form 144) and the Form 4 sales matching them (`executed_trades`) | `invd ownership sale-notices`, `--owner <cik>`; without a company or `--owner`: the last 7 days |
+| Grouped search across earnings calls or SEC filings (one row per event/accession) and cross-source evidence | `invd discovery transcripts`, `invd discovery filings`, `invd discovery evidence` |
+| News items, text, announcements, news search | `invd news list` (omit company for the seven-day market window), `invd news get\|text\|announcements`, `invd search news` |
+| Account and usage | `invd me show\|usage` |
+| Check alert subjects before creating a rule | `invd alerts resolve-subjects --body '{…}'` |
+| Valid values with their ids (metrics, sections, forms, event types, KPIs, alert types …) | `invd catalog metrics`, `invd catalog sections --form 10-K`, `invd catalog event-types`, `invd catalog forms`, `invd catalog document-kinds`, `invd catalog exchanges`, `invd catalog sectors`, … |
+| Read alerts, their events, webhooks and end users | `invd alerts list\|get`, `invd alert-events list\|get\|tail`, `invd webhooks list\|get\|deliveries`, `invd alert-users list\|get`, `invd me alert-user-defaults-get` |
+| Change alerts, end users or an existing webhook (after the user approved) | `--dry-run` first, then `invd alerts create\|update\|pause\|resume`, `invd alert-users update\|pause\|resume`, `invd me alert-user-defaults-update`; what only the user runs is below |
+| Hosted chartlang scripts, indicator templates | `invd scripts list\|get\|upload\|delete`, `invd script-versions list`, `invd alert-templates list` |
+| Any other operation | `invd api GET /v1/…` |
 
 ## Prerequisites
 
@@ -266,7 +266,7 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   Each download and each new export counts against a daily limit (Free trial: 5 exports/day), so download only what the user asked for.
 - **Alerts**: `invd alert-events tail` follows new events live as JSON lines (no MCP equivalent);
   `invd alerts batch --body-file alerts.json` upserts many alerts by `client_reference_id`; a delete and a test need the user
-  at a terminal ("What only the user runs"). The `alert-setup` skill walks through choosing a type, a webhook, testing and changing an alert.
+  at a terminal ("What only the user runs"). `invd catalog` lists the alert types; `invd alerts create --dry-run` checks a rule before it is created.
 - **Hosted chartlang scripts** (CLI and REST only): `invd scripts upload ema-cross.chart --json` compiles server-side
   and prints the version (`scv_…`, the alert's `script_version_id`), its `alert_ids` (what `condition.alert_ids` may
   name) and each diagnostic as `file:line:column severity message`; a compile error exits 1 (the version is stored with

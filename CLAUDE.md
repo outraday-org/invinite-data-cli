@@ -1,5 +1,10 @@
 # invinite-data-cli (`invd`)
 
+CLI **22.3.0 / plugin 0.69.0** follow Data MCP server 4.0.0 (backend `tasks/lean-mcp-and-api-answers/`): the server has
+seven read-only tools and two skills, so the plugin ships `analyze-earnings-call`, `analyze-filing` and `invinite-data-cli`;
+everything else is CLI only. `invd plugin install` / `uninstall` remove the eight retired skills
+(`plugin.ts::RETIRED_SKILLS`). No command or flag changed.
+
 CLI **22.2.1 / plugin 0.68.0** (backend `tasks/data-mcp-optimisation/` task 5) carry the skills of Data MCP server 3.9.0 and the Data API
 contract of commit `07af2ed5` (OpenAPI `f214a8f4…`: the search descriptions name a search that ran out of time). No command or flag changed,
 189 operations. Plugin 0.67.0 was named for CLI 22.0.0 but never written into `plugin.json`, so the number is skipped.
