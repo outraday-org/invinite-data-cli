@@ -7,15 +7,15 @@ allowed-tools: Bash(invd *)
 # Invinite Data CLI (`invd`)
 
 The `invd` CLI reaches the same Data API as the Invinite Data MCP tools and bills the same account. The MCP server
-(4.1) serves earnings calls, SEC filings, company profiles, statements, XBRL facts, the screener, holders and insider
-trades; everything else the API offers is reached with this CLI. The other Invinite
-skills (`analyze-earnings-call`, `analyze-filing`) are written in MCP tool terms: when you work through the CLI, follow
+(4.2) serves earnings calls, SEC filings, companies and funds, statements, XBRL facts, the screener, ownership,
+dividends, IPOs, macro series, Congress trades, news and alerts; everything else the API offers is reached with this CLI. The
+other Invinite skills (`alert-setup`, `analyze-earnings-call`, `analyze-filing`) are written in MCP tool terms: when you work through the CLI, follow
 them and translate each tool with the first table below.
 Read [references/commands.md](references/commands.md) for one example of every command.
 
 ## Transport selection
 
-1. For earnings calls, SEC filings, financials and ownership prefer the MCP tools when an Invinite Data connector is connected: call the tool
+1. For data the table below names a tool for, prefer the MCP tools when an Invinite Data connector is connected: call the tool
    matching the request.
 2. For every other data need, and when no connector is connected, use the CLI (21.0 or later). Pass `--json` (or
    `--json a,b` for only the fields you need) for data you analyse, and read stdout and the exit code, never stderr.
@@ -23,7 +23,7 @@ Read [references/commands.md](references/commands.md) for one example of every c
 
 ## MCP tools and their commands
 
-The thirteen read-only tools of the MCP server 4.1. A connector that lists other tool names serves another version; use
+The tools of the MCP server 4.2: nineteen data tools on both addresses and four alert tools on the public one. A connector that lists other tool names serves another version; use
 whatever tools it lists, or the CLI.
 
 | Data need | MCP tool | CLI |
@@ -41,14 +41,21 @@ whatever tools it lists, or the CLI.
 | As-filed XBRL concepts and values (custom tags, dimensions) | `get_xbrl_facts` | `invd xbrl concepts AAPL -k numeric`, `invd xbrl facts AAPL -c us-gaap:Revenues -d year` |
 | Who holds a stock or a fund, 13F changes, a manager's portfolio | `get_holders` | `invd holders list\|changes`, `--source 13dg`, `invd filers holdings\|holding-changes` |
 | Form 4 insider trades, one insider across companies | `get_insider_trades` | `invd insider-trades list\|get`, `--owner <cik>` |
+| News items and their text, announcements, news search | `get_news` | `invd news list` (omit company for the seven-day market window), `invd news get\|text\|announcements`, `invd search news` |
+| Fund profile, holdings, weights (ETFs, closed-end funds) | `get_fund` | `invd funds get\|holdings\|weights`, `invd funds list --type etf` |
+| Dividend payments, splits, dividends per year | `get_dividends` | `invd dividends`, `invd dividends summary`, `invd splits` |
+| IPO calendar and offerings | `get_ipos` | `invd ipos` |
+| US inflation, GDP and income, employment, weekly claims, Treasury yields | `get_macro` | `invd macro series`, `invd macro inflation --series cpi_all_sa`, `invd macro gdp-snapshot`, `invd macro labor --series initial_claims_sa`, `invd macro yield-curve-snapshot` |
+| Trades of members of Congress (STOCK Act) | `get_politician_trades` | `invd politicians trades P000197` |
+| Alerts, their events, webhooks and what an alert type takes | `get_alerts` | `invd alerts list\|get`, `invd alert-events list\|get\|tail`, `invd webhooks list\|get\|deliveries`, `invd catalog alert-types` |
+| Check alert subjects before creating a rule | `resolve_alert_subjects` | `invd alerts resolve-subjects --body '{…}'` |
+| Change an alert (after the user approved) | `prepare_change`, `apply_change` | `--dry-run` first, then `invd alerts create\|update\|pause\|resume` |
 
 ## Data with no MCP tool
 
 | Data need | CLI |
 |---|---|
-| US inflation, GDP and income, employment, weekly claims or Treasury yields | `invd macro series`, `invd macro inflation --series cpi_all_sa`, `invd macro gdp-snapshot`, `invd macro labor --series initial_claims_sa`, `invd macro yield-curve-snapshot` |
-| Fiscal periods, single dividend payments | `invd companies fiscal-periods`, `invd dividends` |
-| Fund profile, holdings, weights (ETFs, closed-end funds) | `invd funds get\|holdings\|weights`, `invd funds list --type etf` |
+| Fiscal periods | `invd companies fiscal-periods` |
 | Selectable stored statement renderings | `invd filings financials AAPL --basis as_reported --period annual --all` |
 | Debt maturity schedules a company printed in its 10-K / 10-Q filings | `invd financials debt-schedules AAPL -p annual` |
 | Ratios, growth, CAGR | `invd metrics ratios\|growth\|cagr` |
@@ -61,16 +68,14 @@ whatever tools it lists, or the CLI.
 | Form 3/4/5 insider holdings (by company or by insider) | `invd insider-trades holdings`, `--owner <cik>` |
 | Latest reported insider positions and observations | `invd insider-trades positions AAPL` |
 | Find an insider by name; an insider's valued portfolio, its changes and time-weighted performance | `invd insider-trades insiders jobs`, `insider-trades portfolio <cik\|name> --as-of`, `insider-trades changes`, `insider-trades performance` |
-| Trades of members of Congress (STOCK Act), their estimated portfolios and performance | `invd politicians trades P000197`, `politicians portfolio nancy-pelosi --as-of 2026-01-02`, `politicians performance` |
+| Estimated portfolios and performance of members of Congress | `politicians portfolio nancy-pelosi --as-of 2026-01-02`, `politicians performance` |
 | Holders above 5 % (Schedule 13D activist / 13G passive), the amendment chain, the market's filings of one week | `invd ownership beneficial`, `--filer <cik>`, `--type`, `--no-current`; without a company or `--filer`: the last 7 days |
 | Planned insider sales (Form 144) and the Form 4 sales matching them (`executed_trades`) | `invd ownership sale-notices`, `--owner <cik>`; without a company or `--owner`: the last 7 days |
 | Grouped search across earnings calls or SEC filings (one row per event/accession) and cross-source evidence | `invd discovery transcripts`, `invd discovery filings`, `invd discovery evidence` |
-| News items, text, announcements, news search | `invd news list` (omit company for the seven-day market window), `invd news get\|text\|announcements`, `invd search news` |
 | Account and usage | `invd me show\|usage` |
-| Check alert subjects before creating a rule | `invd alerts resolve-subjects --body '{…}'` |
 | Valid values with their ids (metrics, sections, forms, event types, KPIs, alert types …) | `invd catalog metrics`, `invd catalog sections --form 10-K`, `invd catalog event-types`, `invd catalog forms`, `invd catalog document-kinds`, `invd catalog exchanges`, `invd catalog sectors`, … |
-| Read alerts, their events, webhooks and end users | `invd alerts list\|get`, `invd alert-events list\|get\|tail`, `invd webhooks list\|get\|deliveries`, `invd alert-users list\|get`, `invd me alert-user-defaults-get` |
-| Change alerts, end users or an existing webhook (after the user approved) | `--dry-run` first, then `invd alerts create\|update\|pause\|resume`, `invd alert-users update\|pause\|resume`, `invd me alert-user-defaults-update`; what only the user runs is below |
+| Alert end users and their defaults | `invd alert-users list\|get`, `invd me alert-user-defaults-get` |
+| Change end users or an existing webhook (after the user approved) | `--dry-run` first, then `invd alert-users update\|pause\|resume`, `invd me alert-user-defaults-update`; what only the user runs is below |
 | Hosted chartlang scripts, indicator templates | `invd scripts list\|get\|upload\|delete`, `invd script-versions list`, `invd alert-templates list` |
 | Any other operation | `invd api GET /v1/…` |
 

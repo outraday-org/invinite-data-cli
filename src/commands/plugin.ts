@@ -162,11 +162,11 @@ export const RUNTIMES: Record<Runtime, RuntimeConfig> = {
 };
 
 /**
- * The skills of MCP server 3.x that 4.0.0 no longer serves (plugin 0.68.0 and earlier installed them). Their names are
+ * The skills of MCP server 3.x that 4.0.0 no longer serves (plugin 0.68.0 and earlier installed them;
+ * `alert-setup` is served and shipped again since 4.2.0). Their names are
  * common words, so a folder is removed only when its `SKILL.md` carries the footer of a vendored copy.
  */
 export const RETIRED_SKILLS: Readonly<Record<string, readonly string[]>> = {
-  'alert-setup': [],
   'compare-companies': [],
   'earnings-preview': [],
   'financial-research': [],

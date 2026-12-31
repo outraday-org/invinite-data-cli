@@ -16,8 +16,8 @@ import {
 
 const SOURCE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../claude-plugin');
 
-/** The three skill folders the plugin ships: two vendored from invinite-data-api + the CLI skill. */
-const SKILLS = ['analyze-earnings-call', 'analyze-filing', 'invinite-data-cli'];
+/** The four skill folders the plugin ships: three vendored from invinite-data-api + the CLI skill. */
+const SKILLS = ['alert-setup', 'analyze-earnings-call', 'analyze-filing', 'invinite-data-cli'];
 
 const SKILL_FILES = pluginSkillFiles(SOURCE_DIR);
 
@@ -49,7 +49,7 @@ describe('plugin install / uninstall', () => {
     fs.rmSync(path.dirname(target), { recursive: true, force: true });
   });
 
-  it('ships the three skill folders with their references and no commands', () => {
+  it('ships the four skill folders with their references and no commands', () => {
     expect([...new Set(SKILL_FILES.map(file => file.split('/')[1]))]).toEqual(SKILLS);
     expect(SKILL_FILES).toContain('skills/invinite-data-cli/references/commands.md');
     expect(fs.existsSync(path.join(SOURCE_DIR, 'commands'))).toBe(false);

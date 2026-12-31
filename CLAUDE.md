@@ -1,5 +1,8 @@
 # invinite-data-cli (`invd`)
 
+CLI **22.5.0 / plugin 0.71.0** follow Data MCP server 4.2.0 (19 data tools and 4 alert tools; skills `alert-setup`,
+`analyze-earnings-call`, `analyze-filing`; `alert-setup` left `RETIRED_SKILLS`) and the Data API contract of that release.
+
 CLI **22.4.0 / plugin 0.70.0** follow Data MCP server 4.1.1 (thirteen tools, two skills unchanged) and the Data API
 contract of that release.
 

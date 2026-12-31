@@ -26,6 +26,12 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 22.5.0
+
+CLI 22.5.0 and plugin 0.71.0 follow Data MCP server 4.2.0: nineteen data tools (news, funds, dividends, IPOs, macro series
+and Congress trades are back) and, on the public address, four alert tools. The plugin ships the `alert-setup` skill again,
+so it has four skills. No command or flag changed.
+
 ## Changes in 22.4.0
 
 CLI 22.4.0 and plugin 0.70.0 follow Data MCP server 4.1.0 and 4.1.1 (insider rows say what each transaction is: only
@@ -1541,9 +1547,9 @@ invd plugin install --all --global
 invd plugin uninstall --all --global
 ```
 
-Re-run the install to update. The plugin bundles three skills and the data agent:
+Re-run the install to update. The plugin bundles four skills and the data agent:
 
-- `analyze-earnings-call` and `analyze-filing`: a pinned copy of the skills the Data API's MCP server serves (written in
+- `alert-setup`, `analyze-earnings-call` and `analyze-filing`: a pinned copy of the skills the Data API's MCP server serves (written in
   MCP tool terms); a host that loads skills from the connector offers the same ones.
 - `invinite-data-cli`: the CLI skill — the MCP ↔ CLI mapping, every data family the MCP server does not serve, grammar,
   output flags, exit codes and `references/commands.md` (one example per command).
@@ -1551,15 +1557,15 @@ Re-run the install to update. The plugin bundles three skills and the data agent
 
 | Runtime | Installs |
 |---|---|
-| Claude Code | `skills/<name>/…` for all three skills (with `references/`), `agents/invinite-data.md` |
-| Codex | `skills/<name>/…` for all three skills (as shipped; the CLI skill without `allowed-tools`) |
-| Copilot | `skills/<name>/…` for all three skills (as shipped; the CLI skill without `allowed-tools`) |
-| OpenCode (global only) | `command/invinite-data-cli.md` (the CLI skill with the command reference appended: a command file cannot carry `references/`), `command/analyze-earnings-call.md` (its last line points at `/invinite-data-cli`), `agents/invinite-data.md`; `analyze-filing` is not installed there |
+| Claude Code | `skills/<name>/…` for all four skills (with `references/`), `agents/invinite-data.md` |
+| Codex | `skills/<name>/…` for all four skills (as shipped; the CLI skill without `allowed-tools`) |
+| Copilot | `skills/<name>/…` for all four skills (as shipped; the CLI skill without `allowed-tools`) |
+| OpenCode (global only) | `command/invinite-data-cli.md` (the CLI skill with the command reference appended: a command file cannot carry `references/`), `command/analyze-earnings-call.md` (its last line points at `/invinite-data-cli`), `agents/invinite-data.md`; `alert-setup` and `analyze-filing` are not installed there |
 
 `install` and `uninstall` also remove what plugin 0.21.0 and earlier wrote and this version no longer ships:
 `commands/financial-research.md` and `commands/analyze-earnings-call.md` (Claude Code),
 `skills/invinite-financial-research/SKILL.md` and `skills/invinite-analyze-earnings-call/SKILL.md` (Codex, Copilot).
-They also remove the eight skills retired in plugin 0.69.0, each only when its `SKILL.md` still ends with the footer of
+They also remove the seven skills retired in plugin 0.69.0 (of the eight, `alert-setup` ships again since 0.71.0), each only when its `SKILL.md` still ends with the footer of
 the installed copy, so a skill of your own with the same name stays.
 
 `claude-plugin/` is the single source of these files. In this repository the skill folders under `.claude/skills/` are
