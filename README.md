@@ -26,6 +26,14 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 22.5.1
+
+Plugin 0.71.1: the CLI skill says which MCP server versions have the bulk export (`export_dataset` from 4.3.0 on; with
+an older server use `invd bulk export`). No command or flag changed.
+
+22.5.1 also adopts the Data API 21.5.0 contract (help texts only): `invd ipos list` has one entry per IPO, also when the
+company filed several SEC registrations for it, and an `ipo_id` handed out earlier keeps answering with the current one.
+
 ## Changes in 22.5.0
 
 CLI 22.5.0 and plugin 0.71.0 follow Data MCP server 4.2.0: nineteen data tools (news, funds, dividends, IPOs, macro series
@@ -302,7 +310,7 @@ invd filings ASML --form 20-F --limit 1 --json
 invd financials SPOT -p quarterly --view detailed --json
 invd filings SPOT --form 6-K --limit 5 --json
 invd metrics explain "0000320193|is_eps_basic|quarterly|2026|4" --as-of 2026-11-01 --json
-invd ipos financials r-0001234567-333-299903 --statement income --basis standardized --reported-only --with-formula --json
+invd ipos financials r-0002137779-333-299912 --statement income --basis standardized --reported-only --with-formula --json
 ```
 
 ## Grouped Screen filters (`where`)
@@ -1247,18 +1255,21 @@ filing): name the publisher and link the source whenever you show a headline or 
 
 ### Pre-IPO financial statements
 
-List IPOs and take an `ipo_id` from the results, not a ticker. Replace the illustrative offering ID and filing
-accession below with values from that offering. `has_financials` is `true` for available structured statements,
+List IPOs and take an `ipo_id` from the results, not a ticker. Replace the example offering ID and filing
+accession below with values from your offering. `has_financials` is `true` for available structured statements,
 `false` for confirmed absence, and `null` or omitted when availability is not established.
 
 ```bash
 invd ipos list --stage registered --json ipo_id,issuer_name,has_financials
-invd ipos get r-0001234567-333-299903 --json
-invd ipos financials r-0001234567-333-299903 --statement income --json
-invd ipos financials r-0001234567-333-299903 --statement income --basis standardized --reported-only --with-formula --json
-invd ipos financials r-0001234567-333-299903 --statement balance --filing 0001234567-26-000001 --json
-invd ipos financials r-0001234567-333-299903 --statement income --as-of 2026-06-01 --json
+invd ipos get r-0002137779-333-299912 --json
+invd ipos financials r-0002137779-333-299912 --statement income --json
+invd ipos financials r-0002137779-333-299912 --statement income --basis standardized --reported-only --with-formula --json
+invd ipos financials r-0002137779-333-299912 --statement balance --filing 0001193125-26-452284 --json
+invd ipos financials r-0002137779-333-299912 --statement income --as-of 2026-12-01 --json
 ```
+
+One IPO is one entry, also when the company filed several SEC registrations for it; an `ipo_id` handed out earlier
+keeps answering with the current one, and the statements of an entry are those of its main registration.
 
 The command serves structured registration statements as filed, with calendar period dates, source accessions and
 forms, and no fiscal labels. `period_kind` distinguishes an instant from a duration even when `period_start` is null.

@@ -1,5 +1,10 @@
 # invinite-data-cli (`invd`)
 
+CLI **22.5.1 / plugin 0.71.1** correct the CLI skill's bulk line (`export_dataset` is in the MCP from 4.3.0 on, not in 4.0 to 4.2).
+22.5.1 also adopts the Data API **21.5.0** contract (tag `deploy/4.2.3` of invinite-data-api, spec SHA-256 `3ae894aa…`,
+producer revision `c6da9315`; backend `tasks/one-row-per-ipo/` task 4): descriptions only (one entry per IPO, ids of merged
+entries keep answering, the filing search's `matches.cap`), no command or flag changed. The skills pin is unchanged.
+
 CLI **22.5.0 / plugin 0.71.0** follow Data MCP server 4.2.0 (19 data tools and 4 alert tools; skills `alert-setup`,
 `analyze-earnings-call`, `analyze-filing`; `alert-setup` left `RETIRED_SKILLS`) and the Data API contract of that release.
 

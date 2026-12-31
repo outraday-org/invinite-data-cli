@@ -264,7 +264,7 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   `invd guidance kpis NVDA --event <event_id>`.
 - **Files**: `--save <file>` stores what a response points to (transcript PDF, audio, news PDF, investor document),
   size and SHA-256 verified. Never pass it unless the user asked for a file.
-- **Bulk data** (all plans; `metrics` exports map to MCP `export_dataset`; ready-made SEC bulk files are CLI/REST/SDK only):
+- **Bulk data** (all plans; the MCP server has the exports as `export_dataset` from version 4.3.0; ready-made SEC bulk files are CLI, REST and SDK only):
   `invd bulk export --dataset metrics --columns "*" --out .`, `invd bulk export --update metrics.csv`, `invd bulk files --dataset f13 --kind parsed`, `invd bulk download <file_id> --out <dir>`, `invd bulk export --dataset f13 --company AAPL --from 2026-01-01 --to 2026-06-30 --out <dir>` (`--out` / `--save` imply `--wait`, polling starts at 2 s).
   Exports cost 1 credit per 1,000 values (min 5; 0 for an empty update) and ready-made SEC files cost 1 credit per MB.
   The signed download URL is a **1-hour** credential and prints as `<hidden: …>`; never use `--print-url` (or `invd api` on a download path) to put it in an answer. Export files are kept for **24 hours** (re-issuing a link for a paid file is free).
