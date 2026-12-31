@@ -1,5 +1,9 @@
 # invinite-data-cli (`invd`)
 
+CLI **22.5.2 / plugin 0.72.0** follow Data MCP server 4.2.3: skills pinned to `deploy/4.2.3` (`22c31692`), where
+`analyze-earnings-call` is gone (owner decision 24 of backend `tasks/lean-mcp-and-api-answers/`); it is in
+`RETIRED_SKILLS`, its OpenCode command in `RETIRED_OPENCODE_COMMAND`. No command or flag changed.
+
 CLI **22.5.1 / plugin 0.71.1** correct the CLI skill's bulk line (`export_dataset` is in the MCP from 4.3.0 on, not in 4.0 to 4.2).
 22.5.1 also adopts the Data API **21.5.0** contract (tag `deploy/4.2.3` of invinite-data-api, spec SHA-256 `3ae894aa…`,
 producer revision `c6da9315`; backend `tasks/one-row-per-ipo/` task 4): descriptions only (one entry per IPO, ids of merged
@@ -553,7 +557,7 @@ terminal on stderr, or with `INVD_NO_UPDATE_NOTIFIER`.
 
 ## The plugin's skills: vendored, generated, gated
 
-- **The ten Data skills are vendored, never hand-edited.** `invinite-data-api` `src/skills/` (served by its MCP
+- **The Data skills are vendored, never hand-edited.** `invinite-data-api` `src/skills/` (served by its MCP
   server, guarded there against the tool roster) is the source of `claude-plugin/skills/<name>/` for every folder but
   `invinite-data-cli`. Only `pnpm skills:import -- --from ../invinite-data-api --rev <committed sha>`
   (`scripts/import-skills.ts`) writes them: it reads the revision with `git ls-tree` / `git show` (never the API's
@@ -578,10 +582,10 @@ terminal on stderr, or with `INVD_NO_UPDATE_NOTIFIER`.
   positionals included): an unknown command, flag or stray positional fails. `invinite`'s docs read this repo only
   through its committed snapshot (`pnpm reference:export`, rerun after a command change).
 - **The installer** (`src/commands/plugin.ts`, also `agent-setup`): `installPlan` walks `claude-plugin/skills/` once and
-  both `install` and `installedPaths` (what `uninstall` removes) read it. Claude / Codex / Copilot get the eleven
+  both `install` and `installedPaths` (what `uninstall` removes) read it. Claude / Codex / Copilot get the skill
   folders (byte-equal; Codex / Copilot drop only the CLI skill's `allowed-tools`); OpenCode (global only) gets
-  `command/invinite-data-cli.md` (the CLI skill with `references/commands.md` appended) and
-  `command/analyze-earnings-call.md` (its footer pointing at the `/invinite-data-cli` command) plus the agent. Uninstall
+  `command/invinite-data-cli.md` (the CLI skill with `references/commands.md` appended) plus the agent. A skill the
+  server drops goes into `RETIRED_SKILLS`, so both verbs remove the installed copy (footer checked). Uninstall
   prunes emptied folders below the runtime's directory, never the directory itself. `LEGACY_PATHS` lists the exact files plugin 0.21.0 wrote and this
   one no longer ships (removed on install and uninstall; never a glob).
 - **Dev links**: `.claude/skills/<name>` are directory links into `claude-plugin/skills/`; `.codex/skills/`,

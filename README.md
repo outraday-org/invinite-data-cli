@@ -26,6 +26,13 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 22.5.2
+
+Plugin 0.72.0 follows Data MCP server 4.2.3: the server no longer serves the skill `analyze-earnings-call` (since 4.2.1
+one `get_event` call answers the whole call), so the plugin ships three skills. `invd plugin install` and `uninstall`
+remove the installed copy, the OpenCode command included; a skill or command of your own with that name stays. No
+command or flag changed.
+
 ## Changes in 22.5.1
 
 Plugin 0.71.1: the CLI skill says which MCP server versions have the bulk export (`export_dataset` from 4.3.0 on; with
@@ -1558,9 +1565,9 @@ invd plugin install --all --global
 invd plugin uninstall --all --global
 ```
 
-Re-run the install to update. The plugin bundles four skills and the data agent:
+Re-run the install to update. The plugin bundles three skills and the data agent:
 
-- `alert-setup`, `analyze-earnings-call` and `analyze-filing`: a pinned copy of the skills the Data API's MCP server serves (written in
+- `alert-setup` and `analyze-filing`: a pinned copy of the skills the Data API's MCP server serves (written in
   MCP tool terms); a host that loads skills from the connector offers the same ones.
 - `invinite-data-cli`: the CLI skill — the MCP ↔ CLI mapping, every data family the MCP server does not serve, grammar,
   output flags, exit codes and `references/commands.md` (one example per command).
@@ -1568,25 +1575,26 @@ Re-run the install to update. The plugin bundles four skills and the data agent:
 
 | Runtime | Installs |
 |---|---|
-| Claude Code | `skills/<name>/…` for all four skills (with `references/`), `agents/invinite-data.md` |
-| Codex | `skills/<name>/…` for all four skills (as shipped; the CLI skill without `allowed-tools`) |
-| Copilot | `skills/<name>/…` for all four skills (as shipped; the CLI skill without `allowed-tools`) |
-| OpenCode (global only) | `command/invinite-data-cli.md` (the CLI skill with the command reference appended: a command file cannot carry `references/`), `command/analyze-earnings-call.md` (its last line points at `/invinite-data-cli`), `agents/invinite-data.md`; `alert-setup` and `analyze-filing` are not installed there |
+| Claude Code | `skills/<name>/…` for all three skills (with `references/`), `agents/invinite-data.md` |
+| Codex | `skills/<name>/…` for all three skills (as shipped; the CLI skill without `allowed-tools`) |
+| Copilot | `skills/<name>/…` for all three skills (as shipped; the CLI skill without `allowed-tools`) |
+| OpenCode (global only) | `command/invinite-data-cli.md` (the CLI skill with the command reference appended: a command file cannot carry `references/`), `agents/invinite-data.md`; `alert-setup` and `analyze-filing` are not installed there |
 
 `install` and `uninstall` also remove what plugin 0.21.0 and earlier wrote and this version no longer ships:
 `commands/financial-research.md` and `commands/analyze-earnings-call.md` (Claude Code),
 `skills/invinite-financial-research/SKILL.md` and `skills/invinite-analyze-earnings-call/SKILL.md` (Codex, Copilot).
 They also remove the seven skills retired in plugin 0.69.0 (of the eight, `alert-setup` ships again since 0.71.0), each only when its `SKILL.md` still ends with the footer of
-the installed copy, so a skill of your own with the same name stays.
+the installed copy, so a skill of your own with the same name stays. The same holds for `analyze-earnings-call`, retired
+in plugin 0.72.0 (in OpenCode: `command/analyze-earnings-call.md`).
 
 `claude-plugin/` is the single source of these files. In this repository the skill folders under `.claude/skills/` are
 symlinks into `claude-plugin/skills/`, and `.codex/skills/`, `.cursor/skills/` and `.agent/skills/` link to those; the
 agent links the same way (`.codex/agents/invinite-data.toml` wraps it for Codex). The Claude plugin directory
 (`claude --plugin-dir /path/to/invinite-data-cli/claude-plugin`) carries the same skills and agent, and its `.mcp.json`
-connects the MCP server. Ask for a workflow in your own words ("analyze NVDA's latest earnings call", "what are the new
+connects the MCP server. Ask for a workflow in your own words ("alert me when NVDA files an 8-K", "what are the new
 risk factors in Apple's 10-K") and the matching skill loads; in Claude Code it can
-also be called by name (`/analyze-earnings-call NVDA` after `invd plugin install`,
-`/invinite-financial-data:analyze-earnings-call NVDA` from the plugin directory).
+also be called by name (`/analyze-filing AAPL` after `invd plugin install`,
+`/invinite-financial-data:analyze-filing AAPL` from the plugin directory).
 
 ### Shell completion
 

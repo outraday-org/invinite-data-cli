@@ -61,7 +61,7 @@ export function pluginSkillFiles(sourceDir: string): string[] {
  * read it, so they cannot drift. Claude: the skill folders as they are + the agent. Codex / Copilot: the same folders,
  * byte-equal except the CLI skill's `SKILL.md`, whose `allowed-tools` they do not read (stripped). OpenCode (global only) takes single
  * command files: the CLI skill with its command reference appended (a flattened command cannot carry `references/`),
- * the `analyze-earnings-call` skill, and the agent.
+ * and the agent.
  */
 export function installPlan(runtime: Runtime, sourceDir: string): PlannedFile[] {
   const skills = pluginSkillFiles(sourceDir);
@@ -81,11 +81,6 @@ export function installPlan(runtime: Runtime, sourceDir: string): PlannedFile[] 
           transform: content => `${transformForOpenCode(content).split(COMMANDS_LINK).join('the command reference at the end of this file')}\n${reference}`,
         },
         { from: AGENT, to: AGENT, transform: transformAgentForOpenCode },
-        {
-          from: 'skills/analyze-earnings-call/SKILL.md',
-          to: 'command/analyze-earnings-call.md',
-          transform: content => transformForOpenCode(content).split(VENDORED_SKILL_FOOTER).join(OPENCODE_FOOTER),
-        },
       ];
     }
   }
@@ -162,11 +157,13 @@ export const RUNTIMES: Record<Runtime, RuntimeConfig> = {
 };
 
 /**
- * The skills of MCP server 3.x that 4.0.0 no longer serves (plugin 0.68.0 and earlier installed them;
- * `alert-setup` is served and shipped again since 4.2.0). Their names are
- * common words, so a folder is removed only when its `SKILL.md` carries the footer of a vendored copy.
+ * The skills the MCP server no longer serves: those of 3.x that 4.0.0 dropped (plugin 0.68.0 and earlier installed
+ * them; `alert-setup` is served and shipped again since 4.2.0) and `analyze-earnings-call`, gone since 4.2.1 (plugin
+ * 0.71.1 and earlier). Their names are common words, so a folder is removed only when its `SKILL.md` carries the footer
+ * of a vendored copy.
  */
 export const RETIRED_SKILLS: Readonly<Record<string, readonly string[]>> = {
+  'analyze-earnings-call': [],
   'compare-companies': [],
   'earnings-preview': [],
   'financial-research': [],
@@ -176,9 +173,20 @@ export const RETIRED_SKILLS: Readonly<Record<string, readonly string[]>> = {
   'what-changed-since-last-report': [],
 };
 
+/** The one retired skill OpenCode installed, as a command file; removed only while it carries the installed footer. */
+const RETIRED_OPENCODE_COMMAND = 'command/analyze-earnings-call.md';
+
 /** Removes the vendored copies of the retired skills below `targetDir`; returns how many files were removed. */
 function removeRetiredSkills(runtime: Runtime, targetDir: string, skipped: string[]): number {
-  if (runtime === 'opencode') return 0;
+  if (runtime === 'opencode') {
+    const file = path.join(targetDir, RETIRED_OPENCODE_COMMAND);
+    if (!fs.existsSync(file) || !fs.readFileSync(file, 'utf-8').includes(OPENCODE_FOOTER)) return 0;
+    if (throughSymlink(targetDir, RETIRED_OPENCODE_COMMAND)) {
+      skipped.push(RETIRED_OPENCODE_COMMAND);
+      return 0;
+    }
+    return removeFile(targetDir, RETIRED_OPENCODE_COMMAND) ? 1 : 0;
+  }
   let removed = 0;
   for (const [skill, references] of Object.entries(RETIRED_SKILLS)) {
     const main = `skills/${skill}/SKILL.md`;

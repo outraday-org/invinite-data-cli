@@ -9,7 +9,7 @@ allowed-tools: Bash(invd *)
 The `invd` CLI reaches the same Data API as the Invinite Data MCP tools and bills the same account. The MCP server
 (4.2) serves earnings calls, SEC filings, companies and funds, statements, XBRL facts, the screener, ownership,
 dividends, IPOs, macro series, Congress trades, news and alerts; everything else the API offers is reached with this CLI. The
-other Invinite skills (`alert-setup`, `analyze-earnings-call`, `analyze-filing`) are written in MCP tool terms: when you work through the CLI, follow
+other Invinite skills (`alert-setup`, `analyze-filing`) are written in MCP tool terms: when you work through the CLI, follow
 them and translate each tool with the first table below.
 Read [references/commands.md](references/commands.md) for one example of every command.
 

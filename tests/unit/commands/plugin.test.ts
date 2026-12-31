@@ -16,14 +16,14 @@ import {
 
 const SOURCE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../claude-plugin');
 
-/** The four skill folders the plugin ships: three vendored from invinite-data-api + the CLI skill. */
-const SKILLS = ['alert-setup', 'analyze-earnings-call', 'analyze-filing', 'invinite-data-cli'];
+/** The three skill folders the plugin ships: two vendored from invinite-data-api + the CLI skill. */
+const SKILLS = ['alert-setup', 'analyze-filing', 'invinite-data-cli'];
 
 const SKILL_FILES = pluginSkillFiles(SOURCE_DIR);
 
 const EXPECTED: Record<Runtime, string[]> = {
   claude: [...SKILL_FILES, 'agents/invinite-data.md'].sort(),
-  opencode: ['agents/invinite-data.md', 'command/analyze-earnings-call.md', 'command/invinite-data-cli.md'],
+  opencode: ['agents/invinite-data.md', 'command/invinite-data-cli.md'],
   codex: SKILL_FILES,
   copilot: SKILL_FILES,
 };
@@ -49,7 +49,7 @@ describe('plugin install / uninstall', () => {
     fs.rmSync(path.dirname(target), { recursive: true, force: true });
   });
 
-  it('ships the four skill folders with their references and no commands', () => {
+  it('ships the three skill folders with their references and no commands', () => {
     expect([...new Set(SKILL_FILES.map(file => file.split('/')[1]))]).toEqual(SKILLS);
     expect(SKILL_FILES).toContain('skills/invinite-data-cli/references/commands.md');
     expect(fs.existsSync(path.join(SOURCE_DIR, 'commands'))).toBe(false);
@@ -91,11 +91,28 @@ describe('plugin install / uninstall', () => {
     expect(command).toMatch(/^---\ndescription: .+\ntools: shell\(invd \*\)\n---\n/);
     expect(command).not.toContain('](references/commands.md)');
     expect(command).toContain('<!-- invd:commands:start -->');
-    const analyze = read(path.join(target, 'command/analyze-earnings-call.md'));
-    expect(analyze).toMatch(/^---\ndescription: .+\n---\n\n# Analyze an earnings call/);
-    // OpenCode has no skills: the vendored footer points at the /invinite-data-cli command instead.
-    expect(analyze).toContain('use the `/invinite-data-cli` command');
-    expect(analyze).not.toContain('load the `invinite-data-cli` skill');
+  });
+
+  it('opencode removes the earnings-call command of plugin 0.71.1 and keeps a command of your own', () => {
+    const file = path.join(target, 'command/analyze-earnings-call.md');
+    const write = (content: string) => {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, content);
+    };
+    const installed = 'old\n\nWithout a connected Invinite Data MCP server, use the `/invinite-data-cli` command: it maps every tool named here to an `invd` command.\n';
+
+    write(installed);
+    RUNTIMES.opencode.install(SOURCE_DIR, target);
+    expect(filesUnder(target)).toEqual(EXPECTED.opencode);
+
+    write(installed);
+    expect(uninstallRuntime('opencode', target, SOURCE_DIR)).toBe(EXPECTED.opencode.length + 1);
+    expect(filesUnder(target)).toEqual([]);
+
+    write('mine');
+    RUNTIMES.opencode.install(SOURCE_DIR, target);
+    uninstallRuntime('opencode', target, SOURCE_DIR);
+    expect(read(file)).toBe('mine');
   });
 
   it('never writes or deletes through a symlinked skill folder (a checkout\'s dev links, a dotfiles repo)', () => {
