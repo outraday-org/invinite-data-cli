@@ -26,6 +26,29 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 22.6.0
+
+An alert on automatic support / resistance zones is not evaluated while its instrument has too few closed bars. It stays
+`active`, and until now nothing said so. `invd alerts create`, `update`, `get` and `resume` now print one line on stderr:
+
+```text
+note: not evaluated yet: 29 of 277 bars of history. The alert starts by itself once the bars exist.
+```
+
+`invd alerts list` prints one line with the number of waiting alerts (with `--all`, over every page). `--json`, `--jsonl`,
+CSV and `--jq` print no note; the alert object has the new field `hold` (`reason`, `required_bars`, `available_bars`,
+`checked_at`), a new column in CSV. `hold: null` does not promise enough history: after a create or a changed condition the
+next bar close can still set it. On any status but `active` the value can be old.
+
+Also in this release, from the Data API 21.5.1 to 21.7.1:
+
+- New command `invd insider-trades summary AAPL`: the insider transactions of a period (default: 12 months) summed per
+  person and transaction code, by company or `--owner`, `--kind purchase,sale`. The table has one line per person and code.
+- `invd insider-trades list`: `--transaction-date-gte` / `-lte` count a row without a trade day by its filing's
+  `period_of_report`; such rows were left out before.
+- Plugin 0.73.0: the `alert-setup` skill explains the wait; the CLI skill and the data agent name the tools of Data MCP
+  server 4.5.
+
 ## Changes in 22.5.3
 
 The CLI carries the Data API 21.5.1 contract: a proven resale by a listed company is no entry of the IPO list.
@@ -838,7 +861,7 @@ Commands are noun-verb over the API's groups:
 | `guidance` | guidance items (numeric and statements), KPI mentions, KPI series (`guidance kpi-series`) and reported non-GAAP figures with their reconciliation (`guidance non-gaap`) |
 | `people` | executives and analysts, and who took part in which event |
 | `holders` | who holds ONE stock or fund: `--source 13f` (13F managers), `nport` (funds' N-PORT reports), `issuer_file` (ETF issuer files), `13dg` (current 13D / 13G holders above 5 %), or without `--source` an overview with one section per source; `holders changes` = 13F quarter-over-quarter changes |
-| `insider-trades` | Form 4 transactions (trade date, owner CIK, derivative and 10b5-1 flags where the SEC Form 3/4/5 dataset has them), historical Form 3/4/5 holdings (`insider-trades holdings`), and latest reported positions (`insider-trades positions`), by company or insider (`--owner`) |
+| `insider-trades` | Form 4 transactions (trade date, owner CIK, derivative and 10b5-1 flags where the SEC Form 3/4/5 dataset has them), historical Form 3/4/5 holdings (`insider-trades holdings`), latest reported positions (`insider-trades positions`), and the sums of a period per person and transaction code (`insider-trades summary`), by company or insider (`--owner`) |
 | `politicians` | members of Congress (STOCK Act): `politicians list`, `get`, `trades` (the newest across Congress without a politician), `portfolio --as-of` (estimated from filed ranges) and `performance` (estimated index); each trade row has `returns_after` |
 | `ownership` | Schedule 13D / 13G filings of holders above 5 % (`ownership beneficial`, by company, by reporting person with `--filer`, or the whole market's filings of one week) and Form 144 notices of planned insider sales with their matching Form 4 sales (`ownership sale-notices`, by company, by seller with `--owner`, or market-wide for one week) |
 | `investor-documents` | company-published documents (annual reports, decks, letters) |
@@ -1429,6 +1452,7 @@ When supplied, `latest_processed_filing_date` is labelled **Latest processed fil
 It is a maximum successful filing date, not a completeness boundary. A holders overview labels that date only
 beside its 13F section; quarter-wide partial coverage does not prove that one selected security is missing holders.
 Research views suppress legacy unproven `through` labels; other sources retain genuine complete-through boundaries.
+An `active` alert that waits for bars of history (`hold`) gets one stderr note on a table or plain answer; machine output has the field only.
 A 13F range (`--period-end-gte` / `--period-end-lte`) adds one stderr note: how many quarters (or compared quarter
 pairs) it covers and every one that is not complete (`unavailable — the store holds no 13F data for this quarter`,
 `still processing`, …); a pair with a missing side reads `comparison unavailable` and has no change rows. A row's

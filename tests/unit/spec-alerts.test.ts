@@ -292,3 +292,89 @@ describe('typed event output and catalogs', () => {
     if (action === 'alert-types') expect(output.at(-1)).toContain('type\tname\tfamily\tcoverage');
   });
 });
+
+describe('alerts that wait for bars of history (`hold`)', () => {
+  const hold = { reason: 'insufficient_history', required_bars: 277, available_bars: 29, checked_at: '2027-01-01T04:05:47.321Z' };
+  const alert = (fields: Record<string, unknown> = {}) => ({ id: 'alt_1', type: 'indicator', status: 'active', fire_count: 0, hold, ...fields });
+  const note = 'note: not evaluated yet: 29 of 277 bars of history. The alert starts by itself once the bars exist.';
+  const answer = (...bodies: unknown[]) => { for (const body of bodies) vi.mocked(fetch).mockResolvedValueOnce(json(body)); };
+
+  it.each([
+    ['get', ['get', 'alt_1']],
+    ['create', ['create', '--body', '{"type":"halt","condition":{}}']],
+    ['update', ['update', 'alt_1', '--body', '{"metadata":{}}']],
+    ['resume', ['resume', 'alt_1']],
+  ])('alerts %s names both counts on stderr and succeeds', async (_action, args) => {
+    for (const format of ['table', 'plain']) {
+      errors = [];
+      answer(alert());
+      await run('alerts', ...args, '--output', format);
+      expect(errors).toEqual([note]);
+      expect(output.at(-1)).toContain('alt_1');
+      expect(output.join('\n')).not.toContain('hold');
+    }
+    expect(process.exit).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['null', { hold: null }],
+    ['missing (an older API)', { hold: undefined }],
+    ['stored on a paused alert', { status: 'paused' }],
+    ['stored on a disabled alert', { status: 'disabled' }],
+    ['malformed', { hold: 'yes' }],
+    ['without a reason', { hold: { required_bars: 2, available_bars: 1 } }],
+  ])('prints nothing for a hold that is %s', async (_case, fields) => {
+    answer(alert(fields), page([alert(fields)]));
+    await run('alerts', 'get', 'alt_1', '--plain');
+    await run('alerts', 'list', '--plain');
+    expect(errors).toEqual([]);
+  });
+
+  it('pause prints nothing, whatever the answer holds', async () => {
+    answer(alert());
+    await run('alerts', 'pause', 'alt_1', '--plain');
+    expect(errors).toEqual([]);
+  });
+
+  it('names an unknown reason, and a known one without counts, without numbers', async () => {
+    answer(alert({ hold: { ...hold, reason: 'market_data_gap' } }), alert({ hold: { reason: 'insufficient_history' } }));
+    await run('alerts', 'get', 'alt_1', '--plain');
+    await run('alerts', 'get', 'alt_1', '--plain');
+    expect(errors).toEqual(['note: not evaluated yet (market data gap).', 'note: not evaluated yet (insufficient history).']);
+  });
+
+  it.each([['--json'], ['--output', 'jsonl'], ['--output', 'csv'], ['--jq', '.hold']])('machine output %s has the field and no note', async (...flags) => {
+    answer(alert(), page([alert()]));
+    await run('alerts', 'get', 'alt_1', ...flags);
+    expect(output.join('\n')).toContain('insufficient_history');
+    await run('alerts', 'list', ...flags.map(flag => flag === '.hold' ? '.data[].hold' : flag));
+    expect(errors).toEqual([]);
+  });
+
+  it('alerts list counts the waiting active alerts in one line', async () => {
+    const two = [alert(), alert({ id: 'alt_2' }), alert({ id: 'alt_3', hold: null }), alert({ id: 'alt_4', status: 'paused' })];
+    answer(page(two.slice(1)), page(two), page([alert({ hold: null })]), page([alert(), alert({ hold: { ...hold, reason: 'market_data_gap' } })]));
+    for (let index = 0; index < 4; index += 1) await run('alerts', 'list', '--plain');
+    expect(errors).toEqual([
+      'note: 1 alert is not evaluated yet (insufficient history); see "invd alerts get <id>".',
+      'note: 2 alerts are not evaluated yet (insufficient history); see "invd alerts get <id>".',
+      'note: 2 alerts are not evaluated yet (insufficient history, market data gap); see "invd alerts get <id>".',
+    ]);
+  });
+
+  it('alerts list --all counts over every page, once at the end; its machine formats stay silent', async () => {
+    const pages = () => answer({ ...page([alert()]), has_more: true, next_cursor: 'c2' }, page([alert({ id: 'alt_2' })]));
+    for (const format of ['table', 'plain']) {
+      errors = [];
+      pages();
+      await run('alerts', 'list', '--all', '--output', format);
+      expect(errors).toEqual(['note: 2 alerts are not evaluated yet (insufficient history); see "invd alerts get <id>".']);
+    }
+    for (const flags of [['--json'], ['--jsonl'], ['--output', 'csv'], ['--jq', '.data[].id']]) {
+      errors = [];
+      pages();
+      await run('alerts', 'list', '--all', ...flags);
+      expect(errors).toEqual([]);
+    }
+  });
+});

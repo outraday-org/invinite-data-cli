@@ -9,9 +9,9 @@ import { createProgram, loadManifest } from '../../src/cli.js';
 import { setJsonMode } from '../../src/shared/spinner.js';
 
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const TASK9_OPENAPI_SHA256 = '28f3e43e67689235b70945526815dd2e53e542b2b93ed701084052531e123072';
-const TASK9_CONTRACT_SHA256 = 'a6da3dd01d1f08f2ebb8684797e482c8dda4de7f940fd47b9c68727d9dcebacd';
-const TASK9_CONTRACT_FINGERPRINT = 'a5a8932486c9c13b9b34d8796129231910815a0bdc5158fd4fef044110bee66a';
+const TASK9_OPENAPI_SHA256 = '5abad6b9393cb13d972d4183f9f13084ae8a46b728caf8fc186488f85f315b8e';
+const TASK9_CONTRACT_SHA256 = '508bb045ca5a73933aeff3697c8f7c5b58779175d9b647f078dfc8262ccb31be';
+const TASK9_CONTRACT_FINGERPRINT = '8082ad60910b4aa7284e37cb11ce811335617238a6f260b07ec4943fc659b37b';
 
 const sha256File = (path: string): string => createHash('sha256').update(readFileSync(path)).digest('hex');
 
@@ -83,7 +83,7 @@ describe('Discovery contract adoption & build-time digest guard', () => {
 
     const manifest = loadManifest();
     expect(manifest.specSha256).toBe(TASK9_OPENAPI_SHA256);
-    expect(manifest.operations).toHaveLength(189);
+    expect(manifest.operations).toHaveLength(190);
     expect(manifest.groups.find(group => group.name === 'discovery')?.description).toContain('Grouped search');
 
     const byId = new Map(manifest.operations.map(op => [op.operationId, op]));

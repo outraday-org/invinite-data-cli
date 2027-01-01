@@ -29,9 +29,11 @@ import {
 } from './bulk-update.js';
 import { JOB_WAITS, waitForJob } from './job-wait.js';
 import { pick } from './formatters/flatten.js';
+import { alertHoldNote, alertHoldsNote } from './output/alert-hold.js';
 import { batchRefusal, batchResults, batchShape } from './output/batch.js';
 import { runJq } from './output/jq.js';
 import { DEBT_SCHEDULES_LIST, debtScheduleReasonNote } from './output/debt-schedules.js';
+import { INSIDER_SUMMARY } from './output/insider-summary.js';
 import { EVENT_OUTLINE, OUTLINE_NOTE } from './output/outline.js';
 import { portfolioKindOf, portfolioNotes } from './output/portfolio.js';
 import { isPositionsOperation, positionsColumns, positionsEmptyTableNote, positionsNotes, POSITIONS_LIST } from './output/insider-positions.js';
@@ -1166,6 +1168,8 @@ async function streamAll(
   release();
   state.complete();
   if (human) {
+    const holdsNote = alertHoldsNote(operationId, collected);
+    if (holdsNote) console.error(errStyle.yellow(holdsNote));
     const emptyNote = positions && collected.length === 0 ? positionsEmptyTableNote(first.body, positionList) : undefined;
     if (emptyNote) console.error(errStyle.yellow(emptyNote));
     const suppressEmptyTable = settings.format === 'table' && collected.length === 0 && (incompleteManagerQuarter || emptyNote);
@@ -1273,6 +1277,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     ...(portfolioKindOf(operation.operationId) ? { portfolio: portfolioKindOf(operation.operationId)! } : {}),
     ...(plan.screenMatrix ? { screenMatrix: plan.screenMatrix } : {}),
     ...(operation.operationId === 'getNoteDiff' ? { noteDiff: true } : {}),
+    ...(operation.operationId === INSIDER_SUMMARY ? { insiderSummary: true } : {}),
   };
   const first = await apiCall(plan.request);
   const coverageScope = coverageScopeOf(operation, plan.request);
@@ -1305,6 +1310,8 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   if (positions) {
     for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(errStyle.cyan(note));
   }
+  const holdNote = alertHoldNote(operation.operationId, first.body) ?? alertHoldsNote(operation.operationId, rowsOf(first.body));
+  if (human && holdNote) console.error(errStyle.yellow(holdNote));
   if (human && operation.operationId === EVENT_OUTLINE) console.error(errStyle.cyan(OUTLINE_NOTE));
   if (human && portfolioKindOf(operation.operationId) === 'positions') {
     for (const note of portfolioNotes(first.body)) console.error(errStyle.cyan(note));
