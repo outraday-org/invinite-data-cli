@@ -423,6 +423,7 @@ describe('screen filter identity table', () => {
     expect(screen).toBeDefined();
     expect(screen?.body?.variants).toBeUndefined();
     expect(screen?.body?.fields.map(field => field.flag)).toEqual([
+      'companies',
       'basis',
       'filter',
       'columns',
