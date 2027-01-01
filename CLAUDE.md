@@ -1,5 +1,13 @@
 # invinite-data-cli (`invd`)
 
+CLI **22.6.0 / plugin 0.73.0** (invinite `tasks-julian/todo-0/trading-chart-program/alert-history-hold/` task 4) adopt the Data API
+**21.7.1** contract (tag `deploy/4.5.0` of invinite-data-api, `c145e136`, spec SHA-256 `5abad6b9…`; skills pinned there), 190 operations.
+- `Alert.hold`: `src/output/alert-hold.ts` prints one stderr note (table / plain only) for `alerts get / create / update / resume`, and
+  one count line for `alerts list` (`--all`: over every page, at the end). Only an `active` alert counts as held (the value is old on any other
+  status), an unknown `reason` is printed as it came, and `null` prints nothing: it never means "enough history".
+- `insider-trades summary` (`getInsiderTradeSummary`, 21.6.0): the contract's columns name fields of `persons[]`, so the human table is
+  `src/output/insider-summary.ts` (one line per person and code); machine output is the contract object.
+
 CLI **22.5.3** adopts the Data API **21.5.1** contract (tag `deploy/4.3.0` of invinite-data-api, spec SHA-256 `28f3e43e…`,
 producer revision `f2197760`): one description only (a proven resale by a listed company is no entry of the IPO
 list), no command or flag changed; plugin 0.72.0 and the skills pin are unchanged.

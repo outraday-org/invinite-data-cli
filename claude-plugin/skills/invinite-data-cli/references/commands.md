@@ -528,6 +528,9 @@ invd insider-trades position-observations opaque-position-id --snapshot opaque-s
 
 # List latest reported insider positions (optional: --owner, --is-derivative, --security-class, --state, --include-unresolved, --limit, --cursor, --snapshot, --all)
 invd insider-trades positions AAPL --include-unresolved --json
+
+# Get insider trades summed (optional: --owner, --transaction-date-gte, --transaction-date-lte, --kind, --is-derivative, --fields)
+invd insider-trades summary AAPL --json
 ```
 
 ### instruments

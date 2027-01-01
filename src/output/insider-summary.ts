@@ -1,0 +1,46 @@
+/**
+ * The human table of `invd insider-trades summary` (`getInsiderTradeSummary`, Data API 21.6): one line per person and
+ * transaction code, share gifts as lines of their own. The answer is one object whose rows sit in `persons[]`, while the
+ * contract's columns name fields of a person. JSON, CSV, `--jq` and `--fields` / `--json <fields>` stay the contract object.
+ */
+export const INSIDER_SUMMARY = 'getInsiderTradeSummary';
+
+type Row = Record<string, unknown>;
+
+const COLUMNS = ['Person', 'Title', 'Kind', 'Code', 'Derivative', 'Rows', 'Shares', 'Value', 'First', 'Last'];
+const GIFTS: readonly (readonly [string, string])[] = [
+  ['given_shares', 'gift given'],
+  ['received_shares', 'gift received'],
+  ['moved_between_own_holdings_shares', 'gift between own holdings'],
+];
+
+const isRecord = (value: unknown): value is Row => typeof value === 'object' && value !== null && !Array.isArray(value);
+const records = (value: unknown): Row[] => (Array.isArray(value) ? value.filter(isRecord) : []);
+
+function personLines(person: Row): Row[] {
+  const head = { Company: person.cik, Person: person.reporting_person_name, Title: person.reporting_person_officer_title };
+  const gifts = isRecord(person.gifts) ? person.gifts : {};
+  const lines = [
+    ...records(person.activity).map(sum => ({
+      ...head,
+      Kind: sum.kind,
+      Code: sum.coding_code,
+      Derivative: sum.is_derivative,
+      Rows: sum.rows,
+      Shares: sum.shares,
+      Value: sum.value,
+      First: sum.first_date,
+      Last: sum.last_date,
+    })),
+    ...GIFTS.filter(([field]) => typeof gifts[field] === 'number' && gifts[field] !== 0)
+      .map(([field, kind]) => ({ ...head, Kind: kind, Code: 'G', Derivative: false, Shares: gifts[field] })),
+  ];
+  return lines.length > 0 ? lines : [head];
+}
+
+/** The company's CIK is a column only when the answer covers several companies (`--owner`, a comma list). */
+export function insiderSummaryTable(body: unknown): { rows: Row[]; columns: string[] } {
+  const persons = isRecord(body) ? records(body.persons) : [];
+  const several = new Set(persons.map(person => person.cik)).size > 1;
+  return { rows: persons.flatMap(personLines), columns: several ? ['Company', ...COLUMNS] : COLUMNS };
+}

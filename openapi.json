@@ -11560,6 +11560,349 @@
         },
         "title": "MetaResolved"
       },
+      "InsiderTradeSummary": {
+        "type": "object",
+        "description": "The insider transactions of a period, summed per person and transaction code",
+        "required": [
+          "period",
+          "held_from",
+          "rows_counted",
+          "largest_sale",
+          "persons"
+        ],
+        "properties": {
+          "period": {
+            "type": "object",
+            "description": "The trade days counted",
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "description": "First day",
+                "format": "date",
+                "example": "2025-01-01"
+              },
+              "to": {
+                "type": "string",
+                "description": "Last day; null = up to today",
+                "nullable": true,
+                "format": "date",
+                "example": "2025-12-31"
+              }
+            }
+          },
+          "held_from": {
+            "type": "string",
+            "description": "First filing day any insider row is held from. A period that starts earlier is counted only from here",
+            "nullable": true,
+            "format": "date",
+            "example": "2021-10-01"
+          },
+          "rows_counted": {
+            "type": "integer",
+            "description": "Transaction lines summed: every held line of the period",
+            "example": 752
+          },
+          "largest_sale": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/InsiderTradeSummaryLargestSale"
+                  }
+                ],
+                "description": "null where the period has no priced market sale"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "persons": {
+            "type": "array",
+            "description": "One row per person and company, never paged",
+            "items": {
+              "$ref": "#/components/schemas/InsiderTradeSummaryPerson"
+            }
+          },
+          "resolved": {
+            "type": "array",
+            "description": "The `owner` names that were read as a reporting owner",
+            "items": {
+              "type": "object"
+            }
+          },
+          "history": {
+            "type": "array",
+            "description": "Only when rows of an earlier legal entity of a requested company (asked by ticker or instrument_id) can be in the answer; an `as_of` day before the link between the two was confirmed includes them too. A request by CIK reads that legal entity only; financials, metrics and insider trades of a CIK that is no longer listed stay refused. A change of the links between two pages answers 400 cursor_mismatch; it can take up to 5 minutes to show.",
+            "items": {
+              "$ref": "#/components/schemas/CompanyPredecessor"
+            }
+          }
+        },
+        "title": "InsiderTradeSummary"
+      },
+      "InsiderTradeSummaryLargestSale": {
+        "type": "object",
+        "description": "The largest single market sale (code S, not derivative, with a price) of the period",
+        "required": [
+          "reporting_person_name",
+          "transaction_date",
+          "shares",
+          "share_price",
+          "value",
+          "accession_number"
+        ],
+        "properties": {
+          "reporting_person_name": {
+            "type": "string",
+            "description": "Who sold",
+            "example": "COOK TIMOTHY D"
+          },
+          "transaction_date": {
+            "type": "string",
+            "description": "Day of the sale",
+            "format": "date",
+            "example": "2026-04-02"
+          },
+          "shares": {
+            "type": "number",
+            "description": "Shares sold",
+            "example": 100000
+          },
+          "share_price": {
+            "type": "number",
+            "description": "Price per share",
+            "example": 205.1
+          },
+          "value": {
+            "type": "number",
+            "description": "Shares times price",
+            "example": 20510000
+          },
+          "accession_number": {
+            "type": "string",
+            "description": "Accession of the filing",
+            "example": "0000320193-26-000001"
+          }
+        },
+        "title": "InsiderTradeSummaryLargestSale"
+      },
+      "InsiderTradeSummaryPerson": {
+        "type": "object",
+        "description": "One insider's transactions at one company in the period, summed",
+        "required": [
+          "cik",
+          "owner_cik",
+          "reporting_person_name",
+          "reporting_person_officer_title",
+          "reporting_person_other_text",
+          "reporting_person_is_officer",
+          "reporting_person_is_director",
+          "reporting_person_is_ten_percent_owner",
+          "reporting_person_is_other",
+          "as_filed_at",
+          "activity",
+          "gifts",
+          "footnotes"
+        ],
+        "properties": {
+          "cik": {
+            "type": "string",
+            "description": "Issuer CIK (10 digits)",
+            "example": "0000320193"
+          },
+          "owner_cik": {
+            "type": "string",
+            "description": "CIK of the reporting owner (10 digits); null where no filing of the person in the period names one",
+            "nullable": true,
+            "example": "0001214156"
+          },
+          "reporting_person_name": {
+            "type": "string",
+            "description": "Reporting owner, as in the newest filing of the period",
+            "example": "COOK TIMOTHY D"
+          },
+          "reporting_person_officer_title": {
+            "type": "string",
+            "description": "Officer title in that filing",
+            "nullable": true,
+            "example": "Chief Executive Officer"
+          },
+          "reporting_person_other_text": {
+            "type": "string",
+            "description": "Text of an `other` relationship in that filing",
+            "nullable": true
+          },
+          "reporting_person_is_officer": {
+            "type": "boolean",
+            "description": "Officer in that filing",
+            "example": true
+          },
+          "reporting_person_is_director": {
+            "type": "boolean",
+            "description": "Director in that filing",
+            "example": true
+          },
+          "reporting_person_is_ten_percent_owner": {
+            "type": "boolean",
+            "description": "Holder of more than 10 % in that filing",
+            "example": false
+          },
+          "reporting_person_is_other": {
+            "type": "boolean",
+            "description": "Other relationship in that filing",
+            "example": false
+          },
+          "as_filed_at": {
+            "type": "string",
+            "description": "When that filing was accepted by EDGAR",
+            "format": "date-time"
+          },
+          "activity": {
+            "type": "array",
+            "description": "The sums per transaction code. Share gifts are in `gifts` instead",
+            "items": {
+              "$ref": "#/components/schemas/InsiderTradeSummaryActivity"
+            }
+          },
+          "gifts": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/InsiderTradeSummaryGifts"
+                  }
+                ],
+                "description": "null where the person has no share gift in the period"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "footnotes": {
+            "type": "array",
+            "description": "Up to 4 distinct filed footnotes (200 characters each) of the person's rows whose code is none of P, S, G, A, F, M, X, C: they say what happened",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "title": "InsiderTradeSummaryPerson"
+      },
+      "InsiderTradeSummaryActivity": {
+        "type": "object",
+        "description": "One person's rows of one transaction code, summed over the period",
+        "required": [
+          "kind",
+          "coding_code",
+          "is_derivative",
+          "rows",
+          "shares",
+          "value",
+          "unpriced_rows",
+          "rule_10b5_1_shares",
+          "first_date",
+          "last_date"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "What the code says the rows are; only `purchase` (P) and `sale` (S) are market trades",
+            "enum": [
+              "purchase",
+              "sale",
+              "grant",
+              "exercise",
+              "conversion",
+              "tax_withholding",
+              "gift",
+              "other"
+            ],
+            "example": "sale"
+          },
+          "coding_code": {
+            "type": "string",
+            "description": "SEC Form 4 transaction code, as filed; empty where the filing names none",
+            "example": "S"
+          },
+          "is_derivative": {
+            "type": "boolean",
+            "description": "true = lines of derivative securities (options, RSUs, warrants)",
+            "example": false
+          },
+          "rows": {
+            "type": "integer",
+            "description": "Transaction lines summed",
+            "example": 12
+          },
+          "shares": {
+            "type": "number",
+            "description": "Sum of the shares or units",
+            "example": 250000
+          },
+          "value": {
+            "type": "number",
+            "description": "Sum of shares times price over the lines with a price above 0; null where none has one",
+            "nullable": true,
+            "example": 51250000
+          },
+          "unpriced_rows": {
+            "type": "integer",
+            "description": "Lines without a price above 0; they count in `shares`, not in `value`",
+            "example": 0
+          },
+          "rule_10b5_1_shares": {
+            "type": "number",
+            "description": "Shares of `shares` filed as made under a Rule 10b5-1 plan",
+            "example": 250000
+          },
+          "first_date": {
+            "type": "string",
+            "description": "Earliest day of the lines",
+            "format": "date",
+            "example": "2026-02-02"
+          },
+          "last_date": {
+            "type": "string",
+            "description": "Latest day of the lines",
+            "format": "date",
+            "example": "2026-11-30"
+          }
+        },
+        "title": "InsiderTradeSummaryActivity"
+      },
+      "InsiderTradeSummaryGifts": {
+        "type": "object",
+        "description": "Share gifts (code G, not derivative) of one person. A gift out and a gift in of the same shares on one day, one side held indirectly, is a move between the person's own holdings and counts in neither",
+        "required": [
+          "given_shares",
+          "received_shares",
+          "moved_between_own_holdings_shares"
+        ],
+        "properties": {
+          "given_shares": {
+            "type": "number",
+            "description": "Shares given away",
+            "example": 1000
+          },
+          "received_shares": {
+            "type": "number",
+            "description": "Shares received as a gift",
+            "example": 0
+          },
+          "moved_between_own_holdings_shares": {
+            "type": "number",
+            "description": "Shares moved between the person's own holdings (a trust, a family entity)",
+            "example": 5000
+          }
+        },
+        "title": "InsiderTradeSummaryGifts"
+      },
       "InsiderHolding": {
         "type": "object",
         "description": "One holding line of an SEC Form 3, 4 or 5 (a security the reporting owner holds without a transaction on the filing): one row per reporting owner",
@@ -23142,6 +23485,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -23182,6 +23526,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/FilingAlertCondition"
@@ -23242,6 +23595,47 @@
             "type": "string",
             "format": "date-time"
           }
+        }
+      },
+      "AlertHold": {
+        "type": "object",
+        "title": "AlertHold",
+        "description": "Why an active alert is not evaluated yet, as of the last check. It is current only while `status` is `active`; on any other status it can be old. The alert stays active and starts by itself, nothing has to be changed.",
+        "required": [
+          "reason",
+          "required_bars",
+          "available_bars",
+          "checked_at"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "insufficient_history"
+            ],
+            "description": "`insufficient_history`: the instrument has fewer closed bars than the condition needs. More reasons can follow."
+          },
+          "required_bars": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Closed bars of the condition's interval needed before the first evaluated bar"
+          },
+          "available_bars": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Closed bars that existed at `checked_at`"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time of the last check"
+          }
+        },
+        "example": {
+          "reason": "insufficient_history",
+          "required_bars": 277,
+          "available_bars": 20,
+          "checked_at": "2026-12-31T21:00:05.000Z"
         }
       },
       "FilingAlertCondition": {
@@ -23458,6 +23852,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -23498,6 +23893,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/FilingKeywordAlertCondition"
@@ -23772,6 +24176,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -23812,6 +24217,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/NewsAlertCondition"
@@ -24078,6 +24492,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -24118,6 +24533,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/NewsKeywordAlertCondition"
@@ -24392,6 +24816,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -24432,6 +24857,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/EarningsCallAlertCondition"
@@ -24696,6 +25130,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -24736,6 +25171,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/EarningsCallKeywordAlertCondition"
@@ -25042,6 +25486,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -25082,6 +25527,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/DividendAlertCondition"
@@ -25386,6 +25840,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -25426,6 +25881,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/HaltAlertCondition"
@@ -25675,6 +26139,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -25715,6 +26180,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/FundamentalMetricAlertCondition"
@@ -25989,6 +26463,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -26029,6 +26504,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/EarningsResultsAlertCondition"
@@ -26307,6 +26791,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -26347,6 +26832,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/EventCountdownAlertCondition"
@@ -26615,6 +27109,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -26655,6 +27150,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/PriceAlertCondition"
@@ -26911,6 +27415,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -26951,6 +27456,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/PriceMoveAlertCondition"
@@ -27223,6 +27737,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -27263,6 +27778,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/VolumeSpikeAlertCondition"
@@ -27560,6 +28084,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -27600,6 +28125,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/PriceReminderAlertCondition"
@@ -27868,6 +28402,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -27908,6 +28443,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/IndicatorAlertCondition"
@@ -28570,6 +29114,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -28610,6 +29155,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/ScriptAlertCondition"
@@ -29009,6 +29563,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -29049,6 +29604,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/MacroAlertCondition"
@@ -29479,6 +30043,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -29519,6 +30084,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/InsiderTradeAlertCondition"
@@ -29800,6 +30374,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -29840,6 +30415,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/HolderChangeAlertCondition"
@@ -30100,6 +30684,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -30140,6 +30725,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/IpoStageAlertCondition"
@@ -30388,6 +30982,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -30428,6 +31023,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/BeneficialOwnershipAlertCondition"
@@ -30680,6 +31284,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -30720,6 +31325,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/InsiderSaleNoticeAlertCondition"
@@ -30962,6 +31576,7 @@
           "type",
           "status",
           "disabled_reason",
+          "hold",
           "condition",
           "trigger",
           "webhook_ids",
@@ -31002,6 +31617,15 @@
             "type": "string",
             "nullable": true,
             "description": "Why the platform disabled the alert (`script_error`: its script aborted on 3 bars in a row); null otherwise"
+          },
+          "hold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertHold"
+              }
+            ],
+            "nullable": true,
+            "description": "Why an active alert is not evaluated yet, as far as it is known; null otherwise. After a create or a changed condition, null can also mean that the history is not checked yet: the next bar close decides. Today only an `indicator` alert on automatic support / resistance zones can have one."
           },
           "condition": {
             "$ref": "#/components/schemas/PoliticianTradeAlertCondition"
@@ -85292,6 +85916,324 @@
         ]
       }
     },
+    "/v1/insider-trades/summary": {
+      "get": {
+        "operationId": "getInsiderTradeSummary",
+        "summary": "Get insider trades summed",
+        "tags": [
+          "Insider trades"
+        ],
+        "description": "Get the insider transactions of a period summed per person and transaction code.\n\nOne answer however long the period is: who bought and sold how much, grants, gifts, tax withholding and every other kind.\n\n`company` or `owner` is required. Without `transaction_date.gte` the period is the 12 months before `transaction_date.lte`, else before today. `meta.held_from` is the first filing day held; nothing older is counted.\n\nOnly `purchase` (code P) and `sale` (code S) are market trades. A row belongs to its transaction date, else to its filing's period of report. The persons come chief executive first, then finance chief, then those with market trades.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "company",
+            "required": false,
+            "description": "Ticker (`AAPL`) or CIK of a company (all digits, any padding); a comma list of 1–50 reads several companies in one request (R2). A fund is not a company (GET /v1/funds): an ETF, closed-end fund or ETN answers one 404 `not_covered` naming what is served for it (`datasets` of GET /v1/instruments/{symbol}); a closed-end fund is served where its type has the family (earnings events, IPOs, Form D offerings, beneficial ownership filings). In a mixed list the served subjects answer. Optional: narrows the list to these companies.",
+            "example": "AAPL"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "in": "query",
+            "name": "owner",
+            "required": false,
+            "description": "Reporting-owner CIK (all digits, any padding) or the insider's name: the insider's own rows across every issuer; a comma list of 1–50 reads several owners. Case, spaces, `-` and `_` do not matter (`nancy-pelosi`, `Nancy_Pelosi` and `pelosinancy` are one name). A name that fits several people answers 409 `ambiguous_name` with the candidates. Without `company` and `owner` the newest rows across every covered company are listed",
+            "example": "0001214156"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "transaction_date.gte",
+            "required": false,
+            "description": "First trade day of the period; default 12 months before its end",
+            "example": "2025-01-01"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "transaction_date.lte",
+            "required": false,
+            "description": "Last trade day of the period; default today",
+            "example": "2025-01-01"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "description": "Only these kinds of transaction, comma separated: purchase, sale, grant, exercise, conversion, tax_withholding, gift, other. purchase and sale are the market trades (codes P and S)",
+            "example": "purchase,sale"
+          },
+          {
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "is_derivative",
+            "required": false,
+            "description": "Omitted = derivative-security lines (options, RSUs, warrants) AND non-derivative lines, the default since release 5.7; true = only derivative-security lines; false = only non-derivative lines (the result of the releases before 5.7: use it for a buy / sell aggregate)",
+            "example": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "description": "Comma list of root-level fields to keep (R7)",
+            "example": "fiscal_year,period_end"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The summary",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "X-Credits-Charged": {
+                "$ref": "#/components/headers/X-Credits-Charged"
+              },
+              "X-Credits-Remaining": {
+                "$ref": "#/components/headers/X-Credits-Remaining"
+              },
+              "X-RateLimit-Limit-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Second"
+              },
+              "X-RateLimit-Remaining-Second": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Second"
+              },
+              "X-RateLimit-Limit-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Minute"
+              },
+              "X-RateLimit-Remaining-Minute": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Minute"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsiderTradeSummary"
+                },
+                "example": {
+                  "period": {
+                    "from": "2026-01-01",
+                    "to": null
+                  },
+                  "held_from": "2021-10-01",
+                  "rows_counted": 222,
+                  "largest_sale": {
+                    "reporting_person_name": "STEVENS MARK A",
+                    "transaction_date": "2026-09-18",
+                    "shares": 1356000,
+                    "share_price": 219.7219,
+                    "value": 297942896.40000004,
+                    "accession_number": "0001199039-26-000016"
+                  },
+                  "persons": [
+                    {
+                      "cik": "0001045810",
+                      "owner_cik": "0001696841",
+                      "reporting_person_name": "Teter Timothy S.",
+                      "reporting_person_officer_title": "EVP, General Counsel and Sec",
+                      "reporting_person_other_text": null,
+                      "reporting_person_is_officer": true,
+                      "reporting_person_is_director": false,
+                      "reporting_person_is_ten_percent_owner": false,
+                      "reporting_person_is_other": false,
+                      "as_filed_at": "2026-12-16T22:04:49Z",
+                      "activity": [
+                        {
+                          "kind": "sale",
+                          "coding_code": "S",
+                          "is_derivative": false,
+                          "rows": 24,
+                          "shares": 151383,
+                          "value": 28567726.9615,
+                          "unpriced_rows": 0,
+                          "rule_10b5_1_shares": 90923,
+                          "first_date": "2026-08-31",
+                          "last_date": "2026-12-14"
+                        },
+                        {
+                          "kind": "tax_withholding",
+                          "coding_code": "F",
+                          "is_derivative": false,
+                          "rows": 4,
+                          "shares": 173728,
+                          "value": 31736672.38,
+                          "unpriced_rows": 0,
+                          "rule_10b5_1_shares": 0,
+                          "first_date": "2026-03-18",
+                          "last_date": "2026-12-09"
+                        },
+                        {
+                          "kind": "grant",
+                          "coding_code": "A",
+                          "is_derivative": false,
+                          "rows": 4,
+                          "shares": 235353,
+                          "value": null,
+                          "unpriced_rows": 4,
+                          "rule_10b5_1_shares": 0,
+                          "first_date": "2026-03-02",
+                          "last_date": "2026-12-08"
+                        }
+                      ],
+                      "gifts": null,
+                      "footnotes": []
+                    },
+                    {
+                      "cik": "0001045810",
+                      "owner_cik": "0001588670",
+                      "reporting_person_name": "Kress Colette",
+                      "reporting_person_officer_title": "EVP & Chief Financial Officer",
+                      "reporting_person_other_text": null,
+                      "reporting_person_is_officer": true,
+                      "reporting_person_is_director": false,
+                      "reporting_person_is_ten_percent_owner": false,
+                      "reporting_person_is_other": false,
+                      "as_filed_at": "2026-12-11T22:04:47Z",
+                      "activity": [
+                        {
+                          "kind": "sale",
+                          "coding_code": "S",
+                          "is_derivative": false,
+                          "rows": 69,
+                          "shares": 235217,
+                          "value": 44415792.0045,
+                          "unpriced_rows": 0,
+                          "rule_10b5_1_shares": 200299,
+                          "first_date": "2026-01-13",
+                          "last_date": "2026-12-10"
+                        },
+                        {
+                          "kind": "tax_withholding",
+                          "coding_code": "F",
+                          "is_derivative": false,
+                          "rows": 4,
+                          "shares": 198768,
+                          "value": 36310927.8,
+                          "unpriced_rows": 0,
+                          "rule_10b5_1_shares": 158022,
+                          "first_date": "2026-03-18",
+                          "last_date": "2026-12-09"
+                        },
+                        {
+                          "kind": "grant",
+                          "coding_code": "A",
+                          "is_derivative": false,
+                          "rows": 4,
+                          "shares": 363654,
+                          "value": null,
+                          "unpriced_rows": 4,
+                          "rule_10b5_1_shares": 0,
+                          "first_date": "2026-03-02",
+                          "last_date": "2026-12-08"
+                        }
+                      ],
+                      "gifts": null,
+                      "footnotes": []
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-tier": "lite",
+        "x-credits": 1,
+        "x-free-trial": true,
+        "x-license": "redistribute",
+        "x-cache-control": "private, max-age=300",
+        "x-cli": {
+          "group": "insider-trades",
+          "action": "summary",
+          "positional": "company",
+          "flags": {
+            "owner": "o"
+          },
+          "columns": [
+            "reporting_person_name",
+            "reporting_person_officer_title",
+            "as_filed_at"
+          ]
+        },
+        "x-example-params": [
+          "company"
+        ]
+      }
+    },
     "/v1/insider-trades": {
       "get": {
         "operationId": "listInsiderTrades",
@@ -85390,7 +86332,7 @@
             "in": "query",
             "name": "transaction_date.gte",
             "required": false,
-            "description": "`transaction_date` on or after this value (rows without a transaction date are excluded)",
+            "description": "`transaction_date` on or after this value; a row without one counts by its filing's `period_of_report`",
             "example": "2025-01-01"
           },
           {
@@ -85401,7 +86343,7 @@
             "in": "query",
             "name": "transaction_date.lte",
             "required": false,
-            "description": "`transaction_date` on or before this value (rows without a transaction date are excluded)",
+            "description": "`transaction_date` on or before this value; a row without one counts by its filing's `period_of_report`",
             "example": "2025-01-01"
           },
           {

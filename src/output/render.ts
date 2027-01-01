@@ -6,6 +6,7 @@ import { UsageError } from '../shared/errors.js';
 import { writeLine } from '../shared/json-mode.js';
 import { cagrTable } from './cagr.js';
 import { debtScheduleTable } from './debt-schedules.js';
+import { insiderSummaryTable } from './insider-summary.js';
 import { OUTLINE_PLAIN_COLUMNS, outlineBlocks, outlinePlainRows } from './outline.js';
 import { CHANGE_COLUMNS, POSITION_COLUMNS, portfolioChangeRows, portfolioRows } from './portfolio.js';
 import { screenMatrixTable } from './screen-matrix.js';
@@ -58,6 +59,8 @@ export interface ShapeInfo {
   screenMatrix?: ScreenMatrixShape;
   /** getNoteDiff: the human table prints each change entry from `changes[]` (`op`, `numbers_only`, `before`, `after`). */
   noteDiff?: boolean;
+  /** getInsiderTradeSummary: the human table is one line per person and transaction code (`src/output/insider-summary.ts`). */
+  insiderSummary?: boolean;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -172,6 +175,10 @@ export function humanText(body: unknown, shape: ShapeInfo, settings: OutputSetti
     const changes = isRecord(body) && Array.isArray(body.changes) ? body.changes : [];
     const rows = tableRows(changes, columns);
     return plain ? plainText(rows, columns) : tableText(rows, columns);
+  }
+  if (shape.insiderSummary && (plain || settings.format === 'table') && !fields && !settings.order && !settings.jq) {
+    const sums = insiderSummaryTable(body);
+    return plain ? plainText(sums.rows, sums.columns) : tableText(sums.rows, sums.columns);
   }
   if (shape.list) {
     if (shape.cagrCalculations && settings.format === 'table' && !fields && !settings.order && !settings.jq) {

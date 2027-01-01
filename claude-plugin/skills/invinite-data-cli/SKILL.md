@@ -7,7 +7,7 @@ allowed-tools: Bash(invd *)
 # Invinite Data CLI (`invd`)
 
 The `invd` CLI reaches the same Data API as the Invinite Data MCP tools and bills the same account. The MCP server
-(4.2) serves earnings calls, SEC filings, companies and funds, statements, XBRL facts, the screener, ownership,
+(4.5) serves earnings calls, SEC filings, companies and funds, statements, XBRL facts, the screener, ownership,
 dividends, IPOs, macro series, Congress trades, news and alerts; everything else the API offers is reached with this CLI. The
 other Invinite skills (`alert-setup`, `analyze-filing`) are written in MCP tool terms: when you work through the CLI, follow
 them and translate each tool with the first table below.
@@ -23,7 +23,7 @@ Read [references/commands.md](references/commands.md) for one example of every c
 
 ## MCP tools and their commands
 
-The tools of the MCP server 4.2: nineteen data tools on both addresses and four alert tools on the public one. A connector that lists other tool names serves another version; use
+The tools of the MCP server 4.5: twenty data tools on both addresses and four alert tools on the public one. A connector that lists other tool names serves another version; use
 whatever tools it lists, or the CLI.
 
 | Data need | MCP tool | CLI |
@@ -38,9 +38,10 @@ whatever tools it lists, or the CLI.
 | One company: last close, market cap, shares, dividends of 12 months, splits, price returns, short interest | `get_company` | `invd companies get`, `invd dividends summary`, `invd splits` |
 | Statements and segments by fiscal period | `get_financials` | `invd financials AAPL --basis … --view …`, `invd segments list\|list-detailed` |
 | Screen companies on prepared figures; the screen fields | `screen_companies` | `invd screen --filter sector:in:Technology --filter ratio_gross_margin_pct:gte:40`, `invd catalog screen-fields --all` |
+| Bulk export of Screener metrics or ownership data as a file | `export_dataset` | `invd bulk export` ("Bulk data" below) |
 | As-filed XBRL concepts and values (custom tags, dimensions) | `get_xbrl_facts` | `invd xbrl concepts AAPL -k numeric`, `invd xbrl facts AAPL -c us-gaap:Revenues -d year` |
 | Who holds a stock or a fund, 13F changes, a manager's portfolio | `get_holders` | `invd holders list\|changes`, `--source 13dg`, `invd filers holdings\|holding-changes` |
-| Form 4 insider trades, one insider across companies | `get_insider_trades` | `invd insider-trades list\|get`, `--owner <cik>` |
+| Form 4 insider trades, one insider across companies; the sums of a period per person and kind | `get_insider_trades` | `invd insider-trades list\|get\|summary`, `--owner <cik>` |
 | News items and their text, announcements, news search | `get_news` | `invd news list` (omit company for the seven-day market window), `invd news get\|text\|announcements`, `invd search news` |
 | Fund profile, holdings, weights (ETFs, closed-end funds) | `get_fund` | `invd funds get\|holdings\|weights`, `invd funds list --type etf` |
 | Dividend payments, splits, dividends per year | `get_dividends` | `invd dividends`, `invd dividends summary`, `invd splits` |
@@ -273,7 +274,8 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   Each download and each new export counts against a daily limit (Free trial: 5 exports/day), so download only what the user asked for.
 - **Alerts**: `invd alert-events tail` follows new events live as JSON lines (no MCP equivalent);
   `invd alerts batch --body-file alerts.json` upserts many alerts by `client_reference_id`; a delete and a test need the user
-  at a terminal ("What only the user runs"). `invd catalog` lists the alert types; `invd alerts create --dry-run` checks a rule before it is created.
+  at a terminal ("What only the user runs"). An `active` alert whose `hold` is not null is not evaluated yet (too few bars of
+  history for its automatic zones) and starts by itself; `hold: null` is no promise that it has enough. `invd catalog` lists the alert types; `invd alerts create --dry-run` checks a rule before it is created.
 - **Hosted chartlang scripts** (CLI and REST only): `invd scripts upload ema-cross.chart --json` compiles server-side
   and prints the version (`scv_…`, the alert's `script_version_id`), its `alert_ids` (what `condition.alert_ids` may
   name) and each diagnostic as `file:line:column severity message`; a compile error exits 1 (the version is stored with

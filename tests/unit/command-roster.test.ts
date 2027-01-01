@@ -51,7 +51,7 @@ describe('the hand-written roster', () => {
   it('generates the insider-position and the insider-profile commands inside the historical group', () => {
     const commands = loadManifest().operations.filter(operation => operation.group === 'insider-trades');
     expect(commands.map(operation => operation.action).sort()).toEqual([
-      'changes', 'get', 'holdings', 'insider', 'insiders', 'list', 'performance', 'portfolio', 'position', 'position-observations', 'positions',
+      'changes', 'get', 'holdings', 'insider', 'insiders', 'list', 'performance', 'portfolio', 'position', 'position-observations', 'positions', 'summary',
     ]);
     const registered = createProgram().commands.find(command => command.name() === 'insider-trades')?.commands;
     expect(registered?.find(command => command.name() === 'positions')?.helpInformation()).toContain('--include-unresolved');

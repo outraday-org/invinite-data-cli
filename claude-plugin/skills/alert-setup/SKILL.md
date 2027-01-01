@@ -161,6 +161,12 @@ macro_threshold: {series_id: "treasury_par_y10", field: "value", operator: "gt",
   `condition.alert_ids` may name.
 - Pre-close: `condition.evaluation: {kind: "pre_close", offset_minutes: 15}` evaluates the forming bar 15 minutes
   before the US close and delivers only then (crypto and commodities also need `exchange`, e.g. `"NYSE"`).
+- Waiting for history: an `indicator` alert on automatic support / resistance zones is not evaluated while its
+  instrument has too few closed bars. It stays `active` and its `hold` names `required_bars` and `available_bars` of the
+  last check. The answer to the create or the condition edit usually says so at once; `hold: null` there can also mean
+  that the history was not proven yet, and the next bar close decides. Tell the user: nothing has to be changed, the
+  alert starts by itself once the bars exist, which can take months on a long `interval` and a young instrument. No
+  other condition waits this way, and on any status but `active` the value can be old.
 
 ## Edits
 
