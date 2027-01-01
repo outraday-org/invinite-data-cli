@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "23.0.2",
+    "version": "23.1.0",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -11,9 +11,9 @@
     },
     "verifiedOn": "2027-01-01",
     "sourceHashes": {
-      "api-contract.json": "f3590871caf8e3c79703b1f1e2f75d7ba0835fbaab1faa4d7312d170d51eacad",
-      "openapi.json": "7494536bc8d75e26bca8b501e592ab99a1206d5aa44310749606604f801219e6",
-      "package.json": "df1d376005fb4a1e79bdaba9f28112657ce844b7c8350ef06a3509a882755be2",
+      "api-contract.json": "5b97847f7331d998420ca9c7038e6f22cace0a1001897ece2ae2c7aa996a2818",
+      "openapi.json": "713152b534b168783435d137685f931270755d52e1b278c96acfee30be33b6b1",
+      "package.json": "d0d91529e250ee9461dfb61b5dcf16384743747472fc216f450dcfdb436d06bd",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "0e28aa4353a4f001f9907aa9a864c54274d21c90d6a86bcc5eb244b6bc503871",
@@ -35,7 +35,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd12813c5ac6f308076d58c461af13056040b9e3b091fe5490615d5420634c24",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "d7b7c626457f1eb732a9a46fbc8b82fab1afe3f739cbde67337f6db46f26d208",
+      "src/generated/cli-manifest.json": "11389615df575ca9ecc4e2b0ac2e1a1e692fecf72251358313eb5fd514a1fdac",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "8bd12d429d86b498507142d429cf24ec96a4d45560044da81b05786236ec59dd",
       "src/output/alert-hold.ts": "7e7507b8dc79d82fbf2a785e13b5f1e9f85e83a70628ef959b8f27e7e4fc9892",
@@ -65,15 +65,15 @@
       "src/shared/style.ts": "aaf0998fb14936d5614debac151b1432c08dfdf9473516ede16e4ef7701d6da1",
       "src/shared/suggest.ts": "245ba7378209ae47551ef0c9efde067f1b6678797d829b323c36d923994a7afb",
       "src/spec-body.ts": "bb1985d36b80357f797130a2db4116b32d137286f34c3ccacc3137dc0e8dee86",
-      "src/spec-commands.ts": "6c31d494dda7146c3ebb269ba92c08c5efb9465a8f3f9e5bb5fe1ecc0ae388ee",
+      "src/spec-commands.ts": "2290339c6ccd59b0805dcd58914d47a3ed0802052e8af425659e0769ee64fae9",
       "src/spec-flags.ts": "82ef209ffee3ff2e5d4a87e41dbd5005f9d5171afa9885ae0d256584517bb945",
       "src/spec-manifest.ts": "9a70fce2c1767d71c2560be0b7cc5637a755d197481b38c472f9984181e65489",
       "src/spec-values.ts": "2a87c26f2ee376292b1d4d2e8f4ee99a1c582ca45701c5b3c1db6565d86c0c84",
       "src/update-notifier.ts": "61415aaa3fcb13ed2eb04e3582ee55b3dd7e84503d180399d37f349ee0025985"
     },
-    "specSha256": "7494536bc8d75e26bca8b501e592ab99a1206d5aa44310749606604f801219e6",
-    "revision": "1b02cd067e3d5548a68942c824bc8e55d5676aa3",
-    "fingerprint": "f8085af0674ee2f60100a6efb2bbf11505d806539e2f22c451e31ab721c61d14"
+    "specSha256": "713152b534b168783435d137685f931270755d52e1b278c96acfee30be33b6b1",
+    "revision": "6bfb75c433a4692240e849470bd038eb4dca4069",
+    "fingerprint": "9dd47e3355b927d6deb232cb61cee0dd33e786471aeb74e563d380c7bf067239"
   },
   "globalOptions": [
     {
@@ -18654,6 +18654,11 @@
         {
           "flags": "--cursor <value>",
           "description": "Opaque `next_cursor` of the previous page; reuse it with the SAME filters (changed filters → 400 cursor_mismatch) (e.g. eyJ2IjoyfQ)",
+          "required": false
+        },
+        {
+          "flags": "--companies <list>",
+          "description": "Screen only these companies (tickers or CIKs); meta.coverage.left_out.companies names those that are no row. (body companies)",
           "required": false
         },
         {
