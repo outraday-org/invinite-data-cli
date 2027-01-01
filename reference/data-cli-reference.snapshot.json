@@ -1,7 +1,7 @@
 {
   "provenance": {
     "repository": "https://github.com/outraday-org/invinite-data-cli",
-    "version": "23.0.0",
+    "version": "23.0.1",
     "package": "@invinite-org/invinite-data-cli",
     "bin": {
       "invd": "./dist/bin/invd.js"
@@ -11,9 +11,9 @@
     },
     "verifiedOn": "2027-01-01",
     "sourceHashes": {
-      "api-contract.json": "3d7b1476da23148058a3879ed8c6c257bc60f61236d48437051c7f6533b8a0ca",
-      "openapi.json": "a6302dd537779da91be7f97288974faf4f9983e6f8c93c518bef9d8ad4ff8ebf",
-      "package.json": "861c7924a6ba9883463e0e6f7353ec51325767f13898cb88c06a7825f192a48b",
+      "api-contract.json": "18cca384b061b0f0e22fdb4bd90cac3bd49d43ba1d260ecf315918a8b7bc3b94",
+      "openapi.json": "d118fb1adced49093ce7b765ba59e56764c2ce78b410c4d0678452d9406a8e3b",
+      "package.json": "f0af34cf6d06b22dfd1b0b8032e705117b0a90e59e449fe11f3765c7913036c3",
       "scripts/check-api-contract.mjs": "0cb1b2fc5af42bb286131e555624852fd169bd4291d6cdc76368db2b6a340b7f",
       "scripts/reference-artifacts.ts": "3e45da62add83fc91d5ac52e877a8945608005c49d46887ce85855dc0eabfffe",
       "scripts/snapshot-data-cli-reference.ts": "0e28aa4353a4f001f9907aa9a864c54274d21c90d6a86bcc5eb244b6bc503871",
@@ -35,7 +35,7 @@
       "src/config/toml.ts": "c70c023a19c57a2de88cf53c9dce524686d930c70c3ef08c54f1997e8e268ff1",
       "src/examples.ts": "fd12813c5ac6f308076d58c461af13056040b9e3b091fe5490615d5420634c24",
       "src/formatters/flatten.ts": "915fa5344429038d48d62a8c62b64d71e471f5f680ec531da0bf6716956779fb",
-      "src/generated/cli-manifest.json": "b78db865ff1921ccd86cfafc2345727a704d93ce6f001f220876d38eda9d043a",
+      "src/generated/cli-manifest.json": "c8989f53f08a594709d1df73df798551e0d3dcd5ce796151a2a3b1a905a5305b",
       "src/hand-written-commands.ts": "a095d5f00a17a9cd643a8a0e6e5dcadbb7050dfd8b14d846ce81f3536a9920b9",
       "src/job-wait.ts": "8bd12d429d86b498507142d429cf24ec96a4d45560044da81b05786236ec59dd",
       "src/output/alert-hold.ts": "7e7507b8dc79d82fbf2a785e13b5f1e9f85e83a70628ef959b8f27e7e4fc9892",
@@ -71,9 +71,9 @@
       "src/spec-values.ts": "2a87c26f2ee376292b1d4d2e8f4ee99a1c582ca45701c5b3c1db6565d86c0c84",
       "src/update-notifier.ts": "61415aaa3fcb13ed2eb04e3582ee55b3dd7e84503d180399d37f349ee0025985"
     },
-    "specSha256": "a6302dd537779da91be7f97288974faf4f9983e6f8c93c518bef9d8ad4ff8ebf",
-    "revision": "adcca92d1985a8e71dcdd39a963ad0a4d6e5350b",
-    "fingerprint": "8f4f45d8c92f25b9887444e24a0fe6a7dd2c50586fb916202d103e8471b94452"
+    "specSha256": "d118fb1adced49093ce7b765ba59e56764c2ce78b410c4d0678452d9406a8e3b",
+    "revision": "676981e946c2ba65166c85e5e943cb86e491c368",
+    "fingerprint": "78f16bbad86818d027f1afcaf1ec11b6b8385dc060c8bd6528d65b901d2d44c8"
   },
   "globalOptions": [
     {
@@ -8193,7 +8193,7 @@
         },
         {
           "flags": "--date-kind <value>",
-          "description": "Date certainty (default: \"any\"; e.g. any)",
+          "description": "Date certainty. Left out: confirmed and announced dates, and estimates a results filing backs. `any` or `estimated` also lists our own predicted date of a company's next earnings call (`date_status` `estimated`, not announced by the company). (e.g. any)",
           "required": false,
           "choices": [
             "confirmed",
