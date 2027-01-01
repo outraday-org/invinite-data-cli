@@ -9,9 +9,9 @@ import { createProgram, loadManifest } from '../../src/cli.js';
 import { setJsonMode } from '../../src/shared/spinner.js';
 
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const TASK9_OPENAPI_SHA256 = 'd118fb1adced49093ce7b765ba59e56764c2ce78b410c4d0678452d9406a8e3b';
-const TASK9_CONTRACT_SHA256 = '18cca384b061b0f0e22fdb4bd90cac3bd49d43ba1d260ecf315918a8b7bc3b94';
-const TASK9_CONTRACT_FINGERPRINT = '0c8d1c9ba9776a05d2a552d5117d9371b3a7ee269ddc11940a9037af329b281b';
+const TASK9_OPENAPI_SHA256 = '7494536bc8d75e26bca8b501e592ab99a1206d5aa44310749606604f801219e6';
+const TASK9_CONTRACT_SHA256 = 'f3590871caf8e3c79703b1f1e2f75d7ba0835fbaab1faa4d7312d170d51eacad';
+const TASK9_CONTRACT_FINGERPRINT = '34dc4d4fa885308f57f5c239dc79d54ebd3c400c5ae172f177f8ee8fc8fd9af6';
 
 const sha256File = (path: string): string => createHash('sha256').update(readFileSync(path)).digest('hex');
 

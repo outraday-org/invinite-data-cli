@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-31",
-  "specSha256": "d118fb1adced49093ce7b765ba59e56764c2ce78b410c4d0678452d9406a8e3b",
+  "specSha256": "7494536bc8d75e26bca8b501e592ab99a1206d5aa44310749606604f801219e6",
   "groups": [
     {
       "name": "alert-events",
@@ -52179,7 +52179,7 @@
             ],
             "type": "string",
             "required": false,
-            "description": "Point-in-time New York filing day (YYYY-MM-DD): one row per company from the newest usable snapshot filed by that day; cannot be combined with `from` / `to`",
+            "description": "Point-in-time New York filing day (YYYY-MM-DD): one row per company from the newest usable snapshot filed by that day; cannot be combined with `from` / `to`; price-based fields have no value after today",
             "flag": "as-of"
           },
           {
@@ -52385,7 +52385,7 @@
                 ],
                 "type": "string",
                 "required": false,
-                "description": "Point-in-time New York filing day (YYYY-MM-DD): one row per company from the newest usable snapshot filed by that day; cannot be combined with `from` / `to`",
+                "description": "Point-in-time New York filing day (YYYY-MM-DD): one row per company from the newest usable snapshot filed by that day; cannot be combined with `from` / `to`; price-based fields have no value after today",
                 "flag": "as-of"
               },
               {
@@ -56522,7 +56522,7 @@
             "properties": {
               "as_of": "156",
               "coverage": "157",
-              "source": "164"
+              "source": "170"
             }
           },
           "156": {},
@@ -56537,7 +56537,8 @@
               "through": "160",
               "retry_after_s": "161",
               "reason": "162",
-              "latest_processed_filing_date": "163"
+              "latest_processed_filing_date": "163",
+              "left_out": "164"
             }
           },
           "159": {},
@@ -56546,24 +56547,39 @@
           "162": {},
           "163": {},
           "164": {
-            "variants": [
-              "165"
-            ]
-          },
-          "165": {
             "properties": {
-              "kind": "166",
-              "dataset_release": "167",
-              "version_id": "168",
-              "accession": "169",
-              "fetched_at": "170"
+              "pending": "165",
+              "gaps": "166",
+              "uncovered": "167",
+              "no_value": "168"
             }
           },
+          "165": {},
           "166": {},
           "167": {},
-          "168": {},
+          "168": {
+            "additional": "169"
+          },
           "169": {},
-          "170": {}
+          "170": {
+            "variants": [
+              "171"
+            ]
+          },
+          "171": {
+            "properties": {
+              "kind": "172",
+              "dataset_release": "173",
+              "version_id": "174",
+              "accession": "175",
+              "fetched_at": "176"
+            }
+          },
+          "172": {},
+          "173": {},
+          "174": {},
+          "175": {},
+          "176": {}
         }
       }
     },
@@ -77342,7 +77358,7 @@
           "type": "string",
           "format": "date",
           "example": "2025-01-31",
-          "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
+          "description": "Use the latest archived company snapshot filed through the end of this New York calendar day. Price-based fields have no value after today.",
           "flag": "as-of"
         }
       ],
@@ -77381,7 +77397,10 @@
         "list_date",
         "short_interest_as_of",
         "sic",
-        "value_flags"
+        "value_flags",
+        "price_as_of",
+        "history_fidelity",
+        "history_gaps"
       ],
       "fieldSelection": {
         "root": "0",
@@ -77409,7 +77428,10 @@
               "list_date": "26",
               "short_interest_as_of": "27",
               "sic": "28",
-              "value_flags": "29"
+              "value_flags": "29",
+              "price_as_of": "32",
+              "history_fidelity": "33",
+              "history_gaps": "34"
             }
           },
           "1": {
@@ -77463,7 +77485,13 @@
           "30": {
             "items": "31"
           },
-          "31": {}
+          "31": {},
+          "32": {},
+          "33": {},
+          "34": {
+            "additional": "35"
+          },
+          "35": {}
         }
       }
     },
@@ -82074,7 +82102,7 @@
             "type": "string",
             "format": "date",
             "required": false,
-            "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
+            "description": "Use the latest archived company snapshot filed through the end of this New York calendar day. Price-based fields have no value after today.",
             "flag": "as-of"
           },
           {
@@ -82123,7 +82151,10 @@
         "list_date",
         "short_interest_as_of",
         "sic",
-        "value_flags"
+        "value_flags",
+        "price_as_of",
+        "history_fidelity",
+        "history_gaps"
       ],
       "fieldSelection": {
         "root": "0",
@@ -82152,7 +82183,10 @@
               "list_date": "27",
               "short_interest_as_of": "28",
               "sic": "29",
-              "value_flags": "30"
+              "value_flags": "30",
+              "price_as_of": "33",
+              "history_fidelity": "34",
+              "history_gaps": "35"
             }
           },
           "1": {
@@ -82207,7 +82241,13 @@
           "31": {
             "items": "32"
           },
-          "32": {}
+          "32": {},
+          "33": {},
+          "34": {},
+          "35": {
+            "additional": "36"
+          },
+          "36": {}
         }
       }
     },

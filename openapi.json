@@ -622,6 +622,36 @@
             "format": "date",
             "nullable": true,
             "description": "Latest filing date among the processed filings in the reported research coverage scope. This is not the reporting-period end or a guarantee of complete processing through that date. Research 13F coverage can be quarter-wide rather than security-specific."
+          },
+          "left_out": {
+            "type": "object",
+            "required": [
+              "pending",
+              "gaps",
+              "uncovered"
+            ],
+            "description": "Past-day Screen and Matrix reads: companies the list does not hold or could not judge. With state complete there is only the no_value of a sort: those companies are in the list, at its end.",
+            "properties": {
+              "pending": {
+                "type": "integer",
+                "description": "Still being processed"
+              },
+              "gaps": {
+                "type": "integer",
+                "description": "A filed report is not processed"
+              },
+              "uncovered": {
+                "type": "integer",
+                "description": "No filing by that day"
+              },
+              "no_value": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "description": "Screen only, when a filter or the sort reads a price, dividend, market or listing field: companies without a value there, by reason. A filter leaves them out (state partial); a sort alone keeps them, last."
+              }
+            }
           }
         },
         "title": "MetaCoverage"
@@ -9847,7 +9877,7 @@
           },
           "as_of": {
             "type": "string",
-            "description": "Point-in-time New York filing day (YYYY-MM-DD): one row per company from the newest usable snapshot filed by that day; cannot be combined with `from` / `to`",
+            "description": "Point-in-time New York filing day (YYYY-MM-DD): one row per company from the newest usable snapshot filed by that day; cannot be combined with `from` / `to`; price-based fields have no value after today",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
             "example": "2026-03-31"
           },
@@ -48786,7 +48816,7 @@
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "Settlement date of the short-interest report behind the profile_short_interest_* values; null while no dated report is stored. Current screens only."
+            "description": "Settlement date of the short-interest report behind the profile_short_interest_* values; null while no dated report is stored. On a past day, of the report public by then."
           },
           "sic": {
             "type": "string",
@@ -48807,6 +48837,28 @@
                 "class_a"
               ]
             }
+          },
+          "price_as_of": {
+            "type": "string",
+            "format": "date",
+            "description": "Past-day reads of price, dividend, market or listing fields only: the session whose close the values are of. Absent when none has a value.",
+            "example": "2026-03-27"
+          },
+          "history_fidelity": {
+            "type": "string",
+            "enum": [
+              "public_knowledge",
+              "reconstructed"
+            ],
+            "description": "Beside price_as_of: public_knowledge = known on that day; reconstructed = at least one value is built from data stored later.",
+            "example": "public_knowledge"
+          },
+          "history_gaps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Why a requested price, dividend, market or listing field has no value on the past day, by value key (for example no_history, not_prepared, negative_earnings). Absent when every one has a value."
           }
         },
         "title": "ScreenCompanyRow"
@@ -49183,7 +49235,7 @@
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "Settlement date of the short-interest report behind the profile_short_interest_* values; null while no dated report is stored. Current screens only."
+            "description": "Settlement date of the short-interest report behind the profile_short_interest_* values; null while no dated report is stored. On a past day, of the report public by then."
           },
           "sic": {
             "type": "string",
@@ -49204,6 +49256,28 @@
                 "class_a"
               ]
             }
+          },
+          "price_as_of": {
+            "type": "string",
+            "format": "date",
+            "description": "Past-day reads of price, dividend, market or listing fields only: the session whose close the values are of. Absent when none has a value.",
+            "example": "2026-03-27"
+          },
+          "history_fidelity": {
+            "type": "string",
+            "enum": [
+              "public_knowledge",
+              "reconstructed"
+            ],
+            "description": "Beside price_as_of: public_knowledge = known on that day; reconstructed = at least one value is built from data stored later.",
+            "example": "public_knowledge"
+          },
+          "history_gaps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Why a requested price, dividend, market or listing field has no value on the past day, by value key (for example no_history, not_prepared, negative_earnings). Absent when every one has a value."
           }
         },
         "title": "MetricsMatrixRow"
@@ -74714,7 +74788,7 @@
         "tags": [
           "Screen"
         ],
-        "description": "List operating companies with prepared filters or across the full universe; for bulk files see POST /v1/bulk/exports and the own-screener guide.\n\nSend 1–20 filters, a where group, or omit both with 1–30 columns to read all companies; any filter, column or sort may pin annual, quarterly or ttm. Values use GET /v1/catalog/screen-fields units (10% growth is 10; annual growth is YoY only). Pinned values and value_flags return as field@basis beside default_basis and period_ends.\n\nSubmit the same body with the next cursor in the query. Default consistency strict expires the cursor on row refreshes; consistency relaxed with omitted, cik or -cik sort continues past the last numeric CIK across rewrites (not a snapshot) and reports meta.consistency and meta.revision_changed.\n\nSet as_of to screen archived snapshots under current rules and split basis (strict only); market, profile, valuation and dividend fields are current TTM only, while debt maturity uses the latest prior table. Typed company fields return as row properties; unresolved archive gaps are omitted. A past day lists a company once across a change of its legal entity.",
+        "description": "List operating companies with prepared filters or across the full universe; for bulk files see POST /v1/bulk/exports and the own-screener guide.\n\nSend 1–20 filters, a where group, or omit both with 1–30 columns to read all companies; any filter, column or sort may pin annual, quarterly or ttm. Values use GET /v1/catalog/screen-fields units (10% growth is 10; annual growth is YoY only). Pinned values and value_flags return as field@basis beside default_basis and period_ends.\n\nSubmit the same body with the next cursor in the query. Default consistency strict expires the cursor on row refreshes; consistency relaxed with omitted, cik or -cik sort continues past the last numeric CIK across rewrites (not a snapshot) and reports meta.consistency and meta.revision_changed.\n\nSet as_of to screen archived snapshots under current rules and split basis (strict only); a field without a past value is refused with the reason, and debt maturity uses the latest prior table. Typed company fields return as row properties; unresolved archive gaps are omitted. A past day lists a company once across a change of its legal entity.",
         "requestBody": {
           "required": true,
           "content": {
@@ -74943,7 +75017,7 @@
                   "as_of": {
                     "type": "string",
                     "format": "date",
-                    "description": "Use the latest archived company snapshot filed through the end of this New York calendar day."
+                    "description": "Use the latest archived company snapshot filed through the end of this New York calendar day. Price-based fields have no value after today."
                   },
                   "consistency": {
                     "type": "string",
@@ -75249,7 +75323,7 @@
         "tags": [
           "Metrics"
         ],
-        "description": "Compare selected metrics across named companies using a default period basis or per-metric period pins.\n\nAppend @annual, @quarterly or @ttm to a metric key in metrics to pin its period; unpinned keys inherit basis. Pinned keys return as field@basis in values and value_flags, with default_basis and period_ends on each row. A company with at least one requested period remains in the result; a data refresh expires the cursor.\n\nGrowth and CAGR are percentage points, and typed fields may be named in metrics without a period pin. Set as_of to compare archived snapshots with today’s calculation rules and split basis. Debt maturity fields (TTM only) then use the newest maturity table filed before that date.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity. With `as_of`, a ticker also reads an earlier legal entity.",
+        "description": "Compare selected metrics across named companies using a default period basis or per-metric period pins.\n\nAppend @annual, @quarterly or @ttm to a metric key in metrics to pin its period; unpinned keys inherit basis. Pinned keys return as field@basis in values and value_flags, with default_basis and period_ends on each row. A company with at least one requested period remains in the result; a data refresh expires the cursor.\n\nGrowth and CAGR are percentage points, and typed fields may be named in metrics without a period pin. Set as_of to compare archived snapshots with today’s calculation rules and split basis. A field without a past value is refused with the reason; debt maturity uses the newest table filed before that date.\n\nCompanies with unresolved archive gaps at the cutoff are omitted. Coverage describes the retained roster, which may differ from the companies listed on that date; identity_as_of names the archived identity. With `as_of`, a ticker also reads an earlier legal entity.",
         "parameters": [
           {
             "schema": {
@@ -75330,7 +75404,7 @@
             "in": "query",
             "name": "as_of",
             "required": false,
-            "description": "Use the latest archived company snapshot filed through the end of this New York calendar day.",
+            "description": "Use the latest archived company snapshot filed through the end of this New York calendar day. Price-based fields have no value after today.",
             "example": "2025-01-31"
           }
         ],
