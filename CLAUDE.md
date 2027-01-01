@@ -1,5 +1,9 @@
 # invinite-data-cli (`invd`)
 
+CLI **22.5.3** adopts the Data API **21.5.1** contract (tag `deploy/4.3.0` of invinite-data-api, spec SHA-256 `28f3e43e…`,
+producer revision `f2197760`): one description only (a proven resale by a listed company is no entry of the IPO
+list), no command or flag changed; plugin 0.72.0 and the skills pin are unchanged.
+
 CLI **22.5.2 / plugin 0.72.0** follow Data MCP server 4.2.3: skills pinned to `deploy/4.2.3` (`22c31692`), where
 `analyze-earnings-call` is gone (owner decision 24 of backend `tasks/lean-mcp-and-api-answers/`); it is in
 `RETIRED_SKILLS`, its OpenCode command in `RETIRED_OPENCODE_COMMAND`. No command or flag changed.

@@ -91009,7 +91009,7 @@
         "tags": [
           "Offerings"
         ],
-        "description": "List initial public offerings from registration to listing.\n\nEach IPO is one entry, also when the company filed several SEC registrations for it (a confidential draft and an F-1, an S-1 and an S-4); its `filings` list the filings of all of them. An `ipo_id` handed out earlier keeps answering with the current one.\n\nUse `stage` to follow a phase of the offering, or `is_spac` to narrow the list to SPACs or other issuers. A calendar announcement over a year old without a registration or a listing reads `dormant`. The default order is newest listing date first. Sort on `first_public_at` to follow registrations instead.",
+        "description": "List initial public offerings from registration to listing.\n\nEach IPO is one entry, also when the company filed several SEC registrations for it (a confidential draft and an F-1, an S-1 and an S-4); its `filings` list the filings of all of them. An `ipo_id` handed out earlier keeps answering with the current one. A registration proven to be a resale by a company that was already listed is not an IPO and is not listed; its `ipo_id` still answers.\n\nUse `stage` to follow a phase of the offering, or `is_spac` to narrow the list to SPACs or other issuers. A calendar announcement over a year old without a registration or a listing reads `dormant`. The default order is newest listing date first. Sort on `first_public_at` to follow registrations instead.",
         "parameters": [
           {
             "schema": {
@@ -103429,7 +103429,7 @@
         "tags": [
           "Alert events"
         ],
-        "description": "Backtest a saved script or indicator condition against one completed historical minute.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nThe current script versions run from a cold state using stored one-minute US stock candles in an isolated worker. This is not a reconstruction of past live state. Secondary feeds and pre-close evaluation are unsupported. No live state, gates, delivery or actions are changed.",
+        "description": "Backtest a saved script or indicator condition against one completed historical minute.\n\nNeeds a paid Data plan; Free receives `403 plan_required`.\n\nThe current script versions run from a cold state using stored one-minute US stock candles in an isolated worker. This is not a reconstruction of past live state. Secondary feeds and pre-close evaluation are unsupported. No live state, gates, delivery or actions are changed.\n\nA US stock reads New York time and the regular session; half days and holidays count as regular sessions here. The history is sized from the script and the alert's inputs, up to 1,995 bars; a longer need is `unsupported` with `unsupported_reason`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -103586,6 +103586,11 @@
                         "unavailable",
                         "unsupported"
                       ]
+                    },
+                    "unsupported_reason": {
+                      "type": "string",
+                      "maxLength": 300,
+                      "description": "Present when `status` is `unsupported` because the script needs more history than a backtest reads; names the bars needed with the alert's inputs."
                     },
                     "alert_updated_at": {
                       "type": "string",

@@ -26,6 +26,11 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 22.5.3
+
+The CLI carries the Data API 21.5.1 contract: a proven resale by a listed company is no entry of the IPO list.
+No command or flag changed.
+
 ## Changes in 22.5.2
 
 Plugin 0.72.0 follows Data MCP server 4.2.3: the server no longer serves the skill `analyze-earnings-call` (since 4.2.1
