@@ -26,6 +26,10 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 23.0.1
+
+CLI **23.0.1** adopts the Data API **22.1.1** contract (tag `deploy/22.1.1`, additive): `events list --date-kind estimated` lists expected days of the next call, and paid plans have no daily limit on files and no limit on the WebSocket.
+
 ## Changes in 23.0.0
 
 CLI **23.0.0 / plugin 0.74.0** adopt the breaking Data API **22.0.0** contract (tag `deploy/22.0.0`; skills pinned there): removed fields, `--kind` replaces `--side` on insider trades, filing documents are read by accession and file name.

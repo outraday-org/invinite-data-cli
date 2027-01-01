@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-31",
-  "specSha256": "a6302dd537779da91be7f97288974faf4f9983e6f8c93c518bef9d8ad4ff8ebf",
+  "specSha256": "d118fb1adced49093ce7b765ba59e56764c2ce78b410c4d0678452d9406a8e3b",
   "groups": [
     {
       "name": "alert-events",
@@ -58968,9 +58968,8 @@
             "estimated",
             "any"
           ],
-          "default": "any",
           "example": "any",
-          "description": "Date certainty",
+          "description": "Date certainty. Left out: confirmed and announced dates, and estimates a results filing backs. `any` or `estimated` also lists our own predicted date of a company's next earnings call (`date_status` `estimated`, not announced by the company).",
           "flag": "date-kind"
         },
         {

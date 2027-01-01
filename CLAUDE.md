@@ -1,5 +1,7 @@
 # invinite-data-cli (`invd`)
 
+CLI **23.0.1** adopts the Data API **22.1.1** contract (tag `deploy/22.1.1`, additive): `events list --date-kind estimated` lists expected days of the next call, and paid plans have no daily limit on files and no limit on the WebSocket.
+
 CLI **23.0.0 / plugin 0.74.0** adopt the breaking Data API **22.0.0** contract (tag `deploy/22.0.0`; skills pinned there): removed fields, `--kind` replaces `--side` on insider trades, filing documents are read by accession and file name.
 
 CLI **22.6.0 / plugin 0.73.0** (invinite `tasks-julian/todo-0/trading-chart-program/alert-history-hold/` task 4) adopt the Data API
