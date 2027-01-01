@@ -343,7 +343,6 @@ describe('generated IPO financials', () => {
 describe('generated insider positions', () => {
   const expiry = '2026-12-02T12:00:00.000Z';
   const positionMeta = {
-    snapshot: 'pin-A',
     snapshot_expires_at: expiry,
     readiness: { status: 'partial', last_report_date: '2026-11-25', missing_history: true, pending_rebuild: false },
     resolved_count: 2,
@@ -351,7 +350,7 @@ describe('generated insider positions', () => {
     exclusions: [{ reason: 'unproven_security_class', position_count: 1 }],
     summaries: [{
       issuer: { symbol: 'AAPL' },
-      security_class: { title: 'Common stock', share_basis: 'as reported' },
+      security_class: { title: 'Common stock' },
       totals: { stock: '34155', potential_stock: '43901', performance_target: '43901', combined: '121957' },
       exclusions: [{ reason: 'ownership_overlap', position_count: 1 }],
     }],
@@ -398,7 +397,7 @@ describe('generated insider positions', () => {
     expect(stderr()).toContain('Unresolved matches across the filter: 1');
     expect(stderr()).toContain('Unproven security class (1)');
     expect(stderr()).toContain('Positions coverage: partial · latest report date 2026-11-25 · missing source history');
-    expect(stderr()).toContain('--snapshot pin-A');
+    expect(stderr()).toContain(`The next cursor expires ${expiry}.`);
     expect(stderr()).not.toContain('Full-filter summary');
 
     out.length = 0;
@@ -412,22 +411,22 @@ describe('generated insider positions', () => {
       .mockResolvedValueOnce(json({ data: unresolved, lineage: [], meta: positionMeta }))
       .mockResolvedValueOnce(page([{ id: 'observation-A', position_id: null, unresolved_group_id: 'issue-A' }], 'c2', positionMeta))
       .mockResolvedValueOnce(page([{ id: 'observation-B', position_id: null, unresolved_group_id: 'issue-A' }], null, positionMeta));
-    await run('insider-trades', 'position', 'position-A', '--snapshot', 'pin-A', '--output', 'table');
+    await run('insider-trades', 'position', 'position-A', '--output', 'table');
     expect(out.join('\n')).toMatch(/data\.quantity\s+—/);
     expect(out.join('\n')).toMatch(/data\.stock_equivalent\.quantity\s+43901/);
     expect(out.join('\n')).toMatch(/data\.stock_equivalent\.quantity_basis\s+target/);
     expect(out.join('\n')).toMatch(/data\.report_date\s+2026-11-25/);
     expect(out.join('\n')).toContain('https://www.sec.gov/edgar/filing');
-    await run('insider-trades', 'position', 'issue-A', '--snapshot', 'pin-A', '--json');
+    await run('insider-trades', 'position', 'issue-A', '--json');
     expect(JSON.parse(out.at(-1)!)).toEqual({ data: unresolved, lineage: [], meta: positionMeta });
-    await run('insider-trades', 'position-observations', 'issue-A', '--snapshot', 'pin-A', '--all');
+    await run('insider-trades', 'position-observations', 'issue-A', '--all');
     expect(calls().map(call => new URL(call.url).pathname)).toEqual([
       '/v1/insider-positions/position-A',
       '/v1/insider-positions/issue-A',
       '/v1/insider-positions/issue-A/observations',
       '/v1/insider-positions/issue-A/observations',
     ]);
-    expect(query().map(params => params.get('snapshot'))).toEqual(['pin-A', 'pin-A', 'pin-A', 'pin-A']);
+    expect(query().map(params => params.get('snapshot'))).toEqual([null, null, null, null]);
     expect(query()[3]?.get('cursor')).toBe('c2');
     expect(JSON.parse(out.at(-1)!)).toMatchObject({ id: 'observation-B', position_id: null, unresolved_group_id: 'issue-A' });
   });
@@ -437,16 +436,13 @@ describe('generated insider positions', () => {
     ['jq', ['--jq', '.data[]']],
     ['CSV', ['--output', 'csv']],
     ['table', ['--output', 'table']],
-  ])('walks an empty first page and keeps %s rows bound to the first pin', async (format, flags) => {
+  ])('walks an empty first page and keeps %s rows and follows the cursor', async (format, flags) => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(page([], 'c2', positionMeta))
-      // Key rotation can re-sign the token while preserving the original expiry,
-      // and the API verifies the submitted cursor and original snapshot together.
-      .mockResolvedValueOnce(page([unresolved, resolved], null, { ...positionMeta, snapshot: 'pin-A-rotated' }));
+      .mockResolvedValueOnce(page([unresolved, resolved], null, positionMeta));
     await run('insider-trades', 'positions', 'AAPL', '--include-unresolved', '--all', ...flags);
-    expect(Object.fromEntries(query()[1]!)).toEqual({ company: 'AAPL', include_unresolved: 'true', cursor: 'c2', snapshot: 'pin-A' });
+    expect(Object.fromEntries(query()[1]!)).toEqual({ company: 'AAPL', include_unresolved: 'true', cursor: 'c2' });
     expect(err.filter(line => line.includes('Unresolved matches across the filter: 1'))).toHaveLength(1);
-    expect(err.filter(line => line.includes('Snapshot expires'))).toHaveLength(1);
     if (format === 'table') {
       expect(err.filter(line => line.includes('Full-filter summary'))).toHaveLength(1);
       expect(stderr()).toContain('stock 34155, potential stock 43901, performance target 43901, combined 121957');
@@ -469,13 +465,13 @@ describe('generated insider positions', () => {
   it.each([
     ['JSONL', []],
     ['table', ['--output', 'table']],
-  ])('keeps %s rows and same-pin resume context after an ordinary failure', async (_format, flags) => {
+  ])('keeps %s rows and the resume cursor after an ordinary failure', async (_format, flags) => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(page([resolved], 'c2', positionMeta))
       .mockRejectedValueOnce(new Error('Network failed'));
     expect(await exitOf('insider-trades', 'positions', 'AAPL', '--all', ...flags)).toBe(7);
     expect(out.join('\n')).toContain('position-A');
-    expect(stderr()).toContain('Stopped after 1 row(s) — resume with --cursor c2 --snapshot pin-A (same filters)');
+    expect(stderr()).toContain('Stopped after 1 row(s) — resume with --cursor c2');
   });
 
   it('preserves partial output on expiry and tells the caller to replace it from a new walk', async () => {
@@ -494,25 +490,7 @@ describe('generated insider positions', () => {
     vi.mocked(fetch).mockResolvedValueOnce(page([], 'c2', positionMeta)).mockRejectedValueOnce(new Error('Network failed'));
     expect(await exitOf('insider-trades', 'positions', 'AAPL', '--all', '--jq', '.data[]')).toBe(1);
     expect(out).toEqual([]);
-    expect(stderr()).toContain('--cursor c2 --snapshot pin-A');
-  });
-
-  it('rejects a continuation that reports a changed expiry before emitting its rows', async () => {
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(page([resolved], 'c2', positionMeta))
-      .mockResolvedValueOnce(page([unresolved], null, { ...positionMeta, snapshot: 'pin-B', snapshot_expires_at: '2026-12-03T12:00:00.000Z' }));
-    expect(await exitOf('insider-trades', 'positions', 'AAPL', '--all')).toBe(7);
-    expect(out.map(line => JSON.parse(line))).toEqual([resolved]);
-    expect(stderr()).toContain('changed or omitted the snapshot expiry');
-  });
-
-  it('refuses a Link-only continuation instead of allowing an unpinned request', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(json({ data: [resolved], has_more: true, next_cursor: null, meta: positionMeta }, 200, {
-      Link: '</v1/insider-positions?company=AAPL>; rel="next"',
-    }));
-    expect(await exitOf('insider-trades', 'positions', 'AAPL', '--all')).toBe(7);
-    expect(query()).toHaveLength(1);
-    expect(stderr()).toContain('missing its pinned continuation cursor');
+    expect(stderr()).toContain('--cursor c2');
   });
 
   it('labels every Positions exclusion reason in the API contract', () => {
@@ -819,7 +797,7 @@ describe('requests', () => {
         title: 'Conflict', status: 409, code: 'incompatible_document_version',
         detail: 'Document version does not match the requested filing.',
       }, 409));
-      expect(await exitOf('documents', 'get', 'ver_incompatible', '--json')).toBe(1);
+      expect(await exitOf('documents', 'get', '0000320193-25-000079', '--name', 'ex99.htm', '--json')).toBe(1);
       expect(err.join('\n')).toContain('Document version does not match the requested filing.');
       expect(calls()).toHaveLength(1);
     });
@@ -1161,9 +1139,9 @@ describe('output', () => {
   it.each(['--json', '--fields'])('%s rejects removed nested fields before HTTP with exit 2', async flag => {
     for (const [group, action, id, field] of [
       ['events', 'slides', 'evt_test', 'deck.trust_tier'],
-      ['documents', 'get', 'version_test', 'quality.diagnostics'],
+      ['documents', 'get', '0000320193-25-000079', 'quality.diagnostics'],
     ]) {
-      expect(await exitOf(group ?? '', action ?? '', id ?? '', flag, field ?? '')).toBe(2);
+      expect(await exitOf(group ?? '', action ?? '', id ?? '', ...(action === 'get' ? ['--name', 'aapl.htm'] : []), flag, field ?? '')).toBe(2);
       expect(err.join('\n')).toContain(field);
       if (flag === '--json') expect(jsonError()).toMatchObject({ code: 'invalid_parameter', origin: 'cli' });
       out = [];
@@ -1200,9 +1178,9 @@ describe('output', () => {
   });
 
   it('retains Guidance values, citations and list envelope, including an empty page', async () => {
-    const row = { metric: 'Revenue', confidence: 0.9, cross_validated: true, sources: [{ origin: 'transcript', sentence: 'Revenue will grow.' }] };
+    const row = { metric: 'Revenue', midpoint: 1, sources: [{ origin: 'transcript', sentence: 'Revenue will grow.' }] };
     vi.mocked(fetch).mockResolvedValueOnce(page([row], 'next')).mockResolvedValueOnce(page([]));
-    await run('guidance', 'NVDA', '--json', 'metric,confidence,cross_validated,sources');
+    await run('guidance', 'NVDA', '--json', 'metric,midpoint,sources');
     expect(JSON.parse(out.pop() ?? '')).toEqual({ data: [row], has_more: true, next_cursor: 'next', meta: {} });
     await run('guidance', 'NVDA', '--json', 'sources');
     expect(JSON.parse(out.pop() ?? '')).toMatchObject({ data: [] });
@@ -1229,7 +1207,7 @@ describe('output', () => {
     expect(JSON.parse(out.pop() ?? '')).toEqual({ 'deck.url': 'https://example.com/deck.pdf' });
     for (const quality of [undefined, null, { printed_labels_trusted: null }, { printed_labels_trusted: true }]) {
       vi.mocked(fetch).mockResolvedValueOnce(json({ quality, source: { arbitrary: { value: 3 } } }));
-      await run('documents', 'get', 'version_test', flag, 'quality.printed_labels_trusted,source.arbitrary.value', '--output', 'json');
+      await run('documents', 'get', '0000320193-25-000079', '--name', 'aapl.htm', flag, 'quality.printed_labels_trusted,source.arbitrary.value', '--output', 'json');
       expect(JSON.parse(out.pop() ?? '')).toEqual({ 'quality.printed_labels_trusted': quality?.printed_labels_trusted ?? null, 'source.arbitrary.value': 3 });
     }
   });
@@ -1475,7 +1453,7 @@ describe('output', () => {
     const coverage = { state: 'complete', reason: 'no_legacy_outline' };
     expect(coverageNote({ meta: { coverage } })).toBe(`coverage: complete — ${REASON_LABELS.no_legacy_outline}`);
     vi.mocked(fetch).mockResolvedValueOnce(page([], null, { coverage }));
-    await run('documents', 'sections', '8be0b759-1a9d-5f89-8308-bd86185f5e1f', '--json');
+    await run('documents', 'sections', '0000320193-25-000079', '--name', 'aapl.htm', '--json');
     expect(err.join('\n')).toContain('this known document has no available item outline');
     expect(err.join('\n')).not.toContain('not in the SEC registry');
   });

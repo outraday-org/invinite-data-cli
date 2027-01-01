@@ -55,7 +55,7 @@ describe('the hand-written roster', () => {
     ]);
     const registered = createProgram().commands.find(command => command.name() === 'insider-trades')?.commands;
     expect(registered?.find(command => command.name() === 'positions')?.helpInformation()).toContain('--include-unresolved');
-    expect(registered?.find(command => command.name() === 'position')?.helpInformation()).toContain('--snapshot');
+    expect(registered?.find(command => command.name() === 'position')?.helpInformation()).not.toContain('--snapshot');
     expect(registered?.find(command => command.name() === 'position-observations')?.helpInformation()).toContain('--all');
   });
 

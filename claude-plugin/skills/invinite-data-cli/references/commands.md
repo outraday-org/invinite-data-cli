@@ -138,8 +138,8 @@ invd alerts resume alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 # Send a test event
 invd alerts test alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --json
 
-# Update an alert (optional: --type, --ciks, --symbols, --form-types, --form-categories, --include-amendments, --items, --stage, --trigger-mode, --cooldown-seconds, --max-fires, --expires-at, --delete-on-expiry, --activate-at, --pause-until, --active-window, --webhook-ids, --client-reference-id, --external-user-id, --metadata, --version, --keywords, --match, --scope, --sources, --kinds, --earnings-only, --events, --speaker-roles, --min-mentions, --mention-delta-rule, --amount-change, --dividend-types, --yield-rule, --statuses, --reason-codes, --cik, --symbol, --rules, --financials-stage, --report-kinds, --yoy-rules, --event, --days-before, --offsets-days, --minutes-before, --time-of-day-minutes, --timezone, --notify-on-date-change, --asset-class, --operator, --level, --rearm, --rearm-distance-pct, --direction, --pct, --baseline, --window-minutes, --condition-mode, --interval, --multiple, --threshold, --lookback-bars, --baseline-mode, --price-direction, --frequency, --at, --weekday, --days, --template, --condition, --filters, --evaluation, --cooldown-bars, --script-version-id, --inputs, --series-inputs, --nodes, --alert-ids, --macro-events, --macro-families, --macro-series-ids, --macro-threshold, --sides, --codes, --roles, --min-value-usd, --include-derivatives, --owners, --managers, --min-change-pct, --stages, --is-spac, --schedule, --min-percent-of-class, --crossing, --min-market-value-usd, --relationships, --politicians, --amount-gte, --body, --body-file)
-invd alerts update alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --body '{"type":"filing","condition":{"symbols":["AAPL"],"items":["2.02"],"stage":"processed"},"version":1}' --json
+# Update an alert (optional: --type, --ciks, --symbols, --form-types, --form-categories, --include-amendments, --items, --stage, --trigger-mode, --cooldown-seconds, --max-fires, --expires-at, --delete-on-expiry, --activate-at, --pause-until, --active-window, --webhook-ids, --client-reference-id, --external-user-id, --metadata, --keywords, --match, --scope, --sources, --kinds, --earnings-only, --events, --speaker-roles, --min-mentions, --mention-delta-rule, --amount-change, --dividend-types, --yield-rule, --statuses, --reason-codes, --cik, --symbol, --rules, --financials-stage, --report-kinds, --yoy-rules, --event, --days-before, --offsets-days, --minutes-before, --time-of-day-minutes, --timezone, --notify-on-date-change, --asset-class, --operator, --level, --rearm, --rearm-distance-pct, --direction, --pct, --baseline, --window-minutes, --condition-mode, --interval, --multiple, --threshold, --lookback-bars, --baseline-mode, --price-direction, --frequency, --at, --weekday, --days, --template, --condition, --filters, --evaluation, --cooldown-bars, --script-version-id, --inputs, --series-inputs, --nodes, --alert-ids, --macro-events, --macro-families, --macro-series-ids, --macro-threshold, --sides, --codes, --roles, --min-value-usd, --include-derivatives, --owners, --managers, --min-change-pct, --stages, --is-spac, --schedule, --min-percent-of-class, --crossing, --min-market-value-usd, --relationships, --politicians, --amount-gte, --body, --body-file)
+invd alerts update alt_01JD2Q5Z8K3M7N9P4R6T1V0W2X --body '{"type":"filing","condition":{"symbols":["AAPL"],"items":["2.02"],"stage":"processed"}}' --json
 ```
 
 ### api
@@ -289,13 +289,13 @@ invd config path
 Grouped search across earnings calls and SEC filings, plus cross-source evidence.
 
 ```bash
-# Get cross-source discovery evidence (optional: --event-id, --accession, --include, --related-link-kind, --q, --source-type, --chunk-index, --transcript-version, --filename, --version-id, --block-id, --section-key, --fingerprint, --span-start, --span-end, --max-credits)
+# Get cross-source discovery evidence (optional: --event-id, --accession, --include, --related-link-kind, --q, --source-type, --chunk-index, --filename, --block-id, --section-key, --fingerprint, --span-start, --span-end, --max-credits)
 invd discovery evidence -e 2463cda2-9968-411d-886c-e638d71f34b3 -i related_filing,qa --json
 
-# Search filings grouped by accession (optional: --mode, --case-sensitive, --symbol, --accession, --filename, --version-id, --form, --item, --exhibit-type, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --limit, --cursor, --all)
+# Search filings grouped by accession (optional: --mode, --case-sensitive, --symbol, --accession, --filename, --form, --item, --exhibit-type, --filed-at-gte, --filed-at-lte, --limit, --cursor, --all)
 invd discovery filings "supply chain risk" -s AAPL --json
 
-# Search transcripts grouped by event (optional: --company, --event, --source, --section, --speaker, --fiscal-year, --fiscal-quarter, --mode, --conference-date-gte, --conference-date-gt, --conference-date-lte, --conference-date-lt, --hits-per-group, --fields, --limit, --cursor, --all)
+# Search transcripts grouped by event (optional: --company, --event, --source, --section, --speaker, --fiscal-year, --fiscal-quarter, --mode, --conference-date-gte, --conference-date-lte, --hits-per-group, --fields, --limit, --cursor, --all)
 invd discovery transcripts "gross margin" -c AAPL --json
 ```
 
@@ -304,7 +304,7 @@ invd discovery transcripts "gross margin" -c AAPL --json
 Cash dividends of any instrument (a stock, an ETF, a closed-end fund, an ETN)
 
 ```bash
-# List dividends (optional: --instrument-id, --ex-date-gte, --ex-date-gt, --ex-date-lte, --ex-date-lt, --sort, --fields, --limit, --cursor, --all)
+# List dividends (optional: --instrument-id, --ex-date-gte, --ex-date-lte, --sort, --fields, --limit, --cursor, --all)
 invd dividends list AAPL --json
 
 # Get dividend summary (optional: --instrument-id, --fields)
@@ -316,17 +316,17 @@ invd dividends summary AAPL --json
 Read an immutable SEC filing document, its sections and figures, or locate facts in the document
 
 ```bash
-# List where facts appear in a document (optional: --document-version, --fact, --status, --as-of, --filing, --max-depth, --max-members, --limit, --cursor, --all)
-invd documents fact-places -d dv_01JCA8XK --json
+# List where facts appear in a document (optional: --status, --as-of, --filing, --max-depth, --max-members, --limit, --cursor, --all)
+invd documents fact-places -f "0000320193|is_total_revenue|annual|2026|4" --status placed --json
 
 # Get a figure
-invd documents figure dv_01JCA8XK --block-id b57 --json
+invd documents figure 0001045810-26-000021 --name nvda-20260125.htm --block-id b57 --json
 
-# Get a document version (optional: --blocks, --pages, --printed, --neighbors, --footnotes)
-invd documents get dv_01JCA8XK -p 1-3 --json
+# Get a filing document (optional: --blocks, --pages, --printed, --neighbors, --footnotes)
+invd documents get 0001045810-26-000021 --name nvda-20260125.htm -p 1-3 --json
 
-# List a document version's sections (optional: --outline, --limit, --cursor, --all)
-invd documents sections dv_01JCA8XK --json
+# List a document's sections (optional: --outline, --limit, --cursor, --all)
+invd documents sections 0001045810-26-000021 --name nvda-20260125.htm --json
 ```
 
 ### events
@@ -343,7 +343,7 @@ invd events comparison evt_01JC8M2X --json
 # Get an event (optional: --expand, --fields)
 invd events get evt_01JC8M2X --json
 
-# List events (optional: --type, --status, --scheduled-at-gte, --scheduled-at-gt, --scheduled-at-lte, --scheduled-at-lt, --fiscal-year, --fiscal-quarter, --date-kind, --expand, --call-at-gte, --call-at-gt, --call-at-lte, --call-at-lt, --transcript-published-at-gte, --transcript-published-at-gt, --transcript-published-at-lte, --transcript-published-at-lt, --sort, --fields, --limit, --cursor, --all)
+# List events (optional: --type, --status, --scheduled-at-gte, --scheduled-at-lte, --fiscal-year, --fiscal-quarter, --date-kind, --expand, --call-at-gte, --call-at-gt, --call-at-lte, --call-at-lt, --transcript-published-at-gte, --transcript-published-at-gt, --transcript-published-at-lte, --transcript-published-at-lt, --sort, --fields, --limit, --cursor, --all)
 invd events list AAPL --json
 
 # Get an event's live audio URL
@@ -370,13 +370,13 @@ invd events slides evt_01JC8M2X --json
 # Get an event's call statistics
 invd events stats evt_01JC8M2X --json
 
-# Get an event's transcript (optional: --version, --layer, --include, --save)
+# Get an event's transcript (optional: --layer, --include, --save)
 invd events transcript evt_01JC8M2X --json
 
-# Diff two transcript versions
-invd events transcript-diff evt_01JC8M2X -f 1 -t 2 --json
+# Diff the newest transcript with the one before
+invd events transcript-diff evt_01JC8M2X --json
 
-# Get an event's transcript as text (optional: --version, --split)
+# Get an event's transcript as text (optional: --split)
 invd events transcript-text evt_01JC8M2X --json
 
 # List an event's transcript versions (optional: --limit, --cursor, --all)
@@ -421,7 +421,7 @@ invd filings get 0000320193-26-000026 --json
 # List a holdings filing's lines (optional: --fields, --limit, --cursor, --all)
 invd filings holdings 0002012383-26-003238 --json
 
-# List filings (optional: --form, --items, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --sort, --merge, --fields, --limit, --cursor, --all)
+# List filings (optional: --form, --items, --filed-at-gte, --filed-at-lte, --sort, --merge, --fields, --limit, --cursor, --all)
 invd filings list AAPL --json
 
 # List a filing's text facts (optional: --tag, --axis, --member, --period-end-gte, --period-end-lte, --dimensions, --is-custom, --fields, --limit, --cursor, --all)
@@ -436,7 +436,7 @@ invd filings review-chain 0000320193-26-000026 --json
 Read standardized and as-reported financial statements in plain, detailed or presentation form, and the debt maturity schedules of 10-K / 10-Q filings (`financials debt-schedules`)
 
 ```bash
-# Standardized statements [--basis as-reported|standardized, --view summary|detailed|presentation] (optional: --statement, --fiscal-year, --fiscal-quarter, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --as-of, --filing, --sort, --metrics, --fields, --limit, --cursor, --reported-only, --all)
+# Standardized statements [--basis as-reported|standardized, --view summary|detailed|presentation] (optional: --statement, --fiscal-year, --fiscal-quarter, --fiscal-year-gte, --fiscal-year-lte, --as-of, --filing, --sort, --metrics, --fields, --limit, --cursor, --reported-only, --all)
 invd financials AAPL -s income-statement --view detailed --json
 
 # List debt maturity schedules (optional: --accession, --period, --period-end-gte, --period-end-lte, --fields, --limit, --cursor, --all)
@@ -466,16 +466,16 @@ invd funds weights SPY -d sector --json
 Guidance items, KPI mentions, KPI series and reported non-GAAP figures
 
 ```bash
-# List KPI time series (optional: --kpi, --period-kind, --period-end-gte, --period-end-gt, --period-end-lte, --period-end-lt, --segment, --sort, --fields, --limit, --cursor, --all)
+# List KPI time series (optional: --kpi, --period-kind, --period-end-gte, --period-end-lte, --segment, --sort, --fields, --limit, --cursor, --all)
 invd guidance kpi-series AAPL --json
 
 # List KPI mentions (optional: --event, --metric, --sort, --fields, --limit, --cursor, --all)
 invd guidance kpis AAPL --json
 
-# List guidance items (optional: --event, --metric, --period-kind, --basis, --qualitative, --statement-kind, --sort, --fields, --limit, --cursor, --all)
+# List guidance items (optional: --event, --metric, --period-kind, --basis, --qualitative, --sort, --fields, --limit, --cursor, --all)
 invd guidance list AAPL --json
 
-# List reported non-GAAP figures (optional: --event, --metric, --period-kind, --period-end-gte, --period-end-gt, --period-end-lte, --period-end-lt, --sort, --fields, --limit, --cursor, --all)
+# List reported non-GAAP figures (optional: --event, --metric, --period-kind, --period-end-gte, --period-end-lte, --sort, --fields, --limit, --cursor, --all)
 invd guidance non-gaap AAPL --json
 ```
 
@@ -502,7 +502,7 @@ invd insider-trades changes 0001214156 --json
 # Get an insider trade (optional: --fields)
 invd insider-trades get 0001127602-26-012345:1 --json
 
-# List insider holdings (optional: --owner, --as-of-gte, --as-of-gt, --as-of-lte, --as-of-lt, --is-derivative, --sort, --fields, --limit, --cursor, --all)
+# List insider holdings (optional: --owner, --as-of-gte, --as-of-lte, --is-derivative, --sort, --fields, --limit, --cursor, --all)
 invd insider-trades holdings AAPL --json
 
 # Get an insider (optional: --fields)
@@ -511,22 +511,22 @@ invd insider-trades insider 0001214156 --json
 # List insiders (optional: --company, --role, --active, --entity-kind, --side, --min-trades, --sort, --fields, --limit, --cursor, --all)
 invd insider-trades insiders "steven jobs" --json
 
-# List insider trades (optional: --owner, --side, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --transaction-date-gte, --transaction-date-lte, --is-derivative, --sort, --fields, --limit, --cursor, --all)
+# List insider trades (optional: --owner, --kind, --coding-code, --filed-at-gte, --filed-at-lte, --transaction-date-gte, --transaction-date-lte, --is-derivative, --sort, --fields, --limit, --cursor, --all)
 invd insider-trades list AAPL --json
 
-# Get an insider's performance (optional: --from, --to, --fields)
+# Get an insider's performance (optional: --date-gte, --date-lte, --fields)
 invd insider-trades performance 0001214156 --json
 
 # Get an insider's portfolio (optional: --as-of, --fields)
 invd insider-trades portfolio 0001214156 --json
 
-# Get a reported position or unresolved issue (optional: --snapshot)
-invd insider-trades position opaque-position-id --snapshot opaque-signed-snapshot --json
+# Get a reported position or unresolved issue
+invd insider-trades position opaque-position-id --json
 
-# List retained position observations (optional: --snapshot, --limit, --cursor, --all)
-invd insider-trades position-observations opaque-position-id --snapshot opaque-signed-snapshot --json
+# List retained position observations (optional: --limit, --cursor, --all)
+invd insider-trades position-observations opaque-position-id --json
 
-# List latest reported insider positions (optional: --owner, --is-derivative, --security-class, --state, --include-unresolved, --limit, --cursor, --snapshot, --all)
+# List latest reported insider positions (optional: --owner, --is-derivative, --security-class, --state, --include-unresolved, --limit, --cursor, --all)
 invd insider-trades positions AAPL --include-unresolved --json
 
 # Get insider trades summed (optional: --owner, --transaction-date-gte, --transaction-date-lte, --kind, --is-derivative, --fields)
@@ -566,9 +566,9 @@ Offerings from registration to listing
 invd ipos financials r-0002156369-333-299903 --json
 
 # Get an offering (optional: --fields)
-invd ipos get ipo_0001234567_s1_1 --json
+invd ipos get r-0002137779-333-299912 --json
 
-# List offerings (optional: --stage, --is-spac, --listing-date-gte, --listing-date-gt, --listing-date-lte, --listing-date-lt, --company, --sort, --fields, --limit, --cursor, --all)
+# List offerings (optional: --stage, --is-spac, --listing-date-gte, --listing-date-lte, --company, --sort, --fields, --limit, --cursor, --all)
 invd ipos list --json
 ```
 
@@ -577,19 +577,19 @@ invd ipos list --json
 US inflation, output, income, labor and Treasury yields from official economic releases.
 
 ```bash
-# List US GDP and income readings (optional: --reference-date-gte, --reference-date-gt, --reference-date-lte, --reference-date-lt, --sort, --fields, --limit, --cursor, --all)
+# List US GDP and income readings (optional: --reference-date-gte, --reference-date-lte, --sort, --fields, --limit, --cursor, --all)
 invd macro gdp real_gdp_growth --json
 
 # Get the US GDP and income snapshot (optional: --sort, --fields, --limit, --cursor, --all)
 invd macro gdp-snapshot --json
 
-# List US inflation readings (optional: --reference-date-gte, --reference-date-gt, --reference-date-lte, --reference-date-lt, --sort, --fields, --limit, --cursor, --all)
+# List US inflation readings (optional: --reference-date-gte, --reference-date-lte, --sort, --fields, --limit, --cursor, --all)
 invd macro inflation cpi_all_sa --json
 
 # Get the US inflation snapshot (optional: --sort, --fields, --limit, --cursor, --all)
 invd macro inflation-snapshot --json
 
-# List US labor readings (optional: --reference-date-gte, --reference-date-gt, --reference-date-lte, --reference-date-lt, --sort, --fields, --limit, --cursor, --all)
+# List US labor readings (optional: --reference-date-gte, --reference-date-lte, --sort, --fields, --limit, --cursor, --all)
 invd macro labor initial_claims_sa --json
 
 # Get the US labor market snapshot (optional: --sort, --fields, --limit, --cursor, --all)
@@ -598,7 +598,7 @@ invd macro labor-snapshot --json
 # List US macro series (optional: --family, --sort, --fields, --limit, --cursor, --all)
 invd macro series --family inflation --json
 
-# List US Treasury yield curves (optional: --date-gte, --date-gt, --date-lte, --date-lt, --sort, --fields, --limit, --cursor, --all)
+# List US Treasury yield curves (optional: --date-gte, --date-lte, --sort, --fields, --limit, --cursor, --all)
 invd macro yield-curve --json
 
 # Get the latest US Treasury yield curve (optional: --fields)
@@ -610,7 +610,7 @@ invd macro yield-curve-snapshot --json
 US market holidays
 
 ```bash
-# List market holidays (optional: --date-gte, --date-gt, --date-lte, --date-lt, --sort, --fields, --limit, --cursor, --all)
+# List market holidays (optional: --date-gte, --date-lte, --sort, --fields, --limit, --cursor, --all)
 invd market holidays --json
 ```
 
@@ -637,19 +637,19 @@ invd me usage --json
 Ratios, growth, CAGR, the metrics matrix of named companies, the explanation of one standardized fact and the filed values (vintages) of one concept
 
 ```bash
-# List CAGRs (optional: --horizon, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --expand, --as-of, --filing, --all)
+# List CAGRs (optional: --horizon, --fiscal-year-gte, --fiscal-year-lte, --sort, --fields, --limit, --cursor, --expand, --as-of, --filing, --all)
 invd metrics cagr AAPL -p annual --json
 
 # Explain a standardized fact (optional: --max-depth, --max-members, --as-of, --filing)
 invd metrics explain "0000320193|is_total_revenue|annual|2026|4" --json
 
-# List growth rates (optional: --basis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
+# List growth rates (optional: --basis, --fiscal-year-gte, --fiscal-year-lte, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
 invd metrics growth AAPL -p annual --json
 
 # Compare companies by metrics (optional: --basis, --fields, --limit, --cursor, --as-of, --all)
 invd metrics matrix AAPL --metrics is_total_revenue,ratio_gross_margin_pct --json
 
-# List ratios (optional: --category, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
+# List ratios (optional: --category, --fiscal-year-gte, --fiscal-year-lte, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
 invd metrics ratios AAPL -p annual --json
 
 # List the filed values of a fact (optional: --period-start, --member, --fields, --limit, --cursor, --all)
@@ -691,10 +691,10 @@ invd offerings list 0001991882 --json
 Schedule 13D (activist) / 13G (passive) filings of holders above 5 % and Form 144 notices of planned insider sales, by company, by person or market-wide (one week)
 
 ```bash
-# List beneficial ownership filings (13D / 13G) (optional: --filer, --type, --current, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --sort, --fields, --limit, --cursor, --all)
+# List beneficial ownership filings (13D / 13G) (optional: --filer, --type, --current, --filed-at-gte, --filed-at-lte, --sort, --fields, --limit, --cursor, --all)
 invd ownership beneficial AAPL --json
 
-# List insider sale notices (Form 144) (optional: --owner, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --sort, --fields, --limit, --cursor, --all)
+# List insider sale notices (Form 144) (optional: --owner, --filed-at-gte, --filed-at-lte, --sort, --fields, --limit, --cursor, --all)
 invd ownership sale-notices AAPL --json
 ```
 
@@ -734,7 +734,7 @@ invd politicians get P000197 --json
 # List politicians (optional: --chamber, --party, --state, --in-office, --side, --min-trades, --sort, --fields, --limit, --cursor, --all)
 invd politicians list pelosi --json
 
-# Get a politician's performance (optional: --from, --to, --fields)
+# Get a politician's performance (optional: --date-gte, --date-lte, --fields)
 invd politicians performance P000197 --json
 
 # Get a politician's portfolio (optional: --as-of, --fields)
@@ -795,7 +795,7 @@ invd scripts upload ema-cross.chart --script scr_01JD2Q4X7Y8Z9A0B1C2D3E4F5G   # 
 Full-text search over SEC filings, transcripts, investor documents and news
 
 ```bash
-# Search filings (optional: --mode, --case-sensitive, --symbol, --form, --item, --exhibit-type, --filed-at-gte, --filed-at-gt, --filed-at-lte, --filed-at-lt, --limit, --cursor, --all)
+# Search filings (optional: --mode, --case-sensitive, --symbol, --form, --item, --exhibit-type, --filed-at-gte, --filed-at-lte, --limit, --cursor, --all)
 invd search filings "supply chain risk" -s AAPL --json
 
 # Search investor documents (optional: --company, --kind, --mode, --limit, --cursor, --all)
@@ -804,7 +804,7 @@ invd search investor-documents "capital allocation" -c AAPL --json
 # Search news (optional: --company, --field, --mode, --published-at-gte, --published-at-gt, --published-at-lte, --published-at-lt, --limit, --cursor, --all)
 invd search news buyback -c AAPL --json
 
-# Search transcripts (optional: --company, --event, --type, --mode, --conference-date-gte, --conference-date-gt, --conference-date-lte, --conference-date-lt, --limit, --cursor, --all)
+# Search transcripts (optional: --company, --event, --type, --mode, --conference-date-gte, --conference-date-lte, --limit, --cursor, --all)
 invd search transcripts "gross margin" -c AAPL --json
 ```
 
@@ -813,10 +813,10 @@ invd search transcripts "gross margin" -c AAPL --json
 Segment revenue, expenses, operating income, assets and capex. Detailed results include lineage.
 
 ```bash
-# List segment values (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --fiscal-quarter, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
+# List segment values (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-lte, --fiscal-quarter, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
 invd segments list AAPL -p annual --segment-id seg_operating_income_business_segment --follow-links --json
 
-# List segment values with lineage (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-gt, --fiscal-year-lte, --fiscal-year-lt, --fiscal-quarter, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
+# List segment values with lineage (optional: --metric, --segment-id, --follow-links, --axis, --fiscal-year-gte, --fiscal-year-lte, --fiscal-quarter, --sort, --fields, --limit, --cursor, --as-of, --filing, --all)
 invd segments list-detailed AAPL -p annual --segment-id seg_operating_income_business_segment --follow-links --json
 ```
 

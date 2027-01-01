@@ -1,5 +1,4 @@
 import { apiCall, type ApiResponse, type RequestOptions } from './api-client.js';
-import { pick } from '../formatters/flatten.js';
 import { ApiError, LocalError, EXIT, UsageError } from '../shared/errors.js';
 import { flushOutput } from '../shared/json-mode.js';
 import { createSpinner } from '../shared/spinner.js';
@@ -71,18 +70,6 @@ export function nextCursorOf(body: unknown): string | undefined {
 /** The rows of a v2 list page (`data[]`). */
 export const rowsOf = (body: unknown): unknown[] => (isRecord(body) && Array.isArray(body.data) ? body.data : []);
 
-interface PositionsPin {
-  snapshot: string;
-  expiresAt: string;
-}
-
-export function positionsPin(body: unknown): PositionsPin | undefined {
-  const snapshot = pick(body, 'meta.snapshot');
-  const expiresAt = pick(body, 'meta.snapshot_expires_at');
-  if (typeof snapshot !== 'string' || !snapshot || typeof expiresAt !== 'string' || !expiresAt) return undefined;
-  return { snapshot, expiresAt };
-}
-
 /** The request of the page after `page`: `next_cursor` on the same request, else the `Link rel="next"` URL. */
 export function nextRequest(request: RequestOptions, page: ApiResponse): RequestOptions | undefined {
   const cursor = nextCursorOf(page.body);
@@ -116,9 +103,9 @@ async function fetchPage(request: RequestOptions, onWait: (seconds: number, retr
 export async function* walkPages(
   request: RequestOptions,
   first: ApiResponse,
-  options: { pin?: PositionsPin; maxPages?: number; beforeNextPage?: (info: { page: number; pagesFetched: number }) => Promise<void> | void } = {},
+  options: { maxPages?: number; beforeNextPage?: (info: { page: number; pagesFetched: number }) => Promise<void> | void } = {},
 ): AsyncGenerator<ApiResponse> {
-  const { pin, maxPages = DEFAULT_MAX_PAGES, beforeNextPage } = options;
+  const { maxPages = DEFAULT_MAX_PAGES, beforeNextPage } = options;
   // A cursor asked for twice would bill the same page for ever.
   const keyOf = ({ path, query }: RequestOptions) => JSON.stringify([
     path,
@@ -128,15 +115,9 @@ export async function* walkPages(
   ]);
   const asked = new Set<string>([keyOf(request)]);
   const following = (current: RequestOptions, page: ApiResponse): RequestOptions | undefined => {
-    if (!pin) {
-      const found = nextRequest(current, page);
-      if (!found && isRecord(page.body) && page.body.has_more === true) throw new Error('The API says more rows exist but names no cursor for them');
-      return found;
-    }
-    const cursor = nextCursorOf(page.body);
-    if (cursor) return { ...current, query: { ...current.query, cursor, snapshot: pin.snapshot } };
-    if (isRecord(page.body) && page.body.has_more === false) return undefined;
-    throw new Error('The Positions page is missing its pinned continuation cursor.');
+    const found = nextRequest(current, page);
+    if (!found && isRecord(page.body) && page.body.has_more === true) throw new Error('The API says more rows exist but names no cursor for them');
+    return found;
   };
   yield first;
   // A slow reader: no page is asked for, and billed, before it took the previous one.
@@ -155,11 +136,6 @@ export async function* walkPages(
       const current = await fetchPage(next, (seconds, retry) => {
         spinner.text = `Page ${page} refused (rate limit) — retry ${retry}/${PAGE_RETRY.retries} in ${seconds}s...`;
       });
-      // The API verifies the original pin and cursor together. A rotated signing key can reissue
-      // the opaque token, but the original pin's absolute expiry is preserved.
-      if (pin && positionsPin(current.body)?.expiresAt !== pin.expiresAt) {
-        throw new Error('The Positions continuation changed or omitted the snapshot expiry.');
-      }
       spinner.succeed(`Page ${page} fetched`);
       yield current;
       await flushOutput();

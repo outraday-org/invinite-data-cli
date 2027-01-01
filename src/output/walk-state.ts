@@ -1,4 +1,4 @@
-import { nextCursorOf, positionsPin, rowsOf } from '../client/pagination.js';
+import { nextCursorOf, rowsOf } from '../client/pagination.js';
 import { ApiError } from '../shared/errors.js';
 import { writeFinal, writeRecord, type PartialState } from '../shared/json-mode.js';
 
@@ -13,8 +13,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 export class WalkState {
   written = 0;
   cursor: string | undefined;
-  /** The pinned snapshot of an insider-positions list: its cursor is only valid with it. */
-  readonly snapshot: string | undefined;
+  /** An insider-positions list: its cursor expires, and a walk past that starts again. */
+  private readonly expiring: boolean;
   private pages = 0;
   private restart = false;
   /** The last page's `has_more`, also when it named no cursor to go on with. */
@@ -25,9 +25,9 @@ export class WalkState {
   constructor(
     private readonly mode: 'json' | 'jsonl' | undefined,
     private readonly first: unknown,
-    options: { cursor?: string; pinned?: boolean } = {},
+    options: { cursor?: string; expiring?: boolean } = {},
   ) {
-    this.snapshot = options.pinned ? positionsPin(first)?.snapshot : undefined;
+    this.expiring = options.expiring === true;
     this.cursor = options.cursor;
   }
 
@@ -48,7 +48,7 @@ export class WalkState {
 
   /** The API no longer accepts the cursor: the walk has to start again. */
   failed(error: unknown): void {
-    if (this.snapshot && error instanceof ApiError && error.code === 'restart_required') {
+    if (this.expiring && error instanceof ApiError && error.code === 'restart_required') {
       this.restart = true;
       this.cursor = undefined;
     }
@@ -58,7 +58,6 @@ export class WalkState {
     const end = {
       has_more: this.restart || this.more,
       next_cursor: this.cursor ?? null,
-      ...(this.snapshot && !this.restart ? { snapshot: this.snapshot } : {}),
       pages: this.pages,
     };
     const [meta] = this.metas;

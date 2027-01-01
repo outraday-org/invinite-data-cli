@@ -92,8 +92,7 @@ export class AuthRequiredError extends LocalError {
   }
 }
 
-export const resumeSuffix = (cursor?: string, snapshot?: string): string =>
-  cursor ? ` — resume with --cursor ${cursor}${snapshot ? ` --snapshot ${snapshot} (same filters)` : ''}` : '';
+export const resumeSuffix = (cursor?: string): string => cursor ? ` — resume with --cursor ${cursor}` : '';
 
 /**
  * Part of the answer was written, the rest failed: `--all` stopped on a page after earlier pages were printed
@@ -102,9 +101,9 @@ export const resumeSuffix = (cursor?: string, snapshot?: string): string =>
 export class PartialResultError extends Error {
   readonly exitCode = EXIT.partial;
 
-  constructor(public cause: unknown, public written: number, public cursor?: string, public snapshot?: string) {
+  constructor(public cause: unknown, public written: number, public cursor?: string) {
     const reason = cause instanceof Error ? cause.message : String(cause);
-    super(`Stopped after ${written} row(s): ${reason}${resumeSuffix(cursor, snapshot)}`);
+    super(`Stopped after ${written} row(s): ${reason}${resumeSuffix(cursor)}`);
     this.name = 'PartialResultError';
   }
 }
@@ -293,7 +292,7 @@ export function apiErrorHint(error: ApiError): string | undefined {
     const wait = error.retryAfterMs === undefined ? 'Wait before retrying' : `Retry after ${Math.ceil(error.retryAfterMs / 1000)} seconds`;
     return error.code === 'free_ip_rate_limited' ? `Free keys share a per-IP limit. ${wait}.` : `${wait}.`;
   }
-  if (error.code === 'restart_required') return 'Start the Positions list again without --cursor or --snapshot and replace any partial output.';
+  if (error.code === 'restart_required') return 'Start the Positions list again without --cursor and replace any partial output.';
   if (error.code === 'not_covered') {
     const reason = field(property(error.body, 'meta'), 'reason');
     if (reason === 'no_structured_statements' || reason === 'registration_form_not_supported') {
@@ -465,7 +464,7 @@ export function writeFailure(error: unknown, problem = problemOf(error)): void {
 export function printError(error: unknown): void {
   if (error instanceof PartialResultError) {
     printError(error.cause);
-    console.error(errStyle.yellow(`Stopped after ${error.written} row(s)${resumeSuffix(error.cursor, error.snapshot)}`));
+    console.error(errStyle.yellow(`Stopped after ${error.written} row(s)${resumeSuffix(error.cursor)}`));
   } else if (error instanceof ApiError) {
     for (const line of apiErrorLines(error)) console.error(line);
   } else if (error instanceof Error) {

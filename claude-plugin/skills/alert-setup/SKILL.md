@@ -64,9 +64,9 @@ exists yet) and our copy, else SEC, at `processed`.
 - All types cap combined `ciks` and
   `symbols` at 100; holder changes require at least one issuer subject. Never put manager CIKs in that subject list:
   use `managers` instead. An ETF series is matched by its own ticker, not its trust's CIK.
-- Insider `sides` only means acquired (`buy`, A) or disposed (`sell`, D), so `sell` also fires on gifts and tax
-  withholding. When the user means market trades ("tell me when insiders sell / buy"), use `codes: ["S"]` /
-  `codes: ["P"]`. All row filters must match the same transaction.
+- Insider `sides` means market trades only: `buy` is a purchase (code P), `sell` a sale (code S). For gifts, grants,
+  option exercises or tax withholding use `codes` (`G`, `A`, `M`, `F`) without `sides`; a side with a code it can
+  never match is refused. All row filters must match the same transaction.
   Value is absolute shares × price; unknown price cannot meet a threshold. Derivatives default off. A `filing`
   alert with `form_categories: ["insider_trade"]` only announces Form 3/4/5 arrival.
 - `politician_trade` matches each trade row of a Periodic Transaction Report: the subject is the company (a row of

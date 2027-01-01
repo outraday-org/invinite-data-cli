@@ -26,6 +26,10 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 23.0.0
+
+CLI **23.0.0 / plugin 0.74.0** adopt the breaking Data API **22.0.0** contract (tag `deploy/22.0.0`; skills pinned there): removed fields, `--kind` replaces `--side` on insider trades, filing documents are read by accession and file name.
+
 ## Changes in 22.6.0
 
 An alert on automatic support / resistance zones is not evaluated while its instrument has too few closed bars. It stays
@@ -322,7 +326,7 @@ CLI 20.0.1 and plugin 0.58.1 add per-use period pins to `invd screen` and `invd 
 CLI 20.0.0 and plugin 0.58.0 adopt the breaking Data API 20.0.0 contract (`2026-12-21`).
 
 - **Canonical quality and proof**: Every numeric financial value carries `quality` (`reported`, `calculated`,
-  `estimated` or `null`), `source_kind`, `proof_status`, `reason_codes`, `unit_kind`, `unit`, `currency` and `scale`.
+  `estimated` or `null`), `unit_kind`, `unit` and `currency`.
   Detailed statements and `invd metrics explain` return the canonical `formula` (`expression`, `operands`, `method`,
   `result`, `rounding`, `uncertainty`) and `source_cell` coordinates. Legacy `derived`, `formula_str` and
   `formula.members` are removed and rejected by `--json <fields>` / `--fields`.
@@ -610,12 +614,12 @@ acquisition and trust diagnostics, including `deck.trust_tier` and document qual
 `quality.printed_labels_trusted` remains selectable. Commands whose `--fields` is an API parameter continue
 to delegate that parameter's validation to the server.
 
-Confidence scores, cross-validation, source citations, XBRL checks, reconciliation and public event availability
+Source citations, XBRL checks, reconciliation and public event availability
 remain available. For example:
 
 ```bash
-invd guidance NVDA --json metric,confidence,cross_validated,sources
-invd documents get version_123 --json quality.printed_labels_trusted,source
+invd guidance NVDA --json metric,sources
+invd documents get 0000320193-26-000026 --name aapl-20250927.htm --json quality.printed_labels_trusted,source
 ```
 
 Expanded CAGR terminal tables continue to show one calculation per row. JSON and explicit field selections keep
@@ -883,7 +887,7 @@ takes ONE symbol. `invd instruments get <symbol>` says what a ticker is and what
 ```bash
 invd financials AAPL MSFT GOOGL --fiscal-year 2025
 invd filings 0000320193 --form 8-K --items 2.02
-invd insider-trades AAPL --side buy
+invd insider-trades AAPL --kind purchase              # market purchases only (also sale, grant, gift, …)
 ```
 
 On a member command it is the member's id:
@@ -1112,10 +1116,10 @@ invd filings review-chain 0000320193-26-000026
 invd catalog sections --form 10-K
 invd catalog exchanges
 invd catalog sectors
-invd documents sections <version_id>
-invd documents get <version_id> --blocks b12-b40 --footnotes
-invd documents get <version_id> --pages 1-3
-invd documents figure <version_id> --block-id b57
+invd documents sections <accession> --name <file>
+invd documents get <accession> --name <file> --blocks b12-b40 --footnotes
+invd documents get <accession> --name <file> --pages 1-3
+invd documents figure <accession> --name <file> --block-id b57
 invd search filings "chief financial officer" --symbol AAPL --form 8-K --item 5.02
 invd search filings "Apple Operations" --symbol AAPL --exhibit-type EX-21.1   # only the subsidiaries exhibit
 ```
@@ -1154,7 +1158,7 @@ Saving a latest `metrics` export writes a Sidecar v1 file (`<file>.invd.json`, s
 
 A hand-edited data file is refused with exit 2 unless you pass `--force` (which rebuilds cleanly from the saved selection instead of merging corrupt data). Updates lock the file path and commit through a recoverable journal so an interrupted run leaves the previous file and sidecar intact.
 
-A filing's `documents` carry the `version_id` of each immutable document version; cite a passage by `version_id` and
+A filing's `documents` are read by accession and `filename`; cite a passage by accession, `filename` and
 `block_id` (and the printed page label when present). `search filings` costs 2 credits a page.
 
 ### Earnings calls and events
@@ -1174,7 +1178,7 @@ invd events press-release AAPL 2026Q3
 invd events slides AAPL 2026Q3 --pages 1-5
 invd events price-attribution AAPL 2026Q3
 invd events transcript-versions <event_id>
-invd events transcript-diff <event_id> --from 1 --to 2
+invd events transcript-diff <event_id>                 # newest text against the one before
 invd guidance AAPL --event <event_id>
 invd guidance kpis AAPL --metric subscribers
 invd guidance non-gaap NVDA --metric eps_adjusted_diluted       # adjusted figures with GAAP start and adjustment lines
@@ -1243,8 +1247,8 @@ invd insider-trades positions --owner 0001214156
 invd insider-trades positions AAPL --owner 0001214156 --include-unresolved
 invd insider-trades positions AAPL --jq '.meta.summaries[].totals'
 invd insider-trades positions AAPL --all --jq '.data[]'
-invd insider-trades position opaque-position-id --snapshot opaque-signed-snapshot --json
-invd insider-trades position-observations opaque-position-id --snapshot opaque-signed-snapshot --all
+invd insider-trades position opaque-position-id --json
+invd insider-trades position-observations opaque-position-id --all
 ```
 
 `positions` defaults to open, resolved records. The full-filter unresolved count is always
@@ -1255,15 +1259,14 @@ when unknown. Each summary scope separates reported stock, other potential stock
 performance targets. A target records a conditional amount. `insider-trades holdings` reads
 historical filings.
 
-Use the record `id` and `meta.snapshot` from the same list response for detail and source
-observations. Single-page `--json` retains the full envelope with readiness, exclusions,
-summary, pin and cursor. Extract summary totals from a single page, even when `data` is
-empty. In a walk, `--jq` runs on every page body, so `.data[]` streams rows and a summary
-expression would repeat the full-filter summary. JSONL and CSV walks contain only row data.
+Use the record `id` from the list for detail and source observations; both serve the newest reported
+evidence. Single-page `--json` retains the full envelope with readiness, exclusions, summary and cursor.
+Extract summary totals from a single page, even when `data` is empty. In a walk, `--jq` runs on every page
+body, so `.data[]` streams rows and a summary expression would repeat the full-filter summary. JSONL and CSV
+walks contain only row data.
 
-A walk sends its original pin with every continuation. To resume an interrupted walk,
-reuse its printed cursor and snapshot with the same filters. If the API returns
-`restart_required`, start the list without either token and replace the previous output.
+To resume an interrupted walk, reuse its printed cursor with the same filters. A cursor expires: if the API
+returns `restart_required`, start the list again and replace the previous output.
 
 ### News, investor documents, IPOs, market
 

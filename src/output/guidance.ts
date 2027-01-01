@@ -4,13 +4,7 @@ import type { GuidanceMetrics } from '../spec-manifest.js';
 type Row = Record<string, unknown>;
 type Metric = GuidanceMetrics['metrics'][number];
 
-const columns = ['Company', 'Call date', 'Metric', 'Target period', 'Outlook', 'Kind', 'Vs prior'];
-const kinds: ReadonlyMap<string, string> = new Map([
-  ['outlook', 'Outlook'],
-  ['capital_allocation_intent', 'Capital-allocation intent'],
-  ['dividend_declared', 'Declared dividend'],
-  ['repurchase_authorized', 'Authorized buyback'],
-]);
+const columns = ['Company', 'Call date', 'Metric', 'Target period', 'Outlook', 'Vs prior'];
 const qualifiers: ReadonlyMap<string, string> = new Map([
   ['directional', 'Directional statement'],
   ['reaffirmed', 'Reaffirmed'],
@@ -107,14 +101,12 @@ export function guidanceTable(rows: unknown[], contract?: GuidanceMetrics): { ro
       const metric = metrics.get(text(row.metric_normalized));
       const perShareMetric = metric?.per_share ?? /\bper[ -]share\b/iu.test(text(row.metric));
       const perShare = perShareMetric && !['pct', 'shares', 'ratio'].includes(text(row.unit)) ? ' per share' : '';
-      const kind = text(row.statement_kind);
       return {
         Company: text(pick(row, 'company.ticker')) || text(pick(row, 'company.cik')) || null,
         'Call date': text(row.conference_date).slice(0, 10) || null,
         Metric: metricLabel(row, metric),
         'Target period': text(row.period_label) || null,
         Outlook: outlook(row, perShare),
-        Kind: row.statement_kind === null ? 'Unclassified' : kinds.get(kind) ?? (kind || null),
         'Vs prior': comparison(row, perShare),
       };
     }),

@@ -98,7 +98,6 @@ export const guidanceMetricsSchema = z.object({
   }).strict(),
   metrics: z.array(z.object({ key: z.string(), label: z.string(), unit: z.string(), per_share: z.boolean() }).strict()),
   units: z.array(z.string()),
-  statement_kind: z.object({ values: z.array(z.string()), nullable: z.boolean(), query_only: z.array(z.string()) }).strict(),
 }).strict();
 export type GuidanceMetrics = z.infer<typeof guidanceMetricsSchema>;
 

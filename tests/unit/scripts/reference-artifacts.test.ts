@@ -19,7 +19,7 @@ describe('owner reference provenance', () => {
     expect(upstream.provenance.repository).toBe('https://github.com/outraday-org/invinite-data-api');
     expect(upstream.provenance.specSha256).toBe(sha256('openapi.json'));
   });
-  it('exports the Positions commands as spec-owned registration with the snapshot option', () => {
+  it('exports the Positions commands as spec-owned registration without a snapshot option', () => {
     const artifact = JSON.parse(readFileSync(resolve(ROOT, 'reference/data-cli-reference.snapshot.json'), 'utf8'));
     const commands = artifact.commands.filter(({ command }: { command: string }) => command.startsWith('insider-trades position'));
     expect(commands.map(({ command, origin, operations }: { command: string; origin: string; operations: unknown }) =>
@@ -29,7 +29,7 @@ describe('owner reference provenance', () => {
       { command: 'insider-trades positions', origin: 'spec', operations: [{ method: 'GET', path: '/v1/insider-positions' }] },
     ]);
     for (const command of commands) {
-      expect(command.options.map(({ flags }: { flags: string }) => flags)).toContain('--snapshot <value>');
+      expect(command.options.map(({ flags }: { flags: string }) => flags)).not.toContain('--snapshot <value>');
     }
   });
   it('exports the 20.0.0 financials, metrics explain, and ipos financials options without legacy fields', () => {

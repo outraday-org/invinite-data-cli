@@ -203,40 +203,40 @@ describe('Guidance human view', () => {
 
   it('keeps zero, negatives, one-sided and equal bounds, and does not infer a comparison', () => {
     const data = [
-      { ...row, midpoint: 0, statement_kind: 'dividend_declared', direction: 'new' },
-      { ...row, low: -4, midpoint: -2, basis: 'non_gaap', statement_kind: 'outlook', direction: 'raised', prior_item_id: 'p' },
-      { ...row, high: -0.02, statement_kind: 'capital_allocation_intent' },
-      { ...row, low: 2, high: 2, midpoint: 2, statement_kind: 'repurchase_authorized', direction: 'maintained', change_vs_prior: { low_delta: 0, high_delta: 0 } },
+      { ...row, midpoint: 0, direction: 'new' },
+      { ...row, low: -4, midpoint: -2, basis: 'non_gaap', direction: 'raised', prior_item_id: 'p' },
+      { ...row, high: -0.02 },
+      { ...row, low: 2, high: 2, midpoint: 2, direction: 'maintained', change_vs_prior: { low_delta: 0, high_delta: 0 } },
       { metric: 'Growth', low: 0, high: 3, midpoint: 2.75, unit: 'pct', direction: 'raised', change_vs_prior: { midpoint_delta: 0.75 } },
       { metric: 'Share count', midpoint: 250_000_000, unit: 'shares' },
       { metric: 'Leverage', midpoint: 2.5, unit: 'ratio' },
     ];
     const printed = renderBody({ data }, shape, { format: 'plain' });
     expect(printed).toContain('0000320193');
-    expect(printed).toContain('0 EUR per share (point)\tDeclared dividend\tNo matched prior');
-    expect(printed).toContain('EPS per share · non-GAAP\tFY2027\tAt least -4 EUR per share (midpoint -2 EUR)\tOutlook\t\n');
-    expect(printed).toContain('At most -0.02 EUR per share\tCapital-allocation intent');
-    expect(printed).toContain('2 EUR per share (equal bounds) (midpoint 2 EUR)\tAuthorized buyback\tmaintained: low 0 EUR, high 0 EUR per share');
-    expect(printed).toContain('0%–3% (midpoint 2.75%)\t\traised: midpoint +0.75 pp');
+    expect(printed).toContain('0 EUR per share (point)\tNo matched prior');
+    expect(printed).toContain('EPS per share · non-GAAP\tFY2027\tAt least -4 EUR per share (midpoint -2 EUR)\t\n');
+    expect(printed).toContain('At most -0.02 EUR per share');
+    expect(printed).toContain('2 EUR per share (equal bounds) (midpoint 2 EUR)\tmaintained: low 0 EUR, high 0 EUR per share');
+    expect(printed).toContain('0%–3% (midpoint 2.75%)\traised: midpoint +0.75 pp');
     expect(printed).toContain('250M shares (point)');
     expect(printed).toContain('2.5x (point)');
   });
 
-  it('shows qualitative statements and withdrawal, distinguishing unresolved kinds and missing values', () => {
+  it('shows qualitative statements and withdrawal, and missing values', () => {
     const data = [
-      { metric: 'Gross margin', qualifier: 'directional', statement_text: 'Margins\twill rise.\nFuture quarter.', statement_kind: 'outlook' },
-      { metric: 'EPS', qualifier: 'reaffirmed', statement_text: 'We reaffirm the outlook.', statement_kind: null },
-      { metric: 'Revenue', qualifier: 'withdrawn', statement_text: 'Previous guidance is withdrawn.', statement_kind: 'outlook' },
+      { metric: 'Gross margin', qualifier: 'directional', statement_text: 'Margins\twill rise.\nFuture quarter.' },
+      { metric: 'EPS', qualifier: 'reaffirmed', statement_text: 'We reaffirm the outlook.' },
+      { metric: 'Revenue', qualifier: 'withdrawn', statement_text: 'Previous guidance is withdrawn.' },
       { metric: 'Cash flow', direction: 'withdrawn', prior_item_id: 'prior-id' },
-      { metric: 'FCF', low: null, high: null, midpoint: null, basis: 'unknown', statement_kind: null },
+      { metric: 'FCF', low: null, high: null, midpoint: null, basis: 'unknown' },
     ];
     const printed = renderBody({ data }, shape, { format: 'plain' });
     expect(printed.split('\n')).toHaveLength(6);
     expect(printed).toContain('Directional statement: Margins will rise. Future quarter.');
-    expect(printed).toContain('Reaffirmed: We reaffirm the outlook.\tUnclassified');
+    expect(printed).toContain('Reaffirmed: We reaffirm the outlook.');
     expect(printed).toContain('Withdrawn: Previous guidance is withdrawn.');
     expect(printed).toContain('Withdrawn (prior item prior-id)');
-    expect(printed).toContain('No number or statement served\tUnclassified');
+    expect(printed).toContain('No number or statement served');
   });
 
   it('retains the preceding table/plain paths for empty data and every explicit selector', () => {

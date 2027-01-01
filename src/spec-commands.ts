@@ -5,7 +5,7 @@ import { errStyle } from './shared/style.js';
 import { Command, Option } from 'commander';
 import { apiCall, buildUrl, type ApiResponse, type HttpMethod, type QueryValue, type RequestOptions } from './client/api-client.js';
 import { DownloadStatusError, exists, safeFileName, saveVerified, type VerifiedFile } from './client/download.js';
-import { nextCursorOf, parseMaxPages, positionsPin, rowsOf, walkPages } from './client/pagination.js';
+import { nextCursorOf, parseMaxPages, rowsOf, walkPages } from './client/pagination.js';
 import { getApiKey } from './config/auth.js';
 import { getBaseUrl, getSetting } from './config/config-manager.js';
 import { bulkExportHelp, exampleLines, instrumentIdHelp, peopleHelp, positionsHelp, screenHelp } from './examples.js';
@@ -322,11 +322,6 @@ function validateGuidanceFilter(contract: GuidanceMetrics, param: ManifestParam,
     const invalid = splitList(value).find(key => key.length > contract.metric_key.max_length
       || !(contract.metrics.some(metric => metric.key === key) || patterns.some(pattern => pattern.test(key))));
     if (invalid !== undefined) throw new UsageError(`--${param.flag}: ${JSON.stringify(invalid)} is not a canonical Guidance metric key. ${param.description ?? ''}`);
-  }
-  if (param.name === 'statement_kind') {
-    const allowed = [...contract.statement_kind.values, ...contract.statement_kind.query_only];
-    const invalid = splitList(value).find(kind => !allowed.includes(kind));
-    if (invalid !== undefined) throw new UsageError(`--${param.flag}: ${JSON.stringify(invalid)} is invalid. Use ${allowed.join(', ')}.`);
   }
 }
 
@@ -1087,18 +1082,16 @@ async function streamAll(
   const operationId = operation.operationId;
   const positions = isPositionsOperation(operationId);
   const positionList = operationId === POSITIONS_LIST;
-  const pin = positions ? positionsPin(first.body) : undefined;
-  if (positions && !pin) throw new Error('The Positions page is missing its snapshot and expiry.');
   const human = !settings.jq && (settings.format === 'table' || settings.format === 'plain');
-  const start = pin && typeof request.query?.cursor === 'string' ? request.query.cursor : undefined;
-  const state = new WalkState(machineOf(settings), first.body, { cursor: start, pinned: positions });
+  const start = positions && typeof request.query?.cursor === 'string' ? request.query.cursor : undefined;
+  const state = new WalkState(machineOf(settings), first.body, { cursor: start, expiring: positions });
   let columns: string[] | undefined;
   const collected: unknown[] = [];
   let incompleteManagerQuarter = false;
   let spentCredits = 0;
   let confirmedOverLimit = opts.yes === true;
   const release = holdPartial(() => state.partial());
-  const unregister = resumeOnInterrupt(() => ({ written: state.written, cursor: state.cursor, snapshot: pin?.snapshot }));
+  const unregister = resumeOnInterrupt(() => ({ written: state.written, cursor: state.cursor }));
   const unregisterHuman = human ? onInterrupt(() => {
     if (collected.length > 0) emit(humanText({ data: collected }, shape, settings));
   }) : undefined;
@@ -1110,7 +1103,6 @@ async function streamAll(
   if (positions) for (const note of positionsNotes(first.body, { list: positionList, human })) console.error(errStyle.cyan(note));
   try {
     for await (const page of walkPages(request, first, {
-      pin,
       maxPages,
       beforeNextPage: async () => {
         if (operationId === 'screenCompanies' && !confirmedOverLimit && spentCredits + operation.credits > SCREEN_CONFIRM_CUMULATIVE_CREDITS) {
@@ -1157,9 +1149,9 @@ async function streamAll(
     }
     if (state.written > 0) {
       if (human) emit(humanText({ data: collected }, shape, settings), { human });
-      throw new PartialResultError(error, state.written, state.cursor, pin?.snapshot);
+      throw new PartialResultError(error, state.written, state.cursor);
     }
-    if (state.cursor) console.error(errStyle.yellow(`Stopped${resumeSuffix(state.cursor, pin?.snapshot)}`));
+    if (state.cursor) console.error(errStyle.yellow(`Stopped${resumeSuffix(state.cursor)}`));
     throw error;
   } finally {
     unregisterHuman?.();
@@ -1344,7 +1336,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
     if (refusal) throw withAnswer(refusal, answered);
     writeFinal(answered);
   } else if (machineOf(settings) === 'jsonl') {
-    const page = new WalkState('jsonl', first.body, { pinned: positions });
+    const page = new WalkState('jsonl', first.body, { expiring: positions });
     page.add(shown, bodyRows(shapeBody(shown, shape, settings), shape));
     page.complete();
   } else if (batch && !settings.jq && !settings.select && !settings.prune) {
@@ -1355,11 +1347,7 @@ async function runOperation(operation: ManifestOperation, positionals: unknown[]
   if (refusal) throw refusal;
   const cursor = operation.list ? nextCursorOf(first.body) : undefined;
   if (cursor && human) {
-    const pin = positions ? positionsPin(first.body) : undefined;
-    console.error(errStyle.dim(
-      pin ? `More rows${resumeSuffix(cursor, pin.snapshot)}.`
-        : `More rows: --all for every page, or --cursor ${cursor} (same flags) for the next one.`,
-    ));
+    console.error(errStyle.dim(`More rows: --all for every page, or --cursor ${cursor} (same flags) for the next one.`));
   }
 }
 

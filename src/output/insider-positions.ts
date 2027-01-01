@@ -1,4 +1,3 @@
-import { positionsPin } from '../client/pagination.js';
 import { pick } from '../formatters/flatten.js';
 
 export const POSITIONS_LIST = 'listInsiderPositions';
@@ -69,11 +68,10 @@ function exclusionNotes(value: unknown): string[] {
 function summaryNote(scope: unknown): string {
   const issuer = textOf(scope, 'issuer.symbol') ?? textOf(scope, 'issuer.cik') ?? 'Unknown issuer';
   const securityClass = textOf(scope, 'security_class.title') ?? 'Unknown class';
-  const basis = textOf(scope, 'security_class.share_basis');
   const amount = (name: string) => textOf(scope, `totals.${name}`) ?? 'unknown';
   const exclusions = exclusionNotes(pick(scope, 'exclusions'));
   return [
-    `${issuer} ${securityClass}${basis ? ` (${basis})` : ''}`,
+    `${issuer} ${securityClass}`,
     `stock ${amount('stock')}, potential stock ${amount('potential_stock')}, performance target ${amount('performance_target')}, combined ${amount('combined')}`,
     ...(exclusions.length ? [`class exclusions: ${exclusions.join(', ')}`] : []),
   ].join(' · ');
@@ -81,7 +79,7 @@ function summaryNote(scope: unknown): string {
 
 /** Full-filter diagnostics are printed once per invocation, even when the first row page is empty. */
 export function positionsNotes(body: unknown, options: { list: boolean; human: boolean }): string[] {
-  const pin = positionsPin(body);
+  const expires = textOf(body, 'meta.snapshot_expires_at');
   const readiness = textOf(body, 'meta.readiness.status');
   const date = textOf(body, 'meta.readiness.last_report_date');
   const unresolved = countOf(body, 'meta.unresolved_count');
@@ -99,7 +97,7 @@ export function positionsNotes(body: unknown, options: { list: boolean; human: b
     ...(options.list && options.human
       ? listOf(pick(body, 'meta.summaries')).map(scope => `Full-filter summary · ${summaryNote(scope)}`)
       : []),
-    ...(pin ? [`Snapshot expires ${pin.expiresAt}; use --snapshot ${pin.snapshot} for the same reported evidence.`] : []),
+    ...(options.list && expires && typeof pick(body, 'next_cursor') === 'string' ? [`The next cursor expires ${expires}.`] : []),
   ];
 }
 

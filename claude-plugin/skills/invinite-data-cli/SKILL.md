@@ -33,7 +33,7 @@ whatever tools it lists, or the CLI.
 | One event: transcript, Q&A, guidance, press release, slides, documents, participants | `get_event` | `invd events get\|outline\|transcript\|transcript-text\|qa\|stats\|comparison\|press-release\|slides\|price-attribution`, `invd guidance list --event <event_id>` |
 | Search transcripts and investor documents | `search_transcripts` | `invd search transcripts`, `invd search investor-documents` |
 | SEC filings of a stock or a fund | `list_filings` | `invd filings list` |
-| Read a filing or document version | `read_filing` | `invd filings get`, `invd documents get\|sections\|figure` |
+| Read a filing or document version | `read_filing` | `invd filings get`, `invd documents get\|sections\|figure <accession> --name <filename>` |
 | Full-text search of filings (2 base credits) | `search_filings` | `invd search filings` |
 | One company: last close, market cap, shares, dividends of 12 months, splits, price returns, short interest | `get_company` | `invd companies get`, `invd dividends summary`, `invd splits` |
 | Statements and segments by fiscal period | `get_financials` | `invd financials AAPL --basis … --view …`, `invd segments list\|list-detailed` |
@@ -158,17 +158,19 @@ Each page is one call; 13F history is still being loaded (to 8 quarters) and a q
 opts in to comparing against the previous available report; the default is unchanged. Reuse the same filters with the cursor,
 and start a fresh walk without the cursor if the API requires restarting.
 
-For insider positions, use one page for the full-filter summary and pin, and a walk
-for rows. The unresolved count is available even when the page is empty.
-`--include-unresolved` adds issue records separately. Use the list record's `id`
-and `meta.snapshot` for detail and source observations. On `restart_required`,
-start the list without either token and replace any partial output.
+For insider positions, use one page for the full-filter summary, and a walk for rows. The unresolved count is
+available even when the page is empty. `--include-unresolved` adds issue records separately. Use the list
+record's `id` for detail and source observations; they serve the newest evidence. On `restart_required` (an
+expired cursor), start the list again and replace any partial output.
+
+Form 4 rows name what they are in `kind`: only `purchase` and `sale` are market trades (`--kind sale`);
+grants, exercises, tax withholding and gifts are not.
 
 ```bash
 invd insider-trades positions AAPL --jq '.meta.summaries[].totals'
 invd insider-trades positions AAPL --all --jq '.data[]'
-invd insider-trades position opaque-position-id --snapshot opaque-signed-snapshot --json
-invd insider-trades position-observations opaque-position-id --snapshot opaque-signed-snapshot --all
+invd insider-trades position opaque-position-id --json
+invd insider-trades position-observations opaque-position-id --all
 ```
 
 Before a large pull (`--all`, many companies) check what is left with `invd me usage --json` (free) and estimate
@@ -215,7 +217,7 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   (standardized and as-reported: keeps only `quality === "reported"` plus structural ancestors), and `--display-sign
   cash_flow_direction` on `--basis as-reported` only.
   Every numeric value carries `quality` (`reported`, `calculated`, `estimated` or `null` for insufficient proof),
-  `source_kind`, `proof_status`, `reason_codes`, `unit_kind`, `unit`, `currency` and `scale`. Detailed views and
+  `unit_kind`, `unit` and `currency`. Detailed views and
   `invd metrics explain` attach canonical `formula` (`expression`, `operands`, `method`, `result`, `rounding`,
   `uncertainty`) and `source_cell` coordinates; legacy `derived`, `formula_str` and `formula.members` are removed.
   As-reported statements include the breakdown rows a filing prints (Products / Services, or EPS per share class):
@@ -255,8 +257,8 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   `--fiscal-quarter 1-4` reads one quarter, only with `--fiscal-year-gte` = `--fiscal-year-lte` and `-p quarterly`,
   `ytd` or `ttm` (else 400):
   `invd segments list AAPL -p quarterly --fiscal-year-gte 2026 --fiscal-year-lte 2026 --fiscal-quarter 4 --json`.
-- **Filings**: `invd filings get <accession> --expand documents` gives each document's `version_id`;
-  `invd documents sections <version_id>` lists its sections and blocks; `invd documents get <version_id> --blocks b12-b40`
+- **Filings**: `invd filings get <accession> --expand documents` lists each document by its `filename`;
+  `invd documents sections <accession> --name <file>` lists its sections and blocks; `invd documents get <accession> --name <file> --blocks b12-b40`
   reads them.
 - **Calls**: `invd events outline <event_id>` (topics and question titles with times, 1 credit; AI-generated wording, never
   quote a title as the speaker's words), `invd events transcript <event_id> --layer cleaned` (turns with `start_ms`, long ones with
@@ -367,8 +369,8 @@ invd events transcript-text <event_id> --json
 ```bash
 invd filings AAPL --form 10-K --limit 1 --json accession,filing_date
 invd filings get 0000320193-26-000026 --expand documents --json
-invd documents sections <version_id> --json
-invd documents get <version_id> --blocks b12-b40 --json
+invd documents sections <accession> --name <file> --json
+invd documents get <accession> --name <file> --blocks b12-b40 --json
 ```
 
 ### Search across companies

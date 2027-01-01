@@ -1,5 +1,7 @@
 # invinite-data-cli (`invd`)
 
+CLI **23.0.0 / plugin 0.74.0** adopt the breaking Data API **22.0.0** contract (tag `deploy/22.0.0`; skills pinned there): removed fields, `--kind` replaces `--side` on insider trades, filing documents are read by accession and file name.
+
 CLI **22.6.0 / plugin 0.73.0** (invinite `tasks-julian/todo-0/trading-chart-program/alert-history-hold/` task 4) adopt the Data API
 **21.7.1** contract (tag `deploy/4.5.0` of invinite-data-api, `c145e136`, spec SHA-256 `5abad6b9…`; skills pinned there), 190 operations.
 - `Alert.hold`: `src/output/alert-hold.ts` prints one stderr note (table / plain only) for `alerts get / create / update / resume`, and

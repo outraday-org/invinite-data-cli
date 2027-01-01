@@ -156,7 +156,7 @@ describe('buildManifest', () => {
     const guidance = op(manifest, 'listGuidance');
     expect(guidance?.params.some(param => param.name === 'review')).toBe(false);
     expect(guidance?.fields).not.toContain('review_status');
-    expect(guidance?.fields).toEqual(expect.arrayContaining(['confidence', 'cross_validated', 'sources']));
+    expect(guidance?.fields).toEqual(expect.arrayContaining(['sources']));
     for (const [id, retained, removed] of [
       ['getSlides', 'deck.url', 'deck.trust_tier'],
       ['getDocumentVersion', 'quality.printed_labels_trusted', 'quality.diagnostics'],

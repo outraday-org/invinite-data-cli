@@ -51,8 +51,8 @@ describe('Guidance command', () => {
     const operation = manifest.operations[0]!;
     expect(operation.guidanceMetrics?.semantic_fingerprint).toBe('483e1d7bf4abd221a128b7176870b66dad4c7e2e1c4ee9b6a8ac2251067e99a4');
     expect(operation.guidanceMetrics?.metrics.find(metric => metric.key === 'dividend_per_share')).toMatchObject({ per_share: true });
-    expect(operation.columns).toEqual(['conference_date', 'metric', 'period_label', 'low', 'high', 'midpoint', 'unit', 'currency', 'statement_kind', 'qualifier', 'statement_text']);
-    expect(operation.fields).toEqual(expect.arrayContaining(['sources', 'source_url', 'source_accession', 'statement_kind']));
+    expect(operation.columns).toEqual(['conference_date', 'metric', 'period_label', 'low', 'high', 'midpoint', 'unit', 'currency', 'qualifier', 'statement_text']);
+    expect(operation.fields).toEqual(expect.arrayContaining(['sources', 'source_url', 'source_accession']));
     expect(operation.fields).not.toContain('Outlook');
   });
 
@@ -66,27 +66,26 @@ describe('Guidance command', () => {
     }
     expect(text).toContain('Q1 FY2027');
     expect(text).toContain('Tax rate');
-    expect(text).toContain('Unclassified');
     expect(text).toContain('No matched prior');
   });
 
   it('uses the pinned per-share vocabulary when printed wording omits it', async () => {
     queue(page([{ ...first, metric: 'Cash dividend', metric_normalized: 'dividend_per_share', midpoint: 0.27,
-      unit: 'usd', currency: 'USD', statement_kind: 'dividend_declared' }]));
+      unit: 'usd', currency: 'USD' }]));
     await run('--plain');
     expect(out.at(-1)).toContain('Dividend per share (Cash dividend)');
-    expect(out.at(-1)).toContain('$0.27 per share (point)\tDeclared dividend');
+    expect(out.at(-1)).toContain('$0.27 per share (point)');
   });
 
   it.each(['table', 'plain'])('combines both --all pages exactly once in %s', async format => {
     queue(page([first], 'next+/='), page([second]));
-    await run('--statement-kind', 'outlook,unclassified', '--all', '--yes', '--output', format);
+    await run('--all', '--yes', '--output', format);
     const text = out.join('\n');
     expect(text.match(/17% \(point\)/gu)).toHaveLength(1);
     expect(text.match(/11%–13%/gu)).toHaveLength(1);
     expect(text.match(/Target period/gu)).toHaveLength(1);
-    expect(urls().map(url => [url.pathname, url.searchParams.get('statement_kind'), url.searchParams.get('cursor')])).toEqual([
-      ['/v1/guidance', 'outlook,unclassified', null], ['/v1/guidance', 'outlook,unclassified', 'next+/='],
+    expect(urls().map(url => [url.pathname, url.searchParams.get('cursor')])).toEqual([
+      ['/v1/guidance', null], ['/v1/guidance', 'next+/='],
     ]);
   });
 
@@ -118,22 +117,20 @@ describe('Guidance command', () => {
   it('validates canonical comma lists using the published grammar and gives the current remedy', async () => {
     queue(page([]));
     const metric = 'dividend_per_share, segment_growth:services,other:custom-metric';
-    await run('-m', metric, '-k', 'dividend_declared,unclassified', '--no-qualitative', '--json');
+    await run('-m', metric, '--no-qualitative', '--json');
     expect(Object.fromEntries(urls()[0]!.searchParams)).toEqual({
-      company: 'AAPL', metric, statement_kind: 'dividend_declared,unclassified', qualitative: 'false',
+      company: 'AAPL', metric, qualitative: 'false',
     });
     for (const key of ['other', 'mystery', 'revenue,segment:INVALID', `other:${'a'.repeat(60)}`]) {
       await expect(run('--metric', key, '--dry-run')).rejects.toThrow('exit 2');
     }
-    await expect(run('--statement-kind', 'outlook,dividend_paid')).rejects.toThrow('exit 2');
     await expect(run('--help')).rejects.toMatchObject({ code: 'commander.helpDisplayed' });
     expect(urls()).toHaveLength(1);
-    expect(out.join(' ')).toContain('--statement-kind');
+    expect(out.join(' ')).not.toContain('--statement-kind');
     const messages = errors.join(' ');
     expect(messages).toContain('`other` is retired');
     expect(messages).toContain('dividend_per_share');
     expect(messages).toContain('other_income_expense_net');
     expect(messages).toContain('segment_growth:<slug>');
-    expect(messages).toContain('repurchase_authorized, unclassified');
   });
 });

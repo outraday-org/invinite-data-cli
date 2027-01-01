@@ -87,9 +87,9 @@ export function onInterrupt(cleanup: InterruptCleanup): () => void {
  * While a walk runs, Ctrl-C / SIGTERM print `Stopped after N row(s) — resume with --cursor X` (when rows were written
  * and a cursor is known) before the interrupt exit 130 / 143. Returns the unregister function.
  */
-export function resumeOnInterrupt(progress: () => { written: number; cursor?: string; snapshot?: string }): () => void {
+export function resumeOnInterrupt(progress: () => { written: number; cursor?: string }): () => void {
   return onInterrupt(() => {
-    const { written, cursor, snapshot } = progress();
-    if (cursor) console.error(`Stopped after ${written} row(s)${resumeSuffix(cursor, snapshot)}`);
+    const { written, cursor } = progress();
+    if (cursor) console.error(`Stopped after ${written} row(s)${resumeSuffix(cursor)}`);
   });
 }
