@@ -26,6 +26,10 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 23.1.0
+
+CLI **23.1.0 / plugin 0.74.2** adopt the Data API **22.3.0** contract (tag `deploy/22.3.0-mcp-5.3.1`, additive; skills pinned there): `invd screen --companies NVDA,AMD` screens only the named companies and the answer names those that are left out; each screen field says whether a past day is offered (`past_day`). Examples corrected: news dates are date-times, document blocks are `b00012-b00040`.
+
 ## Changes in 23.0.2
 
 CLI **23.0.2 / plugin 0.74.1** adopt the Data API **22.2.0** contract (tag `deploy/22.2.0`, additive; skills pinned there): a past-day screen or matrix says in `meta.coverage.left_out` how many companies it leaves out and why.
@@ -1125,7 +1129,7 @@ invd catalog sections --form 10-K
 invd catalog exchanges
 invd catalog sectors
 invd documents sections <accession> --name <file>
-invd documents get <accession> --name <file> --blocks b12-b40 --footnotes
+invd documents get <accession> --name <file> --blocks b00012-b00040 --footnotes
 invd documents get <accession> --name <file> --pages 1-3
 invd documents figure <accession> --name <file> --block-id b57
 invd search filings "chief financial officer" --symbol AAPL --form 8-K --item 5.02
@@ -1280,7 +1284,7 @@ returns `restart_required`, start the list again and replace the previous output
 
 ```bash
 invd news list
-invd news AAPL --published-at-gte 2026-11-01
+invd news AAPL --published-at-gte 2026-11-01T00:00:00Z
 invd news get <id>
 invd news text <id>
 invd news announcements AAPL --topic product_launch

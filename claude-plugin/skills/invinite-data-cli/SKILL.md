@@ -258,7 +258,7 @@ reach these operations another way (curl, an SDK, a script), and never approve a
   `ytd` or `ttm` (else 400):
   `invd segments list AAPL -p quarterly --fiscal-year-gte 2026 --fiscal-year-lte 2026 --fiscal-quarter 4 --json`.
 - **Filings**: `invd filings get <accession> --expand documents` lists each document by its `filename`;
-  `invd documents sections <accession> --name <file>` lists its sections and blocks; `invd documents get <accession> --name <file> --blocks b12-b40`
+  `invd documents sections <accession> --name <file>` lists its sections and blocks; `invd documents get <accession> --name <file> --blocks b00012-b00040`
   reads them.
 - **Calls**: `invd events outline <event_id>` (topics and question titles with times, 1 credit; AI-generated wording, never
   quote a title as the speaker's words), `invd events transcript <event_id> --layer cleaned` (turns with `start_ms`, long ones with
@@ -370,7 +370,7 @@ invd events transcript-text <event_id> --json
 invd filings AAPL --form 10-K --limit 1 --json accession,filing_date
 invd filings get 0000320193-26-000026 --expand documents --json
 invd documents sections <accession> --name <file> --json
-invd documents get <accession> --name <file> --blocks b12-b40 --json
+invd documents get <accession> --name <file> --blocks b00012-b00040 --json
 ```
 
 ### Search across companies
@@ -388,8 +388,8 @@ Search one company, a comma list of up to 50, or omit `--company` to search ever
 ### What a company announced
 
 ```bash
-invd news announcements NVDA --announced-at-gte 2026-11-01 --json
-invd news NVDA --published-at-gte 2026-11-01 --json
+invd news announcements NVDA --announced-at-gte 2026-11-01T00:00:00Z --json
+invd news NVDA --published-at-gte 2026-11-01T00:00:00Z --json
 invd news text <id> --json
 ```
 

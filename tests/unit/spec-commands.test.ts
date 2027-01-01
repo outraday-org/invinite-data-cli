@@ -1313,6 +1313,15 @@ describe('output', () => {
     expect(JSON.parse(out.join('\n')).meta.coverage.through).toBe('2026-11-09');
   });
 
+  it('names the asked companies that are no row of a screen, and says nothing when all are there', () => {
+    const left = { pending: 0, gaps: 0, uncovered: 2, companies: ['ORCL', 'NKE'], delisted: ['TWTR'] };
+    const note = coverageNote({ meta: { coverage: { state: 'partial', left_out: left } } });
+    expect(note).toContain('not screened, no prepared values: ORCL, NKE');
+    expect(note).toContain('not screened, delisted (--include-delisted takes them in): TWTR');
+    expect(coverageNote({ meta: { coverage: { state: 'partial', left_out: { pending: 1, gaps: 0, uncovered: 0 } } } })).not.toContain('not screened');
+    expect(coverageNote({ meta: {} })).toBeUndefined();
+  });
+
   it.each(['partial', 'complete'])('prints a %s answer latest filing date on stderr while retaining its JSON envelope', async state => {
     const coverage = { state, latest_processed_filing_date: '2026-11-25' };
     const body = { data: [{ id: 'reported-holder' }], has_more: false, next_cursor: null, meta: { coverage } };

@@ -749,7 +749,7 @@ invd politicians trades P000197 --json
 Screen operating companies and discover the fields available for screening.
 
 ```bash
-# Screen operating companies (optional: --fields, --limit, --cursor, --basis, --filter, --columns, --sort, --include-delisted, --max-period-age-months, --as-of, --consistency, --body, --body-file, --all)
+# Screen operating companies (optional: --fields, --limit, --cursor, --companies, --basis, --filter, --columns, --sort, --include-delisted, --max-period-age-months, --as-of, --consistency, --body, --body-file, --all)
 invd screen list --body '{"basis":"ttm","where":{"and":[{"field":"is_total_revenue","basis":"annual","op":"gt","value":10000000000},{"field":"growth_total_revenue:yoy","basis":"quarterly","op":"gt","value":20},{"field":"ratio_net_margin_pct","op":"gt","value":15}]},"columns":[{"field":"is_total_revenue","basis":"annual"},{"field":"is_total_revenue","basis":"quarterly"},"is_total_revenue"],"sort":{"field":"is_total_revenue","basis":"annual","direction":"desc"}}' --json
 ```
 

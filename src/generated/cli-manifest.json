@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-31",
-  "specSha256": "7494536bc8d75e26bca8b501e592ab99a1206d5aa44310749606604f801219e6",
+  "specSha256": "713152b534b168783435d137685f931270755d52e1b278c96acfee30be33b6b1",
   "groups": [
     {
       "name": "alert-events",
@@ -55207,7 +55207,8 @@
         "coverage_note",
         "label",
         "default_basis",
-        "value_type"
+        "value_type",
+        "past_day"
       ],
       "fieldSelection": {
         "root": "0",
@@ -55226,7 +55227,8 @@
               "coverage_note": "12",
               "label": "13",
               "default_basis": "14",
-              "value_type": "15"
+              "value_type": "15",
+              "past_day": "16"
             }
           },
           "1": {},
@@ -55247,7 +55249,17 @@
           "12": {},
           "13": {},
           "14": {},
-          "15": {}
+          "15": {},
+          "16": {
+            "properties": {
+              "offered": "17",
+              "from": "18",
+              "reason": "19"
+            }
+          },
+          "17": {},
+          "18": {},
+          "19": {}
         }
       }
     },
@@ -56522,7 +56534,7 @@
             "properties": {
               "as_of": "156",
               "coverage": "157",
-              "source": "170"
+              "source": "174"
             }
           },
           "156": {},
@@ -56548,38 +56560,48 @@
           "163": {},
           "164": {
             "properties": {
-              "pending": "165",
-              "gaps": "166",
-              "uncovered": "167",
-              "no_value": "168"
+              "delisted": "165",
+              "companies": "167",
+              "pending": "169",
+              "gaps": "170",
+              "uncovered": "171",
+              "no_value": "172"
             }
           },
-          "165": {},
-          "166": {},
-          "167": {},
-          "168": {
-            "additional": "169"
+          "165": {
+            "items": "166"
           },
+          "166": {},
+          "167": {
+            "items": "168"
+          },
+          "168": {},
           "169": {},
-          "170": {
+          "170": {},
+          "171": {},
+          "172": {
+            "additional": "173"
+          },
+          "173": {},
+          "174": {
             "variants": [
-              "171"
+              "175"
             ]
           },
-          "171": {
+          "175": {
             "properties": {
-              "kind": "172",
-              "dataset_release": "173",
-              "version_id": "174",
-              "accession": "175",
-              "fetched_at": "176"
+              "kind": "176",
+              "dataset_release": "177",
+              "version_id": "178",
+              "accession": "179",
+              "fetched_at": "180"
             }
           },
-          "172": {},
-          "173": {},
-          "174": {},
-          "175": {},
-          "176": {}
+          "176": {},
+          "177": {},
+          "178": {},
+          "179": {},
+          "180": {}
         }
       }
     },
@@ -81901,6 +81923,16 @@
           }
         },
         "fields": [
+          {
+            "path": [
+              "companies"
+            ],
+            "type": "array",
+            "items": "string",
+            "required": false,
+            "description": "Screen only these companies (tickers or CIKs); meta.coverage.left_out.companies names those that are no row.",
+            "flag": "companies"
+          },
           {
             "path": [
               "basis"

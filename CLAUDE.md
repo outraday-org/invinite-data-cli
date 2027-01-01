@@ -1,5 +1,7 @@
 # invinite-data-cli (`invd`)
 
+CLI **23.1.0 / plugin 0.74.2** adopt the Data API **22.3.0** contract (tag `deploy/22.3.0-mcp-5.3.1`, additive; skills pinned there): `invd screen --companies NVDA,AMD` screens only the named companies and the answer names those that are left out; each screen field says whether a past day is offered (`past_day`). Examples corrected: news dates are date-times, document blocks are `b00012-b00040`.
+
 CLI **23.0.2 / plugin 0.74.1** adopt the Data API **22.2.0** contract (tag `deploy/22.2.0`, additive; skills pinned there): a past-day screen or matrix says in `meta.coverage.left_out` how many companies it leaves out and why.
 
 CLI **23.0.1** adopts the Data API **22.1.1** contract (tag `deploy/22.1.1`, additive): `events list --date-kind estimated` lists expected days of the next call, and paid plans have no daily limit on files and no limit on the WebSocket.

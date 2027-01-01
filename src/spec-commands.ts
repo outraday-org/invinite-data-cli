@@ -699,6 +699,18 @@ function filingDay(value: unknown): string | undefined {
 /** An overview section's label (`meta.sections[].source`): the 13F one and, since Data API 19.0, the 13D / 13G one. */
 type SectionLabel = '13F' | '13D / 13G';
 
+/** A screen names the asked companies that are no row of it (Data API 22.3.0). */
+function leftOutLines(value: unknown): string[] {
+  if (!isRecord(value)) return [];
+  const named = (entries: unknown) => (Array.isArray(entries) ? entries.filter(entry => typeof entry === 'string').join(', ') : '');
+  const missing = named(value.companies);
+  const delisted = named(value.delisted);
+  return [
+    ...(missing ? [`not screened, no prepared values: ${missing}`] : []),
+    ...(delisted ? [`not screened, delisted (--include-delisted takes them in): ${delisted}`] : []),
+  ];
+}
+
 function coverageLines(value: unknown, research: boolean, section?: SectionLabel, latest = true): string[] {
   if (!isRecord(value) || typeof value.state !== 'string') return [];
   const label = section ? `${section} coverage` : 'coverage';
@@ -710,6 +722,7 @@ function coverageLines(value: unknown, research: boolean, section?: SectionLabel
       ? `; ${REASON_LABELS[value.reason]}`
       : '';
     lines.push(`${label}: ${value.state} — ${meaning}${reason}${retry}`);
+    lines.push(...leftOutLines(value.left_out));
     if (value.reason === 'missing_price') lines.push(REASON_LABELS.missing_price!);
   } else if (value.reason === 'no_legacy_outline') {
     lines.push(`${label}: complete — ${REASON_LABELS.no_legacy_outline}`);

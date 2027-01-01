@@ -632,6 +632,20 @@
             ],
             "description": "Past-day Screen and Matrix reads: companies the list does not hold or could not judge. With state complete there is only the no_value of a sort: those companies are in the list, at its end.",
             "properties": {
+              "delisted": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Screen with `companies`: those of `companies` that are left out because they are delisted (`include_delisted` false)"
+              },
+              "companies": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Screen with `companies`: the named companies that are no row, whatever the conditions (no prepared values, or the history of the day is not ready)"
+              },
               "pending": {
                 "type": "integer",
                 "description": "Still being processed"
@@ -49410,6 +49424,36 @@
             ],
             "description": "The JSON type of the field's filter operands and returned value: catalog keys are number; identity fields have their own",
             "example": "number"
+          },
+          "past_day": {
+            "type": "object",
+            "required": [
+              "offered",
+              "from",
+              "reason"
+            ],
+            "description": "What a Screen or Matrix of a past day (as_of) makes of the field. Offer it for a date only when offered is true and the date is not before from.",
+            "properties": {
+              "offered": {
+                "type": "boolean",
+                "description": "A past-day request may name the field"
+              },
+              "from": {
+                "type": "string",
+                "format": "date",
+                "nullable": true,
+                "description": "First day a past value can rest on; null where the company's own filings decide"
+              },
+              "reason": {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  "no_history",
+                  "not_offered"
+                ],
+                "description": "Why not offered: no past value exists, or this service does not serve it yet"
+              }
+            }
           }
         },
         "title": "ScreenFieldEntry"
@@ -74819,6 +74863,15 @@
                   ]
                 },
                 "properties": {
+                  "companies": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "description": "Screen only these companies (tickers or CIKs); meta.coverage.left_out.companies names those that are no row."
+                  },
                   "basis": {
                     "type": "string",
                     "enum": [
