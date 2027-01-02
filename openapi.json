@@ -7902,6 +7902,28 @@
         },
         "title": "FiledHolding"
       },
+      "MetaCover": {
+        "type": "object",
+        "description": "What the filing's cover page states.",
+        "properties": {
+          "table_entry_total": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Positions the cover counts"
+          },
+          "table_value_total_usd": {
+            "type": "number",
+            "nullable": true,
+            "description": "Their total value in US dollars"
+          },
+          "confidential_omitted": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "true = the filing asks for confidential treatment, so the table leaves out positions; the totals may include them or not"
+          }
+        },
+        "title": "MetaCover"
+      },
       "FilingFact": {
         "type": "object",
         "description": "One numeric fact of a filing (SEC financial statement data sets)",
@@ -10812,6 +10834,32 @@
           }
         },
         "title": "MetaPeriodPair"
+      },
+      "MetaFilerCover": {
+        "type": "object",
+        "description": "What the filing's cover page states.",
+        "properties": {
+          "accession_number": {
+            "type": "string",
+            "description": "The 13F the quarter stands on"
+          },
+          "table_entry_total": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Positions the cover counts"
+          },
+          "table_value_total_usd": {
+            "type": "number",
+            "nullable": true,
+            "description": "Their total value in US dollars"
+          },
+          "confidential_omitted": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "true = the filing asks for confidential treatment, so the table leaves out positions; the totals may include them or not"
+          }
+        },
+        "title": "MetaFilerCover"
       },
       "InsiderTrade": {
         "type": "object",
@@ -20035,7 +20083,7 @@
               "non_gaap",
               "unknown"
             ],
-            "description": "Accounting basis"
+            "description": "Accounting basis. unknown = the call named no kind; the metric key eps_gaap then does not mean GAAP"
           },
           "direction": {
             "type": "string",
@@ -55904,7 +55952,7 @@
         "tags": [
           "Instruments"
         ],
-        "description": "List US stocks, ETFs, closed-end funds and ETNs.\n\nSearch by ticker prefix or part of a name with `q`, or look a security up by its identifier with `cusip` or `isin` (one of the two; a US ISIN is `US` + the CUSIP + a check digit). Results are symbols listed today, in ticker order. Use `is_active=all` to include delisted symbols, `is_active=false` for delisted ones only.\n\nEach instrument identifies its eligible datasets. Delisted rows name only the historical families served for their verified identity; their current instrument record remains available. A stock points to its company and a fund to its fund profile.\n\nAn identifier is matched in this order, and the first source that names a listed instrument answers: the CUSIP stored on a fund's or ETN's own listing; a share class's CUSIP (its ticker, else its company's primary listing); the CUSIP of the SEC registrant (its primary listing). An identifier without a match returns an empty page; a malformed one or a wrong check digit is a 400.",
+        "description": "List US stocks, ETFs, closed-end funds and ETNs.\n\nSearch with `q` by ticker prefix or name; punctuation, spaces and case are ignored, and a former legal entity's name or CIK finds the company listed today. Or look a security up with `cusip` or `isin` (one of the two; a US ISIN is `US` + CUSIP + check digit).\n\nSymbols listed today, in ticker order; with `q` and no `sort`, best match first (exact ticker, then name; stocks first). `is_active=all` adds delisted symbols, `is_active=false` returns only them.\n\nEach instrument names its eligible datasets; a delisted row only those served for its identity. A stock points to its company, a fund to its profile. An identifier is matched against a fund's or ETN's own CUSIP, then a share class's, then the SEC registrant's (primary listing); the first that names a listed instrument answers. No match is an empty page; a malformed one is a 400.",
         "parameters": [
           {
             "schema": {
@@ -55913,7 +55961,7 @@
             "in": "query",
             "name": "q",
             "required": false,
-            "description": "Ticker prefix or a part of the name (case-insensitive)",
+            "description": "Ticker prefix, name, or a former legal entity's name or CIK",
             "example": "TQQ"
           },
           {
@@ -56007,13 +56055,12 @@
                 "-symbol",
                 "name",
                 "-name"
-              ],
-              "default": "symbol"
+              ]
             },
             "in": "query",
             "name": "sort",
             "required": false,
-            "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`",
+            "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`; with `q`, best match first",
             "example": "symbol"
           },
           {
@@ -56413,7 +56460,7 @@
         "tags": [
           "Funds"
         ],
-        "description": "List ETFs and closed-end funds listed today.\n\nSearch by ticker prefix or part of a fund name in `q`. Use `is_active=all` to include delisted funds, `is_active=false` for delisted ones only. Use `structure=exchange_traded_trust` for exchange-traded trusts. Use the ticker or `fund_key` from a result to retrieve its profile.",
+        "description": "List ETFs and closed-end funds listed today.\n\nSearch by ticker prefix or fund name in `q`; punctuation, spaces and case are ignored, and with no `sort` the best match comes first. Use `is_active=all` to include delisted funds, `is_active=false` for delisted ones only. Use `structure=exchange_traded_trust` for exchange-traded trusts. Use the ticker or `fund_key` from a result to retrieve its profile.",
         "parameters": [
           {
             "schema": {
@@ -56422,7 +56469,7 @@
             "in": "query",
             "name": "q",
             "required": false,
-            "description": "Ticker prefix or a part of the name (case-insensitive)",
+            "description": "Ticker prefix or fund name",
             "example": "TQQ"
           },
           {
@@ -56481,13 +56528,12 @@
                 "-symbol",
                 "name",
                 "-name"
-              ],
-              "default": "symbol"
+              ]
             },
             "in": "query",
             "name": "sort",
             "required": false,
-            "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`",
+            "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`; with `q`, best match first",
             "example": "symbol"
           },
           {
@@ -57588,7 +57634,7 @@
         "tags": [
           "Companies"
         ],
-        "description": "List operating companies with a US stock listing.\n\nUse `q` to find a ticker or part of a company name, and narrow by exchange or sector. Results appear in ticker order. For ETFs and closed-end funds, use `GET /v1/funds`.",
+        "description": "List operating companies with a US stock listing.\n\nUse `q` to find a ticker or a company name, and narrow by exchange or sector. Punctuation, spaces and case are ignored, and the name or CIK of a former legal entity finds the company listed today. Results appear in ticker order; with `q` and no `sort`, the best match comes first: exact ticker, then name, then the larger company. For ETFs and closed-end funds, use `GET /v1/funds`.",
         "parameters": [
           {
             "schema": {
@@ -57597,7 +57643,7 @@
             "in": "query",
             "name": "q",
             "required": false,
-            "description": "Name or ticker prefix",
+            "description": "Ticker, name, or a former legal entity's name or CIK",
             "example": "apple"
           },
           {
@@ -57628,13 +57674,12 @@
                 "-ticker",
                 "name",
                 "-name"
-              ],
-              "default": "ticker"
+              ]
             },
             "in": "query",
             "name": "sort",
             "required": false,
-            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `ticker`",
+            "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `ticker`; with `q`, best match first",
             "example": "ticker"
           },
           {
@@ -78743,6 +78788,9 @@
                           "type": "string",
                           "nullable": true,
                           "description": "How positions are counted (the documented rule of the source)"
+                        },
+                        "cover": {
+                          "$ref": "#/components/schemas/MetaCover"
                         }
                       }
                     }
@@ -83702,6 +83750,9 @@
                           "type": "string",
                           "nullable": true,
                           "description": "How positions are counted (the documented rule of the source)"
+                        },
+                        "cover": {
+                          "$ref": "#/components/schemas/MetaFilerCover"
                         },
                         "periods": {
                           "type": "array",

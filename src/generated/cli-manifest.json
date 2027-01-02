@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-31",
-  "specSha256": "30fab224279ec8fd5c88b58a4d567ae5a91bc7d18d4e606f5e1761d12ff51899",
+  "specSha256": "44f32c27fd469e41a1ce47d5a27b642d2d6223493c8bfabd8de517305d5945f2",
   "groups": [
     {
       "name": "alert-events",
@@ -55789,7 +55789,7 @@
           "required": false,
           "type": "string",
           "example": "apple",
-          "description": "Name or ticker prefix",
+          "description": "Ticker, name, or a former legal entity's name or CIK",
           "alias": "q",
           "flag": "q"
         },
@@ -55823,9 +55823,8 @@
             "name",
             "-name"
           ],
-          "default": "ticker",
           "example": "ticker",
-          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `ticker`",
+          "description": "Sort field (`-` = descending); the id tiebreaker is always appended. Default `ticker`; with `q`, best match first",
           "flag": "sort"
         },
         {
@@ -66599,7 +66598,7 @@
           "required": false,
           "type": "string",
           "example": "TQQ",
-          "description": "Ticker prefix or a part of the name (case-insensitive)",
+          "description": "Ticker prefix or fund name",
           "alias": "q",
           "flag": "q"
         },
@@ -66660,9 +66659,8 @@
             "name",
             "-name"
           ],
-          "default": "symbol",
           "example": "symbol",
-          "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`",
+          "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`; with `q`, best match first",
           "flag": "sort"
         },
         {
@@ -72413,7 +72411,7 @@
           "required": false,
           "type": "string",
           "example": "TQQ",
-          "description": "Ticker prefix or a part of the name (case-insensitive)",
+          "description": "Ticker prefix, name, or a former legal entity's name or CIK",
           "alias": "q",
           "flag": "q"
         },
@@ -72504,9 +72502,8 @@
             "name",
             "-name"
           ],
-          "default": "symbol",
           "example": "symbol",
-          "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`",
+          "description": "Sort field (`-` = descending); the symbol tiebreaker is always appended. Default `symbol`; with `q`, best match first",
           "flag": "sort"
         },
         {

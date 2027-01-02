@@ -222,6 +222,13 @@ describe('Guidance human view', () => {
     expect(printed).toContain('2.5x (point)');
   });
 
+  it('names no kind for an item whose basis is not stated', () => {
+    const named: ShapeInfo = { ...shape, guidance: { metrics: { metrics: [{ key: 'eps_gaap', label: 'GAAP earnings per share', unit: 'usd', per_share: true }] } } as unknown as ShapeInfo['guidance'] };
+    const printed = renderBody({ data: [{ ...row, metric: 'eps_gaap', metric_normalized: 'eps_gaap', basis: 'unknown', midpoint: 2 }] }, named, { format: 'plain' });
+    expect(printed).toContain('EPS (basis not stated)\tFY2027');
+    expect(printed).not.toContain('GAAP');
+  });
+
   it('shows qualitative statements and withdrawal, and missing values', () => {
     const data = [
       { metric: 'Gross margin', qualifier: 'directional', statement_text: 'Margins\twill rise.\nFuture quarter.' },

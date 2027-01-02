@@ -78,10 +78,16 @@ function comparison(row: Row, perShare: string): string | null {
   return `${direction}: ${deltas.join(', ')}${perShare}`;
 }
 
+/** The name of a key that carries a kind, for an item whose basis is not stated: its label names none. */
+const kindless = (label: string): string =>
+  `${label.replace(/(?:non-)?gaap earnings per share/iu, 'EPS').replace(/(?:non-)?gaap\s*/iu, '')} (basis not stated)`;
+
 function metricLabel(row: Row, metric: Metric | undefined): string | null {
   const key = text(row.metric_normalized);
   const stated = text(row.metric);
-  const label = metric?.label ?? (stated || key);
+  const vocabulary = metric?.label;
+  const known = vocabulary !== undefined && row.basis === 'unknown' && /gaap/iu.test(vocabulary) ? kindless(vocabulary) : vocabulary;
+  const label = known ?? (stated || key);
   if (!label) return null;
   const distinctWording = metric && stated && stated !== key && stated.toLowerCase() !== label.toLowerCase();
   const named = distinctWording ? `${label} (${stated})` : label;

@@ -1,5 +1,7 @@
 # invinite-data-cli (`invd`)
 
+CLI **23.4.0 / plugin 0.74.5** adopt the Data API **22.6.1** contract (tag `deploy/22.6.1`; skills pinned there): a search (`--q`) finds a company by its everyday, former or brand name and lists the best match first. 13F holdings answers carry `meta.cover` (what the cover page states). Guidance for earnings per share whose call names no kind reads "EPS (basis not stated)", not GAAP.
+
 CLI **23.3.0 / plugin 0.74.4** adopt the Data API **22.5.0** contract (tag `deploy/22.5.0`, additive; skills pinned there): a trade that several insiders report counts once. `invd insider-trades summary` ends with lines over all persons (`totals`), and every insider trade row has `trade_id`: rows with the same value are one trade.
 
 CLI **23.2.0 / plugin 0.74.3** adopt the Data API **22.4.0** contract (tag `deploy/22.4.0`, additive; skills pinned there): every insider trade row has `share_class`. `invd insider-trades` and `invd insider-trades summary` show it as a column: never add shares of different classes. An option, warrant or convertible has none (`not shares` in the summary).
