@@ -6,8 +6,8 @@ description: Use when the user wants to be notified about a company, insider tra
 # Alert setup
 
 Read alerts, events and webhooks with `get_alerts`. Change an alert in two steps: `prepare_change` shows what would
-happen and changes nothing, `apply_change` runs it once after the user approved it. Managing alerts costs no credits;
-fires and deliveries cost nothing.
+happen and changes nothing, `apply_change` runs it once after the user approved it. Changes, fires and deliveries cost
+no credits.
 
 On a read-only connection the two change steps do not exist: say so and point the user to the Data API Dashboard.
 

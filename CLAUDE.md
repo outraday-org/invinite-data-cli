@@ -1,5 +1,7 @@
 # invinite-data-cli (`invd`)
 
+CLI **23.2.0 / plugin 0.74.3** adopt the Data API **22.4.0** contract (tag `deploy/22.4.0`, additive; skills pinned there): every insider trade row has `share_class`. `invd insider-trades` and `invd insider-trades summary` show it as a column: never add shares of different classes. An option, warrant or convertible has none (`not shares` in the summary).
+
 CLI **23.1.0 / plugin 0.74.2** adopt the Data API **22.3.0** contract (tag `deploy/22.3.0-mcp-5.3.1`, additive; skills pinned there): `invd screen --companies NVDA,AMD` screens only the named companies and the answer names those that are left out; each screen field says whether a past day is offered (`past_day`). Examples corrected: news dates are date-times, document blocks are `b00012-b00040`.
 
 CLI **23.0.2 / plugin 0.74.1** adopt the Data API **22.2.0** contract (tag `deploy/22.2.0`, additive; skills pinned there): a past-day screen or matrix says in `meta.coverage.left_out` how many companies it leaves out and why.

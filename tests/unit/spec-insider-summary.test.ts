@@ -27,10 +27,24 @@ describe('invd insider-trades summary', () => {
   it('prints one line per person and code, share gifts as their own lines', async () => {
     const text = await run(summary([person({ gifts: { given_shares: 1000, received_shares: 0, moved_between_own_holdings_shares: 5 } })]), '--plain');
     expect(text.split('\n')).toEqual([
-      'Person\tTitle\tKind\tCode\tDerivative\tRows\tShares\tValue\tFirst\tLast',
-      'COOK TIMOTHY D\tCEO\tsale\tS\tfalse\t24\t151383\t28567726.96\t2026-08-31\t2026-12-14',
-      'COOK TIMOTHY D\tCEO\tgift given\tG\tfalse\t\t1000\t\t\t',
-      'COOK TIMOTHY D\tCEO\tgift between own holdings\tG\tfalse\t\t5\t\t\t',
+      'Person\tTitle\tKind\tCode\tClass\tDerivative\tRows\tShares\tValue\tFirst\tLast',
+      'COOK TIMOTHY D\tCEO\tsale\tS\t\tfalse\t24\t151383\t28567726.96\t2026-08-31\t2026-12-14',
+      'COOK TIMOTHY D\tCEO\tgift given\tG\t\tfalse\t\t1000\t\t\t',
+      'COOK TIMOTHY D\tCEO\tgift between own holdings\tG\t\tfalse\t\t5\t\t\t',
+    ]);
+  });
+
+  it('tells two share classes apart and marks lines that are no shares', async () => {
+    const line = (fields: Record<string, unknown>) => ({ ...sale, is_derivative: true, ...fields });
+    const text = await run(summary([person({ activity: [
+      { ...sale, share_class: 'Class B' },
+      line({ share_class: 'Class A', shares: 200 }),
+      line({ share_class: null, shares: 9000 }),
+    ] })]), '--plain');
+    expect(text.split('\n').slice(1).map(row => row.split('\t').slice(4, 7))).toEqual([
+      ['Class B', 'false', '24'],
+      ['Class A', 'true', '24'],
+      ['not shares', 'true', '24'],
     ]);
   });
 

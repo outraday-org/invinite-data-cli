@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-31",
-  "specSha256": "713152b534b168783435d137685f931270755d52e1b278c96acfee30be33b6b1",
+  "specSha256": "c103210f0b463a21ef2bcfb4a28d0c5f1b66d0a087cc7bd698f29a2ff673c79d",
   "groups": [
     {
       "name": "alert-events",
@@ -59007,7 +59007,7 @@
             "any"
           ],
           "example": "any",
-          "description": "Date certainty. Left out: confirmed and announced dates, and estimates a results filing backs. `any` or `estimated` also lists our own predicted date of a company's next earnings call (`date_status` `estimated`, not announced by the company).",
+          "description": "Date certainty. Left out: confirmed and announced dates, and estimates a results filing backs. `any` or `estimated` also lists the estimated date of a company's next earnings call (`date_status` `estimated`, not announced by the company).",
           "flag": "date-kind"
         },
         {
@@ -68929,6 +68929,7 @@
         "reporting_person_officer_title",
         "reporting_person_other_text",
         "security_title",
+        "share_class",
         "acquired_disposed",
         "coding_code",
         "shares",
@@ -68970,28 +68971,29 @@
               "reporting_person_officer_title": "11",
               "reporting_person_other_text": "12",
               "security_title": "13",
-              "acquired_disposed": "14",
-              "coding_code": "15",
-              "shares": "16",
-              "share_price": "17",
-              "total": "18",
-              "shares_owned_following_transaction": "19",
-              "shares_owned_before_transaction": "20",
-              "kind": "21",
-              "transaction_date": "22",
-              "deemed_execution_date": "23",
-              "owner_cik": "24",
-              "direct_indirect": "25",
-              "nature_of_ownership": "26",
-              "is_derivative": "27",
-              "conversion_exercise_price": "28",
-              "exercise_date": "29",
-              "expiration_date": "30",
-              "underlying_security_title": "31",
-              "underlying_shares": "32",
-              "footnotes": "33",
-              "is_10b5_1": "38",
-              "returns_after": "39"
+              "share_class": "14",
+              "acquired_disposed": "15",
+              "coding_code": "16",
+              "shares": "17",
+              "share_price": "18",
+              "total": "19",
+              "shares_owned_following_transaction": "20",
+              "shares_owned_before_transaction": "21",
+              "kind": "22",
+              "transaction_date": "23",
+              "deemed_execution_date": "24",
+              "owner_cik": "25",
+              "direct_indirect": "26",
+              "nature_of_ownership": "27",
+              "is_derivative": "28",
+              "conversion_exercise_price": "29",
+              "exercise_date": "30",
+              "expiration_date": "31",
+              "underlying_security_title": "32",
+              "underlying_shares": "33",
+              "footnotes": "34",
+              "is_10b5_1": "39",
+              "returns_after": "40"
             }
           },
           "1": {},
@@ -69026,79 +69028,80 @@
           "30": {},
           "31": {},
           "32": {},
-          "33": {
-            "items": "34"
-          },
+          "33": {},
           "34": {
-            "variants": [
-              "35"
-            ]
+            "items": "35"
           },
           "35": {
-            "properties": {
-              "id": "36",
-              "text": "37"
-            }
-          },
-          "36": {},
-          "37": {},
-          "38": {},
-          "39": {
             "variants": [
-              "40",
-              "53"
+              "36"
             ]
           },
+          "36": {
+            "properties": {
+              "id": "37",
+              "text": "38"
+            }
+          },
+          "37": {},
+          "38": {},
+          "39": {},
           "40": {
             "variants": [
-              "41"
+              "41",
+              "54"
             ]
           },
           "41": {
-            "properties": {
-              "basis_symbol": "42",
-              "from_trade_date": "43",
-              "from_filed_date": "49",
-              "benchmark": "50",
-              "excess_from_trade_date": "51",
-              "excess_from_filed_date": "52"
-            }
-          },
-          "42": {},
-          "43": {
             "variants": [
-              "44"
+              "42"
             ]
           },
-          "44": {
+          "42": {
             "properties": {
-              "m1": "45",
-              "m3": "46",
-              "m6": "47",
-              "y1": "48"
+              "basis_symbol": "43",
+              "from_trade_date": "44",
+              "from_filed_date": "50",
+              "benchmark": "51",
+              "excess_from_trade_date": "52",
+              "excess_from_filed_date": "53"
             }
           },
-          "45": {},
+          "43": {},
+          "44": {
+            "variants": [
+              "45"
+            ]
+          },
+          "45": {
+            "properties": {
+              "m1": "46",
+              "m3": "47",
+              "m6": "48",
+              "y1": "49"
+            }
+          },
           "46": {},
           "47": {},
           "48": {},
-          "49": {
+          "49": {},
+          "50": {
             "variants": [
-              "44"
+              "45"
             ]
           },
-          "50": {},
-          "51": {
-            "variants": [
-              "44"
-            ]
-          },
+          "51": {},
           "52": {
             "variants": [
-              "44"
+              "45"
             ]
           },
-          "53": {}
+          "53": {
+            "variants": [
+              "45"
+            ]
+          },
+          "54": {}
         }
       }
     },
@@ -70065,6 +70068,7 @@
         "reporting_person_name",
         "kind",
         "shares",
+        "share_class",
         "share_price"
       ],
       "fields": [
@@ -70081,6 +70085,7 @@
         "reporting_person_officer_title",
         "reporting_person_other_text",
         "security_title",
+        "share_class",
         "acquired_disposed",
         "coding_code",
         "shares",
@@ -70122,28 +70127,29 @@
               "reporting_person_officer_title": "11",
               "reporting_person_other_text": "12",
               "security_title": "13",
-              "acquired_disposed": "14",
-              "coding_code": "15",
-              "shares": "16",
-              "share_price": "17",
-              "total": "18",
-              "shares_owned_following_transaction": "19",
-              "shares_owned_before_transaction": "20",
-              "kind": "21",
-              "transaction_date": "22",
-              "deemed_execution_date": "23",
-              "owner_cik": "24",
-              "direct_indirect": "25",
-              "nature_of_ownership": "26",
-              "is_derivative": "27",
-              "conversion_exercise_price": "28",
-              "exercise_date": "29",
-              "expiration_date": "30",
-              "underlying_security_title": "31",
-              "underlying_shares": "32",
-              "footnotes": "33",
-              "is_10b5_1": "38",
-              "returns_after": "39"
+              "share_class": "14",
+              "acquired_disposed": "15",
+              "coding_code": "16",
+              "shares": "17",
+              "share_price": "18",
+              "total": "19",
+              "shares_owned_following_transaction": "20",
+              "shares_owned_before_transaction": "21",
+              "kind": "22",
+              "transaction_date": "23",
+              "deemed_execution_date": "24",
+              "owner_cik": "25",
+              "direct_indirect": "26",
+              "nature_of_ownership": "27",
+              "is_derivative": "28",
+              "conversion_exercise_price": "29",
+              "exercise_date": "30",
+              "expiration_date": "31",
+              "underlying_security_title": "32",
+              "underlying_shares": "33",
+              "footnotes": "34",
+              "is_10b5_1": "39",
+              "returns_after": "40"
             }
           },
           "1": {},
@@ -70178,79 +70184,80 @@
           "30": {},
           "31": {},
           "32": {},
-          "33": {
-            "items": "34"
-          },
+          "33": {},
           "34": {
-            "variants": [
-              "35"
-            ]
+            "items": "35"
           },
           "35": {
-            "properties": {
-              "id": "36",
-              "text": "37"
-            }
-          },
-          "36": {},
-          "37": {},
-          "38": {},
-          "39": {
             "variants": [
-              "40",
-              "53"
+              "36"
             ]
           },
+          "36": {
+            "properties": {
+              "id": "37",
+              "text": "38"
+            }
+          },
+          "37": {},
+          "38": {},
+          "39": {},
           "40": {
             "variants": [
-              "41"
+              "41",
+              "54"
             ]
           },
           "41": {
-            "properties": {
-              "basis_symbol": "42",
-              "from_trade_date": "43",
-              "from_filed_date": "49",
-              "benchmark": "50",
-              "excess_from_trade_date": "51",
-              "excess_from_filed_date": "52"
-            }
-          },
-          "42": {},
-          "43": {
             "variants": [
-              "44"
+              "42"
             ]
           },
-          "44": {
+          "42": {
             "properties": {
-              "m1": "45",
-              "m3": "46",
-              "m6": "47",
-              "y1": "48"
+              "basis_symbol": "43",
+              "from_trade_date": "44",
+              "from_filed_date": "50",
+              "benchmark": "51",
+              "excess_from_trade_date": "52",
+              "excess_from_filed_date": "53"
             }
           },
-          "45": {},
+          "43": {},
+          "44": {
+            "variants": [
+              "45"
+            ]
+          },
+          "45": {
+            "properties": {
+              "m1": "46",
+              "m3": "47",
+              "m6": "48",
+              "y1": "49"
+            }
+          },
           "46": {},
           "47": {},
           "48": {},
-          "49": {
+          "49": {},
+          "50": {
             "variants": [
-              "44"
+              "45"
             ]
           },
-          "50": {},
-          "51": {
-            "variants": [
-              "44"
-            ]
-          },
+          "51": {},
           "52": {
             "variants": [
-              "44"
+              "45"
             ]
           },
-          "53": {}
+          "53": {
+            "variants": [
+              "45"
+            ]
+          },
+          "54": {}
         }
       }
     },
@@ -72036,9 +72043,9 @@
               "held_from": "4",
               "rows_counted": "5",
               "largest_sale": "6",
-              "persons": "17",
-              "resolved": "53",
-              "history": "55"
+              "persons": "18",
+              "resolved": "55",
+              "history": "57"
             }
           },
           "1": {
@@ -72054,7 +72061,7 @@
           "6": {
             "variants": [
               "7",
-              "16"
+              "17"
             ]
           },
           "7": {
@@ -72074,7 +72081,8 @@
               "shares": "12",
               "share_price": "13",
               "value": "14",
-              "accession_number": "15"
+              "share_class": "15",
+              "accession_number": "16"
             }
           },
           "10": {},
@@ -72084,32 +72092,32 @@
           "14": {},
           "15": {},
           "16": {},
-          "17": {
-            "items": "18"
-          },
+          "17": {},
           "18": {
-            "variants": [
-              "19"
-            ]
+            "items": "19"
           },
           "19": {
+            "variants": [
+              "20"
+            ]
+          },
+          "20": {
             "properties": {
-              "cik": "20",
-              "owner_cik": "21",
-              "reporting_person_name": "22",
-              "reporting_person_officer_title": "23",
-              "reporting_person_other_text": "24",
-              "reporting_person_is_officer": "25",
-              "reporting_person_is_director": "26",
-              "reporting_person_is_ten_percent_owner": "27",
-              "reporting_person_is_other": "28",
-              "as_filed_at": "29",
-              "activity": "30",
-              "gifts": "43",
-              "footnotes": "51"
+              "cik": "21",
+              "owner_cik": "22",
+              "reporting_person_name": "23",
+              "reporting_person_officer_title": "24",
+              "reporting_person_other_text": "25",
+              "reporting_person_is_officer": "26",
+              "reporting_person_is_director": "27",
+              "reporting_person_is_ten_percent_owner": "28",
+              "reporting_person_is_other": "29",
+              "as_filed_at": "30",
+              "activity": "31",
+              "gifts": "45",
+              "footnotes": "53"
             }
           },
-          "20": {},
           "21": {},
           "22": {},
           "23": {},
@@ -72119,29 +72127,30 @@
           "27": {},
           "28": {},
           "29": {},
-          "30": {
-            "items": "31"
-          },
+          "30": {},
           "31": {
-            "variants": [
-              "32"
-            ]
+            "items": "32"
           },
           "32": {
+            "variants": [
+              "33"
+            ]
+          },
+          "33": {
             "properties": {
-              "kind": "33",
-              "coding_code": "34",
-              "is_derivative": "35",
-              "rows": "36",
-              "shares": "37",
-              "value": "38",
-              "unpriced_rows": "39",
-              "rule_10b5_1_shares": "40",
-              "first_date": "41",
-              "last_date": "42"
+              "kind": "34",
+              "coding_code": "35",
+              "is_derivative": "36",
+              "share_class": "37",
+              "rows": "38",
+              "shares": "39",
+              "value": "40",
+              "unpriced_rows": "41",
+              "rule_10b5_1_shares": "42",
+              "first_date": "43",
+              "last_date": "44"
             }
           },
-          "33": {},
           "34": {},
           "35": {},
           "36": {},
@@ -72151,61 +72160,63 @@
           "40": {},
           "41": {},
           "42": {},
-          "43": {
-            "variants": [
-              "44",
-              "50"
-            ]
-          },
-          "44": {
-            "variants": [
-              "45"
-            ]
-          },
+          "43": {},
+          "44": {},
           "45": {
             "variants": [
-              "46"
+              "46",
+              "52"
             ]
           },
           "46": {
+            "variants": [
+              "47"
+            ]
+          },
+          "47": {
+            "variants": [
+              "48"
+            ]
+          },
+          "48": {
             "properties": {
-              "given_shares": "47",
-              "received_shares": "48",
-              "moved_between_own_holdings_shares": "49"
+              "given_shares": "49",
+              "received_shares": "50",
+              "moved_between_own_holdings_shares": "51"
             }
           },
-          "47": {},
-          "48": {},
           "49": {},
           "50": {},
-          "51": {
-            "items": "52"
-          },
+          "51": {},
           "52": {},
           "53": {
             "items": "54"
           },
-          "54": {
-            "additional": true
-          },
+          "54": {},
           "55": {
             "items": "56"
           },
           "56": {
-            "variants": [
-              "57"
-            ]
+            "additional": true
           },
           "57": {
+            "items": "58"
+          },
+          "58": {
+            "variants": [
+              "59"
+            ]
+          },
+          "59": {
             "properties": {
-              "cik": "58",
-              "name": "59",
-              "before": "60"
+              "cik": "60",
+              "name": "61",
+              "before": "62"
             }
           },
-          "58": {},
-          "59": {},
-          "60": {}
+          "60": {},
+          "61": {},
+          "62": {}
         }
       }
     },

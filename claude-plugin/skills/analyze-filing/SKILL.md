@@ -10,7 +10,7 @@ description: Use when the user wants an SEC filing read and explained — a 10-K
 2. **Open its outline.** `read_filing accession=…` returns the documents and sections.
 3. **Read only what the question needs**: `read_filing accession=… section=1A` (risk factors), `7` (MD&A), `1`
    (business), `8` (statements). A long answer comes in pages: the answer names the call with the `cursor`.
-4. **A topic across filings**: `search_filings q="…" company=AAPL form=10-K`; then read at a hit with
+4. **A topic across filings**: `search_filings q="…" company=AAPL form=10-K`; then `read_filing` at a hit with
    `section=b120-b160 (from the hit block on)` of the same accession and document. The search may cover only a part of
    the market: a first line says so, and a company that is not held is read with `list_filings` and `read_filing`.
 5. **Write**: form, filing date and period, then the findings, each with its section and block id, then what the filing

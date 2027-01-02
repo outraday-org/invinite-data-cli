@@ -1,13 +1,14 @@
 /**
- * The human table of `invd insider-trades summary` (`getInsiderTradeSummary`, Data API 21.6): one line per person and
- * transaction code, share gifts as lines of their own. The answer is one object whose rows sit in `persons[]`, while the
+ * The human table of `invd insider-trades summary` (`getInsiderTradeSummary`, Data API 21.6): one line per person,
+ * transaction code and share class (`Class`, 22.4; `not shares` = an option, warrant or convertible, whose `Shares` are
+ * units and must not be added to shares), share gifts as lines of their own. The answer is one object whose rows sit in `persons[]`, while the
  * contract's columns name fields of a person. JSON, CSV, `--jq` and `--fields` / `--json <fields>` stay the contract object.
  */
 export const INSIDER_SUMMARY = 'getInsiderTradeSummary';
 
 type Row = Record<string, unknown>;
 
-const COLUMNS = ['Person', 'Title', 'Kind', 'Code', 'Derivative', 'Rows', 'Shares', 'Value', 'First', 'Last'];
+const COLUMNS = ['Person', 'Title', 'Kind', 'Code', 'Class', 'Derivative', 'Rows', 'Shares', 'Value', 'First', 'Last'];
 const GIFTS: readonly (readonly [string, string])[] = [
   ['given_shares', 'gift given'],
   ['received_shares', 'gift received'],
@@ -25,6 +26,7 @@ function personLines(person: Row): Row[] {
       ...head,
       Kind: sum.kind,
       Code: sum.coding_code,
+      Class: sum.is_derivative === true && sum.share_class === null ? 'not shares' : sum.share_class,
       Derivative: sum.is_derivative,
       Rows: sum.rows,
       Shares: sum.shares,

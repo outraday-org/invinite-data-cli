@@ -10826,6 +10826,7 @@
           "reporting_person_is_ten_percent_owner",
           "reporting_person_is_other",
           "security_title",
+          "share_class",
           "acquired_disposed",
           "coding_code",
           "shares",
@@ -10904,6 +10905,12 @@
           "security_title": {
             "type": "string",
             "description": "Security title"
+          },
+          "share_class": {
+            "type": "string",
+            "nullable": true,
+            "description": "The share class of the line (`Class A`, `Class B`, `Preferred`, or the filed title of a share class filed as a derivative). On a derivative row null = an option, warrant or convertible, no shares; on a non-derivative row null = the title names no class. Do not add the shares of different classes",
+            "example": "Class A"
           },
           "acquired_disposed": {
             "type": "string",
@@ -11249,14 +11256,15 @@
       },
       "InsiderTradeSummaryLargestSale": {
         "type": "object",
-        "description": "The largest single market sale (code S, not derivative, with a price) of the period",
+        "description": "The largest single market sale (code S, counted as shares, with a price) of the period",
         "required": [
           "reporting_person_name",
           "transaction_date",
           "shares",
           "share_price",
           "value",
-          "accession_number"
+          "accession_number",
+          "share_class"
         ],
         "properties": {
           "reporting_person_name": {
@@ -11284,6 +11292,12 @@
             "type": "number",
             "description": "Shares times price",
             "example": 20510000
+          },
+          "share_class": {
+            "type": "string",
+            "nullable": true,
+            "description": "Share class of the shares sold; null where the filed title names none",
+            "example": "Class A"
           },
           "accession_number": {
             "type": "string",
@@ -11398,11 +11412,12 @@
       },
       "InsiderTradeSummaryActivity": {
         "type": "object",
-        "description": "One person's rows of one transaction code, summed over the period",
+        "description": "One person's rows of one transaction code and share class, summed over the period",
         "required": [
           "kind",
           "coding_code",
           "is_derivative",
+          "share_class",
           "rows",
           "shares",
           "value",
@@ -11436,6 +11451,12 @@
             "type": "boolean",
             "description": "true = lines of derivative securities (options, RSUs, warrants)",
             "example": false
+          },
+          "share_class": {
+            "type": "string",
+            "nullable": true,
+            "description": "The share class the sums belong to (`Class A`, `Class B`, `Preferred`, or the filed title of a share class filed as a derivative). On a derivative row null = an option, warrant or convertible, no shares; on a non-derivative row null = the title names no class. Do not add the shares of different classes",
+            "example": "Class A"
           },
           "rows": {
             "type": "integer",
@@ -16628,7 +16649,7 @@
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "description": "When the call ended: the last spoken words of a live capture, or the announced start plus the recording's length (see ended_at_source) (approximate)"
+            "description": "When the call ended: the last spoken words of a live capture, or the announced start plus the recording's length (approximate)"
           },
           "results_released_at": {
             "type": "string",
@@ -84218,7 +84239,8 @@
                     "shares": 1356000,
                     "share_price": 219.7219,
                     "value": 297942896.40000004,
-                    "accession_number": "0001199039-26-000016"
+                    "accession_number": "0001199039-26-000016",
+                    "share_class": null
                   },
                   "persons": [
                     {
@@ -84237,6 +84259,7 @@
                           "kind": "sale",
                           "coding_code": "S",
                           "is_derivative": false,
+                          "share_class": null,
                           "rows": 24,
                           "shares": 151383,
                           "value": 28567726.9615,
@@ -84249,6 +84272,7 @@
                           "kind": "tax_withholding",
                           "coding_code": "F",
                           "is_derivative": false,
+                          "share_class": null,
                           "rows": 4,
                           "shares": 173728,
                           "value": 31736672.38,
@@ -84261,6 +84285,7 @@
                           "kind": "grant",
                           "coding_code": "A",
                           "is_derivative": false,
+                          "share_class": null,
                           "rows": 4,
                           "shares": 235353,
                           "value": null,
@@ -84289,6 +84314,7 @@
                           "kind": "sale",
                           "coding_code": "S",
                           "is_derivative": false,
+                          "share_class": null,
                           "rows": 69,
                           "shares": 235217,
                           "value": 44415792.0045,
@@ -84301,6 +84327,7 @@
                           "kind": "tax_withholding",
                           "coding_code": "F",
                           "is_derivative": false,
+                          "share_class": null,
                           "rows": 4,
                           "shares": 198768,
                           "value": 36310927.8,
@@ -84313,6 +84340,7 @@
                           "kind": "grant",
                           "coding_code": "A",
                           "is_derivative": false,
+                          "share_class": null,
                           "rows": 4,
                           "shares": 363654,
                           "value": null,
@@ -84662,6 +84690,7 @@
                       "reporting_person_officer_title": "SVP, GC and Government Affairs",
                       "reporting_person_other_text": null,
                       "security_title": "Common Stock",
+                      "share_class": null,
                       "acquired_disposed": "D",
                       "coding_code": "S",
                       "shares": 2399,
@@ -84755,6 +84784,7 @@
             "reporting_person_name",
             "kind",
             "shares",
+            "share_class",
             "share_price"
           ]
         },
@@ -84858,6 +84888,7 @@
                   "reporting_person_officer_title": "SVP, GC and Government Affairs",
                   "reporting_person_other_text": null,
                   "security_title": "Common Stock",
+                  "share_class": null,
                   "acquired_disposed": "D",
                   "coding_code": "S",
                   "shares": 2399,
@@ -91189,7 +91220,7 @@
             "in": "query",
             "name": "date_kind",
             "required": false,
-            "description": "Date certainty. Left out: confirmed and announced dates, and estimates a results filing backs. `any` or `estimated` also lists our own predicted date of a company's next earnings call (`date_status` `estimated`, not announced by the company).",
+            "description": "Date certainty. Left out: confirmed and announced dates, and estimates a results filing backs. `any` or `estimated` also lists the estimated date of a company's next earnings call (`date_status` `estimated`, not announced by the company).",
             "example": "any"
           },
           {
