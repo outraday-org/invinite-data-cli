@@ -10827,6 +10827,7 @@
           "reporting_person_is_other",
           "security_title",
           "share_class",
+          "trade_id",
           "acquired_disposed",
           "coding_code",
           "shares",
@@ -10911,6 +10912,11 @@
             "nullable": true,
             "description": "The share class of the line (`Class A`, `Class B`, `Preferred`, or the filed title of a share class filed as a derivative). On a derivative row null = an option, warrant or convertible, no shares; on a non-derivative row null = the title names no class. Do not add the shares of different classes",
             "example": "Class A"
+          },
+          "trade_id": {
+            "type": "string",
+            "description": "Rows with the same trade_id are one trade reported by several owners: count it once.",
+            "example": "9f2b1c0a7d5e4f3a8b6c1d2e3f4a5b6c"
           },
           "acquired_disposed": {
             "type": "string",
@@ -11177,7 +11183,8 @@
           "held_from",
           "rows_counted",
           "largest_sale",
-          "persons"
+          "persons",
+          "totals"
         ],
         "properties": {
           "period": {
@@ -11235,6 +11242,13 @@
             "description": "One row per person and company, never paged",
             "items": {
               "$ref": "#/components/schemas/InsiderTradeSummaryPerson"
+            }
+          },
+          "totals": {
+            "type": "array",
+            "description": "The period's lines summed over every person, a trade that several owners report (one joint filing, or several filings naming the same holding) counted once. Use this for any total over persons: persons[].activity repeats such a trade under each of its owners. Share gifts are in persons[].gifts, not here.",
+            "items": {
+              "$ref": "#/components/schemas/InsiderTradeSummaryTotal"
             }
           },
           "resolved": {
@@ -11525,6 +11539,70 @@
           }
         },
         "title": "InsiderTradeSummaryGifts"
+      },
+      "InsiderTradeSummaryTotal": {
+        "type": "object",
+        "description": "One transaction code and share class over every person, each trade counted once",
+        "required": [
+          "kind",
+          "coding_code",
+          "is_derivative",
+          "share_class",
+          "trades",
+          "shares",
+          "value",
+          "unpriced_trades",
+          "reporting_persons"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "What the code says the rows are",
+            "example": "purchase"
+          },
+          "coding_code": {
+            "type": "string",
+            "description": "SEC Form 4 transaction code",
+            "example": "P"
+          },
+          "is_derivative": {
+            "type": "boolean",
+            "description": "Lines of derivative securities",
+            "example": false
+          },
+          "share_class": {
+            "type": "string",
+            "description": "Share class, as on the activity lines; null where none",
+            "nullable": true
+          },
+          "trades": {
+            "type": "integer",
+            "description": "Lines, a joint trade counted once",
+            "example": 1
+          },
+          "shares": {
+            "type": "number",
+            "description": "Shares or units of those trades",
+            "example": 73399882
+          },
+          "value": {
+            "type": "number",
+            "description": "Shares times price over the priced lines; null where none has a price",
+            "nullable": true,
+            "example": 25000000
+          },
+          "unpriced_trades": {
+            "type": "integer",
+            "description": "Trades without a price above 0",
+            "example": 0
+          },
+          "reporting_persons": {
+            "type": "integer",
+            "description": "Owners who report these lines",
+            "example": 18
+          }
+        },
+        "title": "InsiderTradeSummaryTotal"
       },
       "InsiderHolding": {
         "type": "object",
@@ -84242,6 +84320,19 @@
                     "accession_number": "0001199039-26-000016",
                     "share_class": null
                   },
+                  "totals": [
+                    {
+                      "kind": "sale",
+                      "coding_code": "S",
+                      "is_derivative": false,
+                      "share_class": null,
+                      "trades": 24,
+                      "shares": 151383,
+                      "value": 28567726.96,
+                      "unpriced_trades": 0,
+                      "reporting_persons": 1
+                    }
+                  ],
                   "persons": [
                     {
                       "cik": "0001045810",
@@ -84691,6 +84782,7 @@
                       "reporting_person_other_text": null,
                       "security_title": "Common Stock",
                       "share_class": null,
+                      "trade_id": "9f2b1c0a7d5e4f3a8b6c1d2e3f4a5b6c",
                       "acquired_disposed": "D",
                       "coding_code": "S",
                       "shares": 2399,
@@ -84889,6 +84981,7 @@
                   "reporting_person_other_text": null,
                   "security_title": "Common Stock",
                   "share_class": null,
+                  "trade_id": "9f2b1c0a7d5e4f3a8b6c1d2e3f4a5b6c",
                   "acquired_disposed": "D",
                   "coding_code": "S",
                   "shares": 2399,

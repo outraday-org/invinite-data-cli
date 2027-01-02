@@ -18,6 +18,19 @@ const GIFTS: readonly (readonly [string, string])[] = [
 const isRecord = (value: unknown): value is Row => typeof value === 'object' && value !== null && !Array.isArray(value);
 const records = (value: unknown): Row[] => (Array.isArray(value) ? value.filter(isRecord) : []);
 
+/** The sums over all persons, a trade that several report counted once (`totals`, 22.5); a person's lines repeat it. */
+const totalLines = (totals: unknown): Row[] =>
+  records(totals).map(sum => ({
+    Person: 'All persons (joint trades once)',
+    Kind: sum.kind,
+    Code: sum.coding_code,
+    Class: sum.is_derivative === true && sum.share_class === null ? 'not shares' : sum.share_class,
+    Derivative: sum.is_derivative,
+    Rows: sum.trades,
+    Shares: sum.shares,
+    Value: sum.value,
+  }));
+
 function personLines(person: Row): Row[] {
   const head = { Company: person.cik, Person: person.reporting_person_name, Title: person.reporting_person_officer_title };
   const gifts = isRecord(person.gifts) ? person.gifts : {};
@@ -44,5 +57,6 @@ function personLines(person: Row): Row[] {
 export function insiderSummaryTable(body: unknown): { rows: Row[]; columns: string[] } {
   const persons = isRecord(body) ? records(body.persons) : [];
   const several = new Set(persons.map(person => person.cik)).size > 1;
-  return { rows: persons.flatMap(personLines), columns: several ? ['Company', ...COLUMNS] : COLUMNS };
+  const totals = isRecord(body) ? totalLines(body.totals) : [];
+  return { rows: [...persons.flatMap(personLines), ...totals], columns: several ? ['Company', ...COLUMNS] : COLUMNS };
 }

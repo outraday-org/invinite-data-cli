@@ -48,6 +48,12 @@ describe('invd insider-trades summary', () => {
     ]);
   });
 
+  it('adds the totals over all persons, a joint trade counted once', async () => {
+    const body = { ...summary([person(), person({ reporting_person_name: 'SECOND' })]), totals: [{ kind: 'sale', coding_code: 'S', is_derivative: false, share_class: null, trades: 24, shares: 151383, value: 28567726.96 }] };
+    const lines = (await run(body, '--plain')).split('\n');
+    expect(lines.at(-1)).toBe('All persons (joint trades once)\t\tsale\tS\t\tfalse\t24\t151383\t28567726.96\t\t');
+  });
+
   it('names the company when the answer covers several, keeps a person without sums and says when nobody traded', async () => {
     const text = await run(summary([person(), person({ cik: '0000789019', activity: [] })]), '--output', 'table');
     expect(text).toContain('Company');

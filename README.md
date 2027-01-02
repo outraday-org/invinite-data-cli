@@ -26,6 +26,10 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 23.3.0
+
+CLI **23.3.0 / plugin 0.74.4** adopt the Data API **22.5.0** contract (tag `deploy/22.5.0`, additive; skills pinned there): a trade that several insiders report counts once. `invd insider-trades summary` ends with lines over all persons (`totals`), and every insider trade row has `trade_id`: rows with the same value are one trade.
+
 ## Changes in 23.2.0
 
 CLI **23.2.0 / plugin 0.74.3** adopt the Data API **22.4.0** contract (tag `deploy/22.4.0`, additive; skills pinned there): every insider trade row has `share_class`. `invd insider-trades` and `invd insider-trades summary` show it as a column: never add shares of different classes. An option, warrant or convertible has none (`not shares` in the summary).
