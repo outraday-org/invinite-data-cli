@@ -26,6 +26,10 @@ command ([Changes in 8.0](#changes-in-80)). Coming from 5.x, read [Upgrading fro
 [Upgrading from 4.x](#upgrading-from-4x); from 3.x, [Upgrading from 3.x](#upgrading-from-3x).
 
 
+## Changes in 23.5.0
+
+CLI **23.5.0 / plugin 0.74.6** adopt the Data API **22.7.0** contract (tag `deploy/22.7.0`, additive; skills pinned there): with `--json`, a search hit of `invd instruments list --q` and `invd companies list --q` names in `matched_former` the former name it was found by, and a resolved alert subject names the listed company that goes on for an old CIK (`successor`). The tables are unchanged.
+
 ## Changes in 23.4.0
 
 CLI **23.4.0 / plugin 0.74.5** adopt the Data API **22.6.1** contract (tag `deploy/22.6.1`; skills pinned there): a search (`--q`) finds a company by its everyday, former or brand name and lists the best match first. 13F holdings answers carry `meta.cover` (what the cover page states). Guidance for earnings per share whose call names no kind reads "EPS (basis not stated)", not GAAP.

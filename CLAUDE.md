@@ -1,5 +1,7 @@
 # invinite-data-cli (`invd`)
 
+CLI **23.5.0 / plugin 0.74.6** adopt the Data API **22.7.0** contract (tag `deploy/22.7.0`, additive; skills pinned there): with `--json`, a search hit of `invd instruments list --q` and `invd companies list --q` names in `matched_former` the former name it was found by, and a resolved alert subject names the listed company that goes on for an old CIK (`successor`). The tables are unchanged.
+
 CLI **23.4.0 / plugin 0.74.5** adopt the Data API **22.6.1** contract (tag `deploy/22.6.1`; skills pinned there): a search (`--q`) finds a company by its everyday, former or brand name and lists the best match first. 13F holdings answers carry `meta.cover` (what the cover page states). Guidance for earnings per share whose call names no kind reads "EPS (basis not stated)", not GAAP.
 
 CLI **23.3.0 / plugin 0.74.4** adopt the Data API **22.5.0** contract (tag `deploy/22.5.0`, additive; skills pinned there): a trade that several insiders report counts once. `invd insider-trades summary` ends with lines over all persons (`totals`), and every insider trade row has `trade_id`: rows with the same value are one trade.

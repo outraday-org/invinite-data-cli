@@ -1,6 +1,6 @@
 {
   "specVersion": "2026-12-31",
-  "specSha256": "44f32c27fd469e41a1ce47d5a27b642d2d6223493c8bfabd8de517305d5945f2",
+  "specSha256": "f67c09927dc5bc255885309e2cff3be82fa6a5f987f83ad7cad1654c902c5160",
   "groups": [
     {
       "name": "alert-events",
@@ -36607,7 +36607,8 @@
       "fields": [
         "input",
         "status",
-        "subjects"
+        "subjects",
+        "successor"
       ],
       "fieldSelection": {
         "root": "0",
@@ -36616,7 +36617,8 @@
             "properties": {
               "input": "1",
               "status": "5",
-              "subjects": "6"
+              "subjects": "6",
+              "successor": "19"
             }
           },
           "1": {
@@ -36664,7 +36666,15 @@
           "15": {},
           "16": {},
           "17": {},
-          "18": {}
+          "18": {},
+          "19": {
+            "properties": {
+              "symbol": "20",
+              "cik": "21"
+            }
+          },
+          "20": {},
+          "21": {}
         }
       }
     },
@@ -55878,7 +55888,8 @@
         "exchange",
         "sector",
         "fiscal_year_end",
-        "logo_url"
+        "logo_url",
+        "matched_former"
       ],
       "fieldSelection": {
         "root": "0",
@@ -55891,7 +55902,8 @@
               "exchange": "4",
               "sector": "5",
               "fiscal_year_end": "6",
-              "logo_url": "7"
+              "logo_url": "7",
+              "matched_former": "8"
             }
           },
           "1": {},
@@ -55900,7 +55912,17 @@
           "4": {},
           "5": {},
           "6": {},
-          "7": {}
+          "7": {},
+          "8": {
+            "properties": {
+              "name": "9",
+              "cik": "10",
+              "until": "11"
+            }
+          },
+          "9": {},
+          "10": {},
+          "11": {}
         }
       }
     },
@@ -72317,7 +72339,8 @@
         "company",
         "fund",
         "datasets",
-        "instrument_id"
+        "instrument_id",
+        "matched_former"
       ],
       "fieldSelection": {
         "root": "0",
@@ -72338,7 +72361,8 @@
               "company": "12",
               "fund": "14",
               "datasets": "18",
-              "instrument_id": "20"
+              "instrument_id": "20",
+              "matched_former": "25"
             }
           },
           "1": {},
@@ -72389,7 +72413,17 @@
             ]
           },
           "23": {},
-          "24": {}
+          "24": {},
+          "25": {
+            "properties": {
+              "name": "26",
+              "cik": "27",
+              "until": "28"
+            }
+          },
+          "26": {},
+          "27": {},
+          "28": {}
         }
       }
     },
@@ -72565,7 +72599,8 @@
         "company",
         "fund",
         "datasets",
-        "instrument_id"
+        "instrument_id",
+        "matched_former"
       ],
       "fieldSelection": {
         "root": "0",
@@ -72586,7 +72621,8 @@
               "company": "12",
               "fund": "14",
               "datasets": "18",
-              "instrument_id": "20"
+              "instrument_id": "20",
+              "matched_former": "25"
             }
           },
           "1": {},
@@ -72637,7 +72673,17 @@
             ]
           },
           "23": {},
-          "24": {}
+          "24": {},
+          "25": {
+            "properties": {
+              "name": "26",
+              "cik": "27",
+              "until": "28"
+            }
+          },
+          "26": {},
+          "27": {},
+          "28": {}
         }
       }
     },
